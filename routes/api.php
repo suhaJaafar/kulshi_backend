@@ -56,7 +56,7 @@ use App\Http\Controllers\v1\RegisterRequestController;
 
 Route::get('/', function () {
     return [
-        'app' => '7sanaya  API by iworldsoftware',
+        'app' => 'Kulshi API',
         'version' => '1.0.0',
     ];
 });

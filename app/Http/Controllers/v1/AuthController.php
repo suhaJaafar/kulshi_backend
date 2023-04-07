@@ -2206,9 +2206,9 @@ class AuthController extends Controller
         $data = array('name'=>"Virat Gandhi");
 
         Mail::send(['text'=>'mail'], $data, function($message) {
-           $message->to('j.alfasfus@gmail.com', 'Tutorials Point')->subject
+           $message->to('info@example.com', 'Tutorials Point')->subject
               ('Laravel Basic Testing Mail');
-           $message->from('a.alfasfous@iworldsoftware.com','Virat Gandhi');
+           $message->from('info@example.com','Virat Gandhi');
         });
     }
 }

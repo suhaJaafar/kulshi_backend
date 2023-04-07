@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return [
-        'app' => '7Sanaya by iworldsoftware',
+        'app' => 'Kulshi',
         'version' => '1.0.0',
     ];
 });
