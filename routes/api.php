@@ -92,24 +92,25 @@ Route::prefix('/v1')->group(function () {
 
 
 
-// Category Routes
-Route::get('category/getAll', [CategoryController::class, 'getAll']);
-Route::get('category/getStores', [CategoryController::class, 'getStores']);
-Route::post('category/create', [CategoryController::class, 'save']);
-Route::post('category/update', [CategoryController::class, 'update']);
-Route::post('category/destroy', [CategoryController::class, 'delete']);
-Route::post('category/getById', [CategoryController::class, 'getById']);
-Route::get('category/getActiveItem', [CategoryController::class, 'getActiveItem']);
-Route::post('category/updateStatus', [CategoryController::class, 'updateStatus']);
-Route::post('salon/getMySelectedCategory', [CategoryController::class, 'getMySelectedCategory']);
-Route::post('individual/getMySavedCategory', [CategoryController::class, 'getMySavedCategory']);
 
 
 
 
 
-    Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
 
+        // Category Routes
+        Route::get('category/getAll', [CategoryController::class, 'getAll']);
+        Route::get('category/getStores', [CategoryController::class, 'getStores']);
+        Route::post('category/create', [CategoryController::class, 'save']);
+        Route::post('category/update', [CategoryController::class, 'update']);
+        Route::post('category/destroy', [CategoryController::class, 'delete']);
+        Route::post('category/getById', [CategoryController::class, 'getById']);
+        Route::get('category/getActiveItem', [CategoryController::class, 'getActiveItem']);
+        Route::post('category/updateStatus', [CategoryController::class, 'updateStatus']);
+        Route::post('salon/getMySelectedCategory', [CategoryController::class, 'getMySelectedCategory']);
+        Route::post('individual/getMySavedCategory', [CategoryController::class, 'getMySavedCategory']);
+
+        
         Route::post('profile/getByID', [AuthController::class,'getByID']);
         Route::post('profile/update', [AuthController::class,'update']);
         Route::post('profile/logout', [AuthController::class,'logout']);
@@ -400,7 +401,14 @@ Route::post('individual/getMySavedCategory', [CategoryController::class, 'getMyS
         Route::get('request/getSalonRequest',[RegisterRequestController::class, 'getSalonRequest'] );
         Route::get('request/getIndividualRequest',[RegisterRequestController::class, 'getIndividualRequest'] );
         Route::post('request/delete', [RegisterRequestController::class, 'delete']);
-    });
+
+
+
+
+
+    // Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
+
+    //       });
 
 
     Route::post('freelancer_services/getFreelancerServices', [ServicesController::class, 'getMyServices']);
