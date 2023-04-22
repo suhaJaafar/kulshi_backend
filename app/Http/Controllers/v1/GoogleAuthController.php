@@ -13,13 +13,13 @@ class GoogleController extends Controller
     public function redirectToGoogle()
     {
 
-        return Socialite::driver('google')->with(['access_type' => 'offline'])->redirect();
+        return Socialite::driver('google')->stateless()->redirect();
     }
 
     public function handleGoogleCallback()
     {
         try {
-            $user = Socialite::driver('google')->with(['access_type' => 'offline'])->user();
+            $user = Socialite::driver('google')->stateless()->user();
         } catch (\Exception $e) {
             return response()->json(['error' => 'Unauthorized'], 401);
         }
