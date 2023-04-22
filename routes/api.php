@@ -97,6 +97,8 @@ Route::prefix('/v1')->group(function () {
 
 
 
+        // public api ....
+
 
         // Category Routes
         Route::get('category/getAll', [CategoryController::class, 'getAll']);
@@ -110,7 +112,7 @@ Route::prefix('/v1')->group(function () {
         Route::post('salon/getMySelectedCategory', [CategoryController::class, 'getMySelectedCategory']);
         Route::post('individual/getMySavedCategory', [CategoryController::class, 'getMySavedCategory']);
 
-        
+
         Route::post('profile/getByID', [AuthController::class,'getByID']);
         Route::post('profile/update', [AuthController::class,'update']);
         Route::post('profile/logout', [AuthController::class,'logout']);
