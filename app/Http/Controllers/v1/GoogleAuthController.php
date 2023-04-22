@@ -32,7 +32,7 @@ class GoogleController extends Controller
             return response()->json(['token' => $token]);
         }
 
-        // Create new user
+        // Create a new user
         $newUser = new User;
         $newUser->name = $user->name;
         $newUser->email = $user->email;
