@@ -68,6 +68,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::prefix('/v1')->group(function () {
     Route::get('users/get_admin', [AuthController::class, 'get_admin']);
     Route::post('auth/login', [AuthController::class, 'login']);
+    Route::post('auth/redirect/google',[GoogleAuthController::class, 'google'] );
     Route::post('auth/loginWithPhonePassword', [AuthController::class, 'loginWithPhonePassword']);
     Route::post('auth/verifyPhoneForFirebase', [AuthController::class, 'verifyPhoneForFirebase']);
     Route::post('otp/verifyPhone',[OtpController::class, 'verifyPhone'] );
@@ -463,7 +464,7 @@ Route::prefix('/v1')->group(function () {
     Route::get('cities/getActiveCities', [CitiesController::class, 'getActiveCities']);
     Route::get('category/getPublic', [CategoryController::class, 'getActiveItem']);
 
-  
+
     Route::post('auth/verifyEmail', [AuthController::class, 'verifyEmail']);
     Route::post('auth/testMail', [AuthController::class, 'testMail']);
     Route::post('auth/verifyPhone', [AuthController::class, 'verifyPhone']);
