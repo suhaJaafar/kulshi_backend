@@ -4,6 +4,7 @@ node_modules
 /storage/*.key
 /vendor
 bootstrap/cache/
+bootstrap/cache/*
 storage/logs/
 .env
 .env.backup

@@ -7,8 +7,8 @@ use Illuminate\Http\Request;
 use App\Models\Individual;
 use App\Models\Salon;
 use App\Models\Offers;
-use Validator;
-use DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class OffersController extends Controller
 {

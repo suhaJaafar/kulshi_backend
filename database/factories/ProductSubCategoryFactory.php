@@ -16,7 +16,7 @@ class ProductSubCategoryFactory extends Factory
         return [
             'name' =>$this->faker->name(),
             'cover' =>$this->faker->imageUrl($width = 640, $height = 480),
-            'cate_id' =>$this->faker->swiftBicNumber(),
+            'cate_id' =>$this->faker->randomDigit(),
             'extra_field' => $this->faker->text($maxNbChars = 500),
             'status' => $this->faker->biasedNumberBetween($min = 1, $max = 4, $function = 'sqrt'),
 
