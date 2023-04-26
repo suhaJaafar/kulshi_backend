@@ -184,24 +184,24 @@ Route::prefix('/v1')->group(function () {
 
 
         // product categories Routes
-        Route::post('product_categories/importData', [ProductCategoryController::class, 'importData']);
+        Route::post('product_categories/importData', [ProductCategoryController::class, 'importData']); //csv_file field is not found in database
         Route::get('product_categories/getAll', [ProductCategoryController::class, 'getAll']);
         Route::get('product_categories/getActive', [ProductCategoryController::class, 'getActive']);
         Route::post('product_categories/create', [ProductCategoryController::class, 'save']);
         Route::post('product_categories/update', [ProductCategoryController::class, 'update']);
         Route::post('product_categories/destroy', [ProductCategoryController::class, 'delete']);
         Route::post('product_categories/getById', [ProductCategoryController::class, 'getById']);
-        Route::post('product_categories/updateStatus', [ProductCategoryController::class, 'updateStatus']);
+        Route::post('product_categories/updateStatus', [ProductCategoryController::class, 'updateStatus']); //method not found ...
 
         // subCategory Routes
-        Route::post('product_sub_categories/importData', [ProductSubCategoryController::class, 'importData']);
+        Route::post('product_sub_categories/importData', [ProductSubCategoryController::class, 'importData']);  //csv_file field is not found in database
         Route::get('product_sub_categories/getAll', [ProductSubCategoryController::class, 'getAll']);
-        Route::get('product_sub_categories/getStores', [ProductSubCategoryController::class, 'getStores']);
+        Route::get('product_sub_categories/getStores', [ProductSubCategoryController::class, 'getStores']);  //method not found ...
         Route::post('product_sub_categories/create', [ProductSubCategoryController::class, 'save']);
         Route::post('product_sub_categories/update', [ProductSubCategoryController::class, 'update']);
         Route::post('product_sub_categories/destroy', [ProductSubCategoryController::class, 'delete']);
         Route::post('product_sub_categories/getById', [ProductSubCategoryController::class, 'getById']);
-        Route::post('product_sub_categories/updateStatus', [ProductSubCategoryController::class, 'updateStatus']);
+        Route::post('product_sub_categories/updateStatus', [ProductSubCategoryController::class, 'updateStatus']);  //method not found ...
         Route::post('product_sub_categories/getFromCateId', [ProductSubCategoryController::class, 'getFromCateId']);
 
 
@@ -306,7 +306,7 @@ Route::prefix('/v1')->group(function () {
 
         Route::post('stats/getOrderStats', [ProductOrdersController::class, 'getOrderStats']);
 
-        // Offers Routes //
+        // Offers Routes // ....... // it's workind.....
 
         Route::get('offers/getAll', [OffersController::class, 'getAll']);
         Route::get('offers/getStores', [OffersController::class, 'getStores']);

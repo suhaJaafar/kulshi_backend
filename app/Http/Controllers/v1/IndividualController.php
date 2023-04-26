@@ -11,8 +11,8 @@ use App\Models\Cities;
 use App\Models\Services;
 use App\Models\Packages;
 use App\Models\Commission;
-use Validator;
-use DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 
 class IndividualController extends Controller
 {
