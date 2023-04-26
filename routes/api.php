@@ -37,6 +37,7 @@ use App\Http\Controllers\v1\PackagesReviewsController;
 use App\Http\Controllers\v1\ProductReviewsController;
 use App\Http\Controllers\v1\ComplaintsController;
 use App\Http\Controllers\v1\RegisterRequestController;
+use App\Http\Controllers\v1\GoogleAuthController;
 
 
 /*
@@ -65,10 +66,17 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+
+
+
+
+
 Route::prefix('/v1')->group(function () {
     Route::get('users/get_admin', [AuthController::class, 'get_admin']);
-    Route::post('auth/login', [AuthController::class, 'login']);
-    Route::post('auth/redirect/google',[GoogleAuthController::class, 'google'] );
+    Route::get('auth/login', [AuthController::class, 'login']);
+    Route::post('login/google',[GoogleAuthController::class, 'redirectToProvider'] );
+    Route::get('auth/google/callback',[GoogleAuthController::class, 'handleGoogleCallback']);
+   // Route::post('auth/redirect/google',[GoogleAuthController::class, 'google'] );
     Route::post('auth/loginWithPhonePassword', [AuthController::class, 'loginWithPhonePassword']);
     Route::post('auth/verifyPhoneForFirebase', [AuthController::class, 'verifyPhoneForFirebase']);
     Route::post('otp/verifyPhone',[OtpController::class, 'verifyPhone'] );
@@ -81,6 +89,25 @@ Route::prefix('/v1')->group(function () {
     Route::post('auth/createIndividualAccount', [AuthController::class, 'createIndividualAccount']);
     Route::post('auth/verifyEmailForReset', [AuthController::class, 'verifyEmailForReset']);
     Route::get('auth/firebaseauth', [AuthController::class, 'firebaseauth']);
+
+
+
+// Category Routes
+Route::get('category/getAll', [CategoryController::class, 'getAll']);
+Route::get('category/getStores', [CategoryController::class, 'getStores']);
+Route::post('category/create', [CategoryController::class, 'save']);
+Route::post('category/update', [CategoryController::class, 'update']);
+Route::post('category/destroy', [CategoryController::class, 'delete']);
+Route::post('category/getById', [CategoryController::class, 'getById']);
+Route::get('category/getActiveItem', [CategoryController::class, 'getActiveItem']);
+Route::post('category/updateStatus', [CategoryController::class, 'updateStatus']);
+Route::post('salon/getMySelectedCategory', [CategoryController::class, 'getMySelectedCategory']);
+Route::post('individual/getMySavedCategory', [CategoryController::class, 'getMySavedCategory']);
+
+
+
+
+
     Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
 
         Route::post('profile/getByID', [AuthController::class,'getByID']);
@@ -129,18 +156,6 @@ Route::prefix('/v1')->group(function () {
         Route::post('blogs/update', [BlogsController::class, 'update']);
         Route::post('blogs/destroy', [BlogsController::class, 'delete']);
         Route::post('blogs/getById', [BlogsController::class, 'getById']);
-
-        // Category Routes
-        Route::get('category/getAll', [CategoryController::class, 'getAll']);
-        Route::get('category/getStores', [CategoryController::class, 'getStores']);
-        Route::post('category/create', [CategoryController::class, 'save']);
-        Route::post('category/update', [CategoryController::class, 'update']);
-        Route::post('category/destroy', [CategoryController::class, 'delete']);
-        Route::post('category/getById', [CategoryController::class, 'getById']);
-        Route::get('category/getActiveItem', [CategoryController::class, 'getActiveItem']);
-        Route::post('category/updateStatus', [CategoryController::class, 'updateStatus']);
-        Route::post('salon/getMySelectedCategory', [CategoryController::class, 'getMySelectedCategory']);
-        Route::post('individual/getMySavedCategory', [CategoryController::class, 'getMySavedCategory']);
 
 
         // Banners Routes
