@@ -3,6 +3,8 @@ node_modules
 /public/storage
 /storage/*.key
 /vendor
+bootstrap/cache/
+storage/logs/
 .env
 .env.backup
 .phpunit.result.cache
