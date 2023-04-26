@@ -3,8 +3,6 @@ node_modules
 /public/storage
 /storage/*.key
 /vendor
-bootstrap/cache/
-bootstrap/cache/*
 storage/logs/
 .env
 .env.backup
