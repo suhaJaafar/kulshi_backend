@@ -319,12 +319,11 @@ Route::prefix('/v1')->group(function () {
         Route::get('offers/getActive', [OffersController::class, 'getActive']);
 
         // address routes Routes
-        Route::post('address/save',[AddressController::class, 'save'] );
-        Route::post('address/getById', [AddressController::class, 'getById']);
-        Route::post('address/getByUID', [AddressController::class, 'getByUID']);
-        Route::get('address/getAll', [AddressController::class, 'getAll']);
-        Route::post('address/update', [AddressController::class, 'update']);
-        Route::post('address/delete', [AddressController::class, 'delete']);
+        Route::get('address', [AddressController::class, 'getAll']);
+        Route::post('address',[AddressController::class, 'create'] );
+        Route::get('address/{id}', [AddressController::class, 'getByUID']);
+        Route::post('address/{id}', [AddressController::class, 'update']);
+        Route::delete('address/{id}', [AddressController::class, 'delete']);
 
         // ProductsOrder Routes
         Route::post('product_order/save',[ProductOrdersController::class, 'save'] );
