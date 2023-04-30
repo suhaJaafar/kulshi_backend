@@ -131,44 +131,141 @@
                 ],
                 "properties": {
                     "uid": {
-                        "type": "string",
-                        "example": "32378232323"
+                        "type": "integer"
                     },
                     "title": {
-                        "type": "string",
-                        "example": "My home"
+                        "type": "string"
                     },
                     "address": {
-                        "type": "string",
-                        "example": "Example street 123"
+                        "type": "string"
                     },
                     "house": {
-                        "type": "string",
-                        "example": "11"
+                        "type": "string"
                     },
                     "landmark": {
-                        "type": "string",
-                        "example": "Central park"
+                        "type": "string"
                     },
                     "pincode": {
-                        "type": "string",
-                        "example": "123456"
+                        "type": "string"
                     },
                     "lat": {
-                        "type": "string",
-                        "example": "1.234567"
+                        "type": "string"
                     },
                     "lng": {
-                        "type": "string",
-                        "example": "1.234567"
+                        "type": "string"
                     },
                     "status": {
-                        "type": "string",
-                        "example": "1"
+                        "type": "integer"
                     },
                     "extra_field": {
+                        "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "Appointments": {
+                "title": "Appointments",
+                "description": "Appointments model",
+                "required": [
+                    "uid",
+                    "freelancer_id",
+                    "salon_id",
+                    "specialist_id",
+                    "appointments_to",
+                    "address",
+                    "items",
+                    "coupon_id",
+                    "coupon",
+                    "discount",
+                    "distance_cost",
+                    "total",
+                    "serviceTax",
+                    "grand_total",
+                    "pay_method",
+                    "paid",
+                    "save_date",
+                    "slot",
+                    "wallet_used",
+                    "wallet_price",
+                    "notes",
+                    "status"
+                ],
+                "properties": {
+                    "uid": {
+                        "type": "integer"
+                    },
+                    "freelancer_id": {
+                        "type": "integer"
+                    },
+                    "salon_id": {
+                        "type": "integer"
+                    },
+                    "specialist_id": {
+                        "type": "integer"
+                    },
+                    "appointments_to": {
+                        "type": "integer"
+                    },
+                    "address": {
+                        "type": "string"
+                    },
+                    "items": {
+                        "type": "string"
+                    },
+                    "coupon_id": {
+                        "type": "integer"
+                    },
+                    "coupon": {
+                        "type": "string"
+                    },
+                    "discount": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "distance_cost": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "total": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "serviceTax": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "grand_total": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "pay_method": {
+                        "type": "integer"
+                    },
+                    "paid": {
+                        "type": "string"
+                    },
+                    "save_date": {
                         "type": "string",
-                        "example": "Extra field"
+                        "format": "date"
+                    },
+                    "slot": {
+                        "type": "string"
+                    },
+                    "wallet_used": {
+                        "type": "integer"
+                    },
+                    "wallet_price": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "integer"
+                    },
+                    "extra_field": {
+                        "type": "string"
                     }
                 },
                 "type": "object"
