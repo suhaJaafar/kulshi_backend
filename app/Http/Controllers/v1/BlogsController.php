@@ -67,7 +67,7 @@ class BlogsController extends Controller
     $data = Blogs::where('id', $id)->first();
 
     if (!$data) {
-        return response()->json(['error' => 'Receipt not found'], 404);
+        return response()->json(['error' => 'blog not found'], 404);
     }
 
     return response()->json($data, 200);
@@ -115,10 +115,27 @@ public function update(Request $request, $id)
 
 
 
-    public function delete($id){
-        Blogs::where('id', $id)->delete();
-    return response()->json(['message' => 'Receipt deleted successfully'], 200);
-}
+    public function delete($id)
+    {
+        $blog = Blogs::find($id);
+
+        if (!$blog) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data not found.',
+                'status' => 404
+            ], 404);
+        }
+
+        $blog->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Blog deleted successfully.',
+            'status' => 200
+        ], 200);
+    }
+
 
     public function getAll(){
         $data = Blogs::paginate(10);
