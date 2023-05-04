@@ -155,10 +155,13 @@ Route::prefix('/v1')->group(function () {
 
         // Blogs Routes
         Route::get('blogs/getAll', [BlogsController::class, 'getAll']);
-        Route::post('blogs/create', [BlogsController::class, 'save']);
-        Route::post('blogs/update', [BlogsController::class, 'update']);
-        Route::post('blogs/destroy', [BlogsController::class, 'delete']);
-        Route::post('blogs/getById', [BlogsController::class, 'getById']);
+        Route::get('blogs/add', [BlogsController::class, 'add']);
+        Route::post('blogs/store', [BlogsController::class, 'store']);
+        Route::get('blogs/edit/{id}', [BlogsController::class, 'edit']);
+        Route::put('blogs/update/{id}', [BlogsController::class, 'update']);
+        Route::delete('blogs/{id}', [BlogsController::class, 'delete']);
+        Route::get('blogs/{id}', [BlogsController::class, 'getById']);
+        Route::post('blogs/getTop', [BlogsController::class, 'getTop']);
 
 
         // Banners Routes
