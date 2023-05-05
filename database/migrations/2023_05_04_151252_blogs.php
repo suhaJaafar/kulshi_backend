@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateBlogsTable extends Migration
+class Blogs extends Migration
 {
     /**
      * Run the migrations.
@@ -22,6 +22,7 @@ class CreateBlogsTable extends Migration
             $table->tinyInteger('status')->default(0);
             $table->text('extra_field')->nullable();
             $table->timestamps();
+
         });
     }
 
@@ -32,6 +33,6 @@ class CreateBlogsTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('blogs');
+        //
     }
 }

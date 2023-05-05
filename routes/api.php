@@ -100,17 +100,24 @@ Route::prefix('/v1')->group(function () {
         // public api ........
 
 
-        // Category Routes
-        Route::get('category/getAll', [CategoryController::class, 'getAll']);
-        Route::get('category/getStores', [CategoryController::class, 'getStores']);
-        Route::post('category/create', [CategoryController::class, 'save']);
-        Route::post('category/update', [CategoryController::class, 'update']);
-        Route::post('category/destroy', [CategoryController::class, 'delete']);
-        Route::post('category/getById', [CategoryController::class, 'getById']);
-        Route::get('category/getActiveItem', [CategoryController::class, 'getActiveItem']);
-        Route::post('category/updateStatus', [CategoryController::class, 'updateStatus']);
-        Route::post('salon/getMySelectedCategory', [CategoryController::class, 'getMySelectedCategory']);
-        Route::post('individual/getMySavedCategory', [CategoryController::class, 'getMySavedCategory']);
+
+            // categories Routes
+
+            Route::get('categories', [CategoryController::class, 'getAll']);
+            Route::get('categories/{id}', [CategoryController::class, 'getById']);
+
+        Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
+            Route::get('categories/getStores', [CategoryController::class, 'getStores']);
+            Route::post('categories', [CategoryController::class, 'save']);
+            Route::put('categories/{id}', [CategoryController::class, 'update']);
+            Route::delete('categories/{id}', [CategoryController::class, 'delete']);
+            Route::get('categories/getActiveItem', [CategoryController::class, 'getActiveItem']);
+            Route::post('categories/updateStatus', [CategoryController::class, 'updateStatus']);
+            Route::post('salon/getMySelectedCategory', [CategoryController::class, 'getMySelectedCategory']);
+            Route::post('individual/getMySavedCategory', [CategoryController::class, 'getMySavedCategory']);
+
+        });
+
 
 
         Route::post('profile/getByID', [AuthController::class,'getByID']);
@@ -154,11 +161,12 @@ Route::prefix('/v1')->group(function () {
         Route::post('individual/getIndividualInfo', [IndividualController::class, 'getIndividualInfo']);
 
         // Blogs Routes
-        Route::get('blogs/getAll', [BlogsController::class, 'getAll']);
-        Route::post('blogs/create', [BlogsController::class, 'save']);
-        Route::post('blogs/update', [BlogsController::class, 'update']);
-        Route::post('blogs/destroy', [BlogsController::class, 'delete']);
-        Route::post('blogs/getById', [BlogsController::class, 'getById']);
+        Route::get('blogs', [BlogsController::class, 'getAll']);
+        Route::post('blogs', [BlogsController::class, 'store']);
+        Route::put('blogs/{id}', [BlogsController::class, 'update']);
+        Route::delete('blogs/{id}', [BlogsController::class, 'delete']);
+        Route::get('blogs/{id}', [BlogsController::class, 'getById']);
+        Route::post('blogs/getTop', [BlogsController::class, 'getTop']);
 
 
         // Banners Routes

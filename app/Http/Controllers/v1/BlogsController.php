@@ -5,12 +5,13 @@ namespace App\Http\Controllers\v1;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Blogs;
-use Validator;
-use DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
+
 
 class BlogsController extends Controller
 {
-    public function save(Request $request){
+    public function store(Request $request){
         $validator = Validator::make($request->all(), [
             'title' => 'required',
             'short_content' => 'required',
@@ -44,21 +45,8 @@ class BlogsController extends Controller
         return response()->json($response, 200);
     }
 
-    public function getById(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
-        }
-
-        $data = Blogs::find($request->id);
-
+    public function getById($id){
+        $data= Blogs::where('id', $id)->get();
         if (is_null($data)) {
             $response = [
                 'success' => false,
@@ -67,77 +55,79 @@ class BlogsController extends Controller
             ];
             return response()->json($response, 404);
         }
-
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
+        return response()->json($data, 200);
     }
 
-    public function update(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
-        }
-        $data = Blogs::find($request->id)->update($request->all());
 
-        if (is_null($data)) {
-            $response = [
-                'success' => false,
-                'message' => 'Data not found.',
-                'status' => 404
-            ];
-            return response()->json($response, 404);
-        }
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
+
+public function update(Request $request, $id)
+{
+    $validator = Validator::make($request->all(), [
+        'title' => 'string',
+        'cover' => 'string',
+        'short_content' => 'string',
+        'content' => 'string',
+        'extra_field' => 'string'
+    ]);
+
+    if ($validator->fails()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Validation Error.',
+            'errors' => $validator->errors(),
+            'status'=> 500
+        ], 404);
     }
 
-    public function delete(Request $request){
-     $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
-        }
-        $data = Blogs::find($request->id);
-        if ($data) {
-            $data->delete();
-            $response = [
-                'data'=>$data,
-                'success' => true,
-                'status' => 200,
-            ];
-            return response()->json($response, 200);
-        }
-        $response = [
+    $blog = Blogs::find($id);
+
+    if (!$blog) {
+        return response()->json([
             'success' => false,
             'message' => 'Data not found.',
             'status' => 404
-        ];
-        return response()->json($response, 404);
+        ], 404);
     }
 
+    $blog->fill($request->all());
+
+    $blog->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Blog updated successfully.',
+        'data' => $blog,
+        'status' => 200
+    ], 200);
+}
+
+
+
+
+    public function delete($id)
+    {
+        $blog = Blogs::find($id);
+
+        if (!$blog) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Data not found.',
+                'status' => 404
+            ], 404);
+        }
+
+        $blog->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Blog deleted successfully.',
+            'status' => 200
+        ], 200);
+    }
+
+
     public function getAll(){
-        $data = Blogs::all();
+        $data = Blogs::paginate(10);
         if (is_null($data)) {
             $response = [
                 'success' => false,
@@ -155,7 +145,7 @@ class BlogsController extends Controller
         return response()->json($response, 200);
     }
 
-    public function getTop(Request $request){
+    public function getTop(){
         $data = DB::table('blogs')
                 ->select('blogs.*')
                 ->where('status',1)
@@ -170,7 +160,7 @@ class BlogsController extends Controller
         return response()->json($response, 200);
     }
 
-    public function getPublic(Request $request){
+    public function getPublic(){
         $data = DB::table('blogs')
                 ->select('blogs.*')
                 ->get();
