@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Salon;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 
 
@@ -120,8 +121,12 @@ class CategoryController extends Controller
         ], 200);
         }
 
+
+
+
     public function getAll(){
-        $data = Category::paginate(10);
+        try {
+            $data = Category::paginate(10);
         if (is_null($data)) {
             $response = [
                 'success' => false,
@@ -137,6 +142,10 @@ class CategoryController extends Controller
             'status' => 200,
         ];
         return response()->json($response, 200);
+        } catch (\Exception $e) {
+            Log::channel('database')->error('Error message: '.$e->getMessage());
+        }
+
     }
 
     public function getMySelectedCategory(Request $request){
