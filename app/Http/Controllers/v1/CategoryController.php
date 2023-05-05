@@ -7,8 +7,10 @@ use Illuminate\Http\Request;
 use App\Models\Individual;
 use App\Models\Category;
 use App\Models\Salon;
-use Validator;
-use DB;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
+
+
 
 class CategoryController extends Controller
 {
@@ -43,21 +45,8 @@ class CategoryController extends Controller
         return response()->json($response, 200);
     }
 
-    public function getById(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
-        }
-
-        $data = Category::find($request->id);
-
+    public function getById($id){
+        $data = Category::where('id', $id)->get();
         if (is_null($data)) {
             $response = [
                 'success' => false,
@@ -75,9 +64,12 @@ class CategoryController extends Controller
         return response()->json($response, 200);
     }
 
-    public function update(Request $request){
+    public function update(Request $request, $id){
         $validator = Validator::make($request->all(), [
-            'id' => 'required',
+            'name' => 'string',
+            'cover' => 'string',
+            'extra_field' => 'string',
+
         ]);
         if ($validator->fails()) {
             $response = [
@@ -87,7 +79,7 @@ class CategoryController extends Controller
             ];
             return response()->json($response, 404);
         }
-        $data = Category::find($request->id)->update($request->all());
+        $data = Category::find($id);
 
         if (is_null($data)) {
             $response = [
@@ -97,6 +89,9 @@ class CategoryController extends Controller
             ];
             return response()->json($response, 404);
         }
+        $data->fill($request->all());
+
+        $data->save();
         $response = [
             'data'=>$data,
             'success' => true,
@@ -105,38 +100,28 @@ class CategoryController extends Controller
         return response()->json($response, 200);
     }
 
-    public function delete(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
+    public function delete($id){
+        $data = Category::find($id);
+
+        if (!$data) {
+            return response()->json([
                 'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
+                'message' => 'Data not found.',
+                'status' => 404
+            ], 404);
         }
-        $data = Category::find($request->id);
-        if ($data) {
-            $data->delete();
-            $response = [
-                'data'=>$data,
-                'success' => true,
-                'status' => 200,
-            ];
-            return response()->json($response, 200);
+
+        $data->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Blog deleted successfully.',
+            'status' => 200
+        ], 200);
         }
-        $response = [
-            'success' => false,
-            'message' => 'Data not found.',
-            'status' => 404
-        ];
-        return response()->json($response, 404);
-    }
 
     public function getAll(){
-        $data = Category::all();
+        $data = Category::paginate(10);
         if (is_null($data)) {
             $response = [
                 'success' => false,

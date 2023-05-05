@@ -11,9 +11,6 @@ use Illuminate\Support\Facades\DB;
 
 class BlogsController extends Controller
 {
-    public function add(){
-        return response()->json(['message' => 'Add Blog']);
-    }
     public function store(Request $request){
         $validator = Validator::make($request->all(), [
             'title' => 'required',
@@ -62,23 +59,15 @@ class BlogsController extends Controller
     }
 
 
-    public function edit($id)
-{
-    $data = Blogs::where('id', $id)->first();
-
-    if (!$data) {
-        return response()->json(['error' => 'blog not found'], 404);
-    }
-
-    return response()->json($data, 200);
-}
 
 public function update(Request $request, $id)
 {
     $validator = Validator::make($request->all(), [
-        'title' => 'required',
-        'short_content' => 'required',
-        'content' => 'required',
+        'title' => 'string',
+        'cover' => 'string',
+        'short_content' => 'string',
+        'content' => 'string',
+        'extra_field' => 'string'
     ]);
 
     if ($validator->fails()) {
@@ -156,7 +145,7 @@ public function update(Request $request, $id)
         return response()->json($response, 200);
     }
 
-    public function getTop(Request $request){
+    public function getTop(){
         $data = DB::table('blogs')
                 ->select('blogs.*')
                 ->where('status',1)
@@ -171,7 +160,7 @@ public function update(Request $request, $id)
         return response()->json($response, 200);
     }
 
-    public function getPublic(Request $request){
+    public function getPublic(){
         $data = DB::table('blogs')
                 ->select('blogs.*')
                 ->get();
