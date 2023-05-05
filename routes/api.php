@@ -102,17 +102,19 @@ Route::prefix('/v1')->group(function () {
 
 
             // categories Routes
+
             Route::get('categories', [CategoryController::class, 'getAll']);
+            Route::get('categories/{id}', [CategoryController::class, 'getById']);
+
         Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
-            // Route::get('categories/getStores', [CategoryController::class, 'getStores']);
+            Route::get('categories/getStores', [CategoryController::class, 'getStores']);
             Route::post('categories', [CategoryController::class, 'save']);
             Route::put('categories/{id}', [CategoryController::class, 'update']);
             Route::delete('categories/{id}', [CategoryController::class, 'delete']);
-            Route::get('categories/{id}', [CategoryController::class, 'getById']);
-            // Route::get('categories/getActiveItem', [CategoryController::class, 'getActiveItem']);
-            // Route::post('categories/updateStatus', [CategoryController::class, 'updateStatus']);
-            // Route::post('salon/getMySelectedCategory', [CategoryController::class, 'getMySelectedCategory']);
-            // Route::post('individual/getMySavedCategory', [CategoryController::class, 'getMySavedCategory']);
+            Route::get('categories/getActiveItem', [CategoryController::class, 'getActiveItem']);
+            Route::post('categories/updateStatus', [CategoryController::class, 'updateStatus']);
+            Route::post('salon/getMySelectedCategory', [CategoryController::class, 'getMySelectedCategory']);
+            Route::post('individual/getMySavedCategory', [CategoryController::class, 'getMySavedCategory']);
 
         });
 
