@@ -88,6 +88,7 @@ class CategoryController extends Controller
      *   path="/categories",
      *   summary="Create category",
      *   tags={"Category"},
+     *   security={{"jwt":{}}},
      *   @OA\RequestBody(
      *     description="Create category",
      *     required=true,
@@ -136,6 +137,7 @@ class CategoryController extends Controller
      *   path="/categories/{id}",
      *   summary="Update category by id",
      *   tags={"Category"},
+     *   security={{"jwt":{}}},
      *   @OA\Parameter(
      *     name="id",
      *     in="path",
@@ -202,6 +204,7 @@ class CategoryController extends Controller
      *   path="/categories/{id}",
      *   summary="Delete category by id",
      *   tags={"Category"},
+     *   security={{"jwt":{}}},
      *   @OA\Parameter(
      *     name="id",
      *     in="path",
