@@ -4,243 +4,237 @@ namespace App\Http\Controllers\v1;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\Individual;
 use App\Models\Category;
-use App\Models\Salon;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
-
-
+/**
+ * @OA\Server(
+ *   url="/v1"
+ * )
+ */
 class CategoryController extends Controller
 {
-    public function save(Request $request){
+    /**
+     * @OA\Get(
+     *   path="/categories",
+     *   summary="Get all categories",
+     *   tags={"Category"},
+     *   @OA\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @OA\JsonContent(
+     *       type="array",
+     *       @OA\Items(ref="#/components/schemas/Category")
+     *     )
+     *   ),
+     *   @OA\Response(response="500",description="Internal server error"),
+     * )
+     */
+    public function getAll()
+    {
+        $response = [];
+        try {
+            $data = Category::paginate(10);
+            if (!is_null($data)) {
+                $response = $data;
+            }
+        } catch (\Exception $e) {
+            Log::channel('database')->error('Error message: ' . $e->getMessage());
+        }
+        response()->json($response, 200);
+    }
+
+    /**
+     * @OA\Get(
+     *   path="/categories/{id}",
+     *   summary="Get category by id",
+     *   tags={"Category"},
+     *   @OA\Parameter(
+     *     name="id",
+     *     in="path",
+     *     description="id of category that needs to be fetched",
+     *     required=true,
+     *   ),
+     *   @OA\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @OA\JsonContent(ref="#/components/schemas/Category")
+     *   ),
+     *   @OA\Response(
+     *     response="404",
+     *     description="Data not found."
+     *   ),
+     * )
+     */
+    public function getById($id)
+    {
+        $data = Category::where('id', $id)->first();
+
+        // Data not found
+        if (is_null($data)) {
+            $response = [
+                'message' => 'resource_not_found'
+            ];
+            return response()->json($response, 404);
+        }
+
+        // Success
+        return response()->json($data, 200);
+    }
+
+    /**
+     * @OA\Put(
+     *   path="/categories",
+     *   summary="Create category",
+     *   tags={"Category"},
+     *   @OA\RequestBody(
+     *     description="Create category",
+     *     required=true,
+     *     @OA\JsonContent(ref="#/components/schemas/Category")
+     *   ),
+     *   @OA\Response(
+     *     response=201,
+     *     description="Success",
+     *     @OA\JsonContent(ref="#/components/schemas/Category")
+     *   ),
+     *   @OA\Response(response="400",description="Validation Error"),
+     *   @OA\Response(response="500",description="Internal server error"),
+     * )
+     */
+    public function create(Request $request)
+    {
         $validator = Validator::make($request->all(), [
             'name' => 'required',
             'cover' => 'required',
         ]);
+
+        // Validation error
         if ($validator->fails()) {
             $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
+                'message' => 'validation_error', $validator->errors(),
+                'reason' => $validator->errors(),
             ];
-            return response()->json($response, 404);
+            return response()->json($response, 400);
         }
 
+        // Internal error
         $data = Category::create($request->all());
         if (is_null($data)) {
             $response = [
-            'data'=>$data,
-            'message' => 'error',
-            'status' => 500,
-        ];
-        return response()->json($response, 200);
+                'message' => 'internal_server_error'
+            ];
+            return response()->json($response, 500);
         }
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
+
+        // Success
+        return response()->json($data, 201);
     }
 
-    public function getById($id){
-        $data = Category::where('id', $id)->get();
+    /**
+     * @OA\Post(
+     *   path="/categories/{id}",
+     *   summary="Update category by id",
+     *   tags={"Category"},
+     *   @OA\Parameter(
+     *     name="id",
+     *     in="path",
+     *     description="id of category that needs to be updated",
+     *     required=true,
+     *   ),
+     *   @OA\RequestBody(
+     *     description="Update category",
+     *     required=true,
+     *     @OA\JsonContent(ref="#/components/schemas/Category")
+     *   ),
+     *   @OA\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @OA\JsonContent(ref="#/components/schemas/Category")
+     *   ),
+     *   @OA\Response(response="404",description="Data not found"),
+     *   @OA\Response(response="400",description="Validation Error"),
+     *   @OA\Response(response="500",description="Internal server error"),
+     * )
+     */
+    public function update(Request $request, $id)
+    {
+        $data = Category::find($id);
+        // Data not found
         if (is_null($data)) {
             $response = [
-                'success' => false,
-                'message' => 'Data not found.',
-                'status' => 404
+                'message' => 'resource_not_found'
             ];
             return response()->json($response, 404);
         }
 
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
-    }
-
-    public function update(Request $request, $id){
         $validator = Validator::make($request->all(), [
             'name' => 'string',
             'cover' => 'string',
             'extra_field' => 'string',
-
         ]);
+
+        // Validation error
         if ($validator->fails()) {
             $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
+                'message' => 'validation_error', $validator->errors(),
+                'reason' => $validator->errors(),
             ];
-            return response()->json($response, 404);
+            return response()->json($response, 400);
         }
-        $data = Category::find($id);
 
-        if (is_null($data)) {
-            $response = [
-                'success' => false,
-                'message' => 'Data not found.',
-                'status' => 404
-            ];
-            return response()->json($response, 404);
-        }
         $data->fill($request->all());
+        $isSaved = $data->save();
+        // Success
+        if ($isSaved) {
+            return response()->json($data, 200);
+        }
 
-        $data->save();
+        // Internal error
         $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
+            'message' => 'internal_server_error'
         ];
-        return response()->json($response, 200);
+        return response()->json($response, 500);
     }
 
-    public function delete($id){
+    /**
+     * @OA\Delete(
+     *   path="/categories/{id}",
+     *   summary="Delete category by id",
+     *   tags={"Category"},
+     *   @OA\Parameter(
+     *     name="id",
+     *     in="path",
+     *     description="id of category that needs to be deleted",
+     *     required=true,
+     *   ),
+     *   @OA\Response(response=204,description="successful operation"),
+     *   @OA\Response(response="404",description="Data not found"),
+     *   @OA\Response(response="500",description="Internal server error"),
+     * )
+     */
+    public function delete($id)
+    {
         $data = Category::find($id);
 
+        // Data not found
         if (!$data) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Data not found.',
-                'status' => 404
-            ], 404);
-        }
-
-        $data->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Blog deleted successfully.',
-            'status' => 200
-        ], 200);
-        }
-
-
-
-
-    public function getAll(){
-        try {
-            $data = Category::paginate(10);
-        if (is_null($data)) {
             $response = [
-                'success' => false,
-                'message' => 'Data not found.',
-                'status' => 404
+                'message' => 'resource_not_found'
             ];
             return response()->json($response, 404);
         }
 
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
-        } catch (\Exception $e) {
-            Log::channel('database')->error('Error message: '.$e->getMessage());
+        $isDeleted = $data->delete();
+        // Success
+        if ($isDeleted) {
+            return response()->json(null, 204);
         }
 
-    }
-
-    public function getMySelectedCategory(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
-        }
-        $data = Salon::where('uid',$request->id)->first();
-        $ids = explode(',',$data->categories);
-        $cats = Category::WhereIn('id',$ids)->get();
+        // Internal error
         $response = [
-            'data'=>$cats,
-            'success' => true,
-            'status' => 200,
+            'message' => 'internal_server_error'
         ];
-        return response()->json($response, 200);
-    }
-
-    public function getMySavedCategory(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
-        }
-        $data = Individual::where('uid',$request->id)->first();
-        $ids = explode(',',$data->categories);
-        $cats = Category::WhereIn('id',$ids)->get();
-        $response = [
-            'data'=>$cats,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
-    }
-
-    public function getActiveItem(Request $request){
-        $data = Category::where('status',1)->get();
-
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
-    }
-
-    public function importData(Request $request){
-        $request->validate([
-            "csv_file" => "required",
-        ]);
-        $file = $request->file("csv_file");
-        $csvData = file_get_contents($file);
-        $rows = array_map("str_getcsv", explode("\n", $csvData));
-        $header = array_shift($rows);
-        foreach ($rows as $row) {
-            if (isset($row[0])) {
-                if ($row[0] != "") {
-
-                    if(count($header) == count($row)){
-                        $row = array_combine($header, $row);
-                        $insertInfo =  array(
-                            'id' => $row['id'],
-                            'name' => $row['name'],
-                            'cover' => $row['cover'],
-                            'status' => $row['status'],
-                        );
-                        $checkLead  =  Category::where("id", "=", $row["id"])->first();
-                        if (!is_null($checkLead)) {
-                            DB::table('category')->where("id", "=", $row["id"])->update($insertInfo);
-                        }
-                        else {
-                            DB::table('category')->insert($insertInfo);
-                        }
-                    }
-                }
-            }
-        }
-        $response = [
-            'data'=>'Done',
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
+        return response()->json($response, 500);
     }
 }

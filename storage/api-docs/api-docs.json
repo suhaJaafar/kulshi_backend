@@ -4,14 +4,44 @@
         "title": "Kulshi Backend API",
         "version": "1.0.0"
     },
+    "servers": [
+        {
+            "url": "/v1"
+        }
+    ],
     "paths": {
-        "/v1/category": {
+        "/categories": {
+            "get": {
+                "tags": [
+                    "Category"
+                ],
+                "summary": "Get all categories",
+                "operationId": "39192899416df2ef25b8de327b9377c3",
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Category"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            },
             "put": {
                 "tags": [
                     "Category"
                 ],
                 "summary": "Create category",
-                "operationId": "9d65553b9ce37cff10a89f0d855534ca",
+                "operationId": "437dc71dfb2706674c297dbbbefbdad4",
                 "requestBody": {
                     "description": "Create category",
                     "required": true,
@@ -43,13 +73,13 @@
                 }
             }
         },
-        "/v1/category/:id": {
+        "/categories/{id}": {
             "get": {
                 "tags": [
                     "Category"
                 ],
                 "summary": "Get category by id",
-                "operationId": "0777b9640cc2d2c2ceab90892938d93e",
+                "operationId": "1d58aa46a89433b46c069868e1aa0db4",
                 "parameters": [
                     {
                         "name": "id",
@@ -73,6 +103,79 @@
                         "description": "Data not found."
                     }
                 }
+            },
+            "post": {
+                "tags": [
+                    "Category"
+                ],
+                "summary": "Update category by id",
+                "operationId": "172d1ad228cc91cce9fb312670154538",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id of category that needs to be updated",
+                        "required": true
+                    }
+                ],
+                "requestBody": {
+                    "description": "Update category",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Category"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Category"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "400": {
+                        "description": "Validation Error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Category"
+                ],
+                "summary": "Delete category by id",
+                "operationId": "6cf1814459d2daee562791f045c32310",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id of category that needs to be deleted",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "successful operation"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
             }
         }
     },
@@ -87,7 +190,7 @@
                     "cover"
                 ],
                 "properties": {
-                    "uid": {
+                    "id": {
                         "type": "integer"
                     },
                     "name": {
