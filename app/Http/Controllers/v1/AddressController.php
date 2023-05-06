@@ -9,17 +9,6 @@ use Validator;
 
 class AddressController extends Controller
 {
-    /**
-     * @OA\Get(
-     *   path="/api/v1/address",
-     *   summary="Get all address",
-     *   tags={"Address"},
-     *   @OA\Response(
-     *     response=200,
-     *     description="successful operation",
-     *   )
-     * )
-     */
     public function getAll(){
         $data = Address::all();
         if (is_null($data)) {
@@ -39,26 +28,6 @@ class AddressController extends Controller
         return response()->json($response, 200);
     }
 
-    /**
-     * @OA\Get(
-     *   path="/api/v1/address/{id}",
-     *   summary="Get address by uid",
-     *   description="Get address by uid",
-     *   operationId="getByUID",
-     *   tags={"Address"},
-     *   @OA\Response(
-     *     response=200,
-     *     description="successful operation",
-     *     @OA\JsonContent(ref="#/components/schemas/Address")
-     *   ),
-     *   @OA\Parameter(
-     *     name="uid",
-     *     in="path",
-     *     description="uid of address that needs to be fetched",
-     *     required=true,
-     *   ),
-     * )
-     */
     public function getByUID(Request $request){
         $validator = Validator::make($request->all(), [
             'id' => 'required',
@@ -91,22 +60,6 @@ class AddressController extends Controller
         return response()->json($response, 200);
     }
 
-    /**
-     * @OA\Put(
-     *   path="/api/v1/address",
-     *   summary="Create address",
-     *   tags={"Address"},
-     *   @OA\Response(
-     *     response=200,
-     *     description="successful operation",
-     *   ),
-     *   @OA\RequestBody(
-     *     description="Address object that needs to be added to the store",
-     *     required=true,
-     *     @OA\JsonContent(ref="#/components/schemas/Address")
-     *   ),
-     * )
-     */
     public function create(Request $request){
         $validator = Validator::make($request->all(), [
             'uid' => 'required',
@@ -145,25 +98,6 @@ class AddressController extends Controller
         return response()->json($response, 200);
     }
 
-    /**
-     * @OA\Post(
-     *   path="/api/v1/address/{id}",
-     *   summary="Update address",
-     *   description="Update address",
-     *   operationId="updateAddress",
-     *   tags={"Address"},
-     *   @OA\Parameter(
-     *     description="ID of address",
-     *     in="path",
-     *     name="id",
-     *     required=true,
-    *    ),
-     *   @OA\Response(
-     *     response=200,
-     *     description="successful operation",
-     *   ),
-     * )
-     */
     public function update(Request $request){
         $validator = Validator::make($request->all(), [
             'id' => 'required',
@@ -194,23 +128,6 @@ class AddressController extends Controller
         return response()->json($response, 200);
     }
 
-    /**
-     * @OA\Delete(
-     *   path="/api/v1/address/{id}",
-     *   summary="Delete address by id",
-     *   tags={"Address"},
-     *   @OA\Parameter(
-     *     name="id",
-     *     in="path",
-     *     description="ID of address that needs to be deleted",
-     *     required=true,
-     *   ),
-     *   @OA\Response(
-     *     response=200,
-     *     description="successful operation",
-     *   ),
-     * )
-     */
     public function delete(Request $request){
      $validator = Validator::make($request->all(), [
             'id' => 'required',
