@@ -13,9 +13,13 @@ class CategoryFactory extends Factory
      */
     public function definition()
     {
+        $jobTitle = $this->faker->jobTitle;
+        $words = explode(' ', $jobTitle);
+        $firstTwoWords = implode(' ', array_slice($words, 0, 2));
+
         return [
-            'name' => $this->faker->name(),
-            'cover' => $this->faker->imageUrl($width = 640, $height = 480),
+            'name' => $firstTwoWords,
+            'cover' => 'https://picsum.photos/id/' . rand(1, 1000) . '/640/480'
         ];
     }
 }
