@@ -47,7 +47,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(PaymentsTableSeeder::class);
         $this->call(PagesSeeder::class);
-        Category::factory()->count(500)->create();
+        Category::factory()->count(200)->create();
         Address::factory()->count(500)->create();
         Appointments::factory()->count(500)->create();
         Cities::factory()->count(500)->create();
@@ -79,6 +79,5 @@ class DatabaseSeeder extends Seeder
         Settings::factory()->count(500)->create();
         Specialist::factory()->count(500)->create();
         Timeslots::factory()->count(500)->create();
-
     }
 }
