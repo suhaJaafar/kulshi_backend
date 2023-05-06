@@ -42,7 +42,7 @@ class CategoryController extends Controller
         } catch (\Exception $e) {
             Log::channel('database')->error('Error message: ' . $e->getMessage());
         }
-        response()->json($response, 200);
+        return response()->json($response, 200);
     }
 
     /**
