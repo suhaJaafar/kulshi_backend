@@ -19,7 +19,7 @@ class CategoryFactory extends Factory
 
         return [
             'name' => $firstTwoWords,
-            'cover' => 'https://picsum.photos/id/' . rand(1, 1000) . '/640/480'
+            'cover' => url('https://picsum.photos/id/' . rand(1, 1000) . '/640/480')
         ];
     }
 }
