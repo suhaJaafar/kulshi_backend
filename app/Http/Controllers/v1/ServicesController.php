@@ -76,7 +76,7 @@ class ServicesController extends Controller
      */
      public function getById($id){
 
-        $data = Services::where('id', $id)->get();
+        $data = Services::where('uid', $id)->get();
 
         // Data not found
         if (is_null($data)) {
