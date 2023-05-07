@@ -94,7 +94,7 @@ class ServicesController extends Controller
      * @OA\Put(
      *   path="/services",
      *   summary="Create service",
-     *   tags={"Cervice"},
+     *   tags={"Services"},
      *   security={{"jwt":{}}},
      *   @OA\RequestBody(
      *     description="Create service",
