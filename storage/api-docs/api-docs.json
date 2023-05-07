@@ -192,6 +192,189 @@
                     }
                 ]
             }
+        },
+        "/services": {
+            "get": {
+                "tags": [
+                    "Service"
+                ],
+                "summary": "Get all Services",
+                "operationId": "6c7c64af044e0f5f2b7421ad6722f1e5",
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Services"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "Cervice"
+                ],
+                "summary": "Create service",
+                "operationId": "651b320cf1acfce050b70e530aebf770",
+                "requestBody": {
+                    "description": "Create service",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Services"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Services"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation Error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "jwt": []
+                    }
+                ]
+            }
+        },
+        "/services/{id}": {
+            "get": {
+                "tags": [
+                    "Services"
+                ],
+                "summary": "Get services by id",
+                "operationId": "a7ad73fc6b3b322b17f05d6458091441",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id of service that needs to be fetched",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Services"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Data not found."
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Service"
+                ],
+                "summary": "Update service by id",
+                "operationId": "e9f523b9f302e96dd8e3e79c200b84f3",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id of service that needs to be updated",
+                        "required": true
+                    }
+                ],
+                "requestBody": {
+                    "description": "Update service",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/Services"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Services"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "400": {
+                        "description": "Validation Error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "jwt": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Service"
+                ],
+                "summary": "Delete service by id",
+                "operationId": "d7d7a487fda5f7be76ad4619d34e7451",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id of service that needs to be deleted",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "successful operation"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "jwt": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -219,6 +402,56 @@
                     },
                     "extra_field": {
                         "type": "string"
+                    }
+                },
+                "type": "object"
+            },
+            "Services": {
+                "title": "Services",
+                "description": "Service model",
+                "required": [
+                    "cate_id",
+                    "off",
+                    "status"
+                ],
+                "properties": {
+                    "uid": {
+                        "type": "integer"
+                    },
+                    "cate_id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "cover": {
+                        "type": "string"
+                    },
+                    "duration": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "price": {
+                        "type": "integer"
+                    },
+                    "off": {
+                        "type": "integer"
+                    },
+                    "discount": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "descriptions": {
+                        "type": "text"
+                    },
+                    "images": {
+                        "type": "text"
+                    },
+                    "status": {
+                        "type": "text"
+                    },
+                    "extra_field": {
+                        "type": "text"
                     }
                 },
                 "type": "object"

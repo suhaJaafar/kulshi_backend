@@ -220,7 +220,7 @@ Route::prefix('/v1')->group(function () {
    });
 
 
-   
+
 
     // Products Routes
     Route::get('products/getAll', [ProductsController::class, 'getAll']);

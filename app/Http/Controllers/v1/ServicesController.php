@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * @OA\Server(
+ * @OA\Services(
  *   url="/v1"
  * )
  */
@@ -24,13 +24,13 @@ class ServicesController extends Controller
      * @OA\Get(
      *   path="/services",
      *   summary="Get all Services",
-     *   tags={"Services"},
+     *   tags={"Service"},
      *   @OA\Response(
      *     response=200,
      *     description="successful operation",
      *     @OA\JsonContent(
      *       type="array",
-     *       @OA\Items(ref="#/components/schemas/Service")
+     *       @OA\Items(ref="#/components/schemas/Services")
      *     )
      *   ),
      *   @OA\Response(response="500",description="Internal server error"),
@@ -66,7 +66,7 @@ class ServicesController extends Controller
      *   @OA\Response(
      *     response=200,
      *     description="successful operation",
-     *     @OA\JsonContent(ref="#/components/schemas/Service")
+     *     @OA\JsonContent(ref="#/components/schemas/Services")
      *   ),
      *   @OA\Response(
      *     response="404",
@@ -99,12 +99,12 @@ class ServicesController extends Controller
      *   @OA\RequestBody(
      *     description="Create service",
      *     required=true,
-     *     @OA\JsonContent(ref="#/components/schemas/Service")
+     *     @OA\JsonContent(ref="#/components/schemas/Services")
      *   ),
      *   @OA\Response(
      *     response=201,
      *     description="Success",
-     *     @OA\JsonContent(ref="#/components/schemas/Service")
+     *     @OA\JsonContent(ref="#/components/schemas/Services")
      *   ),
      *   @OA\Response(response="400",description="Validation Error"),
      *   @OA\Response(response="500",description="Internal server error"),
@@ -153,12 +153,12 @@ class ServicesController extends Controller
      *   @OA\RequestBody(
      *     description="Update service",
      *     required=true,
-     *     @OA\JsonContent(ref="#/components/schemas/service")
+     *     @OA\JsonContent(ref="#/components/schemas/Services")
      *   ),
      *   @OA\Response(
      *     response=200,
      *     description="successful operation",
-     *     @OA\JsonContent(ref="#/components/schemas/service")
+     *     @OA\JsonContent(ref="#/components/schemas/Services")
      *   ),
      *   @OA\Response(response="404",description="Data not found"),
      *   @OA\Response(response="400",description="Validation Error"),
