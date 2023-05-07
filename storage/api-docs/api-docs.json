@@ -221,7 +221,7 @@
             },
             "put": {
                 "tags": [
-                    "Cervice"
+                    "Service"
                 ],
                 "summary": "Create service",
                 "operationId": "651b320cf1acfce050b70e530aebf770",
@@ -264,7 +264,7 @@
         "/services/{id}": {
             "get": {
                 "tags": [
-                    "Services"
+                    "Service"
                 ],
                 "summary": "Get services by id",
                 "operationId": "a7ad73fc6b3b322b17f05d6458091441",

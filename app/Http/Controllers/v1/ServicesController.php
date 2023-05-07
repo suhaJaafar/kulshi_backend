@@ -56,7 +56,7 @@ class ServicesController extends Controller
      * @OA\Get(
      *   path="/services/{id}",
      *   summary="Get services by id",
-     *   tags={"Services"},
+     *   tags={"Service"},
      *   @OA\Parameter(
      *     name="id",
      *     in="path",
@@ -94,7 +94,7 @@ class ServicesController extends Controller
      * @OA\Put(
      *   path="/services",
      *   summary="Create service",
-     *   tags={"Cervice"},
+     *   tags={"Service"},
      *   security={{"jwt":{}}},
      *   @OA\RequestBody(
      *     description="Create service",
