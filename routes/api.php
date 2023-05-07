@@ -172,15 +172,17 @@ Route::prefix('/v1')->group(function () {
     Route::get('blogs/{id}', [BlogsController::class, 'getById']);
     Route::post('blogs/getTop', [BlogsController::class, 'getTop']);
 
-
     // Banners Routes
-    Route::post('banners/create', [BannersController::class, 'save']);
-    Route::post('banners/getById', [BannersController::class, 'getById']);
-    Route::post('banners/getInfoById', [BannersController::class, 'getInfoById']);
-    Route::get('banners/getAll', [BannersController::class, 'getAll']);
-    Route::get('banners/getMoreData', [BannersController::class, 'getMoreData']);
-    Route::post('banners/update', [BannersController::class, 'update']);
-    Route::post('banners/destroy', [BannersController::class, 'delete']);
+
+    Route::get('banners', [BannersController::class, 'getAll']);
+    Route::get('banners/{id}', [BannersController::class, 'getById']);
+
+    Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
+        Route::put('banners', [BannersController::class, 'create']);
+        Route::post('banners/{id}', [BannersController::class, 'update']);
+        Route::delete('banners/{id}', [BannersController::class, 'delete']);
+    });
+
 
     // Pages Routes
     Route::post('pages/getById', [PagesController::class, 'getById']);
