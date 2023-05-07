@@ -112,7 +112,17 @@ Route::prefix('/v1')->group(function () {
         Route::delete('categories/{id}', [CategoryController::class, 'delete']);
     });
 
+    // Service Routes
 
+    Route::get('services', [ServicesController::class, 'getAll']);
+    Route::get('services/{id}', [ServicesController::class, 'getById']);
+
+    Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
+
+        Route::put('services', [ServicesController::class, 'create']);
+        Route::post('services/{id}', [ServicesController::class, 'update']);
+        Route::delete('services/{id}', [ServicesController::class, 'delete']);
+    });
 
     Route::post('profile/getByID', [AuthController::class, 'getByID']);
     Route::post('profile/update', [AuthController::class, 'update']);
@@ -186,26 +196,31 @@ Route::prefix('/v1')->group(function () {
 
 
     // product categories Routes
-    Route::post('product_categories/importData', [ProductCategoryController::class, 'importData']); //csv_file field is not found in database
-    Route::get('product_categories/getAll', [ProductCategoryController::class, 'getAll']);
-    Route::get('product_categories/getActive', [ProductCategoryController::class, 'getActive']);
-    Route::post('product_categories/create', [ProductCategoryController::class, 'save']);
-    Route::post('product_categories/update', [ProductCategoryController::class, 'update']);
-    Route::post('product_categories/destroy', [ProductCategoryController::class, 'delete']);
-    Route::post('product_categories/getById', [ProductCategoryController::class, 'getById']);
-    Route::post('product_categories/updateStatus', [ProductCategoryController::class, 'updateStatus']); //method not found ...
+
+    Route::get('product_categories', [ProductCategoryController::class, 'getAll']);
+    Route::get('product_categories/{id}', [ProductCategoryController::class, 'getById']);
+
+    Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
+        Route::put('product_categories', [ProductCategoryController::class, 'create']);
+        Route::post('product_categories/{id}', [ProductCategoryController::class, 'update']);
+        Route::delete('product_categories/{id}', [ProductCategoryController::class, 'delete']);
+    });
+
+
 
     // subCategory Routes
-    Route::post('product_sub_categories/importData', [ProductSubCategoryController::class, 'importData']); //csv_file field is not found in database
-    Route::get('product_sub_categories/getAll', [ProductSubCategoryController::class, 'getAll']);
-    Route::get('product_sub_categories/getStores', [ProductSubCategoryController::class, 'getStores']); //method not found ...
-    Route::post('product_sub_categories/create', [ProductSubCategoryController::class, 'save']);
-    Route::post('product_sub_categories/update', [ProductSubCategoryController::class, 'update']);
-    Route::post('product_sub_categories/destroy', [ProductSubCategoryController::class, 'delete']);
-    Route::post('product_sub_categories/getById', [ProductSubCategoryController::class, 'getById']);
-    Route::post('product_sub_categories/updateStatus', [ProductSubCategoryController::class, 'updateStatus']); //method not found ...
-    Route::post('product_sub_categories/getFromCateId', [ProductSubCategoryController::class, 'getFromCateId']);
 
+   Route::get('product_sub_categories', [ProductSubCategoryController::class, 'getAll']);
+   Route::get('product_sub_categories/{id}', [ProductSubCategoryController::class, 'getById']);
+
+   Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
+       Route::put('product_sub_categories', [ProductSubCategoryController::class, 'create']);
+       Route::post('product_sub_categories/{id}', [ProductSubCategoryController::class, 'update']);
+       Route::delete('product_sub_categories/{id}', [ProductSubCategoryController::class, 'delete']);
+   });
+
+
+   
 
     // Products Routes
     Route::get('products/getAll', [ProductsController::class, 'getAll']);
@@ -220,16 +235,6 @@ Route::prefix('/v1')->group(function () {
 
     Route::post('products_reviews/getProductsReviews', [ProductReviewsController::class, 'getProductsReviews']);
     Route::post('products_reviews/save', [ProductReviewsController::class, 'save']);
-
-
-    // Freelancer Service Routes
-    Route::get('freelancer_services/getAll', [ServicesController::class, 'getAll']);
-    Route::post('freelancer_services/create', [ServicesController::class, 'save']);
-    Route::post('freelancer_services/update', [ServicesController::class, 'update']);
-    Route::post('freelancer_services/destroy', [ServicesController::class, 'delete']);
-    Route::post('freelancer_services/getById', [ServicesController::class, 'getByUID']);
-    Route::post('freelancer_services/getServiceById', [ServicesController::class, 'getServiceById']);
-    Route::post('freelancer_services/getMyServices', [ServicesController::class, 'getMyServices']);
 
 
 

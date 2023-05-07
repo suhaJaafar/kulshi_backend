@@ -5,315 +5,252 @@ namespace App\Http\Controllers\v1;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Services;
-use Validator;
 use App\Models\Category;
-use DB;
+use App\Models\Cities;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * @OA\Server(
+ *   url="/v1"
+ * )
+ */
+
 
 class ServicesController extends Controller
 {
-    public function save(Request $request){
-        $validator = Validator::make($request->all(), [
-            'uid' => 'required',
-            'name' => 'required',
-            'cate_id' => 'required',
-            'duration' => 'required',
-            'price' => 'required',
-            'off' => 'required',
-            'discount' => 'required',
-            'images' => 'required',
-            'cover' => 'required',
-            'extra_field' => 'required',
-            'status' => 'required',
-            'descriptions'=>'required'
-        ]);
-        if ($validator->fails()) {
+    /**
+     * @OA\Get(
+     *   path="/services",
+     *   summary="Get all Services",
+     *   tags={"Services"},
+     *   @OA\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @OA\JsonContent(
+     *       type="array",
+     *       @OA\Items(ref="#/components/schemas/Service")
+     *     )
+     *   ),
+     *   @OA\Response(response="500",description="Internal server error"),
+     * )
+     */
+
+     public function getAll(){
+        $response = [];
+
+        try {
+        $data = Services::all();
+        if (!is_null($data)) {
+            $response = $data;
+        }
+        } catch (\Exception $e) {
+            Log::channel('database')->error('Error message: ' . $e->getMessage());
+        }
+        return response()->json($response, 200);
+    }
+
+
+    /**
+     * @OA\Get(
+     *   path="/services/{id}",
+     *   summary="Get services by id",
+     *   tags={"Services"},
+     *   @OA\Parameter(
+     *     name="id",
+     *     in="path",
+     *     description="id of service that needs to be fetched",
+     *     required=true,
+     *   ),
+     *   @OA\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @OA\JsonContent(ref="#/components/schemas/Service")
+     *   ),
+     *   @OA\Response(
+     *     response="404",
+     *     description="Data not found."
+     *   ),
+     * )
+     */
+     public function getById($id){
+
+        $data = Services::where('id', $id)->get();
+
+        // Data not found
+        if (is_null($data)) {
             $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
+                'message' => 'resource_not_found',
             ];
             return response()->json($response, 404);
         }
 
+         // Success
+        return response()->json($data, 200);
+    }
+
+    /**
+     * @OA\Put(
+     *   path="/services",
+     *   summary="Create service",
+     *   tags={"Cervice"},
+     *   security={{"jwt":{}}},
+     *   @OA\RequestBody(
+     *     description="Create service",
+     *     required=true,
+     *     @OA\JsonContent(ref="#/components/schemas/Service")
+     *   ),
+     *   @OA\Response(
+     *     response=201,
+     *     description="Success",
+     *     @OA\JsonContent(ref="#/components/schemas/Service")
+     *   ),
+     *   @OA\Response(response="400",description="Validation Error"),
+     *   @OA\Response(response="500",description="Internal server error"),
+     * )
+     */
+    public function create(Request $request){
+        $validator = Validator::make($request->all(), [
+            'uid' => 'required',
+            'cate_id' => 'required',
+            'off' => 'required',
+        ]);
+
+        // Validation error
+        if ($validator->fails()) {
+            $response = [
+                'message' => 'validation_error', $validator->errors(),
+                'reason' => $validator->errors(),
+            ];
+            return response()->json($response, 400);
+        }
+
+        // Internal error
         $data = Services::create($request->all());
         if (is_null($data)) {
             $response = [
-            'data'=>$data,
-            'message' => 'error',
-            'status' => 500,
-        ];
-        return response()->json($response, 200);
+                'message' => 'internal_server_error'
+            ];
+            return response()->json($response, 500);
         }
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
+        // Success
+        return response()->json($data, 201);
     }
 
-    public function getServiceById(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
-        }
+    /**
+     * @OA\Post(
+     *   path="/services/{id}",
+     *   summary="Update service by id",
+     *   tags={"Service"},
+     *   security={{"jwt":{}}},
+     *   @OA\Parameter(
+     *     name="id",
+     *     in="path",
+     *     description="id of service that needs to be updated",
+     *     required=true,
+     *   ),
+     *   @OA\RequestBody(
+     *     description="Update service",
+     *     required=true,
+     *     @OA\JsonContent(ref="#/components/schemas/service")
+     *   ),
+     *   @OA\Response(
+     *     response=200,
+     *     description="successful operation",
+     *     @OA\JsonContent(ref="#/components/schemas/service")
+     *   ),
+     *   @OA\Response(response="404",description="Data not found"),
+     *   @OA\Response(response="400",description="Validation Error"),
+     *   @OA\Response(response="500",description="Internal server error"),
+     * )
+     */
+    public function update(Request $request, $id){
 
-        $data = Services::find($request->id);
-        if($data && $data->cate_id && $data->cate_id !=null){
-            $cats = Category::where('id',$data->cate_id)->first();
-            $data->web_cates_data = $cats;
-        }
+        $data = Services::find($id);
 
+        // Data not found
         if (is_null($data)) {
             $response = [
-                'success' => false,
-                'message' => 'Data not found.',
-                'status' => 404
+                'message' => 'resource_not_found'
             ];
             return response()->json($response, 404);
         }
-
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
-    }
-    public function getByUID(Request $request){
         $validator = Validator::make($request->all(), [
-            'id' => 'required',
+            'name' => 'string',
+            'cate_id' => 'string',
+            'duration' => 'string',
+            'price' => 'string',
+            'off' => 'string',
+            'discount' => 'string',
+            'images' => 'string',
+            'cover' => 'string',
+            'extra_field' => 'string',
+            'status' => 'string',
+            'descriptions'=>'string'
         ]);
+
+        // Validation error
         if ($validator->fails()) {
             $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
+                'message' => 'validation_error', $validator->errors(),
+                'reason' => $validator->errors(),
             ];
-            return response()->json($response, 404);
+            return response()->json($response, 400);
         }
 
-        $data = Services::where('uid',$request->id)->first();
-
-        if (is_null($data)) {
-            $response = [
-                'success' => false,
-                'message' => 'Data not found.',
-                'status' => 404
-            ];
-            return response()->json($response, 404);
+        $data->fill($request->all());
+        $isSaved = $data->save();
+        // Success
+        if ($isSaved) {
+            return response()->json($data, 200);
         }
 
+        // Internal error
         $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
+            'message' => 'internal_server_error'
         ];
-        return response()->json($response, 200);
+        return response()->json($response, 500);
     }
 
-    public function getMyServices(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
+    /**
+     * @OA\Delete(
+     *   path="/services/{id}",
+     *   summary="Delete service by id",
+     *   tags={"Service"},
+     *   security={{"jwt":{}}},
+     *   @OA\Parameter(
+     *     name="id",
+     *     in="path",
+     *     description="id of service that needs to be deleted",
+     *     required=true,
+     *   ),
+     *   @OA\Response(response=204,description="successful operation"),
+     *   @OA\Response(response="404",description="Data not found"),
+     *   @OA\Response(response="500",description="Internal server error"),
+     * )
+     */
+    public function delete($id){
+        $data = Services::find($id);
+
+        // Data not found
+        if (!$data) {
             $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
+                'message' => 'resource_not_found'
             ];
             return response()->json($response, 404);
         }
 
-        $data = Services::where('uid',$request->id)->get();
-        foreach($data as $loop){
-            if($loop && $loop->cate_id && $loop->cate_id !=null){
-                $cats = Category::where('id',$loop->cate_id)->first();
-                $loop->web_cates_data = $cats;
-            }
-        }
-        if (is_null($data)) {
-            $response = [
-                'success' => false,
-                'message' => 'Data not found.',
-                'status' => 404
-            ];
-            return response()->json($response, 404);
+        $isDeleted = $data->delete();
+        // Success
+        if ($isDeleted) {
+            return response()->json(null, 204);
         }
 
+        // Internal error
         $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
+            'message' => 'internal_server_error'
         ];
-        return response()->json($response, 200);
-    }
-
-    public function update(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
-        }
-        $data = Services::find($request->id)->update($request->all());
-
-        if (is_null($data)) {
-            $response = [
-                'success' => false,
-                'message' => 'Data not found.',
-                'status' => 404
-            ];
-            return response()->json($response, 404);
-        }
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
-    }
-
-    public function delete(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
-        }
-        $data = Services::find($request->id);
-        if ($data) {
-            $data->delete();
-            $response = [
-                'data'=>$data,
-                'success' => true,
-                'status' => 200,
-            ];
-            return response()->json($response, 200);
-        }
-        $response = [
-            'success' => false,
-            'message' => 'Data not found.',
-            'status' => 404
-        ];
-        return response()->json($response, 404);
-    }
-
-    public function getAll(){
-        $data = Services::all();
-        foreach($data as $loop){
-            if($loop && $loop->served_category && $loop->served_category !=null){
-                $ids = explode(',',$loop->served_category);
-                $cats = Category::WhereIn('id',$ids)->get();
-                $loop->web_cates_data = $cats;
-            }
-            if($loop && $loop->cid && $loop->cid !=null){
-                $loop->city_data = Cities::find($loop->cid);
-            }
-        }
-        if (is_null($data)) {
-            $response = [
-                'success' => false,
-                'message' => 'Data not found.',
-                'status' => 404
-            ];
-            return response()->json($response, 404);
-        }
-
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
-    }
-
-    public function getActiveItem(Request $request){
-        $data = Services::where('status',1)->get();
-
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
-    }
-
-    public function getByCategoryId(Request $request){
-        $validator = Validator::make($request->all(), [
-            'id' => 'required',
-            'uid' => 'required',
-        ]);
-        if ($validator->fails()) {
-            $response = [
-                'success' => false,
-                'message' => 'Validation Error.', $validator->errors(),
-                'status'=> 500
-            ];
-            return response()->json($response, 404);
-        }
-        $data = Services::where(['cate_id'=>$request->id,'uid'=>$request->uid,'status'=>1])->get();
-        $response = [
-            'data'=>$data,
-            'success' => true,
-            'status' => 200,
-        ];
-        return response()->json($response, 200);
-    }
-
-    public function importData(Request $request){
-        // $request->validate([
-        //     "csv_file" => "required",
-        // ]);
-        // $file = $request->file("csv_file");
-        // $csvData = file_get_contents($file);
-        // $rows = array_map("str_getcsv", explode("\n", $csvData));
-        // $header = array_shift($rows);
-        // foreach ($rows as $row) {
-        //     if (isset($row[0])) {
-        //         if ($row[0] != "") {
-
-        //             if(count($header) == count($row)){
-        //                 $row = array_combine($header, $row);
-        //                 $insertInfo =  array(
-        //                     'id' => $row['id'],
-        //                     'name' => $row['name'],
-        //                     'cover' => $row['cover'],
-        //                     'status' => $row['status'],
-        //                 );
-        //                 $checkLead  =  Services::where("id", "=", $row["id"])->first();
-        //                 if (!is_null($checkLead)) {
-        //                     DB::table('category')->where("id", "=", $row["id"])->update($insertInfo);
-        //                 }
-        //                 else {
-        //                     DB::table('category')->insert($insertInfo);
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
-        // $response = [
-        //     'data'=>'Done',
-        //     'success' => true,
-        //     'status' => 200,
-        // ];
-        // return response()->json($response, 200);
+        return response()->json($response, 500);
     }
 }
