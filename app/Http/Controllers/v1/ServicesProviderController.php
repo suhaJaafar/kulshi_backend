@@ -32,19 +32,6 @@ class ServicesProviderController extends Controller
      * )
      */
 
-    //  public function getAll(){
-    //     $response = [];
-
-    //     try {
-    //     $data = ServicesProvider::all();
-    //     if (!is_null($data)) {
-    //         $response = $data;
-    //     }
-    //     } catch (\Exception $e) {
-    //         Log::channel('database')->error('Error message: ' . $e->getMessage());
-    //     }
-    //     return response()->json($response, 200);
-    // }
     public function getAll($user_id = null){
         $query = ServicesProvider::query();
 
@@ -125,36 +112,36 @@ class ServicesProviderController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required',
         ]);
-    
+
         // Validation error
         if ($validator->fails()) {
             $response = [            'message' => 'validation_error', $validator->errors(),            'reason' => $validator->errors(),        ];
             return response()->json($response, 400);
         }
-    
+
         $user_id = auth()->user()->id;
-    
+
         // Check if user already has a services provider
         $existingProvider = ServicesProvider::where('user_id', $user_id)->first();
         if ($existingProvider) {
             $response = [            'message' => 'user_already_has_services_provider',        ];
             return response()->json($response, 400);
         }
-    
+
         $data = ServicesProvider::create($request->all());
         $data->user_id = $user_id; // Set the user ID to the current user
         $isSaved = $data->save();
-    
+
         // Internal error
         if (!$isSaved) {
             $response = [            'message' => 'internal_server_error'        ];
             return response()->json($response, 500);
         }
-    
+
         // Success
         return response()->json($data, 201);
     }
-    
+
 
     /**
      * @OA\Post(
