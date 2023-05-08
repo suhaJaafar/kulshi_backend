@@ -28,6 +28,22 @@ use DB;
 
 class AuthController extends Controller
 {
+    public function getServiceProviders($id)
+    {
+        $user = User::find($id);
+
+        if (!$user) {
+            $response = [
+                'message' => 'resource_not_found',
+            ];
+            return response()->json($response, 404);
+        }
+
+        $serviceProviders = $user->serviceProviders;
+
+        return response()->json($serviceProviders, 200);
+    }
+
     public function login(Request $request){
         $validator = Validator::make($request->all(), [
             'email' => 'required',
@@ -1812,12 +1828,12 @@ class AuthController extends Controller
     }
 
     public function verifyEmail(Request $request){
-    
+
         $validator = Validator::make($request->all(), [
             'email' => 'required',
         ]);
         if ($validator->fails()) {
-         
+
             $response = [
                 'success' => false,
                 'message' => 'Validation Error.', $validator->errors(),
@@ -1825,10 +1841,10 @@ class AuthController extends Controller
             ];
             return response()->json($response, 500);
         }
-      
+
         $emailValidation = User::where('email',$request->email)->first();
         if (is_null($emailValidation) || !$emailValidation) {
-          
+
             $settings = Settings::take(1)->first();
             $mail = $request->email;
             $username = $request->email;
@@ -1839,7 +1855,7 @@ class AuthController extends Controller
                 'email'=>$request->email,
                 'status'=>0,
             ]);
-           
+
             $mailTo = Mail::send('mails/register',
                 [
                     'app_name'      =>$settings->name,
@@ -1848,7 +1864,7 @@ class AuthController extends Controller
                 , function($message) use($mail,$username,$subject,$settings){
                 $message->to($mail, $username)->subject($subject);
                 $message->from($settings->email,$settings->name);
-               
+
             });
 
             $response = [

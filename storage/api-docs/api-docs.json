@@ -558,6 +558,189 @@
                     }
                 ]
             }
+        },
+        "/services_provider": {
+            "get": {
+                "tags": [
+                    "ServicesProvider"
+                ],
+                "summary": "Get all services provider",
+                "operationId": "9444753e53dc61ed27cd3f108fc39c83",
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ServicesProvider"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "ServicesProvider"
+                ],
+                "summary": "Create services provider",
+                "operationId": "b9d9e2bf2e0a79e17837f3a98db98fe6",
+                "requestBody": {
+                    "description": "Create services provider",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ServicesProvider"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Success",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServicesProvider"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation Error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "jwt": []
+                    }
+                ]
+            }
+        },
+        "/services_provider/{id}": {
+            "get": {
+                "tags": [
+                    "ServicesProvider"
+                ],
+                "summary": "Get services provider by id",
+                "operationId": "66b5a57dffee66b183b9fae759cb4570",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id of services provider that needs to be fetched",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServicesProvider"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Data not found."
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "ServicesProvider"
+                ],
+                "summary": "Update services provider by id",
+                "operationId": "4148690a891e768d705714f4ed5f0bcf",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id of services provider that needs to be updated",
+                        "required": true
+                    }
+                ],
+                "requestBody": {
+                    "description": "Update services provider",
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ServicesProvider"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ServicesProvider"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "400": {
+                        "description": "Validation Error"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "jwt": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "ServicesProvider"
+                ],
+                "summary": "Delete services provider by id",
+                "operationId": "6b2a272309409267add3c86c561e1d67",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "id of services provider that needs to be deleted",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "successful operation"
+                    },
+                    "404": {
+                        "description": "Data not found"
+                    },
+                    "500": {
+                        "description": "Internal server error"
+                    }
+                },
+                "security": [
+                    {
+                        "jwt": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -683,6 +866,37 @@
                     },
                     "extra_field": {
                         "type": "text"
+                    }
+                },
+                "type": "object"
+            },
+            "ServicesProvider": {
+                "title": "ServicesProvider",
+                "description": "Services Provider model",
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "bigIncrements"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "bio": {
+                        "type": "text"
+                    },
+                    "description": {
+                        "type": "text"
+                    },
+                    "urls": {
+                        "type": "text"
+                    },
+                    "emails": {
+                        "type": "text"
+                    },
+                    "user_id": {
+                        "type": "foreignId"
                     }
                 },
                 "type": "object"

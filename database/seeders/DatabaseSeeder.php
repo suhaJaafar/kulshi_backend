@@ -32,9 +32,11 @@ use App\Models\ReferralCodes;
 use App\Models\Salon;
 use App\Models\Services;
 use App\Models\ServiceReviews;
+use App\Models\ServicesProvider;
 use App\Models\Settings;
 use App\Models\Specialist;
 use App\Models\Timeslots;
+use App\Models\User;
 
 class DatabaseSeeder extends Seeder
 {
@@ -47,37 +49,40 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(PaymentsTableSeeder::class);
         $this->call(PagesSeeder::class);
-        Category::factory()->count(200)->create();
-        Address::factory()->count(500)->create();
-        Appointments::factory()->count(500)->create();
-        Cities::factory()->count(500)->create();
-        Blogs::factory()->count(500)->create();
-        Commission::factory()->count(500)->create();
-        Contacts::factory()->count(500)->create();
-        Individual::factory()->count(500)->create();
-        Appointments::factory()->count(500)->create();
-        Banners::factory()->count(500)->create();
-        ChatRooms::factory()->count(500)->create();
-        Complaints::factory()->count(500)->create();
-        Conversions::factory()->count(500)->create();
-        Offers::factory()->count(500)->create();
-        Otp::factory()->count(500)->create();
-        OwnerReviews::factory()->count(500)->create();
-        Packages::factory()->count(500)->create();
-        PackagesReviews::factory()->count(500)->create();
-        Products::factory()->count(500)->create();
-        ProductOrders::factory()->count(500)->create();
-        ProductCategory::factory()->count(500)->create();
-        ProductReviews::factory()->count(500)->create();
-        ProductSubCategory::factory()->count(500)->create();
-        Redeem::factory()->count(500)->create();
-        Referral::factory()->count(500)->create();
-        ReferralCodes::factory()->count(500)->create();
-        Salon::factory()->count(500)->create();
-        Services::factory()->count(500)->create();
-        ServiceReviews::factory()->count(500)->create();
-        Settings::factory()->count(500)->create();
-        Specialist::factory()->count(500)->create();
-        Timeslots::factory()->count(500)->create();
+        Category::factory()->count(100)->create();
+        Address::factory()->count(100)->create();
+        Appointments::factory()->count(100)->create();
+        Cities::factory()->count(100)->create();
+        Blogs::factory()->count(100)->create();
+        Commission::factory()->count(100)->create();
+        Contacts::factory()->count(100)->create();
+        Individual::factory()->count(100)->create();
+        Appointments::factory()->count(100)->create();
+        Banners::factory()->count(100)->create();
+        ChatRooms::factory()->count(100)->create();
+        Complaints::factory()->count(100)->create();
+        Conversions::factory()->count(100)->create();
+        Offers::factory()->count(100)->create();
+        Otp::factory()->count(100)->create();
+        OwnerReviews::factory()->count(100)->create();
+        Packages::factory()->count(100)->create();
+        PackagesReviews::factory()->count(100)->create();
+        Products::factory()->count(100)->create();
+        ProductOrders::factory()->count(100)->create();
+        ProductCategory::factory()->count(100)->create();
+        ProductReviews::factory()->count(100)->create();
+        ProductSubCategory::factory()->count(100)->create();
+        Redeem::factory()->count(100)->create();
+        Referral::factory()->count(100)->create();
+        ReferralCodes::factory()->count(100)->create();
+        Salon::factory()->count(100)->create();
+        Services::factory()->count(100)->create();
+        ServiceReviews::factory()->count(100)->create();
+        Settings::factory()->count(100)->create();
+        Specialist::factory()->count(100)->create();
+        Timeslots::factory()->count(100)->create();
+        User::factory()->count(100)->create();
+        ServicesProvider::factory()->count(100)->create();
+
     }
 }

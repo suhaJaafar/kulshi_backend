@@ -10,6 +10,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Tymon\JWTAuth\Contracts\JWTSubject;
 use Bavix\Wallet\Traits\HasWallet;
 use Bavix\Wallet\Interfaces\Wallet;
+use App\Models\ServicesProvider;
 
 class User extends Authenticatable implements JWTSubject, Wallet
 {
@@ -73,5 +74,10 @@ class User extends Authenticatable implements JWTSubject, Wallet
     public function getJWTCustomClaims()
     {
         return [];
+    }
+
+    public function shops()
+    {
+        return $this->hasMany(ServicesProvider::class);
     }
 }

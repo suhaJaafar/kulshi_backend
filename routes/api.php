@@ -38,6 +38,7 @@ use App\Http\Controllers\v1\ProductReviewsController;
 use App\Http\Controllers\v1\ComplaintsController;
 use App\Http\Controllers\v1\RegisterRequestController;
 use App\Http\Controllers\v1\GoogleAuthController;
+use App\Http\Controllers\v1\ServicesProviderController;
 
 
 /*
@@ -183,6 +184,16 @@ Route::prefix('/v1')->group(function () {
         Route::delete('banners/{id}', [BannersController::class, 'delete']);
     });
 
+    // Services Provider Routes
+
+    Route::get('services_provider', [ServicesProviderController::class, 'getAll']);
+    Route::get('services_provider/{id}', [ServicesProviderController::class, 'getById']);
+
+    Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
+        Route::put('services_provider', [ServicesProviderController::class, 'create']);
+        Route::post('services_provider/{id}', [ServicesProviderController::class, 'update']);
+        Route::delete('services_provider/{id}', [ServicesProviderController::class, 'delete']);
+    });
 
     // Pages Routes
     Route::post('pages/getById', [PagesController::class, 'getById']);
