@@ -35,6 +35,8 @@ class User extends Authenticatable implements JWTSubject, Wallet
         'status',
         'email',
         'password',
+        'provider_id',
+        'provider_name',
     ];
 
     /**
@@ -45,6 +47,8 @@ class User extends Authenticatable implements JWTSubject, Wallet
     protected $hidden = [
         'password',
         'remember_token',
+        'provider_id',
+
     ];
 
     /**

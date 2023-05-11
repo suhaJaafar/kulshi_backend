@@ -164,7 +164,8 @@ return [
         Fruitcake\Cors\CorsServiceProvider::class,
         Laravel\Socialite\SocialiteServiceProvider::class,
         L5Swagger\L5SwaggerServiceProvider::class,
-
+        Fruitcake\Cors\CorsServiceProvider::class,
+        Laravel\Socialite\SocialiteServiceProvider::class,
         /*
          * Package Service Providers...
          */

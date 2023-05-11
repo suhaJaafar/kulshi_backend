@@ -75,9 +75,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::prefix('/v1')->group(function () {
     Route::get('users/get_admin', [AuthController::class, 'get_admin']);
     Route::get('auth/login', [AuthController::class, 'login']);
-    Route::post('login/google', [GoogleAuthController::class, 'redirectToProvider']);
-    Route::get('auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
-    // Route::post('auth/redirect/google',[GoogleAuthController::class, 'google'] );
+    Route::post('auth/create_user_provider',[GoogleAuthController::class, 'create_user_provider']);
     Route::post('auth/loginWithPhonePassword', [AuthController::class, 'loginWithPhonePassword']);
     Route::post('auth/verifyPhoneForFirebase', [AuthController::class, 'verifyPhoneForFirebase']);
     Route::post('otp/verifyPhone', [OtpController::class, 'verifyPhone']);
