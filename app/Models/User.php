@@ -44,7 +44,6 @@ class User extends Authenticatable implements JWTSubject, Wallet
      * @var array<int, string>
      */
     protected $hidden = [
-        'password',
         'remember_token',
         'provider_id',
 
