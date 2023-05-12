@@ -13,6 +13,7 @@ use App\Models\Account;
 use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Log;
+use Carbon\Carbon;
 
 class GoogleAuthController extends Controller
 {
@@ -122,10 +123,14 @@ class GoogleAuthController extends Controller
             $code = strtoupper($code);
             ReferralCodes::create(['uid' => $user->id, 'code' => $code]);
 
+            // Set the expiration time for the token
+            $expiration = Carbon::now()->addHours(8)->timestamp;
+
             $responseData = [
                 'user' => $user,
                 'accounts' => $user->accounts,
                 'token' => $token,
+                'token_expires_at' => $expiration,
                 'status' => 200
             ];
 
