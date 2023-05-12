@@ -4,17 +4,15 @@ namespace App\Http\Controllers\v1;
 
 
 use App\Models\ReferralCodes;
-use Google\Client;
-use Google_Client;
-use Google_Service_Oauth2;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Facades\JWTAuth;
+use Illuminate\Support\Facades\Log;
 
 
 class GoogleAuthController extends Controller
@@ -51,7 +49,6 @@ class GoogleAuthController extends Controller
                     'email' => $request->email,
                     'first_name' => $request->first_name,
                     'last_name' => $request->last_name,
-                    'type' => 'user',
                     'status' => 1,
                     'cover' => 'NA',
                     'gender' => 1,
@@ -59,6 +56,14 @@ class GoogleAuthController extends Controller
                     'provider_name' => $request->provider_name,
 
                 ]);
+
+
+                // Assign default role(s) to the new user
+                $defaultRole = Role::where('name', 'user')->first();
+                Log::debug('Default Role:', [$defaultRole]); // Log the default role with a message
+
+                $user->roles()->attach($defaultRole);
+
 
                 $token = JWTAuth::fromUser($user);
                 function clean($string)

@@ -11,6 +11,7 @@ use Tymon\JWTAuth\Contracts\JWTSubject;
 use Bavix\Wallet\Traits\HasWallet;
 use Bavix\Wallet\Interfaces\Wallet;
 use App\Models\ServicesProvider;
+use app\Models\Role;
 
 class User extends Authenticatable implements JWTSubject, Wallet
 {
@@ -28,13 +29,11 @@ class User extends Authenticatable implements JWTSubject, Wallet
         'mobile',
         'cover',
         'gender',
-        'type',
         'fcm_token',
         'stripe_key',
         'extra_field',
         'status',
         'email',
-        'password',
         'provider_id',
         'provider_name',
     ];
@@ -84,4 +83,14 @@ class User extends Authenticatable implements JWTSubject, Wallet
     {
         return $this->hasMany(ServicesProvider::class);
     }
+
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class, 'role_user');
+    }
+
+    public function hasRole($role)
+{
+    return $this->roles()->where('name', $role)->exists();
+}
 }

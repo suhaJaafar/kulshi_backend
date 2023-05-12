@@ -14,7 +14,7 @@ class CreateUsersTable extends Migration
     public function up()
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->bigIncrements('id');
+            $table->id();
             $table->string('first_name')->nullable();
             $table->string('last_name')->nullable();
             $table->string('email')->unique();
@@ -24,7 +24,6 @@ class CreateUsersTable extends Migration
             $table->string('mobile')->nullable();
             $table->string('cover')->nullable();
             $table->tinyInteger('gender')->nullable();
-            $table->string('type')->nullable(); //admin // user // salon // freelancer
             $table->text('fcm_token')->nullable();
             $table->text('stripe_key')->nullable();
             $table->text('extra_field')->nullable();
