@@ -17,7 +17,7 @@ use Carbon\Carbon;
 
 class GoogleAuthController extends Controller
 {
-    public function create_user_provider(Request $request)
+    public function create_google_account(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required',
