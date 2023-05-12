@@ -12,6 +12,8 @@ use Bavix\Wallet\Traits\HasWallet;
 use Bavix\Wallet\Interfaces\Wallet;
 use App\Models\ServicesProvider;
 use app\Models\Role;
+use App\Models\Account;
+
 
 class User extends Authenticatable implements JWTSubject, Wallet
 {
@@ -34,8 +36,6 @@ class User extends Authenticatable implements JWTSubject, Wallet
         'extra_field',
         'status',
         'email',
-        'provider_id',
-        'provider_name',
     ];
 
     /**
@@ -45,8 +45,6 @@ class User extends Authenticatable implements JWTSubject, Wallet
      */
     protected $hidden = [
         'remember_token',
-        'provider_id',
-
     ];
 
     /**
@@ -92,4 +90,9 @@ class User extends Authenticatable implements JWTSubject, Wallet
 {
     return $this->roles()->where('name', $role)->exists();
 }
+
+public function accounts()
+    {
+        return $this->hasMany(Account::class);
+    }
 }

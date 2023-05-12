@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Validator;
 use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
 use App\Models\Role;
+use App\Models\Account;
 use Illuminate\Support\Facades\Auth;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Log;
@@ -42,9 +43,12 @@ class GoogleAuthController extends Controller
         if (is_null($emailValidation) || !$emailValidation) {
 
             $matchThese = ['provider_id' => $request->provider_id];
-            $data = User::where($matchThese)->first();
-            if (is_null($data) || !$data) {
+            $data = Account::where($matchThese)->first();
 
+
+
+
+            if (is_null($data) || !$data) {
                 $user = User::create([
                     'email' => $request->email,
                     'first_name' => $request->first_name,
@@ -52,17 +56,32 @@ class GoogleAuthController extends Controller
                     'status' => 1,
                     'cover' => 'NA',
                     'gender' => 1,
-                    'provider_id' => $request->provider_id,
-                    'provider_name' => $request->provider_name,
-
                 ]);
 
+                // Create the account
+                $account = Account::create([
+                    'user_id' => $user->id,
+                    'type' => $request->type,
+                    'provider_id' => $request->provider_id,
+                    'provider_name' => $request->provider_name,
+                ]);
+
+                // Retrieve the role by name
+                $role = Role::where('name', $request->type)->first();
+
+                // Assign the role to the account
+                $account->role()->associate($role)->save();
 
                 // Assign default role(s) to the new user
-                $defaultRole = Role::where('name', 'user')->first();
+                $defaultRole = Role::where('name', $request->type)->first();
                 Log::debug('Default Role:', [$defaultRole]); // Log the default role with a message
 
+                $user->accounts()->save($account);
                 $user->roles()->attach($defaultRole);
+
+
+
+
 
 
                 $token = JWTAuth::fromUser($user);

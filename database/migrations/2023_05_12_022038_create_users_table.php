@@ -18,8 +18,6 @@ class CreateUsersTable extends Migration
             $table->string('first_name')->nullable();
             $table->string('last_name')->nullable();
             $table->string('email')->unique();
-            $table->longText('provider_id');
-            $table->string('provider_name');
             $table->string('country_code')->nullable();
             $table->string('mobile')->nullable();
             $table->string('cover')->nullable();
