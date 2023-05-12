@@ -17,7 +17,7 @@ class Account extends Model
         'provider_name',
     ];
 
-
+    protected $primaryKey = 'id';
     protected $hidden = [
         'provider_id',
 

@@ -68,16 +68,11 @@ class DatabaseSeeder extends Seeder
         Packages::factory()->count(100)->create();
         PackagesReviews::factory()->count(100)->create();
         Products::factory()->count(100)->create();
-        ProductOrders::factory()->count(100)->create();
-        ProductCategory::factory()->count(100)->create();
-        ProductReviews::factory()->count(100)->create();
-        ProductSubCategory::factory()->count(100)->create();
         Redeem::factory()->count(100)->create();
         Referral::factory()->count(100)->create();
         ReferralCodes::factory()->count(100)->create();
         Salon::factory()->count(100)->create();
         Services::factory()->count(100)->create();
-        ServiceReviews::factory()->count(100)->create();
         Settings::factory()->count(100)->create();
         Specialist::factory()->count(100)->create();
         Timeslots::factory()->count(100)->create();
