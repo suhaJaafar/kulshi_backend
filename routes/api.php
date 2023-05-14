@@ -37,9 +37,8 @@ use App\Http\Controllers\v1\PackagesReviewsController;
 use App\Http\Controllers\v1\ProductReviewsController;
 use App\Http\Controllers\v1\ComplaintsController;
 use App\Http\Controllers\v1\RegisterRequestController;
-use App\Http\Controllers\v1\GoogleAuthController;
 use App\Http\Controllers\v1\ServicesProviderController;
-
+use App\Http\Controllers\v1\GoogleAuthController;
 
 /*
 |--------------------------------------------------------------------------
@@ -75,7 +74,12 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::prefix('/v1')->group(function () {
     Route::get('users/get_admin', [AuthController::class, 'get_admin']);
     Route::get('auth/login', [AuthController::class, 'login']);
-    Route::post('auth/callback/google',[GoogleAuthController::class, 'create_google_account']);
+
+    Route::group(['middleware' => ['web']], function () {
+        Route::get('auth/redirect/google', [GoogleAuthController::class, 'redirectToGoogle']);
+        Route::get('auth/callback/google', [GoogleAuthController::class, 'handleGoogleCallback']);
+    });
+
     Route::post('auth/loginWithPhonePassword', [AuthController::class, 'loginWithPhonePassword']);
     Route::post('auth/verifyPhoneForFirebase', [AuthController::class, 'verifyPhoneForFirebase']);
     Route::post('otp/verifyPhone', [OtpController::class, 'verifyPhone']);
@@ -221,14 +225,14 @@ Route::prefix('/v1')->group(function () {
 
     // subCategory Routes
 
-   Route::get('product_sub_categories', [ProductSubCategoryController::class, 'getAll']);
-   Route::get('product_sub_categories/{id}', [ProductSubCategoryController::class, 'getById']);
+    Route::get('product_sub_categories', [ProductSubCategoryController::class, 'getAll']);
+    Route::get('product_sub_categories/{id}', [ProductSubCategoryController::class, 'getById']);
 
-   Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
-       Route::put('product_sub_categories', [ProductSubCategoryController::class, 'create']);
-       Route::post('product_sub_categories/{id}', [ProductSubCategoryController::class, 'update']);
-       Route::delete('product_sub_categories/{id}', [ProductSubCategoryController::class, 'delete']);
-   });
+    Route::group(['middleware' => ['jwt', 'jwt.auth']], function () {
+        Route::put('product_sub_categories', [ProductSubCategoryController::class, 'create']);
+        Route::post('product_sub_categories/{id}', [ProductSubCategoryController::class, 'update']);
+        Route::delete('product_sub_categories/{id}', [ProductSubCategoryController::class, 'delete']);
+    });
 
 
 

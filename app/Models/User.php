@@ -2,98 +2,104 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
-use Tymon\JWTAuth\Contracts\JWTSubject;
-use Bavix\Wallet\Traits\HasWallet;
-use Bavix\Wallet\Interfaces\Wallet;
-use App\Models\ServicesProvider;
-use app\Models\Role;
+use Illuminate\Database\Eloquent\Model;
 use App\Models\Account;
+use App\Enums\RoleEnum;
+use App\Enums\GenderEnum;
 
 
-class User extends Authenticatable implements JWTSubject, Wallet
+class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, HasWallet;
+    use HasFactory;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
-    protected $fillable = [
-        'first_name',
-        'last_name',
-        'country_code',
-        'mobile',
-        'cover',
-        'gender',
-        'fcm_token',
-        'stripe_key',
-        'extra_field',
-        'status',
-        'email',
-    ];
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
-    protected $hidden = [
-        'remember_token',
-    ];
-
+    protected $table = 'users';
     protected $primaryKey = 'id';
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
+    public $incrementing = false;
+    protected $keyType = 'string';
+    public $timestamps = true;
+
+    protected $fillable = [
+        'id',
+        'given_name',
+        'family_name',
+        'gender',
+        'role',
+    ];
+
     protected $casts = [
-        'email_verified_at' => 'datetime',
+        'id' => 'string',
+    ];
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($user) {
+            $user->validateRole();
+        });
+
+        static::updating(function ($user) {
+            $user->validateRole();
+        });
+    }
+
+    /**
+     * The validation rules for the role attribute.
+     *
+     * @var array
+     */
+    public static $roleRules = [
+        'required',
+        Rule::in([RoleEnum::USER, RoleEnum::SHOP, RoleEnum::ADMIN]),
     ];
 
     /**
-     * Get the identifier that will be stored in the subject claim of the JWT.
-     *
-     * @return mixed
+     * The validation rules for the gender attribute.
+     * 
+     * @var array
      */
-    public function getJWTIdentifier()
+    public static $genderRules = [
+        'required',
+        Rule::in(GenderEnum::MALE, GenderEnum::FEMALE),
+    ];
+
+    public function accounts()
     {
-        return $this->getKey();
+        return $this->hasMany(Account::class, 'user_id', 'id');
+    }
+
+    public function getDisplayNameAttribute()
+    {
+        if (!empty($this->family_name)) {
+            return $this->given_name . ' ' . $this->family_name;
+        }
+
+        return $this->given_name;
     }
 
     /**
-     * Return a key value array, containing any custom claims to be added to the JWT.
-     *
-     * @return array
+     * Validate the role attribute.
      */
-    public function getJWTCustomClaims()
+    public function validateRole()
     {
-        return [];
+        $validator = validator([$this->role => ''], ['role' => static::$roleRules]);
+
+        if ($validator->fails()) {
+            throw new \InvalidArgumentException('Invalid role value.');
+        }
     }
 
-    public function shops()
+    /**
+     * Validate the gender attribute.
+     */
+    public function validateGender()
     {
-        return $this->hasMany(ServicesProvider::class);
-    }
+        $validator = validator([$this->gender => ''], ['gender' => static::$genderRules]);
 
-    public function roles()
-    {
-        return $this->belongsToMany(Role::class, 'role_user');
-    }
-
-    public function hasRole($role)
-{
-    return $this->roles()->where('name', $role)->exists();
-}
-
-public function accounts()
-    {
-        return $this->hasMany(Account::class);
+        if ($validator->fails()) {
+            throw new \InvalidArgumentException('Invalid gender value.');
+        }
     }
 }
