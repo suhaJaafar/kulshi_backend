@@ -1,0 +1,16 @@
+version: '3'
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres}
+    restart: always
+    ports:
+      - '5432:5432'
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: pass123
+  redis:
+    image: ${REDIS_IMAGE:-redis}
+    ports:
+      - "6378:6379"
+    restart: always
