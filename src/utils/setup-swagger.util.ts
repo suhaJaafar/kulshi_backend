@@ -7,10 +7,10 @@ export function setupSwagger(app: INestApplication) {
     .setDescription('The Kulshi API description')
     .setVersion('1.0')
     .setContact('Yousif Al-Raheem', '', 'yousifalraheem@gmail.com')
-    .addTag('Account', 'Accounts defines ways to authenticate to the platform')
+    .addTag('Accounts', 'Accounts defines ways to authenticate to the platform')
     .addTag('Health', 'Health check endpoint')
-    .addTag('Image', 'Images uploaded to the platform')
-    .addTag('User', 'Users of the platform')
+    .addTag('Images', 'Images uploaded to the platform')
+    .addTag('Users', 'Users of the platform')
     // FIXME: Redirect URL is not working. Should be defined in Google Cloud Console
     .addOAuth2({
       type: 'oauth2',

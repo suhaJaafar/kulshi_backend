@@ -1,14 +1,13 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { validationSchema } from './environment.schema';
+import { validationSchema } from './common/environment.schema';
 import { UsersModule } from './users/users.module';
 import { ImagesModule } from './images/images.module';
 import { AuthenticationController } from './iam/authentication/authentication.controller';
 import { AuthenticationService } from './iam/authentication/authentication.service';
 import { IamModule } from './iam/iam.module';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -32,8 +31,9 @@ import { IamModule } from './iam/iam.module';
     IamModule,
     UsersModule,
     ImagesModule,
+    HealthModule,
   ],
-  controllers: [AppController, AuthenticationController],
-  providers: [AppService, AuthenticationService],
+  controllers: [AuthenticationController],
+  providers: [AuthenticationService],
 })
 export class AppModule {}
