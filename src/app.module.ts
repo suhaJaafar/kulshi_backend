@@ -4,10 +4,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { validationSchema } from './common/environment.schema';
 import { UsersModule } from './users/users.module';
 import { ImagesModule } from './images/images.module';
-import { AuthenticationController } from './iam/authentication/authentication.controller';
-import { AuthenticationService } from './iam/authentication/authentication.service';
 import { IamModule } from './iam/iam.module';
 import { HealthModule } from './health/health.module';
+import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts.module';
+import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.module';
 
 @Module({
   imports: [
@@ -32,8 +32,10 @@ import { HealthModule } from './health/health.module';
     UsersModule,
     ImagesModule,
     HealthModule,
+    GoogleAccountsModule,
+    PhoneAccountsModule,
   ],
-  controllers: [AuthenticationController],
-  providers: [AuthenticationService],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}

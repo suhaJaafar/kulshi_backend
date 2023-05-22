@@ -4,14 +4,17 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinTable,
+  JoinColumn,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Gender, UserRole } from '../enums';
 import { ApiProperty } from '@nestjs/swagger';
 import { Image } from '../../images/entities/image.entity';
+import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
+import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
 
 @Entity()
 export class User {
@@ -42,7 +45,14 @@ export class User {
   @ApiProperty({ enum: UserRole, default: UserRole.USER })
   role: UserRole;
 
-  @JoinTable()
+  @JoinColumn()
+  @OneToOne(() => GoogleAccount, (account) => account.user)
+  googleAccount?: GoogleAccount;
+
+  @JoinColumn()
+  @OneToOne(() => PhoneAccount, (phoneAccount) => phoneAccount.user)
+  phoneAccount?: Image;
+
   @OneToMany(() => Image, (image) => image.user)
   @ApiProperty({ type: () => [Image] })
   images: Image[];

@@ -7,6 +7,7 @@ export function setupSwagger(app: INestApplication) {
     .setDescription('The Kulshi API description')
     .setVersion('1.0')
     .setContact('Yousif Al-Raheem', '', 'yousifalraheem@gmail.com')
+    .addTag('Authentication', 'Authentication APIs')
     .addTag('Accounts', 'Accounts defines ways to authenticate to the platform')
     .addTag('Health', 'Health check endpoint')
     .addTag('Images', 'Images uploaded to the platform')
