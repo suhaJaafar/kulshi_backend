@@ -72,7 +72,7 @@ job("Build and push Docker") {
         dockerBuildPush {
             labels["vendor"] = "sudogists"
             tags {
-                +"sudogists/kulshi-backend:1.0.${"$"}JB_SPACE_EXECUTION_NUMBER"
+                +"registry.digitalocean.com/sudogists/kulshi-backend:1.0.${"$"}JB_SPACE_EXECUTION_NUMBER"
             }
         }
     }
