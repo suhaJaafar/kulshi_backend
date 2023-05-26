@@ -25,27 +25,38 @@ job("Build check") {
 
         shellScript(displayName = "Install, lint and build") {
             content = """
-                echo '\n\n\n'
+                echo ' '
+                echo ' '
           	    echo ------------------------
-          	    echo Install pnpm globally...
+          	    echo Install pnpm globally
           	    echo ------------------------
            	    npm i -g pnpm
 
-           	    echo '\n\n\n'
+           	    echo ' '
+           	    echo ' '
            	    echo ------------------------
-                echo Install npm dependencies...
+                echo Install npm dependencies
                 echo ------------------------
                 pnpm install --frozen-lockfile
 
-                echo '\n\n\n'
+                echo ' '
+                echo ' '
                 echo ------------------------
-                echo Run lint...
+                echo Run prettier
                 echo ------------------------
-                pnpm lint
+                pnpm format:check
 
-                echo '\n\n\n'
+                echo ' '
+                echo ' '
                 echo ------------------------
-                echo Build the project...
+                echo Run lint
+                echo ------------------------
+                pnpm lint:check
+
+                echo ' '
+                echo ' '
+                echo ------------------------
+                echo Build the project
                 echo ------------------------
                 pnpm build
             """
