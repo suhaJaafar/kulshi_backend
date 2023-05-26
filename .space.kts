@@ -8,11 +8,7 @@ job("Build check") {
 
     startOn {
       gitPush {
-        enabled = true
-      }
-      
-      anyBranchMatching {
-        +"main"
+        anyBranch()
       }
     }
 
@@ -28,5 +24,15 @@ job("Build check") {
             echo Build the project...
             pnpm build
         """
+    }
+
+    cache {
+        storeKey = "npm-{{ hashFiles('package.json') }}"
+
+      	restoreKeys {
+            +"npm-master"
+        }
+
+        localPath = "node_modules"
     }
 }
