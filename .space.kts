@@ -71,8 +71,8 @@ job("Build and push Docker") {
     }
 
     host("Build artifacts and a Docker image") {
-        env["HUB_USER"] = "{{ project:DIGITALOCEAN_API_KEY }}
-        env["HUB_TOKEN"] = "{{ project:DIGITALOCEAN_API_KEY }}
+        env["HUB_USER"] = "{{ project:DIGITALOCEAN_API_KEY }}"
+        env["HUB_TOKEN"] = "{{ project:DIGITALOCEAN_API_KEY }}"
 
         shellScript {
             content = """
