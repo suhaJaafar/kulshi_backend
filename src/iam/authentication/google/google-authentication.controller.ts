@@ -8,7 +8,15 @@ import {
 } from '@nestjs/common';
 import { GoogleAuthenticationService } from './google-authentication.service';
 import { GoogleTokenDto } from './dto/google-token.dto';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiConflictResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { Auth } from '../../decorators/auth.decorator';
 import { AuthType } from '../../enums';
 import { CookieOptions, Response } from 'express';
@@ -27,6 +35,15 @@ export class GoogleAuthenticationController {
 
   @HttpCode(HttpStatus.OK)
   @Post()
+  @ApiOperation({
+    summary: 'Authenticate with Google',
+    operationId: 'authenticate',
+  })
+  @ApiOkResponse({ description: 'User logged in with Google successfully' })
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiConflictResponse({ description: 'User already exists' })
+  @ApiUnauthorizedResponse({ description: 'Invalid Google token' })
+  @ApiBody({ type: GoogleTokenDto })
   async authenticate(
     @Body() tokenDto: GoogleTokenDto,
     @Res() response: Response,

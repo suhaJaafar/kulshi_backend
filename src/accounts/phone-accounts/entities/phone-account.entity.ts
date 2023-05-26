@@ -13,7 +13,7 @@ import { User } from '../../../users/entities/user.entity';
 @ApiTags('Accounts')
 export class PhoneAccount {
   @PrimaryGeneratedColumn('uuid')
-  @ApiProperty({ type: String })
+  @ApiProperty({ type: String, format: 'uuid' })
   id: string;
 
   @Column()

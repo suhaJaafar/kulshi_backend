@@ -12,7 +12,13 @@ import { AuthType } from '../enums';
 import { CookieOptions, Request, Response } from 'express';
 import { ActiveUser } from '../decorators/active-user.decorator';
 import { ActiveUserData } from '../interfaces/active-user-data.interface';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiCookieAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { RefreshTokenIdsStorage } from './refresh-token-ids.storage/refresh-token-ids.storage';
 import {
   ACCESS_TOKEN_COOKIE_NAME,
@@ -21,6 +27,7 @@ import {
 
 @Controller('authentication')
 @Auth(AuthType.Cookie)
+@ApiCookieAuth()
 @ApiTags('Authentication')
 export class AuthenticationController {
   constructor(
@@ -41,6 +48,9 @@ export class AuthenticationController {
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Logout', operationId: 'logout' })
+  @ApiBadRequestResponse({ description: 'User not found in the cookie' })
+  @ApiOkResponse({ description: 'User logged out successfully' })
   async logout(
     @ActiveUser() user: ActiveUserData,
     @Req() request: Request,

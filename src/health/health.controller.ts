@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Auth } from '../iam/decorators/auth.decorator';
 import { AuthType } from '../iam/enums';
 
@@ -8,6 +8,8 @@ import { AuthType } from '../iam/enums';
 @ApiTags('Health')
 export class HealthController {
   @Get()
+  @ApiOkResponse({ description: 'OK' })
+  @ApiOperation({ summary: 'Health check', operationId: 'healthCheck' })
   check() {
     return { message: 'OK' };
   }

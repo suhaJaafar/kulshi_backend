@@ -12,6 +12,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import {
   ApiBadRequestResponse,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -30,6 +31,7 @@ import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 @Controller('users')
 @ApiTags('Users')
 @Auth(AuthType.Cookie)
+@ApiCookieAuth()
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
@@ -51,6 +53,9 @@ export class UsersController {
   }
 
   @Get('profile')
+  @ApiOkResponse({ type: User, description: 'The current user' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
+  @ApiOperation({ summary: 'Get current user profile', operationId: 'profile' })
   getCurrentUser(@ActiveUser() user: ActiveUserData) {
     const { sub: userId } = user;
     return this.usersService.findOne(userId);

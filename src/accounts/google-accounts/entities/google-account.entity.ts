@@ -15,7 +15,7 @@ import { User } from '../../../users/entities/user.entity';
 @Unique(['googleId', 'email'])
 export class GoogleAccount {
   @PrimaryGeneratedColumn('uuid')
-  @ApiProperty({ type: String })
+  @ApiProperty({ type: String, format: 'uuid' })
   id: string;
 
   @Column({ unique: true })

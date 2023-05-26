@@ -9,32 +9,82 @@ import {
   Patch,
   Post,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiCookieAuth,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { PhoneAccountsService } from './phone-accounts.service';
 import { CreatePhoneAccountDto } from './dto/create-phone-account.dto';
 import { UpdatePhoneAccountDto } from './dto/update-phone-account.dto';
+import { Auth } from '../../iam/decorators/auth.decorator';
+import { AuthType } from '../../iam/enums';
+import { PhoneAccount } from './entities/phone-account.entity';
 
 @Controller('accounts/phone')
 @ApiTags('Accounts')
+@Auth(AuthType.Cookie)
+@ApiCookieAuth()
 export class PhoneAccountsController {
   constructor(private readonly phoneAccountsService: PhoneAccountsService) {}
 
   @Get()
+  @ApiOperation({
+    summary: 'Get all phone accounts',
+    operationId: 'findAllPhoneAccounts',
+  })
+  @ApiOkResponse({
+    description: 'Return all phone accounts',
+    type: [PhoneAccount],
+  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   findAll() {
     return this.phoneAccountsService.findAll();
   }
 
   @Get(':id')
+  @ApiOperation({
+    summary: 'Get a phone account by id',
+    operationId: 'findOnePhoneAccount',
+  })
+  @ApiOkResponse({
+    description: 'Return a phone account by id',
+    type: PhoneAccount,
+  })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   findOne(@Param('id') id: string) {
     return this.phoneAccountsService.findOne(id);
   }
 
   @Post()
+  @ApiOperation({
+    summary: 'Create a phone account',
+    operationId: 'createPhoneAccount',
+  })
+  @ApiOkResponse({ description: 'Return a phone account', type: PhoneAccount })
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiBody({ type: CreatePhoneAccountDto })
   create(@Body() createPhoneAccountDto: CreatePhoneAccountDto) {
     return this.phoneAccountsService.create(createPhoneAccountDto);
   }
 
   @Patch(':id')
+  @ApiOperation({
+    summary: 'Update a phone account',
+    operationId: 'updatePhoneAccount',
+  })
+  @ApiOkResponse({ description: 'Return a phone account', type: PhoneAccount })
+  @ApiBadRequestResponse({ description: 'Invalid request param' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
+  @ApiBody({ type: UpdatePhoneAccountDto })
   update(
     @Param('id') id: string,
     @Body() updatePhoneAccountDto: UpdatePhoneAccountDto,
@@ -44,6 +94,14 @@ export class PhoneAccountsController {
 
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
+  @ApiOperation({
+    summary: 'Delete a phone account',
+    operationId: 'removePhoneAccount',
+  })
+  @ApiOkResponse({ description: 'Return nothing' })
+  @ApiBadRequestResponse({ description: 'Invalid request param' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   remove(@Param('id') id: string) {
     return this.phoneAccountsService.remove(id);
   }

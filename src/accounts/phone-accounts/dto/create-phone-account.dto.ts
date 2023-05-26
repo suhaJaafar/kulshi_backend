@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreatePhoneAccountDto {
-  @ApiProperty({ type: String, format: 'phone' })
+  @ApiProperty({ type: String, format: 'phone', example: '+964770123456' })
   phone: string;
 
   @ApiProperty({ type: Date, nullable: true })

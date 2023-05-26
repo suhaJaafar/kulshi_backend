@@ -3,7 +3,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateGoogleAccountDto {
   @IsString()
-  @ApiProperty({ type: String })
+  @ApiProperty({ type: String, format: 'uuid' })
   googleId: string;
 
   @IsEmail()
@@ -20,11 +20,6 @@ export class CreateGoogleAccountDto {
   @IsOptional()
   @ApiProperty({ type: String, example: 'https://path.to/image' })
   picture?: string;
-
-  @IsString()
-  @IsOptional()
-  @ApiProperty({ type: String })
-  scope?: string;
 
   @IsUUID()
   @ApiProperty({ type: String, format: 'uuid' })
