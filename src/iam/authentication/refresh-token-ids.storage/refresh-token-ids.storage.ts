@@ -4,6 +4,7 @@ import {
   OnApplicationShutdown,
 } from '@nestjs/common';
 import Redis from 'ioredis';
+import { ConfigService } from '@nestjs/config';
 
 // 💡 Ideally this should be in a separate file - putting this here for brevity
 export class InvalidatedRefreshTokenError extends Error {}
@@ -14,12 +15,15 @@ export class RefreshTokenIdsStorage
 {
   private redisClient: Redis;
 
-  onApplicationBootstrap() {
+  constructor(private readonly configService: ConfigService) {}
+
+  async onApplicationBootstrap() {
     // TODO: Ideally, we should move this to the dedicated "RedisModule"
     // instead of initiating the connection here.
     this.redisClient = new Redis({
-      host: 'localhost', // NOTE: According to best practices, we should use the environment variables here instead.
-      port: 6379, // 👆
+      host: this.configService.get('REDIS_HOST'),
+      password: this.configService.get('REDIS_PASSWORD'),
+      port: +this.configService.get('REDIS_PORT'),
     });
   }
 
