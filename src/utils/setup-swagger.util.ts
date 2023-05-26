@@ -32,12 +32,11 @@ export function setupSwagger(app: INestApplication) {
     })
     .build();
   const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('/swagger/', app, document, {
+  SwaggerModule.setup('/swagger', app, document, {
     explorer: false,
     jsonDocumentUrl: '/swagger/api-docs.json',
     urls: [{ name: 'Schema', url: '/swagger/api-docs.json' }],
-    swaggerOptions: {
-      docExpansion: 'none',
-    },
+    customSiteTitle: 'Kulshi API',
+    swaggerOptions: { docExpansion: 'none' },
   });
 }

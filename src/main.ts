@@ -8,7 +8,11 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.use(cookieParser(process.env.JWT_SECRET));
   app.enableCors({
-    origin: ['http://localhost:3000', 'http://localhost:3001'],
+    origin: [
+      process.env.PLATFORM_ADMIN_PANEL,
+      process.env.PLATFORM_BACKEND,
+      process.env.PLATFORM_FRONTEND,
+    ].filter(Boolean) as string[],
     credentials: true,
   });
 
