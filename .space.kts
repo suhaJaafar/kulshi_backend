@@ -71,8 +71,8 @@ job("Build and push Docker") {
     }
 
     host("Build artifacts and a Docker image") {
-        env["HUB_USER"] = Secrets("DIGITALOCEAN_API_KEY")
-        env["HUB_TOKEN"] = Secrets("DIGITALOCEAN_API_KEY")
+        env["HUB_USER"] = "{{ project:DIGITALOCEAN_API_KEY }}
+        env["HUB_TOKEN"] = "{{ project:DIGITALOCEAN_API_KEY }}
 
         shellScript {
             content = """
@@ -83,8 +83,8 @@ job("Build and push Docker") {
         dockerBuildPush {
             labels["vendor"] = "sudogists"
             tags {
-                +"registry.digitalocean.com/kulshi/kulshi-backend:1.0.${"$"}JB_SPACE_EXECUTION_NUMBER",
-                +"registry.digitalocean.com/kulshi/kulshi-backend:latest",
+                +"registry.digitalocean.com/kulshi/kulshi-backend:1.0.${"$"}JB_SPACE_EXECUTION_NUMBER"
+                +"registry.digitalocean.com/kulshi/kulshi-backend:latest"
             }
         }
     }
