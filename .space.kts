@@ -64,7 +64,7 @@ job("Build and push Docker") {
             api.space().projects.automation.deployments.start(
                 project = api.projectIdentifier(),
                 targetIdentifier = TargetIdentifier.Key("kulshi-backend"),
-                version = api.execution.number,
+                version = api.executionNumber(),
                 syncWithAutomationJob = true
             )
         }
