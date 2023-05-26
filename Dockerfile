@@ -19,6 +19,5 @@ WORKDIR /app
 COPY --from=builder /app/package.json /app/package.json
 COPY --from=builder /app/node_modules /app/node_modules
 COPY --from=builder /app/dist /app/dist
-COPY --from=builder /app/.env /app/.env
 
 CMD ["node", "dist/src/main.js"]
