@@ -5,8 +5,8 @@
 
 job("Build check") {
     startOn {
-        gitPush {
-            anyBranch()
+        codeReviewOpened {
+            branchToCheckout = CodeReviewBranch.MERGE_REQUEST_SOURCE
         }
     }
 
@@ -46,6 +46,34 @@ job("Build check") {
                 pnpm build
                 echo Build completed successfully 🎉
             """
+        }
+    }
+}
+
+job("Build and push Docker") {
+    startOn {
+        gitPush {
+            anyBranchMatching {
+                +"main"
+            }
+        }
+    }
+
+    host("Build artifacts and a Docker image") {
+        env["HUB_USER"] = Secrets("DIGITALOCEAN_API_KEY")
+        env["HUB_TOKEN"] = Secrets("DIGITALOCEAN_API_KEY")
+
+        shellScript {
+            content = """
+                docker login registry.digitalocean.com --username ${'$'}HUB_USER --password "${'$'}HUB_TOKEN"
+            """
+        }
+
+        dockerBuildPush {
+            labels["vendor"] = "sudogists"
+            tags {
+                +"sudogists/kulshi-backend:1.0.${"$"}JB_SPACE_EXECUTION_NUMBER"
+            }
         }
     }
 }
