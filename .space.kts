@@ -23,19 +23,32 @@ job("Build check") {
         }
         */
 
-        shellScript(displayName = "Install dependencies") {
+        shellScript(displayName = "Install, lint and build") {
             content = """
-                npm i -g pnpm
+                echo '\n\n\n'
+          	    echo ------------------------
+          	    echo Install pnpm globally...
+          	    echo ------------------------
+           	    npm i -g pnpm
+
+           	    echo '\n\n\n'
+           	    echo ------------------------
+                echo Install npm dependencies...
+                echo ------------------------
                 pnpm install --frozen-lockfile
+
+                echo '\n\n\n'
+                echo ------------------------
+                echo Run lint...
+                echo ------------------------
+                pnpm lint
+
+                echo '\n\n\n'
+                echo ------------------------
+                echo Build the project...
+                echo ------------------------
+                pnpm build
             """
-        }
-
-        shellScript(displayName = "Run Lint") {
-            content = "pnpm lint"
-        }
-
-        shellScript(displayName = "Build the project") {
-            content = "pnpm build"
         }
     }
 }
