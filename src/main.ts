@@ -24,7 +24,7 @@ async function bootstrap() {
 
   setupSwagger(app);
 
-  await app.listen(3001);
+  await app.listen(process.env.PORT || 8080);
 }
 
 bootstrap().catch(console.error);
