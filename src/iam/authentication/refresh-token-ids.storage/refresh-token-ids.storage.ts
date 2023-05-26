@@ -23,7 +23,7 @@ export class RefreshTokenIdsStorage
     });
   }
 
-  onApplicationShutdown(signal?: string) {
+  onApplicationShutdown() {
     return this.redisClient.quit();
   }
 

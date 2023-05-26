@@ -60,7 +60,6 @@ export class IdentityService {
       family_name: familyName,
       email_verified,
       picture,
-      ...rest
     } = loginTicket.getPayload() || {};
 
     let createdUser: User;

@@ -32,7 +32,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
         idToken: token,
       });
 
-      const { email, sub: googleId } = loginTicket.getPayload() || {};
+      const { sub: googleId } = loginTicket.getPayload() || {};
       if (!googleId) throw new BadRequestException();
 
       const existingUser = await this.identityService.findUserByGoogleId(

@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PhoneAccount } from './entities/phone-account.entity';
 import { Repository } from 'typeorm';
@@ -26,9 +26,7 @@ export class PhoneAccountsService {
 
   async update(id: string, updatePhoneAccountDto: UpdatePhoneAccountDto) {
     const account = await this.findOne(id);
-    if (!account) {
-      throw new BadRequestException();
-    }
+    if (!account) throw new NotFoundException();
     const updatedAccount = this.phoneAccountRepo.merge(
       account,
       updatePhoneAccountDto,
@@ -37,6 +35,8 @@ export class PhoneAccountsService {
   }
 
   async remove(id: string) {
+    const account = await this.findOne(id);
+    if (!account) throw new NotFoundException();
     await this.phoneAccountRepo.delete(id);
     return;
   }

@@ -1,26 +1,40 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateImageDto } from './dto/create-image.dto';
 import { UpdateImageDto } from './dto/update-image.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Image } from './entities/image.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class ImagesService {
+  constructor(
+    @InjectRepository(Image)
+    private readonly imageRepository: Repository<Image>,
+  ) {}
+
   create(createImageDto: CreateImageDto) {
-    return 'This action adds a new image';
+    return this.imageRepository.create(createImageDto);
   }
 
   findAll() {
-    return `This action returns all images`;
+    return this.imageRepository.find();
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} image`;
+    return this.imageRepository.findOneBy({ id });
   }
 
-  update(id: number, updateImageDto: UpdateImageDto) {
-    return `This action updates a #${id} image`;
+  async update(id: number, updateImageDto: UpdateImageDto) {
+    const image = await this.imageRepository.findOneBy({ id });
+    if (!image) throw new NotFoundException();
+    const updatedImage = this.imageRepository.merge(image, updateImageDto);
+    return this.imageRepository.save(updatedImage);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} image`;
+  async remove(id: number) {
+    const image = await this.imageRepository.findOneBy({ id });
+    if (!image) throw new NotFoundException();
+    await this.imageRepository.remove(image);
+    return;
   }
 }

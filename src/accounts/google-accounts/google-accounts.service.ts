@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { GoogleAccount } from './entities/google-account.entity';
 import { Repository } from 'typeorm';
@@ -31,9 +31,7 @@ export class GoogleAccountsService {
 
   async update(id: string, updateGoogleAccountDto: UpdateGoogleAccountDto) {
     const account = await this.findOne(id);
-    if (!account) {
-      throw new BadRequestException();
-    }
+    if (!account) throw new NotFoundException();
     const updatedAccount = this.googleAccountRepo.merge(
       account,
       updateGoogleAccountDto,
@@ -43,9 +41,8 @@ export class GoogleAccountsService {
 
   async remove(id: string) {
     const account = await this.findOne(id);
-    if (!account) {
-      throw new BadRequestException();
-    }
-    return this.googleAccountRepo.remove(account);
+    if (!account) throw new NotFoundException();
+    await this.googleAccountRepo.remove(account);
+    return;
   }
 }
