@@ -24,4 +24,4 @@ COPY --from=builder /app/.env /app/.env
 
 EXPOSE 3001
 
-CMD npx typeorm -d dist/db/data-source.js migration:show;node dist/src/main.js
+CMD npx typeorm -d dist/db/data-source.js migration:run;node dist/src/main.js
