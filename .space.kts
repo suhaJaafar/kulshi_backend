@@ -59,6 +59,17 @@ job("Build and push Docker") {
         }
     }
 
+    container("amazoncorretto:17-alpine") {
+        kotlinScript { api ->
+            api.space().projects.automation.deployments.start(
+                project = api.projectIdentifier(),
+                targetIdentifier = TargetIdentifier.Key("kulshi-backend"),
+                version = "1.0.0",
+                syncWithAutomationJob = true
+            )
+        }
+    }
+
     host("Build artifacts and a Docker image") {
         env["HUB_USER"] = Secrets("DIGITALOCEAN_API_KEY")
         env["HUB_TOKEN"] = Secrets("DIGITALOCEAN_API_KEY")
@@ -72,7 +83,8 @@ job("Build and push Docker") {
         dockerBuildPush {
             labels["vendor"] = "sudogists"
             tags {
-                +"registry.digitalocean.com/kulshi/kulshi-backend:1.0.${"$"}JB_SPACE_EXECUTION_NUMBER"
+                +"registry.digitalocean.com/kulshi/kulshi-backend:1.0.${"$"}JB_SPACE_EXECUTION_NUMBER",
+                +"registry.digitalocean.com/kulshi/kulshi-backend:latest",
             }
         }
     }
