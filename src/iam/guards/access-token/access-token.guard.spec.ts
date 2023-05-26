@@ -2,6 +2,6 @@ import { AccessTokenGuard } from './access-token.guard';
 
 describe('AccessTokenGuard', () => {
   it('should be defined', () => {
-    expect(new AccessTokenGuard()).toBeDefined();
+    expect(new AccessTokenGuard(null as any, null as any)).toBeDefined();
   });
 });

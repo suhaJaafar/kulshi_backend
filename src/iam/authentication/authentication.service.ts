@@ -11,6 +11,7 @@ import {
   RefreshTokenIdsStorage,
 } from './refresh-token-ids.storage/refresh-token-ids.storage';
 import { randomUUID } from 'crypto';
+import { ActiveUserData } from '../interfaces/active-user-data.interface';
 
 @Injectable()
 export class AuthenticationService {
@@ -23,15 +24,21 @@ export class AuthenticationService {
   ) {}
 
   async generateTokens(user: User) {
+    if (!user) throw new UnauthorizedException();
     const refreshTokenId = randomUUID();
     const [accessToken, refreshToken] = await Promise.all([
-      this.signToken(user.id, this.jwtConfig.accessTokenTtl, {
-        id: user.id,
-        email: user.email,
-      }),
-      this.signToken(user.id, this.jwtConfig.refreshTokenTtl, {
-        refreshToken: refreshTokenId,
-      }),
+      this.signToken<Omit<ActiveUserData, 'sub'>>(
+        user.id,
+        this.jwtConfig.accessTokenTtl,
+        { role: user.role },
+      ),
+      this.signToken<{ refreshToken: string }>(
+        user.id,
+        this.jwtConfig.refreshTokenTtl,
+        {
+          refreshToken: refreshTokenId,
+        },
+      ),
     ]);
     await this.refreshTokenIdsStorage.insert(user.id, refreshTokenId);
     return { accessToken, refreshToken };

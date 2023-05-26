@@ -24,16 +24,12 @@ export class AccessTokenGuard implements CanActivate {
     // wrapper GqlExecutionContext here instead.
     const request = context.switchToHttp().getRequest();
     const token = this.extractTokenFromHeader(request);
-    if (!token) {
-      throw new UnauthorizedException();
-    }
+    if (!token) throw new UnauthorizedException();
     try {
-      const payload = await this.jwtService.verifyAsync(
+      request[REQUEST_USER_KEY] = await this.jwtService.verifyAsync(
         token,
         this.jwtConfiguration,
       );
-      request[REQUEST_USER_KEY] = payload;
-      console.log(payload);
     } catch {
       throw new UnauthorizedException();
     }

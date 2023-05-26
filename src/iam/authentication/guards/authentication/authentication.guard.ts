@@ -8,6 +8,7 @@ import { Reflector } from '@nestjs/core';
 import { AuthType } from '../../../enums';
 import { AccessTokenGuard } from '../../../guards/access-token/access-token.guard';
 import { AUTH_TYPE_KEY } from '../../../decorators/auth.decorator';
+import { CookieAuthGuard } from '../../../guards/cookie-auth/cookie-auth.guard';
 
 @Injectable()
 export class AuthenticationGuard implements CanActivate {
@@ -16,6 +17,7 @@ export class AuthenticationGuard implements CanActivate {
     AuthType,
     CanActivate | CanActivate[]
   > = {
+    [AuthType.Cookie]: this.cookieAuthGuard,
     [AuthType.Bearer]: this.accessTokenGuard,
     [AuthType.None]: { canActivate: () => true },
   };
@@ -23,6 +25,7 @@ export class AuthenticationGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
     private readonly accessTokenGuard: AccessTokenGuard,
+    private readonly cookieAuthGuard: CookieAuthGuard,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {

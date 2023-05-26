@@ -8,6 +8,7 @@ import { IamModule } from './iam/iam.module';
 import { HealthModule } from './health/health.module';
 import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts.module';
 import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.module';
+import { AppController } from './app.controller';
 
 @Module({
   imports: [
@@ -35,7 +36,7 @@ import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.mo
     GoogleAccountsModule,
     PhoneAccountsModule,
   ],
-  controllers: [],
+  controllers: [AppController],
   providers: [],
 })
 export class AppModule {}

@@ -5,6 +5,7 @@ import { Connection, QueryRunner, Repository } from 'typeorm';
 import { LoginTicket } from 'google-auth-library';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
 import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
+import { Image } from '../../images/entities/image.entity';
 
 @Injectable()
 export class IdentityService {
@@ -15,6 +16,8 @@ export class IdentityService {
     private readonly googleAccountRepo: Repository<GoogleAccount>,
     @InjectRepository(PhoneAccount)
     private readonly phoneAccountRepo: Repository<PhoneAccount>,
+    @InjectRepository(Image)
+    private readonly imageRepo: Repository<Image>,
   ) {}
 
   async findUserByEmail(email: string) {
@@ -72,35 +75,39 @@ export class IdentityService {
             googleId,
             picture,
             emailVerified: email_verified ? new Date() : undefined,
-            user: existingUser,
           });
-
-          existingUser.googleAccount = newGoogleAccount;
-
           await queryRunner.manager.save(newGoogleAccount);
+
+          newGoogleAccount.user = existingUser;
           await queryRunner.manager.save(existingUser);
 
           return existingUser;
         });
       } else {
         createdUser = await this.runInTransaction<User>(async (queryRunner) => {
-          const newUser = this.userRepo.create({
-            email,
-            givenName,
-            familyName,
-          });
-
           const newGoogleAccount = this.googleAccountRepo.create({
             email,
             googleId,
             picture,
             emailVerified: email_verified ? new Date() : undefined,
           });
-          newUser.googleAccount = newGoogleAccount;
-          newGoogleAccount.user = newUser;
+          await queryRunner.manager.save(newGoogleAccount);
+
+          let newImage: Image | undefined = undefined;
+          if (picture) {
+            newImage = this.imageRepo.create({ url: picture });
+            await queryRunner.manager.save(newImage);
+          }
+
+          const newUser = this.userRepo.create({
+            email,
+            givenName,
+            familyName,
+            googleAccount: newGoogleAccount,
+            images: newImage ? [newImage] : [],
+          });
 
           await queryRunner.manager.save(newUser);
-          await queryRunner.manager.save(newGoogleAccount);
 
           return newUser;
         });

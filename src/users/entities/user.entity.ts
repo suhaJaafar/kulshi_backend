@@ -46,14 +46,23 @@ export class User {
   role: UserRole;
 
   @JoinColumn()
-  @OneToOne(() => GoogleAccount, (account) => account.user)
+  @OneToOne(() => GoogleAccount, (account) => account.user, {
+    onDelete: 'CASCADE',
+    cascade: true,
+  })
   googleAccount?: GoogleAccount;
 
   @JoinColumn()
-  @OneToOne(() => PhoneAccount, (phoneAccount) => phoneAccount.user)
+  @OneToOne(() => PhoneAccount, (phoneAccount) => phoneAccount.user, {
+    onDelete: 'CASCADE',
+    cascade: true,
+  })
   phoneAccount?: Image;
 
-  @OneToMany(() => Image, (image) => image.user)
+  @OneToMany(() => Image, (image) => image.user, {
+    onDelete: 'CASCADE',
+    cascade: true,
+  })
   @ApiProperty({ type: () => [Image] })
   images: Image[];
 

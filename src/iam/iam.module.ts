@@ -1,5 +1,8 @@
 import { Module } from '@nestjs/common';
 import { User } from '../users/entities/user.entity';
+import { GoogleAccount } from '../accounts/google-accounts/entities/google-account.entity';
+import { PhoneAccount } from '../accounts/phone-accounts/entities/phone-account.entity';
+import { Image } from '../images/entities/image.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 import jwtConfig from './configs/jwt.config';
@@ -9,17 +12,17 @@ import { BcryptService } from './hashing/bcrypt.service';
 import { ConfigModule } from '@nestjs/config';
 import { GoogleAuthenticationService } from './authentication/google/google-authentication.service';
 import { GoogleAuthenticationController } from './authentication/google/google-authentication.controller';
-import { GoogleAccount } from '../accounts/google-accounts/entities/google-account.entity';
 import { IdentityService } from './identity/identity.service';
-import { PhoneAccount } from '../accounts/phone-accounts/entities/phone-account.entity';
 import { RefreshTokenIdsStorage } from './authentication/refresh-token-ids.storage/refresh-token-ids.storage';
 import { APP_GUARD } from '@nestjs/core';
 import { AuthenticationGuard } from './authentication/guards/authentication/authentication.guard';
 import { AccessTokenGuard } from './guards/access-token/access-token.guard';
+import { CookieAuthGuard } from './guards/cookie-auth/cookie-auth.guard';
+import { AuthenticationController } from './authentication/authentication.controller';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, GoogleAccount, PhoneAccount]),
+    TypeOrmModule.forFeature([User, GoogleAccount, PhoneAccount, Image]),
     JwtModule.registerAsync(jwtConfig.asProvider()),
     ConfigModule.forFeature(jwtConfig),
   ],
@@ -32,7 +35,8 @@ import { AccessTokenGuard } from './guards/access-token/access-token.guard';
     IdentityService,
     RefreshTokenIdsStorage,
     AccessTokenGuard,
+    CookieAuthGuard,
   ],
-  controllers: [GoogleAuthenticationController],
+  controllers: [GoogleAuthenticationController, AuthenticationController],
 })
 export class IamModule {}
