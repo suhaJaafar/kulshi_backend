@@ -36,21 +36,21 @@ export class PhoneAccountsController {
   @Get()
   @ApiOperation({
     summary: 'Get all phone accounts',
-    operationId: 'findAllPhoneAccounts',
+    operationId: 'getAllPhoneAccounts',
   })
   @ApiOkResponse({
     description: 'Return all phone accounts',
     type: [PhoneAccount],
   })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  findAll() {
+  getAllPhoneAccounts() {
     return this.phoneAccountsService.findAll();
   }
 
   @Get(':id')
   @ApiOperation({
     summary: 'Get a phone account by id',
-    operationId: 'findOnePhoneAccount',
+    operationId: 'getPhoneAccountById',
   })
   @ApiOkResponse({
     description: 'Return a phone account by id',
@@ -58,7 +58,7 @@ export class PhoneAccountsController {
   })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiParam({ name: 'id', type: String, format: 'uuid' })
-  findOne(@Param('id') id: string) {
+  getPhoneAccountById(@Param('id') id: string) {
     return this.phoneAccountsService.findOne(id);
   }
 
@@ -71,7 +71,7 @@ export class PhoneAccountsController {
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBody({ type: CreatePhoneAccountDto })
-  create(@Body() createPhoneAccountDto: CreatePhoneAccountDto) {
+  createPhoneAccount(@Body() createPhoneAccountDto: CreatePhoneAccountDto) {
     return this.phoneAccountsService.create(createPhoneAccountDto);
   }
 
@@ -85,7 +85,7 @@ export class PhoneAccountsController {
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiBody({ type: UpdatePhoneAccountDto })
-  update(
+  updatePhoneAccount(
     @Param('id') id: string,
     @Body() updatePhoneAccountDto: UpdatePhoneAccountDto,
   ) {
@@ -102,7 +102,7 @@ export class PhoneAccountsController {
   @ApiBadRequestResponse({ description: 'Invalid request param' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiParam({ name: 'id', type: String, format: 'uuid' })
-  remove(@Param('id') id: string) {
+  removePhoneAccount(@Param('id') id: string) {
     return this.phoneAccountsService.remove(id);
   }
 }

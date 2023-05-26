@@ -39,24 +39,27 @@ export class UsersController {
   @ApiCreatedResponse({ type: User, description: 'Newly created user' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
   @ApiBadRequestResponse({ description: 'Bad request' })
-  @ApiOperation({ summary: 'Create a new user', operationId: 'create' })
-  create(@Body() createUserDto: CreateUserDto) {
+  @ApiOperation({ summary: 'Create a new user', operationId: 'createUser' })
+  createUser(@Body() createUserDto: CreateUserDto) {
     return this.usersService.create(createUserDto);
   }
 
   @Get()
   @ApiOkResponse({ type: [User], description: 'The list of users' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
-  @ApiOperation({ summary: 'Get all users', operationId: 'findAll' })
-  findAll() {
+  @ApiOperation({ summary: 'Get all users', operationId: 'getAllUsers' })
+  getAllUsers() {
     return this.usersService.findAll();
   }
 
   @Get('profile')
   @ApiOkResponse({ type: User, description: 'The current user' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
-  @ApiOperation({ summary: 'Get current user profile', operationId: 'profile' })
-  getCurrentUser(@ActiveUser() user: ActiveUserData) {
+  @ApiOperation({
+    summary: 'Get current user profile',
+    operationId: 'getProfile',
+  })
+  getProfile(@ActiveUser() user: ActiveUserData) {
     const { sub: userId } = user;
     return this.usersService.findOne(userId);
   }
@@ -66,8 +69,8 @@ export class UsersController {
   @ApiOkResponse({ type: User, description: 'The requested user' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
   @ApiNotFoundResponse({ description: 'User not found' })
-  @ApiOperation({ summary: 'Get a user by ID', operationId: 'findOne' })
-  findOne(@Param('id') id: string) {
+  @ApiOperation({ summary: 'Get a user by ID', operationId: 'getUserById' })
+  getUserById(@Param('id') id: string) {
     return this.usersService.findOne(id);
   }
 
@@ -75,8 +78,8 @@ export class UsersController {
   @ApiOkResponse({ type: User, description: 'Newly updated user' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
   @ApiNotFoundResponse({ description: 'User not found' })
-  @ApiOperation({ summary: 'Update a user by ID', operationId: 'update' })
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  @ApiOperation({ summary: 'Update a user by ID', operationId: 'updateUser' })
+  updateUser(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
     return this.usersService.update(id, updateUserDto);
   }
 
@@ -84,8 +87,8 @@ export class UsersController {
   @ApiNoContentResponse({ description: 'User deleted' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
   @ApiNotFoundResponse({ description: 'User not found' })
-  @ApiOperation({ summary: 'Delete a user by ID', operationId: 'delete' })
-  remove(@Param('id') id: string) {
+  @ApiOperation({ summary: 'Delete a user by ID', operationId: 'removeUser' })
+  removeUser(@Param('id') id: string) {
     return this.usersService.remove(id);
   }
 }

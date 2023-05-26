@@ -37,14 +37,14 @@ export class GoogleAuthenticationController {
   @Post()
   @ApiOperation({
     summary: 'Authenticate with Google',
-    operationId: 'authenticate',
+    operationId: 'authenticateWithGoogle',
   })
   @ApiOkResponse({ description: 'User logged in with Google successfully' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   @ApiConflictResponse({ description: 'User already exists' })
   @ApiUnauthorizedResponse({ description: 'Invalid Google token' })
   @ApiBody({ type: GoogleTokenDto })
-  async authenticate(
+  async authenticateWithGoogle(
     @Body() tokenDto: GoogleTokenDto,
     @Res() response: Response,
   ) {

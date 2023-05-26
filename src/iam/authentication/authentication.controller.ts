@@ -30,10 +30,6 @@ import {
 @ApiCookieAuth()
 @ApiTags('Authentication')
 export class AuthenticationController {
-  constructor(
-    private readonly refreshTokenIdsStorage: RefreshTokenIdsStorage,
-  ) {}
-
   cookieOptions: CookieOptions = {
     httpOnly: true,
     signed: true,
@@ -45,6 +41,10 @@ export class AuthenticationController {
     maxAge: 0,
     expires: new Date(2000, 1, 1),
   };
+
+  constructor(
+    private readonly refreshTokenIdsStorage: RefreshTokenIdsStorage,
+  ) {}
 
   @Post('logout')
   @HttpCode(HttpStatus.OK)

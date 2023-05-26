@@ -10,7 +10,7 @@ export class HealthController {
   @Get()
   @ApiOkResponse({ description: 'OK' })
   @ApiOperation({ summary: 'Health check', operationId: 'healthCheck' })
-  check() {
+  healthCheck() {
     return { message: 'OK' };
   }
 }

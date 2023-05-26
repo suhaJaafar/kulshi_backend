@@ -12,24 +12,7 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Health', 'Health check endpoint')
     .addTag('Images', 'Images uploaded to the platform')
     .addTag('Users', 'Users of the platform')
-    .addOAuth2({
-      type: 'oauth2',
-      name: 'Google OAuth 2.0',
-      description: 'Authenticate with Google OAuth 2.0',
-      in: 'cookie',
-      flows: {
-        implicit: {
-          authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
-          tokenUrl: 'https://oauth2.googleapis.com/token',
-          scopes: {
-            'https://www.googleapis.com/auth/userinfo.profile':
-              'View your basic profile info',
-            'https://www.googleapis.com/auth/userinfo.email':
-              'View your email address',
-          },
-        },
-      },
-    })
+    .addCookieAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('/swagger', app, document, {

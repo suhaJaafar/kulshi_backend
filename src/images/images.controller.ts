@@ -31,33 +31,33 @@ export class ImagesController {
   constructor(private readonly imagesService: ImagesService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create image', operationId: 'create' })
+  @ApiOperation({ summary: 'Create image', operationId: 'createImage' })
   @ApiCreatedResponse({ type: Image })
   @ApiBadRequestResponse({ description: 'Bad request' })
-  create(@Body() createImageDto: CreateImageDto) {
+  createImage(@Body() createImageDto: CreateImageDto) {
     return this.imagesService.create(createImageDto);
   }
 
   @Get()
-  @ApiOperation({ summary: 'Get all images', operationId: 'findAll' })
+  @ApiOperation({ summary: 'Get all images', operationId: 'getAllImages' })
   @ApiOkResponse({ type: [Image] })
-  findAll() {
+  getAllImages() {
     return this.imagesService.findAll();
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Get image by id', operationId: 'findOne' })
+  @ApiOperation({ summary: 'Get image by id', operationId: 'getImageById' })
   @ApiOkResponse({ type: Image })
   @ApiBadRequestResponse({ description: 'Bad request' })
-  findOne(@Param('id', ParseIntPipe) id: number) {
+  getImageById(@Param('id', ParseIntPipe) id: number) {
     return this.imagesService.findOne(+id);
   }
 
   @Patch(':id')
-  @ApiOperation({ summary: 'Update image by id', operationId: 'update' })
+  @ApiOperation({ summary: 'Update image by id', operationId: 'updateImage' })
   @ApiOkResponse({ type: Image })
   @ApiBadRequestResponse({ description: 'Bad request' })
-  update(
+  updateImage(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateImageDto: UpdateImageDto,
   ) {
@@ -65,10 +65,10 @@ export class ImagesController {
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Delete image by id', operationId: 'remove' })
+  @ApiOperation({ summary: 'Delete image by id', operationId: 'removeImage' })
   @ApiOkResponse({ type: Image })
   @ApiBadRequestResponse({ description: 'Bad request' })
-  remove(@Param('id', ParseIntPipe) id: number) {
+  removeImage(@Param('id', ParseIntPipe) id: number) {
     return this.imagesService.remove(+id);
   }
 }
