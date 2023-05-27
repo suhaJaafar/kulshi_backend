@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Headers,
   HttpCode,
   HttpStatus,
   Post,
@@ -47,6 +48,7 @@ export class GoogleAuthenticationController {
   async authenticateWithGoogle(
     @Body() tokenDto: GoogleTokenDto,
     @Res() response: Response,
+    @Headers('accept') accept: string,
   ) {
     const tokens = await this.googleAuthService.authenticate(tokenDto.token);
     const cookieOptions: CookieOptions = {
@@ -55,6 +57,10 @@ export class GoogleAuthenticationController {
       secure: true,
       sameSite: false,
     };
+
+    if (accept === 'application/json') {
+      return response.json(tokens).end();
+    }
 
     response.cookie(
       ACCESS_TOKEN_COOKIE_NAME,

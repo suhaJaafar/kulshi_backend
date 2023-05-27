@@ -19,6 +19,7 @@ import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-accou
 @Entity()
 export class User {
   @PrimaryGeneratedColumn('uuid')
+  @ApiProperty({ format: 'uuid' })
   id: string;
 
   @Column()

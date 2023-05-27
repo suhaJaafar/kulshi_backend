@@ -24,9 +24,9 @@ import {
   ACCESS_TOKEN_COOKIE_NAME,
   REFRESH_TOKEN_COOKIE_NAME,
 } from '../iam.constants';
+import { AuthenticationService } from './authentication.service';
 
 @Controller('authentication')
-@Auth(AuthType.Cookie)
 @ApiCookieAuth()
 @ApiTags('Authentication')
 export class AuthenticationController {
@@ -44,9 +44,11 @@ export class AuthenticationController {
 
   constructor(
     private readonly refreshTokenIdsStorage: RefreshTokenIdsStorage,
+    private readonly authService: AuthenticationService,
   ) {}
 
   @Post('logout')
+  @Auth(AuthType.Cookie)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Logout', operationId: 'logout' })
   @ApiBadRequestResponse({ description: 'User not found in the cookie' })
@@ -63,5 +65,34 @@ export class AuthenticationController {
     response.cookie(ACCESS_TOKEN_COOKIE_NAME, '', this.expiredCookieOptions);
     response.cookie(REFRESH_TOKEN_COOKIE_NAME, '', this.expiredCookieOptions);
     response.end();
+  }
+
+  @Post('refresh')
+  @Auth(AuthType.None)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Renew access tokens', operationId: 'renewTokens' })
+  @ApiBadRequestResponse({ description: 'User not found in the cookie' })
+  @ApiOkResponse({ description: 'Tokens renewed successfully' })
+  async renewTokens(@Req() request: Request, @Res() response: Response) {
+    const refreshToken = request.signedCookies[REFRESH_TOKEN_COOKIE_NAME];
+    const tokens = await this.authService.refreshToken({ refreshToken });
+    const cookieOptions: CookieOptions = {
+      httpOnly: true,
+      signed: true,
+      secure: true,
+      sameSite: false,
+    };
+
+    response.cookie(
+      ACCESS_TOKEN_COOKIE_NAME,
+      tokens.accessToken,
+      cookieOptions,
+    );
+    response.cookie(
+      REFRESH_TOKEN_COOKIE_NAME,
+      tokens.refreshToken,
+      cookieOptions,
+    );
+    return response.end();
   }
 }

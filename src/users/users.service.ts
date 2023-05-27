@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -19,15 +19,26 @@ export class UsersService {
     return this.userRepo.find({ relations: ['images'] });
   }
 
-  findOne(id: string) {
-    return this.userRepo.findOne({ where: { id }, relations: ['images'] });
+  async findOne(id: string) {
+    const user = await this.userRepo.findOne({
+      where: { id },
+      relations: ['images'],
+    });
+    if (!user) throw new NotFoundException();
+    return user;
   }
 
-  update(id: string, updateUserDto: UpdateUserDto) {
-    return this.userRepo.update(id, updateUserDto);
+  async update(id: string, updateUserDto: UpdateUserDto) {
+    const user = await this.findOne(id);
+    if (!user) throw new NotFoundException();
+    const newUser = this.userRepo.merge(user, updateUserDto);
+    return this.userRepo.save(newUser);
   }
 
-  remove(id: string) {
-    return this.userRepo.delete(id);
+  async remove(id: string) {
+    const user = await this.findOne(id);
+    if (!user) throw new NotFoundException();
+    await this.userRepo.remove(user);
+    return;
   }
 }
