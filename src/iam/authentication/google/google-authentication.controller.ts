@@ -13,6 +13,7 @@ import {
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
+  ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -45,6 +46,12 @@ export class GoogleAuthenticationController {
   @ApiConflictResponse({ description: 'User already exists' })
   @ApiUnauthorizedResponse({ description: 'Invalid Google token' })
   @ApiBody({ type: GoogleTokenDto })
+  @ApiHeader({
+    name: 'accept',
+    required: false,
+    example: 'application/json',
+    description: 'Using `application/json` will return the tokens in the body',
+  })
   async authenticateWithGoogle(
     @Body() tokenDto: GoogleTokenDto,
     @Res() response: Response,
