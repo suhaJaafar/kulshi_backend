@@ -1,4 +1,15 @@
-FROM node:18 as builder
+FROM node:18-alpine as base
+
+ARG PLATFORM_ADMIN_PANEL
+ARG PLATFORM_BACKEND
+ARG PLATFORM_FRONTEND
+
+ENV PLATFORM_ADMIN_PANEL=$PLATFORM_ADMIN_PANEL
+ENV PLATFORM_BACKEND=$PLATFORM_BACKEND
+ENV PLATFORM_FRONTEND=$PLATFORM_FRONTEND
+
+
+FROM base as builder
 
 ENV NODE_ENV=build
 
@@ -7,11 +18,14 @@ WORKDIR /app
 
 RUN npm i -g pnpm
 RUN pnpm install
+
+ENV NODE_ENV=production
+
 RUN pnpm run build
 RUN pnpm prune --prod
 RUN touch .env
 
-FROM node:18 as production
+FROM base as production
 
 ENV NODE_ENV=production
 
@@ -22,6 +36,6 @@ COPY --from=builder /app/node_modules /app/node_modules
 COPY --from=builder /app/dist /app/dist
 COPY --from=builder /app/.env /app/.env
 
-EXPOSE 3001
+EXPOSE 8080
 
 CMD npx typeorm -d dist/db/data-source.js migration:run;node dist/src/main.js

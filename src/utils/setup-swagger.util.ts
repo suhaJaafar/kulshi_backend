@@ -12,8 +12,7 @@ export function setupSwagger(app: INestApplication) {
       'https://kulshiapp.com/support',
       'info@kulshiapp.com',
     )
-    .addServer('http://localhost:3001', 'development')
-    .addServer('https://api.kulshiapp.com', 'production')
+    .addServer(process.env.PLATFORM_BACKEND!, 'development')
     .addTag('Authentication', 'Authentication APIs')
     .addTag('Accounts', 'Accounts defines ways to authenticate to the platform')
     .addTag('Health', 'Health check endpoint')
