@@ -59,7 +59,7 @@ job("Build and push Docker") {
         }
     }
 
-    container("amazoncorretto:17-alpine") {
+    container(displayName = "Connect to deployments", image = "amazoncorretto:17-alpine") {
         kotlinScript { api ->
             api.space().projects.automation.deployments.start(
                 project = api.projectIdentifier(),
@@ -73,6 +73,9 @@ job("Build and push Docker") {
     host("Build artifacts and a Docker image") {
         env["HUB_USER"] = "{{ project:DIGITALOCEAN_API_KEY }}"
         env["HUB_TOKEN"] = "{{ project:DIGITALOCEAN_API_KEY }}"
+        env["PLATFORM_ADMIN_PANEL"] = "{{ project:PLATFORM_ADMIN_PANEL }}"
+        env["PLATFORM_BACKEND"] = "{{ project:PLATFORM_BACKEND }}"
+        env["PLATFORM_FRONTEND"] = "{{ project:PLATFORM_FRONTEND }}"
 
         shellScript {
             content = """
@@ -82,6 +85,10 @@ job("Build and push Docker") {
 
         dockerBuildPush {
             labels["vendor"] = "sudogists"
+            args["PLATFORM_BACKEND"] = "${'$'}PLATFORM_BACKEND"
+            args["PLATFORM_FRONTEND"] = "${'$'}PLATFORM_FRONTEND"
+            args["PLATFORM_ADMIN_PANEL"] = "${'$'}PLATFORM_ADMIN_PANEL"
+
             tags {
                 +"registry.digitalocean.com/kulshi/kulshi-backend:1.0.${"$"}JB_SPACE_EXECUTION_NUMBER"
                 +"registry.digitalocean.com/kulshi/kulshi-backend:latest"
