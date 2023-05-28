@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   OnModuleInit,
   UnauthorizedException,
@@ -9,6 +10,12 @@ import { ConfigService } from '@nestjs/config';
 import { OAuth2Client } from 'google-auth-library';
 import { AuthenticationService } from '../authentication.service';
 import { IdentityService } from '../../identity/identity.service';
+import { UserRole } from '../../../users/enums';
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
 
 @Injectable()
 export class GoogleAuthenticationService implements OnModuleInit {
@@ -26,7 +33,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
     this.oauthClient = new OAuth2Client(clientId, clientSecret);
   }
 
-  async authenticate(token: string) {
+  async authenticate(token: string, role?: UserRole): Promise<AuthTokens> {
     try {
       const loginTicket = await this.oauthClient.verifyIdToken({
         idToken: token,
@@ -38,6 +45,10 @@ export class GoogleAuthenticationService implements OnModuleInit {
       const existingUser = await this.identityService.findUserByGoogleId(
         googleId,
       );
+
+      if (role && existingUser?.role !== role) {
+        throw new ForbiddenException();
+      }
 
       if (existingUser) {
         return this.authService.generateTokens(existingUser);
@@ -51,6 +62,8 @@ export class GoogleAuthenticationService implements OnModuleInit {
       const pgUniqueViolationCode = '23505';
       if (err.code === pgUniqueViolationCode) {
         throw new ConflictException();
+      } else if (err instanceof ForbiddenException) {
+        throw err;
       }
       throw new UnauthorizedException();
     }

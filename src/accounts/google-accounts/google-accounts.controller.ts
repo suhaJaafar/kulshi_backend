@@ -26,10 +26,13 @@ import { UpdateGoogleAccountDto } from './dto/update-google-account.dto';
 import { Auth } from '../../iam/decorators/auth.decorator';
 import { AuthType } from '../../iam/enums';
 import { GoogleAccount } from './entities/google-account.entity';
+import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../../users/enums';
 
 @Controller('accounts/google')
 @ApiTags('Accounts')
 @Auth(AuthType.Cookie)
+@Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 export class GoogleAccountsController {
   constructor(private readonly googleAccountsService: GoogleAccountsService) {}

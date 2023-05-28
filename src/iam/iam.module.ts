@@ -19,6 +19,7 @@ import { AuthenticationGuard } from './authentication/guards/authentication/auth
 import { AccessTokenGuard } from './guards/access-token/access-token.guard';
 import { CookieAuthGuard } from './guards/cookie-auth/cookie-auth.guard';
 import { AuthenticationController } from './authentication/authentication.controller';
+import { RolesGuard } from './authorization/guards/roles/roles.guard';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { AuthenticationController } from './authentication/authentication.contro
     BcryptService,
     { provide: HashingService, useClass: BcryptService },
     { provide: APP_GUARD, useClass: AuthenticationGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
     GoogleAuthenticationService,
     IdentityService,
     RefreshTokenIdsStorage,

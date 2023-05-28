@@ -27,10 +27,13 @@ import { AuthType } from '../iam/enums';
 import { User } from './entities/user.entity';
 import { ActiveUser } from '../iam/decorators/active-user.decorator';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from './enums';
 
 @Controller('users')
 @ApiTags('Users')
 @Auth(AuthType.Cookie)
+@Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
@@ -53,6 +56,7 @@ export class UsersController {
   }
 
   @Get('profile')
+  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.SHOP)
   @ApiOkResponse({ type: User, description: 'The current user' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
   @ApiOperation({

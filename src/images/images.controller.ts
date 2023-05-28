@@ -22,10 +22,13 @@ import {
 import { Image } from './entities/image.entity';
 import { Auth } from '../iam/decorators/auth.decorator';
 import { AuthType } from '../iam/enums';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../users/enums';
 
 @Controller('images')
 @ApiTags('Images')
 @Auth(AuthType.Cookie)
+@Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 export class ImagesController {
   constructor(private readonly imagesService: ImagesService) {}

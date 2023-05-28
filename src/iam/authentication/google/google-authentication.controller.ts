@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Req,
   Res,
 } from '@nestjs/common';
 import { GoogleAuthenticationService } from './google-authentication.service';
@@ -21,11 +22,13 @@ import {
 } from '@nestjs/swagger';
 import { Auth } from '../../decorators/auth.decorator';
 import { AuthType } from '../../enums';
-import { CookieOptions, Response } from 'express';
+import { CookieOptions, Request, Response } from 'express';
 import {
   ACCESS_TOKEN_COOKIE_NAME,
   REFRESH_TOKEN_COOKIE_NAME,
 } from '../../iam.constants';
+import { ConfigService } from '@nestjs/config';
+import { UserRole } from '../../../users/enums';
 
 @Auth(AuthType.None)
 @Controller('authentication/google')
@@ -33,6 +36,7 @@ import {
 export class GoogleAuthenticationController {
   constructor(
     private readonly googleAuthService: GoogleAuthenticationService,
+    private readonly configService: ConfigService,
   ) {}
 
   @HttpCode(HttpStatus.OK)
@@ -55,19 +59,27 @@ export class GoogleAuthenticationController {
   async authenticateWithGoogle(
     @Body() tokenDto: GoogleTokenDto,
     @Res() response: Response,
+    @Req() request: Request,
     @Headers('accept') accept: string,
   ) {
-    const tokens = await this.googleAuthService.authenticate(tokenDto.token);
+    const isAdminPanel =
+      request.headers['origin'] ===
+      this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
+
+    const tokens = await this.googleAuthService.authenticate(
+      tokenDto.token,
+      isAdminPanel ? UserRole.ADMIN : undefined,
+    );
+    if (accept === 'application/json') {
+      return response.json(tokens).end();
+    }
+
     const cookieOptions: CookieOptions = {
       httpOnly: true,
       signed: true,
       secure: true,
       sameSite: false,
     };
-
-    if (accept === 'application/json') {
-      return response.json(tokens).end();
-    }
 
     response.cookie(
       ACCESS_TOKEN_COOKIE_NAME,

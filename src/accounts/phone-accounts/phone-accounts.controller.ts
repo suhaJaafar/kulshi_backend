@@ -25,10 +25,13 @@ import { UpdatePhoneAccountDto } from './dto/update-phone-account.dto';
 import { Auth } from '../../iam/decorators/auth.decorator';
 import { AuthType } from '../../iam/enums';
 import { PhoneAccount } from './entities/phone-account.entity';
+import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../../users/enums';
 
 @Controller('accounts/phone')
 @ApiTags('Accounts')
 @Auth(AuthType.Cookie)
+@Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 export class PhoneAccountsController {
   constructor(private readonly phoneAccountsService: PhoneAccountsService) {}
