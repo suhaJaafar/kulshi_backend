@@ -1,20 +1,17 @@
 import {
-  Body,
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
-  Patch,
-  Post,
 } from '@nestjs/common';
 import { ImagesService } from './images.service';
-import { CreateImageDto } from './dto/create-image.dto';
-import { UpdateImageDto } from './dto/update-image.dto';
 import {
   ApiBadRequestResponse,
   ApiCookieAuth,
-  ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -33,18 +30,10 @@ import { UserRole } from '../users/enums';
 export class ImagesController {
   constructor(private readonly imagesService: ImagesService) {}
 
-  @Post()
-  @ApiOperation({ summary: 'Create image', operationId: 'createImage' })
-  @ApiCreatedResponse({ type: Image })
-  @ApiBadRequestResponse({ description: 'Bad request' })
-  createImage(@Body() createImageDto: CreateImageDto) {
-    return this.imagesService.create(createImageDto);
-  }
-
   @Get()
-  @ApiOperation({ summary: 'Get all images', operationId: 'getAllImages' })
+  @ApiOperation({ summary: 'Get all images', operationId: 'getImages' })
   @ApiOkResponse({ type: [Image] })
-  getAllImages() {
+  getImages() {
     return this.imagesService.findAll();
   }
 
@@ -53,25 +42,18 @@ export class ImagesController {
   @ApiOkResponse({ type: Image })
   @ApiBadRequestResponse({ description: 'Bad request' })
   getImageById(@Param('id', ParseIntPipe) id: number) {
-    return this.imagesService.findOne(+id);
-  }
-
-  @Patch(':id')
-  @ApiOperation({ summary: 'Update image by id', operationId: 'updateImage' })
-  @ApiOkResponse({ type: Image })
-  @ApiBadRequestResponse({ description: 'Bad request' })
-  updateImage(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() updateImageDto: UpdateImageDto,
-  ) {
-    return this.imagesService.update(+id, updateImageDto);
+    return this.imagesService.findOneById(id);
   }
 
   @Delete(':id')
-  @ApiOperation({ summary: 'Delete image by id', operationId: 'removeImage' })
-  @ApiOkResponse({ type: Image })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Delete image by id',
+    operationId: 'removeImageById',
+  })
+  @ApiNoContentResponse()
   @ApiBadRequestResponse({ description: 'Bad request' })
-  removeImage(@Param('id', ParseIntPipe) id: number) {
-    return this.imagesService.remove(+id);
+  async removeImageById(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    return this.imagesService.remove(id);
   }
 }

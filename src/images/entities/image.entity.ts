@@ -19,7 +19,6 @@ export class Image {
   url: string;
 
   @ManyToOne(() => User, (user) => user.images)
-  @ApiProperty({ name: 'userId', type: 'string', format: 'uuid' })
   user: User;
 
   @CreateDateColumn()

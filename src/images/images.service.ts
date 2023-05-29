@@ -12,19 +12,20 @@ export class ImagesService {
     private readonly imageRepository: Repository<Image>,
   ) {}
 
-  create(createImageDto: CreateImageDto) {
-    return this.imageRepository.create(createImageDto);
-  }
-
-  findAll() {
+  findAll(): Promise<Image[]> {
     return this.imageRepository.find();
   }
 
-  findOne(id: number) {
+  findOneById(id: number): Promise<Image | null> {
     return this.imageRepository.findOneBy({ id });
   }
 
-  async update(id: number, updateImageDto: UpdateImageDto) {
+  create(createImageDto: CreateImageDto): Promise<Image> {
+    const image = this.imageRepository.create(createImageDto);
+    return this.imageRepository.save(image);
+  }
+
+  async update(id: number, updateImageDto: UpdateImageDto): Promise<Image> {
     const image = await this.imageRepository.findOneBy({ id });
     if (!image) throw new NotFoundException();
     const updatedImage = this.imageRepository.merge(image, updateImageDto);

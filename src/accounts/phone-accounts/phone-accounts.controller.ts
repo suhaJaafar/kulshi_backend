@@ -7,6 +7,7 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
+  ParseUUIDPipe,
   Patch,
 } from '@nestjs/common';
 import {
@@ -57,7 +58,9 @@ export class PhoneAccountsController {
     type: PhoneAccount,
   })
   @ApiParam({ name: 'id', type: String, format: 'uuid' })
-  async getPhoneAccountById(@Param('id') id: string): Promise<PhoneAccount> {
+  async getPhoneAccountById(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<PhoneAccount> {
     const account = await this.phoneAccountsService.findOneById(id);
     if (!account) throw new NotFoundException();
     return account;
@@ -73,7 +76,7 @@ export class PhoneAccountsController {
   @ApiOkResponse({ type: PhoneAccount })
   @ApiBadRequestResponse({ description: 'Invalid request param' })
   updatePhoneAccountById(
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
     @Body() updatePhoneAccountDto: UpdatePhoneAccountDto,
   ) {
     return this.phoneAccountsService.update(id, updatePhoneAccountDto);
@@ -88,7 +91,7 @@ export class PhoneAccountsController {
   @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiNoContentResponse()
   @ApiBadRequestResponse({ description: 'Invalid request param' })
-  removePhoneAccountById(@Param('id') id: string) {
+  removePhoneAccountById(@Param('id', ParseUUIDPipe) id: string) {
     return this.phoneAccountsService.remove(id);
   }
 }
