@@ -5,7 +5,6 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
-  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -54,12 +53,10 @@ export class User {
   @OneToOne(() => PhoneAccount, { cascade: true })
   phoneAccount?: PhoneAccount;
 
-  @OneToMany(() => Image, (image) => image.user, {
-    onDelete: 'CASCADE',
-    cascade: true,
-  })
-  @ApiProperty({ type: () => [Image] })
-  images: Image[];
+  @JoinColumn()
+  @OneToOne(() => Image, { cascade: true })
+  @ApiProperty({ type: () => Image })
+  image: Image;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

@@ -3,7 +3,10 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
 } from '@nestjs/common';
@@ -12,6 +15,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import {
   ApiBadRequestResponse,
+  ApiBody,
   ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
@@ -32,58 +36,62 @@ import { UserRole } from './enums';
 
 @Controller('users')
 @ApiTags('Users')
-@Auth(AuthType.Cookie)
+@Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()
+@ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
-  @Post()
-  @ApiCreatedResponse({ type: User, description: 'Newly created user' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
-  @ApiBadRequestResponse({ description: 'Bad request' })
-  @ApiOperation({ summary: 'Create a new user', operationId: 'createUser' })
-  createUser(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
-  }
-
   @Get()
+  @ApiOperation({ summary: 'Get all users', operationId: 'getUsers' })
   @ApiOkResponse({ type: [User], description: 'The list of users' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
-  @ApiOperation({ summary: 'Get all users', operationId: 'getAllUsers' })
-  getAllUsers() {
+  getUsers(): Promise<User[]> {
     return this.usersService.findAll();
   }
 
   @Get('profile')
   @Roles(UserRole.ADMIN, UserRole.USER, UserRole.SHOP)
-  @ApiOkResponse({ type: User, description: 'The current user' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
   @ApiOperation({
     summary: 'Get current user profile',
     operationId: 'getProfile',
   })
-  getProfile(@ActiveUser() user: ActiveUserData) {
+  @ApiOkResponse({ type: User, description: 'The current user' })
+  getProfile(@ActiveUser() user: ActiveUserData): Promise<User> {
     const { sub: userId } = user;
-    return this.usersService.findOne(userId);
+    return this.usersService.findOneById(userId);
   }
 
   @Get('by-id/:id')
+  @ApiOperation({ summary: 'Get a user by ID', operationId: 'getUserById' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ type: User, description: 'The requested user' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
   @ApiNotFoundResponse({ description: 'User not found' })
-  @ApiOperation({ summary: 'Get a user by ID', operationId: 'getUserById' })
-  getUserById(@Param('id') id: string) {
-    return this.usersService.findOne(id);
+  getUserById(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
+    return this.usersService.findOneById(id);
+  }
+
+  @Post()
+  @ApiOperation({ summary: 'Create a new user', operationId: 'createUser' })
+  @ApiBody({ type: CreateUserDto })
+  @ApiCreatedResponse({ type: User, description: 'Newly created user' })
+  @ApiBadRequestResponse({ description: 'Bad request' })
+  createUser(@Body() createUserDto: CreateUserDto): Promise<User> {
+    return this.usersService.create(createUserDto);
   }
 
   @Patch('by-id/:id')
-  @ApiOkResponse({ type: User, description: 'Newly updated user' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
+  @ApiOperation({
+    summary: 'Update a user by ID',
+    operationId: 'updateUserById',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiOkResponse({ type: User })
   @ApiNotFoundResponse({ description: 'User not found' })
-  @ApiOperation({ summary: 'Update a user by ID', operationId: 'updateUser' })
-  updateUser(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+  updateUserById(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updateUserDto: UpdateUserDto,
+  ) {
     if (!updateUserDto.gender) {
       delete updateUserDto.gender;
     }
@@ -91,11 +99,15 @@ export class UsersController {
   }
 
   @Delete('by-id/:id')
-  @ApiNoContentResponse({ description: 'User deleted' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized request' })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Delete a user by ID',
+    operationId: 'removeUserById',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiNoContentResponse()
   @ApiNotFoundResponse({ description: 'User not found' })
-  @ApiOperation({ summary: 'Delete a user by ID', operationId: 'removeUser' })
-  removeUser(@Param('id') id: string) {
+  removeUserById(@Param('id', ParseUUIDPipe) id: string) {
     return this.usersService.remove(id);
   }
 }

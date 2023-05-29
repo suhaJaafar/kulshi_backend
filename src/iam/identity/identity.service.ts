@@ -102,7 +102,7 @@ export class IdentityService {
             givenName,
             familyName,
             googleAccount: newGoogleAccount,
-            images: newImage ? [newImage] : [],
+            image: newImage,
           });
 
           await queryRunner.manager.save(newUser);

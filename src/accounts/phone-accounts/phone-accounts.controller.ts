@@ -31,7 +31,7 @@ import { UserRole } from '../../users/enums';
 
 @Controller('accounts/phone')
 @ApiTags('Accounts - Phone')
-@Auth(AuthType.Cookie)
+@Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'Unauthorized' })

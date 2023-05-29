@@ -11,32 +11,33 @@ export class UsersService {
     @InjectRepository(User) private readonly userRepo: Repository<User>,
   ) {}
 
-  create(createUserDto: CreateUserDto) {
-    return this.userRepo.save(createUserDto);
+  findAll(): Promise<User[]> {
+    return this.userRepo.find({ relations: ['image'] });
   }
 
-  findAll() {
-    return this.userRepo.find({ relations: ['images'] });
-  }
-
-  async findOne(id: string) {
+  async findOneById(id: string): Promise<User> {
     const user = await this.userRepo.findOne({
       where: { id },
-      relations: ['images'],
+      relations: ['image'],
     });
     if (!user) throw new NotFoundException();
     return user;
   }
 
-  async update(id: string, updateUserDto: UpdateUserDto) {
-    const user = await this.findOne(id);
+  create(createUserDto: CreateUserDto): Promise<User> {
+    const newUser = this.userRepo.create(createUserDto);
+    return this.userRepo.save(newUser);
+  }
+
+  async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
+    const user = await this.findOneById(id);
     if (!user) throw new NotFoundException();
     const newUser = this.userRepo.merge(user, updateUserDto);
     return this.userRepo.save(newUser);
   }
 
-  async remove(id: string) {
-    const user = await this.findOne(id);
+  async remove(id: string): Promise<void> {
+    const user = await this.findOneById(id);
     if (!user) throw new NotFoundException();
     await this.userRepo.remove(user);
     return;

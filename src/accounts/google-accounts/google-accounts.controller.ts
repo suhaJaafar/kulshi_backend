@@ -27,7 +27,7 @@ import { UserRole } from '../../users/enums';
 
 @Controller('accounts/google')
 @ApiTags('Accounts - Google')
-@Auth(AuthType.Cookie)
+@Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'Unauthorized' })

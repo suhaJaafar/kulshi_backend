@@ -2,7 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  ManyToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
@@ -18,7 +18,7 @@ export class Image {
   @ApiProperty({ type: String, example: 'https://path.to/image' })
   url: string;
 
-  @ManyToOne(() => User, (user) => user.images)
+  @OneToOne(() => User, (user) => user.image)
   user: User;
 
   @CreateDateColumn()

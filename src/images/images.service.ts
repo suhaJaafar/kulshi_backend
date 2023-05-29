@@ -32,7 +32,7 @@ export class ImagesService {
     return this.imageRepository.save(updatedImage);
   }
 
-  async remove(id: number) {
+  async remove(id: number): Promise<void> {
     const image = await this.imageRepository.findOneBy({ id });
     if (!image) throw new NotFoundException();
     await this.imageRepository.remove(image);

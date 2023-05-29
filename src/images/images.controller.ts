@@ -24,7 +24,7 @@ import { UserRole } from '../users/enums';
 
 @Controller('images')
 @ApiTags('Images')
-@Auth(AuthType.Cookie)
+@Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 export class ImagesController {
