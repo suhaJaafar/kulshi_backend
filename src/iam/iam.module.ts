@@ -20,6 +20,7 @@ import { AccessTokenGuard } from './guards/access-token/access-token.guard';
 import { CookieAuthGuard } from './guards/cookie-auth/cookie-auth.guard';
 import { AuthenticationController } from './authentication/authentication.controller';
 import { RolesGuard } from './authorization/guards/roles/roles.guard';
+import { DbTransactionService } from '../common/services/db-transaction';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { RolesGuard } from './authorization/guards/roles/roles.guard';
     RefreshTokenIdsStorage,
     AccessTokenGuard,
     CookieAuthGuard,
+    DbTransactionService,
   ],
   controllers: [GoogleAuthenticationController, AuthenticationController],
 })

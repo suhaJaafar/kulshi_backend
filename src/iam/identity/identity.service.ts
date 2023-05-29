@@ -1,16 +1,17 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../../users/entities/user.entity';
-import { Connection, QueryRunner, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { LoginTicket } from 'google-auth-library';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
 import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
 import { Image } from '../../images/entities/image.entity';
+import { DbTransactionService } from '../../common/services/db-transaction';
 
 @Injectable()
 export class IdentityService {
   constructor(
-    private readonly connection: Connection,
+    private readonly dbTransactionService: DbTransactionService,
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectRepository(GoogleAccount)
     private readonly googleAccountRepo: Repository<GoogleAccount>,
@@ -68,71 +69,55 @@ export class IdentityService {
       const existingUser = await this.findUserByEmail(email);
 
       if (existingUser) {
-        createdUser = await this.runInTransaction<User>(async (queryRunner) => {
-          const newGoogleAccount = this.googleAccountRepo.create({
-            email,
-            googleId,
-            picture,
-            emailVerified: email_verified ? new Date() : undefined,
-          });
-          await queryRunner.manager.save(newGoogleAccount);
+        createdUser = await this.dbTransactionService.runInTransaction<User>(
+          async (queryRunner) => {
+            const newGoogleAccount = this.googleAccountRepo.create({
+              email,
+              googleId,
+              picture,
+              emailVerified: email_verified ? new Date() : undefined,
+            });
+            await queryRunner.manager.save(newGoogleAccount);
 
-          await queryRunner.manager.save(existingUser);
+            await queryRunner.manager.save(existingUser);
 
-          return existingUser;
-        });
+            return existingUser;
+          },
+        );
       } else {
-        createdUser = await this.runInTransaction<User>(async (queryRunner) => {
-          const newGoogleAccount = this.googleAccountRepo.create({
-            email,
-            googleId,
-            picture,
-            emailVerified: email_verified ? new Date() : undefined,
-          });
-          await queryRunner.manager.save(newGoogleAccount);
+        createdUser = await this.dbTransactionService.runInTransaction<User>(
+          async (queryRunner) => {
+            const newGoogleAccount = this.googleAccountRepo.create({
+              email,
+              googleId,
+              picture,
+              emailVerified: email_verified ? new Date() : undefined,
+            });
+            await queryRunner.manager.save(newGoogleAccount);
 
-          let newImage: Image | undefined = undefined;
-          if (picture) {
-            newImage = this.imageRepo.create({ url: picture });
-            await queryRunner.manager.save(newImage);
-          }
+            let newImage: Image | undefined = undefined;
+            if (picture) {
+              newImage = this.imageRepo.create({ url: picture });
+              await queryRunner.manager.save(newImage);
+            }
 
-          const newUser = this.userRepo.create({
-            email,
-            givenName,
-            familyName,
-            googleAccount: newGoogleAccount,
-            image: newImage,
-          });
+            const newUser = this.userRepo.create({
+              email,
+              givenName,
+              familyName,
+              googleAccount: newGoogleAccount,
+              image: newImage,
+            });
 
-          await queryRunner.manager.save(newUser);
+            await queryRunner.manager.save(newUser);
 
-          return newUser;
-        });
+            return newUser;
+          },
+        );
       }
       return createdUser;
     } else {
       throw new BadRequestException('Email is required');
     }
-  }
-
-  private async runInTransaction<T>(
-    action: (runner: QueryRunner) => Promise<T>,
-  ): Promise<T> {
-    const queryRunner = this.connection.createQueryRunner();
-
-    await queryRunner.connect();
-    await queryRunner.startTransaction();
-    try {
-      const result = await action(queryRunner);
-
-      await queryRunner.commitTransaction();
-      return result;
-    } catch (err) {
-      await queryRunner.rollbackTransaction();
-    } finally {
-      await queryRunner.release();
-    }
-    return undefined as any;
   }
 }

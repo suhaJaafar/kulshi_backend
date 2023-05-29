@@ -9,6 +9,7 @@ import { HealthModule } from './health/health.module';
 import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts.module';
 import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.module';
 import { AppController } from './app.controller';
+import { DbTransactionService } from './common/services/db-transaction';
 
 @Module({
   imports: [
@@ -37,6 +38,6 @@ import { AppController } from './app.controller';
     PhoneAccountsModule,
   ],
   controllers: [AppController],
-  providers: [],
+  providers: [DbTransactionService],
 })
 export class AppModule {}
