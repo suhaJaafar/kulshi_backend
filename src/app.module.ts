@@ -10,6 +10,7 @@ import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts
 import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.module';
 import { AppController } from './app.controller';
 import { DbTransactionService } from './common/services/db-transaction';
+import { CategoriesModule } from './categories/categories.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { DbTransactionService } from './common/services/db-transaction';
     HealthModule,
     GoogleAccountsModule,
     PhoneAccountsModule,
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [DbTransactionService],

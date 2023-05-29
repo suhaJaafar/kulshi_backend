@@ -30,7 +30,7 @@ import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator'
 import { UserRole } from '../../users/enums';
 
 @Controller('accounts/phone')
-@ApiTags('Accounts - Phone')
+@ApiTags('Phone Accounts')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()

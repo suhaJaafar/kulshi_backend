@@ -14,12 +14,13 @@ export function setupSwagger(app: INestApplication) {
     )
     .addServer(process.env.PLATFORM_BACKEND!, 'development')
     .addTag('Authentication', 'Authentication APIs')
-    .addTag('Accounts - Google', 'Google accounts used to authenticate')
-    .addTag('Accounts - Phone', 'Google accounts used to authenticate')
+    .addTag('Google Accounts', 'Google accounts used to authenticate')
+    .addTag('Phone Accounts', 'Google accounts used to authenticate')
+    .addTag('Categories', 'Categories for grouping services and shops')
     .addTag('Health', 'Health check endpoint')
     .addTag('Images', 'Images uploaded to the platform')
     .addTag('Users', 'Users of the platform')
-    .addCookieAuth()
+    .addBearerAuth()
     .build();
 
   const document = SwaggerModule.createDocument(app, config);

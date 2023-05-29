@@ -26,7 +26,7 @@ import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator'
 import { UserRole } from '../../users/enums';
 
 @Controller('accounts/google')
-@ApiTags('Accounts - Google')
+@ApiTags('Google Accounts')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()
