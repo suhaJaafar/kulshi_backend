@@ -1,4 +1,4 @@
-import { IsDate, IsEmail, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsDate, IsEmail, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateGoogleAccountDto {
@@ -20,8 +20,4 @@ export class CreateGoogleAccountDto {
   @IsOptional()
   @ApiProperty({ type: String, example: 'https://path.to/image' })
   picture?: string;
-
-  @IsUUID()
-  @ApiProperty({ type: String, format: 'uuid' })
-  userId: string;
 }

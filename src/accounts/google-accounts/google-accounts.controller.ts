@@ -1,28 +1,24 @@
 import {
-  BadRequestException,
-  Body,
   Controller,
   Delete,
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
-  Patch,
-  Post,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { GoogleAccountsService } from './google-accounts.service';
 import {
   ApiBadRequestResponse,
-  ApiBody,
   ApiCookieAuth,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { CreateGoogleAccountDto } from './dto/create-google-account.dto';
-import { UpdateGoogleAccountDto } from './dto/update-google-account.dto';
 import { Auth } from '../../iam/decorators/auth.decorator';
 import { AuthType } from '../../iam/enums';
 import { GoogleAccount } from './entities/google-account.entity';
@@ -30,96 +26,53 @@ import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator'
 import { UserRole } from '../../users/enums';
 
 @Controller('accounts/google')
-@ApiTags('Accounts')
+@ApiTags('Accounts - Google')
 @Auth(AuthType.Cookie)
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()
+@ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class GoogleAccountsController {
   constructor(private readonly googleAccountsService: GoogleAccountsService) {}
 
   @Get()
   @ApiOperation({
     summary: 'Get all Google accounts',
-    operationId: 'getAllGoogleAccounts',
+    operationId: 'getGoogleAccounts',
   })
-  @ApiOkResponse({
-    description: 'Return all Google accounts',
-    type: [GoogleAccount],
-  })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  getAllGoogleAccounts() {
+  @ApiOkResponse({ type: [GoogleAccount] })
+  getGoogleAccounts(): Promise<GoogleAccount[]> {
     return this.googleAccountsService.findAll();
   }
 
-  @Get(':id')
+  @Get('by-id/:id')
   @ApiOperation({
     summary: 'Get a Google account by id',
     operationId: 'getGoogleAccountById',
   })
-  @ApiOkResponse({
-    description: 'Return a Google account by id',
-    type: GoogleAccount,
-  })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiOkResponse({ type: GoogleAccount })
   @ApiBadRequestResponse({ description: 'Invalid request param' })
   @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
-  getGoogleAccountById(@Param('id') id: string) {
-    return this.googleAccountsService.findOne(id);
+  async getGoogleAccountById(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<GoogleAccount> {
+    const account = await this.googleAccountsService.findOneById(id);
+    if (!account) throw new NotFoundException();
+    return account;
   }
 
-  @Post()
-  @ApiOperation({
-    summary: 'Create a Google account',
-    operationId: 'createGoogleAccount',
-  })
-  @ApiOkResponse({
-    description: 'Return a Google account',
-    type: GoogleAccount,
-  })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @ApiBody({ type: CreateGoogleAccountDto })
-  createGoogleAccount(@Body() createGoogleAccountDto: CreateGoogleAccountDto) {
-    return this.googleAccountsService.create(createGoogleAccountDto);
-  }
-
-  @Patch(':id')
-  @ApiOperation({
-    summary: 'Update a Google account',
-    operationId: 'updateGoogleAccount',
-  })
-  @ApiOkResponse({
-    description: 'Return a Google account',
-    type: GoogleAccount,
-  })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiBadRequestResponse({ description: 'Invalid request param and/or body' })
-  @ApiBody({ type: UpdateGoogleAccountDto })
-  @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
-  updateGoogleAccount(
-    @Param('id') id: string,
-    @Body() updateGoogleAccountDto: UpdateGoogleAccountDto,
-  ) {
-    return this.googleAccountsService.update(id, updateGoogleAccountDto);
-  }
-
+  @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Delete(':id')
   @ApiOperation({
-    summary: 'Remove a Google account',
+    summary: 'Remove a Google account by id',
     operationId: 'removeGoogleAccount',
   })
-  @ApiOkResponse({ description: 'Return nothing' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiNoContentResponse()
   @ApiBadRequestResponse({ description: 'Invalid request param' })
   @ApiParam({ name: 'id', type: 'string', format: 'uuid' })
-  async removeGoogleAccount(@Param('id') id: string) {
-    try {
-      await this.googleAccountsService.remove(id);
-      return;
-    } catch (err) {
-      console.log(err);
-      throw new BadRequestException();
-    }
+  async removeGoogleAccount(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    await this.googleAccountsService.remove(id);
+    return;
   }
 }

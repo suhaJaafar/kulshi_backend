@@ -5,14 +5,15 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
   Patch,
-  Post,
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiCookieAuth,
+  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -20,7 +21,6 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { PhoneAccountsService } from './phone-accounts.service';
-import { CreatePhoneAccountDto } from './dto/create-phone-account.dto';
 import { UpdatePhoneAccountDto } from './dto/update-phone-account.dto';
 import { Auth } from '../../iam/decorators/auth.decorator';
 import { AuthType } from '../../iam/enums';
@@ -29,28 +29,25 @@ import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator'
 import { UserRole } from '../../users/enums';
 
 @Controller('accounts/phone')
-@ApiTags('Accounts')
+@ApiTags('Accounts - Phone')
 @Auth(AuthType.Cookie)
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()
+@ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class PhoneAccountsController {
   constructor(private readonly phoneAccountsService: PhoneAccountsService) {}
 
   @Get()
   @ApiOperation({
     summary: 'Get all phone accounts',
-    operationId: 'getAllPhoneAccounts',
+    operationId: 'getPhoneAccounts',
   })
-  @ApiOkResponse({
-    description: 'Return all phone accounts',
-    type: [PhoneAccount],
-  })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  getAllPhoneAccounts() {
+  @ApiOkResponse({ type: [PhoneAccount] })
+  getPhoneAccounts(): Promise<PhoneAccount[]> {
     return this.phoneAccountsService.findAll();
   }
 
-  @Get(':id')
+  @Get('by-id/:id')
   @ApiOperation({
     summary: 'Get a phone account by id',
     operationId: 'getPhoneAccountById',
@@ -59,36 +56,23 @@ export class PhoneAccountsController {
     description: 'Return a phone account by id',
     type: PhoneAccount,
   })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiParam({ name: 'id', type: String, format: 'uuid' })
-  getPhoneAccountById(@Param('id') id: string) {
-    return this.phoneAccountsService.findOne(id);
+  async getPhoneAccountById(@Param('id') id: string): Promise<PhoneAccount> {
+    const account = await this.phoneAccountsService.findOneById(id);
+    if (!account) throw new NotFoundException();
+    return account;
   }
 
-  @Post()
+  @Patch('by-id/:id')
   @ApiOperation({
-    summary: 'Create a phone account',
-    operationId: 'createPhoneAccount',
+    summary: 'Update a phone account by id',
+    operationId: 'updatePhoneAccountById',
   })
-  @ApiOkResponse({ description: 'Return a phone account', type: PhoneAccount })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiBody({ type: CreatePhoneAccountDto })
-  createPhoneAccount(@Body() createPhoneAccountDto: CreatePhoneAccountDto) {
-    return this.phoneAccountsService.create(createPhoneAccountDto);
-  }
-
-  @Patch(':id')
-  @ApiOperation({
-    summary: 'Update a phone account',
-    operationId: 'updatePhoneAccount',
-  })
-  @ApiOkResponse({ description: 'Return a phone account', type: PhoneAccount })
-  @ApiBadRequestResponse({ description: 'Invalid request param' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiBody({ type: UpdatePhoneAccountDto })
-  updatePhoneAccount(
+  @ApiOkResponse({ type: PhoneAccount })
+  @ApiBadRequestResponse({ description: 'Invalid request param' })
+  updatePhoneAccountById(
     @Param('id') id: string,
     @Body() updatePhoneAccountDto: UpdatePhoneAccountDto,
   ) {
@@ -96,16 +80,15 @@ export class PhoneAccountsController {
   }
 
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Delete(':id')
+  @Delete('by-id/:id')
   @ApiOperation({
-    summary: 'Delete a phone account',
-    operationId: 'removePhoneAccount',
+    summary: 'Delete a phone account by id',
+    operationId: 'removePhoneAccountById',
   })
-  @ApiOkResponse({ description: 'Return nothing' })
-  @ApiBadRequestResponse({ description: 'Invalid request param' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiParam({ name: 'id', type: String, format: 'uuid' })
-  removePhoneAccount(@Param('id') id: string) {
+  @ApiNoContentResponse()
+  @ApiBadRequestResponse({ description: 'Invalid request param' })
+  removePhoneAccountById(@Param('id') id: string) {
     return this.phoneAccountsService.remove(id);
   }
 }

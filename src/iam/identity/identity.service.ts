@@ -77,7 +77,6 @@ export class IdentityService {
           });
           await queryRunner.manager.save(newGoogleAccount);
 
-          newGoogleAccount.user = existingUser;
           await queryRunner.manager.save(existingUser);
 
           return existingUser;

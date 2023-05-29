@@ -12,20 +12,24 @@ export class PhoneAccountsService {
     private readonly phoneAccountRepo: Repository<PhoneAccount>,
   ) {}
 
-  findAll() {
+  findAll(): Promise<PhoneAccount[]> {
     return this.phoneAccountRepo.find();
   }
 
-  findOne(id: string) {
+  findOneById(id: string): Promise<PhoneAccount | null> {
     return this.phoneAccountRepo.findOneBy({ id });
   }
 
-  create(createPhoneAccountDto: CreatePhoneAccountDto) {
-    return this.phoneAccountRepo.create(createPhoneAccountDto);
+  create(createPhoneAccountDto: CreatePhoneAccountDto): Promise<PhoneAccount> {
+    const account = this.phoneAccountRepo.create(createPhoneAccountDto);
+    return this.phoneAccountRepo.save(account);
   }
 
-  async update(id: string, updatePhoneAccountDto: UpdatePhoneAccountDto) {
-    const account = await this.findOne(id);
+  async update(
+    id: string,
+    updatePhoneAccountDto: UpdatePhoneAccountDto,
+  ): Promise<PhoneAccount> {
+    const account = await this.findOneById(id);
     if (!account) throw new NotFoundException();
     const updatedAccount = this.phoneAccountRepo.merge(
       account,
@@ -34,8 +38,8 @@ export class PhoneAccountsService {
     return this.phoneAccountRepo.save(updatedAccount);
   }
 
-  async remove(id: string) {
-    const account = await this.findOne(id);
+  async remove(id: string): Promise<void> {
+    const account = await this.findOneById(id);
     if (!account) throw new NotFoundException();
     await this.phoneAccountRepo.delete(id);
     return;

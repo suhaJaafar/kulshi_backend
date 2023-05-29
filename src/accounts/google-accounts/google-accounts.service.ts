@@ -12,37 +12,46 @@ export class GoogleAccountsService {
     private readonly googleAccountRepo: Repository<GoogleAccount>,
   ) {}
 
-  async findAll() {
+  async findAll(): Promise<GoogleAccount[]> {
     return await this.googleAccountRepo.find();
   }
 
-  async findOne(id: string) {
+  async findOneById(id: string): Promise<GoogleAccount | null> {
     return await this.googleAccountRepo.findOneBy({ id });
   }
 
-  async findOneByProviderId(googleId: string) {
+  async findOneByEmail(email: string): Promise<GoogleAccount | null> {
+    return this.googleAccountRepo.findOneBy({ email });
+  }
+
+  async findOneByGoogleId(googleId: string): Promise<GoogleAccount | null> {
     return await this.googleAccountRepo.findOneBy({ googleId });
   }
 
-  create(createGoogleAccountDto: CreateGoogleAccountDto) {
+  create(
+    createGoogleAccountDto: CreateGoogleAccountDto,
+  ): Promise<GoogleAccount> {
     const newAccount = this.googleAccountRepo.create(createGoogleAccountDto);
     return this.googleAccountRepo.save(newAccount);
   }
 
-  async update(id: string, updateGoogleAccountDto: UpdateGoogleAccountDto) {
-    const account = await this.findOne(id);
-    if (!account) throw new NotFoundException();
+  async update(
+    id: string,
+    updateGoogleAccountDto: UpdateGoogleAccountDto,
+  ): Promise<GoogleAccount> {
+    const existingAccount = await this.findOneById(id);
+    if (!existingAccount) throw new NotFoundException();
     const updatedAccount = this.googleAccountRepo.merge(
-      account,
+      existingAccount,
       updateGoogleAccountDto,
     );
     return this.googleAccountRepo.save(updatedAccount);
   }
 
-  async remove(id: string) {
-    const account = await this.findOne(id);
-    if (!account) throw new NotFoundException();
-    await this.googleAccountRepo.remove(account);
+  async remove(id: string): Promise<void> {
+    const existingAccount = await this.findOneById(id);
+    if (!existingAccount) throw new NotFoundException();
+    await this.googleAccountRepo.remove(existingAccount);
     return;
   }
 }

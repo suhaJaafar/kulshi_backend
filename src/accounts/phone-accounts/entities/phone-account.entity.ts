@@ -5,19 +5,25 @@ import {
   Entity,
   OneToOne,
   PrimaryGeneratedColumn,
+  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 import { User } from '../../../users/entities/user.entity';
 
 @Entity()
 @ApiTags('Accounts')
+@Unique(['countryCode', 'phone'])
 export class PhoneAccount {
   @PrimaryGeneratedColumn('uuid')
   @ApiProperty({ type: String, format: 'uuid' })
   id: string;
 
   @Column()
-  @ApiProperty({ type: String, nullable: true, example: '+964770123456' })
+  @ApiProperty({ type: String, example: '+964' })
+  countryCode: string;
+
+  @Column()
+  @ApiProperty({ type: String, example: '770123456' })
   phone: string;
 
   @Column()
@@ -25,7 +31,6 @@ export class PhoneAccount {
   phoneVerified?: Date;
 
   @OneToOne(() => User, (user) => user.phoneAccount)
-  @ApiProperty({ name: 'userId', type: 'string', format: 'uuid' })
   user: User;
 
   @CreateDateColumn()
