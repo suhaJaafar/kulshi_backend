@@ -11,6 +11,7 @@ import { OAuth2Client } from 'google-auth-library';
 import { AuthenticationService } from '../authentication.service';
 import { IdentityService } from '../../identity/identity.service';
 import { UserRole } from '../../../users/enums';
+import { User } from '../../../users/entities/user.entity';
 
 export interface AuthTokens {
   accessToken: string;
@@ -42,22 +43,24 @@ export class GoogleAuthenticationService implements OnModuleInit {
       const { sub: googleId } = loginTicket.getPayload() || {};
       if (!googleId) throw new BadRequestException();
 
+      let userToAuthenticate: User;
+
       const existingUser = await this.identityService.findUserByGoogleId(
         googleId,
       );
+
+      if (existingUser) {
+        userToAuthenticate = existingUser;
+      } else {
+        userToAuthenticate =
+          await this.identityService.createUserWithGoogleAccount(loginTicket);
+      }
 
       if (role && existingUser?.role !== role) {
         throw new ForbiddenException();
       }
 
-      if (existingUser) {
-        return this.authService.generateTokens(existingUser);
-      } else {
-        const newUser = await this.identityService.createUserWithGoogleAccount(
-          loginTicket,
-        );
-        return this.authService.generateTokens(newUser);
-      }
+      return this.authService.generateTokens(userToAuthenticate);
     } catch (err) {
       const pgUniqueViolationCode = '23505';
       if (err.code === pgUniqueViolationCode) {
