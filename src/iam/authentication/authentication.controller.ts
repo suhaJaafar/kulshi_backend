@@ -10,8 +10,6 @@ import {
 import { Auth } from '../decorators/auth.decorator';
 import { AuthType } from '../enums';
 import { CookieOptions, Request, Response } from 'express';
-import { ActiveUser } from '../decorators/active-user.decorator';
-import { ActiveUserData } from '../interfaces/active-user-data.interface';
 import {
   ApiBadRequestResponse,
   ApiCookieAuth,
@@ -25,6 +23,7 @@ import {
   REFRESH_TOKEN_COOKIE_NAME,
 } from '../iam.constants';
 import { AuthenticationService } from './authentication.service';
+import { JwtService } from '@nestjs/jwt';
 
 @Controller('authentication')
 @ApiCookieAuth()
@@ -45,23 +44,23 @@ export class AuthenticationController {
   constructor(
     private readonly refreshTokenIdsStorage: RefreshTokenIdsStorage,
     private readonly authService: AuthenticationService,
+    private readonly jwtService: JwtService,
   ) {}
 
   @Post('logout')
-  @Auth(AuthType.Cookie)
+  @Auth(AuthType.None)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Logout', operationId: 'logout' })
   @ApiBadRequestResponse({ description: 'User not found in the cookie' })
   @ApiOkResponse({ description: 'User logged out successfully' })
-  async logout(
-    @ActiveUser() user: ActiveUserData,
-    @Req() request: Request,
-    @Res() response: Response,
-  ) {
-    if (!user) {
+  async logout(@Req() request: Request, @Res() response: Response) {
+    const accessToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
+    const userTicket = this.jwtService.decode(accessToken);
+    if (userTicket !== null && typeof userTicket !== 'string') {
+      await this.refreshTokenIdsStorage.invalidate(userTicket.sub);
+    } else {
       throw new BadRequestException();
     }
-    await this.refreshTokenIdsStorage.invalidate(user.sub);
     response.cookie(ACCESS_TOKEN_COOKIE_NAME, '', this.expiredCookieOptions);
     response.cookie(REFRESH_TOKEN_COOKIE_NAME, '', this.expiredCookieOptions);
     response.end();

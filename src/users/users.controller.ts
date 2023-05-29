@@ -84,6 +84,9 @@ export class UsersController {
   @ApiNotFoundResponse({ description: 'User not found' })
   @ApiOperation({ summary: 'Update a user by ID', operationId: 'updateUser' })
   updateUser(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
+    if (!updateUserDto.gender) {
+      delete updateUserDto.gender;
+    }
     return this.usersService.update(id, updateUserDto);
   }
 
