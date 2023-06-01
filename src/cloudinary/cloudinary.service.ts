@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { v2 as cloudinary } from 'cloudinary';
+import { type TransformationOptions, v2 as cloudinary } from 'cloudinary';
 import { type CloudinaryResponse } from './interfaces/cloudinary-response';
 import { type Express } from 'express';
 import { createReadStream } from 'streamifier';
@@ -9,11 +9,14 @@ import { ConfigService } from '@nestjs/config';
 export class CloudinaryService {
   constructor(private readonly configService: ConfigService) {}
 
-  uploadFile(file: Express.Multer.File): Promise<CloudinaryResponse> {
+  uploadFile(
+    file: Express.Multer.File,
+    transformation?: TransformationOptions,
+  ): Promise<CloudinaryResponse> {
     return new Promise<CloudinaryResponse>((resolve, reject) => {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
-          transformation: [],
+          transformation,
           folder: this.configService.get<string>('CLOUDINARY_CLOUD_NAME'),
         },
         (error, result) => {

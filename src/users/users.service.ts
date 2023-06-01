@@ -67,7 +67,10 @@ export class UsersService {
         'Only users can update their own profile image',
       );
     const oldImage = user.image;
-    const uploadedImage = await this.cloudinaryService.uploadFile(file);
+    const uploadedImage = await this.cloudinaryService.uploadFile(file, {
+      width: 300,
+      height: 300,
+    });
 
     let updatedUser: User;
     try {
