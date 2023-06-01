@@ -1,6 +1,8 @@
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { INestApplication } from '@nestjs/common';
 
+const backendUrl = process.env.PLATFORM_BACKEND ?? 'https://api.kulshiapp.com';
+
 export function setupSwagger(app: INestApplication) {
   const config = new DocumentBuilder()
     .setTitle('Kulshi')
@@ -12,7 +14,7 @@ export function setupSwagger(app: INestApplication) {
       'https://kulshiapp.com/support',
       'info@kulshiapp.com',
     )
-    .addServer(process.env.PLATFORM_BACKEND!, 'development')
+    .addServer(backendUrl, 'development')
     .addTag('Authentication', 'Authentication APIs')
     .addTag('Google Accounts', 'Google accounts used to authenticate')
     .addTag('Phone Accounts', 'Google accounts used to authenticate')

@@ -11,6 +11,7 @@ import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.mo
 import { AppController } from './app.controller';
 import { DbTransactionService } from './common/services/db-transaction';
 import { CategoriesModule } from './categories/categories.module';
+import { CloudinaryModule } from './cloudinary/cloudinary.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { CategoriesModule } from './categories/categories.module';
     GoogleAccountsModule,
     PhoneAccountsModule,
     CategoriesModule,
+    CloudinaryModule,
   ],
   controllers: [AppController],
   providers: [DbTransactionService],

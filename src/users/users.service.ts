@@ -1,14 +1,27 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotAcceptableException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
+import { DbTransactionService } from '../common/services/db-transaction';
+import { Express } from 'express';
+import { Image } from '../images/entities/image.entity';
+import { ImageOwnerType } from '../images/enums';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
+    @InjectRepository(Image) private readonly imageRepo: Repository<Image>,
+    private readonly cloudinaryService: CloudinaryService,
+    private readonly dbTransactionService: DbTransactionService,
   ) {}
 
   findAll(): Promise<User[]> {
@@ -41,5 +54,47 @@ export class UsersService {
     if (!user) throw new NotFoundException();
     await this.userRepo.remove(user);
     return;
+  }
+
+  async updateProfileImage(
+    userId: string,
+    file: Express.Multer.File,
+  ): Promise<User> {
+    const user = await this.findOneById(userId);
+    if (!user) throw new NotFoundException();
+    if (user.id !== userId)
+      throw new NotAcceptableException(
+        'Only users can update their own profile image',
+      );
+    const oldImage = user.image;
+    const uploadedImage = await this.cloudinaryService.uploadFile(file);
+
+    let updatedUser: User;
+    try {
+      updatedUser = await this.dbTransactionService.runInTransaction(
+        async (runner) => {
+          const newImage = this.imageRepo.create({
+            ownerType: ImageOwnerType.USER,
+            url: uploadedImage.url,
+            publicId: uploadedImage.public_id,
+            user,
+          });
+          await runner.manager.save(newImage);
+          user.image = newImage;
+          await runner.manager.save(user);
+          await runner.manager.remove(oldImage);
+
+          return user;
+        },
+      );
+    } catch (err) {
+      await this.cloudinaryService.deleteFile(uploadedImage.public_id);
+      console.error(err);
+      throw new InternalServerErrorException();
+    }
+    if (oldImage.publicId) {
+      await this.cloudinaryService.deleteFile(oldImage.publicId);
+    }
+    return updatedUser;
   }
 }

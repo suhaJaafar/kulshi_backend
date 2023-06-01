@@ -1,9 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateImageDto } from './dto/create-image.dto';
 import { UpdateImageDto } from './dto/update-image.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Image } from './entities/image.entity';
 import { Repository } from 'typeorm';
+import { ImageOwnerType } from './enums';
 
 @Injectable()
 export class ImagesService {
@@ -12,19 +12,13 @@ export class ImagesService {
     private readonly imageRepository: Repository<Image>,
   ) {}
 
-  findAll(): Promise<Image[]> {
-    return this.imageRepository.find();
+  findAll(ownerType: ImageOwnerType): Promise<Image[]> {
+    return this.imageRepository.find({ where: { ownerType } });
   }
 
   findOneById(id: number): Promise<Image | null> {
     return this.imageRepository.findOneBy({ id });
   }
-
-  create(createImageDto: CreateImageDto): Promise<Image> {
-    const image = this.imageRepository.create(createImageDto);
-    return this.imageRepository.save(image);
-  }
-
   async update(id: number, updateImageDto: UpdateImageDto): Promise<Image> {
     const image = await this.imageRepository.findOneBy({ id });
     if (!image) throw new NotFoundException();

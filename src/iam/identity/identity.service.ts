@@ -7,6 +7,7 @@ import { GoogleAccount } from '../../accounts/google-accounts/entities/google-ac
 import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
 import { Image } from '../../images/entities/image.entity';
 import { DbTransactionService } from '../../common/services/db-transaction';
+import { ImageOwnerType } from '../../images/enums';
 
 @Injectable()
 export class IdentityService {
@@ -97,7 +98,10 @@ export class IdentityService {
 
             let newImage: Image | undefined = undefined;
             if (picture) {
-              newImage = this.imageRepo.create({ url: picture });
+              newImage = this.imageRepo.create({
+                url: picture,
+                ownerType: ImageOwnerType.USER,
+              });
               await queryRunner.manager.save(newImage);
             }
 

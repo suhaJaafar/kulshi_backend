@@ -5,7 +5,12 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseEnumPipe,
   ParseIntPipe,
+  Post,
+  Query,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ImagesService } from './images.service';
 import {
@@ -21,6 +26,9 @@ import { Auth } from '../iam/decorators/auth.decorator';
 import { AuthType } from '../iam/enums';
 import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from '../users/enums';
+import { ImageOwnerType } from './enums';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
+import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('images')
 @ApiTags('Images')
@@ -28,13 +36,31 @@ import { UserRole } from '../users/enums';
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 export class ImagesController {
-  constructor(private readonly imagesService: ImagesService) {}
+  constructor(
+    private readonly imagesService: ImagesService,
+    private readonly cloudinaryService: CloudinaryService,
+  ) {}
+
+  @Post()
+  @UseInterceptors(FileInterceptor('file'))
+  addUserImage(@UploadedFile() file: Express.Multer.File) {
+    return this.cloudinaryService.uploadFile(file);
+  }
+
+  @Post()
+  @UseInterceptors(FileInterceptor('file'))
+  addUserImageById(@UploadedFile() file: Express.Multer.File) {
+    return this.cloudinaryService.uploadFile(file);
+  }
 
   @Get()
   @ApiOperation({ summary: 'Get all images', operationId: 'getImages' })
   @ApiOkResponse({ type: [Image] })
-  getImages() {
-    return this.imagesService.findAll();
+  getImages(
+    @Query('ownerType', new ParseEnumPipe(ImageOwnerType))
+    ownerType: ImageOwnerType,
+  ) {
+    return this.imagesService.findAll(ownerType);
   }
 
   @Get(':id')

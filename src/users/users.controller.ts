@@ -2,13 +2,18 @@ import {
   Body,
   Controller,
   Delete,
+  FileTypeValidator,
   Get,
   HttpCode,
   HttpStatus,
+  MaxFileSizeValidator,
   Param,
+  ParseFilePipe,
   ParseUUIDPipe,
   Patch,
   Post,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -33,6 +38,8 @@ import { ActiveUser } from '../iam/decorators/active-user.decorator';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from './enums';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiFile } from '../common/decorators/api-file.decorator';
 
 @Controller('users')
 @ApiTags('Users')
@@ -60,6 +67,33 @@ export class UsersController {
   getProfile(@ActiveUser() user: ActiveUserData): Promise<User> {
     const { sub: userId } = user;
     return this.usersService.findOneById(userId);
+  }
+
+  @Post('profile/image')
+  @HttpCode(HttpStatus.OK)
+  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.SHOP)
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiFile({ description: 'The profile image', required: true })
+  @ApiOperation({
+    summary: 'Update current user profile image',
+    operationId: 'updateProfileImage',
+  })
+  @ApiOkResponse({ type: User, description: 'The updated user' })
+  @ApiBadRequestResponse({ description: 'Image is missing from the request' })
+  updateProfileImage(
+    @ActiveUser('sub') userId: string,
+    @UploadedFile(
+      new ParseFilePipe({
+        fileIsRequired: true,
+        validators: [
+          new FileTypeValidator({ fileType: /jpe?g|png|webp/ }),
+          new MaxFileSizeValidator({ maxSize: 2e6 }),
+        ],
+      }),
+    )
+    file: Express.Multer.File,
+  ): Promise<User> {
+    return this.usersService.updateProfileImage(userId, file);
   }
 
   @Get('by-id/:id')

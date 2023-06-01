@@ -3,16 +3,18 @@ import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { setupSwagger } from './utils/setup-swagger.util';
 import * as cookieParser from 'cookie-parser';
+import { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app: NestExpressApplication = await NestFactory.create(AppModule);
   app.use(cookieParser(process.env.JWT_SECRET));
   app.enableCors({
-    origin: [
-      process.env.PLATFORM_ADMIN_PANEL,
-      process.env.PLATFORM_BACKEND,
-      process.env.PLATFORM_FRONTEND,
-    ].filter(Boolean) as string[],
+    // origin: [
+    //   process.env.PLATFORM_ADMIN_PANEL,
+    //   process.env.PLATFORM_BACKEND,
+    //   process.env.PLATFORM_FRONTEND,
+    // ].filter(Boolean) as string[],
+    origin: true,
     credentials: true,
   });
 

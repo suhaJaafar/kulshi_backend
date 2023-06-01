@@ -1,12 +1,13 @@
-import { IsUrl, IsUUID } from 'class-validator';
+import { IsEnum } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { ImageOwnerType } from '../enums';
+import { Express } from 'express';
 
 export class CreateImageDto {
-  @IsUrl()
-  @ApiProperty({ type: String, example: 'https://path.to/image' })
-  url: string;
+  @ApiProperty({ type: File })
+  file: Express.Multer.File;
 
-  @IsUUID()
-  @ApiProperty({ name: 'userId', type: 'string', format: 'uuid' })
-  userId: string;
+  @IsEnum(ImageOwnerType)
+  @ApiProperty({ enum: ImageOwnerType })
+  ownerType: ImageOwnerType;
 }
