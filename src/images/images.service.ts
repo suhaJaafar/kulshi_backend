@@ -4,12 +4,14 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Image } from './entities/image.entity';
 import { Repository } from 'typeorm';
 import { ImageOwnerType } from './enums';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
 
 @Injectable()
 export class ImagesService {
   constructor(
     @InjectRepository(Image)
     private readonly imageRepository: Repository<Image>,
+    private readonly cloudinaryService: CloudinaryService,
   ) {}
 
   findAll(ownerType: ImageOwnerType): Promise<Image[]> {
@@ -19,6 +21,20 @@ export class ImagesService {
   findOneById(id: number): Promise<Image | null> {
     return this.imageRepository.findOneBy({ id });
   }
+
+  async create(
+    file: Express.Multer.File,
+    ownerType: ImageOwnerType,
+  ): Promise<Image> {
+    const { public_id, url } = await this.cloudinaryService.uploadFile(file);
+    const image = this.imageRepository.create({
+      url,
+      publicId: public_id,
+      ownerType,
+    });
+    return this.imageRepository.save(image);
+  }
+
   async update(id: number, updateImageDto: UpdateImageDto): Promise<Image> {
     const image = await this.imageRepository.findOneBy({ id });
     if (!image) throw new NotFoundException();
@@ -30,6 +46,9 @@ export class ImagesService {
     const image = await this.imageRepository.findOneBy({ id });
     if (!image) throw new NotFoundException();
     await this.imageRepository.remove(image);
+    if (image.publicId) {
+      await this.cloudinaryService.deleteFile(image.publicId);
+    }
     return;
   }
 }

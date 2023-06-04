@@ -16,10 +16,12 @@ import { ImagesService } from './images.service';
 import {
   ApiBadRequestResponse,
   ApiCookieAuth,
+  ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Image } from './entities/image.entity';
 import { Auth } from '../iam/decorators/auth.decorator';
@@ -27,8 +29,8 @@ import { AuthType } from '../iam/enums';
 import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from '../users/enums';
 import { ImageOwnerType } from './enums';
-import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { ApiFile } from '../common/decorators/api-file.decorator';
 
 @Controller('images')
 @ApiTags('Images')
@@ -36,21 +38,20 @@ import { FileInterceptor } from '@nestjs/platform-express';
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 export class ImagesController {
-  constructor(
-    private readonly imagesService: ImagesService,
-    private readonly cloudinaryService: CloudinaryService,
-  ) {}
+  constructor(private readonly imagesService: ImagesService) {}
 
-  @Post()
+  @Post('category')
+  @ApiOperation({
+    summary: 'Upload image for category',
+    operationId: 'addCategoryImage',
+  })
   @UseInterceptors(FileInterceptor('file'))
-  addUserImage(@UploadedFile() file: Express.Multer.File) {
-    return this.cloudinaryService.uploadFile(file);
-  }
-
-  @Post()
-  @UseInterceptors(FileInterceptor('file'))
-  addUserImageById(@UploadedFile() file: Express.Multer.File) {
-    return this.cloudinaryService.uploadFile(file);
+  @ApiFile({ description: 'Image to upload', required: true })
+  @ApiCreatedResponse({ type: Image })
+  @ApiBadRequestResponse({ description: 'Bad request' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  addCategoryImage(@UploadedFile() file: Express.Multer.File) {
+    return this.imagesService.create(file, ImageOwnerType.CATEGORY);
   }
 
   @Get()
