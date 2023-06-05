@@ -20,7 +20,7 @@ export class CategoriesService {
   ) {}
 
   findAll(): Promise<Category[]> {
-    return this.categoryRepository.find();
+    return this.categoryRepository.find({ relations: ['image'] });
   }
 
   async findOneById(id: number): Promise<Category> {

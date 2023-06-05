@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsString } from 'class-validator';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateCategoryDto {
   @ApiProperty()
@@ -13,4 +13,9 @@ export class CreateCategoryDto {
   @ApiProperty()
   @IsNumber()
   imageId: number;
+
+  @ApiProperty({ nullable: true })
+  @IsString({ each: true })
+  @IsOptional()
+  keywords?: string[];
 }

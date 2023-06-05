@@ -5,6 +5,7 @@ import { Image } from './entities/image.entity';
 import { Repository } from 'typeorm';
 import { ImageOwnerType } from './enums';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
+import { CreateImageDto } from './dto/create-image.dto';
 
 @Injectable()
 export class ImagesService {
@@ -22,15 +23,13 @@ export class ImagesService {
     return this.imageRepository.findOneBy({ id });
   }
 
-  async create(
-    file: Express.Multer.File,
-    ownerType: ImageOwnerType,
-  ): Promise<Image> {
+  async create(createImageDto: CreateImageDto): Promise<Image> {
+    const { file, ...rest } = createImageDto;
     const { public_id, url } = await this.cloudinaryService.uploadFile(file);
     const image = this.imageRepository.create({
       url,
       publicId: public_id,
-      ownerType,
+      ...rest,
     });
     return this.imageRepository.save(image);
   }

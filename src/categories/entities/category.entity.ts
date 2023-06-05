@@ -24,6 +24,10 @@ export class Category {
   @ApiProperty()
   description: string;
 
+  @Column({ type: 'simple-array', nullable: true })
+  @ApiProperty({ type: () => [String], nullable: true })
+  keywords: string[];
+
   @JoinColumn()
   @OneToOne(() => Image)
   @ApiProperty({ type: () => Image })

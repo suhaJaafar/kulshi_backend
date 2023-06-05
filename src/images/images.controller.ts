@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Delete,
   Get,
@@ -15,6 +16,7 @@ import {
 import { ImagesService } from './images.service';
 import {
   ApiBadRequestResponse,
+  ApiBody,
   ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
@@ -31,6 +33,7 @@ import { UserRole } from '../users/enums';
 import { ImageOwnerType } from './enums';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiFile } from '../common/decorators/api-file.decorator';
+import { CreateCategoryImageDto } from './dto/create-category-image.dto';
 
 @Controller('images')
 @ApiTags('Images')
@@ -47,11 +50,19 @@ export class ImagesController {
   })
   @UseInterceptors(FileInterceptor('file'))
   @ApiFile({ description: 'Image to upload', required: true })
+  @ApiBody({ type: CreateCategoryImageDto })
   @ApiCreatedResponse({ type: Image })
   @ApiBadRequestResponse({ description: 'Bad request' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  addCategoryImage(@UploadedFile() file: Express.Multer.File) {
-    return this.imagesService.create(file, ImageOwnerType.CATEGORY);
+  addCategoryImage(
+    @UploadedFile() file: Express.Multer.File,
+    @Body() createImageDto: CreateCategoryImageDto,
+  ) {
+    return this.imagesService.create({
+      ...createImageDto,
+      file,
+      ownerType: ImageOwnerType.CATEGORY,
+    });
   }
 
   @Get()

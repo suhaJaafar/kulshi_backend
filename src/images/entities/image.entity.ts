@@ -21,12 +21,20 @@ export class Image {
   url: string;
 
   @Column({ nullable: true })
+  @ApiProperty({ type: String, description: 'Alt text', nullable: true })
+  alt?: string;
+
+  @Column({ nullable: true })
   @ApiProperty({ type: String, nullable: true })
   publicId?: string;
 
   @Column({ enum: ImageOwnerType })
   @ApiProperty({ enum: ImageOwnerType })
   ownerType: ImageOwnerType;
+
+  @Column({ type: 'simple-array', nullable: true })
+  @ApiProperty({ type: () => [String], nullable: true })
+  keywords?: string[];
 
   @OneToOne(() => User, (user) => user.image)
   user: User;
