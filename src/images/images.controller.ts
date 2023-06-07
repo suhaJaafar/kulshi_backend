@@ -58,8 +58,13 @@ export class ImagesController {
     @UploadedFile() file: Express.Multer.File,
     @Body() createImageDto: CreateCategoryImageDto,
   ) {
+    let keywords: string[] = [];
+    if (createImageDto.keywords) {
+      keywords = (createImageDto.keywords as any as string).split(',');
+    }
     return this.imagesService.create({
-      ...createImageDto,
+      alt: createImageDto.alt,
+      keywords,
       file,
       ownerType: ImageOwnerType.CATEGORY,
     });
