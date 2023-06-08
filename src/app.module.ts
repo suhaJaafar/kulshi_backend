@@ -12,6 +12,8 @@ import { AppController } from './app.controller';
 import { DbTransactionService } from './common/services/db-transaction';
 import { CategoriesModule } from './categories/categories.module';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
+import { ServicesModule } from './services/services.module';
+import { ShopsModule } from './shops/shops.module';
 
 @Module({
   imports: [
@@ -40,6 +42,8 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module';
     PhoneAccountsModule,
     CategoriesModule,
     CloudinaryModule,
+    ServicesModule,
+    ShopsModule,
   ],
   controllers: [AppController],
   providers: [DbTransactionService],

@@ -5,6 +5,7 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -14,6 +15,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Image } from '../../images/entities/image.entity';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
 import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
+import { Shop } from '../../shops/entities/shop.entity';
 
 @Entity()
 export class User {
@@ -57,6 +59,10 @@ export class User {
   @OneToOne(() => Image, { cascade: true })
   @ApiProperty({ type: () => Image })
   image: Image;
+
+  @JoinColumn()
+  @OneToMany(() => Shop, (shop) => shop.user)
+  shops: Shop[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

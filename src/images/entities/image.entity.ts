@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
@@ -9,6 +10,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { ImageOwnerType } from '../enums';
+import { Shop } from 'src/shops/entities/shop.entity';
 
 @Entity()
 export class Image {
@@ -33,6 +35,9 @@ export class Image {
 
   @OneToOne(() => Category, (category) => category.image)
   category: Category;
+
+  @ManyToOne(() => Shop, (shop) => shop.images)
+  shop: Shop;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

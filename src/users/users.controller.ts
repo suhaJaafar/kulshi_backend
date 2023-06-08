@@ -43,8 +43,8 @@ import { ApiFile } from '../common/decorators/api-file.decorator';
 
 @Controller('users')
 @ApiTags('Users')
-@Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
+// @Auth(AuthType.Cookie, AuthType.Bearer)
+// @Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class UsersController {
@@ -106,6 +106,7 @@ export class UsersController {
   }
 
   @Post()
+  @Auth(AuthType.None)
   @ApiOperation({ summary: 'Create a new user', operationId: 'createUser' })
   @ApiBody({ type: CreateUserDto })
   @ApiCreatedResponse({ type: User, description: 'Newly created user' })
