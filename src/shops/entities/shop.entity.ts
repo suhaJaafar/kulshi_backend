@@ -31,7 +31,7 @@ export class Shop {
   @ApiProperty({ example: 'Shop Description', nullable: true })
   description?: string;
 
-  @ManyToOne(() => User, (user) => user.shops)
+  @ManyToOne(() => Shop, (shop) => shop.user)
   user: User;
 
   @JoinColumn()
