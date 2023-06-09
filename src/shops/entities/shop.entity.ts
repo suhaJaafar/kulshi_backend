@@ -7,8 +7,8 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
-  ManyToOne,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -31,7 +31,7 @@ export class Shop {
   @ApiProperty({ example: 'Shop Description', nullable: true })
   description?: string;
 
-  @ManyToOne(() => Shop, (shop) => shop.user)
+  @OneToOne(() => User, (user) => user.shop)
   user: User;
 
   @JoinColumn()

@@ -5,7 +5,6 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
-  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -61,8 +60,8 @@ export class User {
   image: Image;
 
   @JoinColumn()
-  @OneToMany(() => Shop, (shop) => shop.user)
-  shops: Shop[];
+  @OneToOne(() => Shop, (shop) => shop.user)
+  shop: Shop;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
