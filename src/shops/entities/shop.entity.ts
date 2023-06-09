@@ -19,17 +19,17 @@ export class Shop {
   @ApiProperty({ format: 'uuid' })
   id: string;
 
-  @Column({ nullable: false })
+  @Column()
   @ApiProperty({ example: 'Shop Name' })
   name: string;
 
-  @Column({ nullable: false, type: 'text' })
-  @ApiProperty({ example: 'Shop Bio', nullable: true })
-  bio?: string;
+  @Column({ type: 'text' })
+  @ApiProperty({ example: 'Shop Bio' })
+  bio: string;
 
-  @Column({ nullable: false, type: 'text' })
-  @ApiProperty({ example: 'Shop Description', nullable: true })
-  description?: string;
+  @Column({ type: 'text' })
+  @ApiProperty({ example: 'Shop Description' })
+  description: string;
 
   @OneToOne(() => User, (user) => user.shop)
   user: User;
