@@ -31,12 +31,6 @@ export class Shop {
   @ApiProperty({ example: 'Shop Description', nullable: true })
   description?: string;
 
-  @Column('text', { array: true, default: '{}' })
-  emails?: string[];
-
-  @Column({ nullable: false })
-  userId: string;
-
   @ManyToOne(() => User, (user) => user.shops)
   user: User;
 

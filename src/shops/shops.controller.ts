@@ -20,6 +20,7 @@ import { CLOUDINARY_PROVIDER } from '../cloudinary/cloudinary.provider';
 import { Shop } from './entities/shop.entity';
 import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from '../users/enums';
+
 @Controller('shops')
 export class ShopsController {
   constructor(
@@ -54,7 +55,7 @@ export class ShopsController {
 
   @Get('by-id/:id')
   @Auth(AuthType.None)
-  getCategoryById(@Param('id') id: number): Promise<Shop> {
+  getShopById(@Param('id') id: number): Promise<Shop> {
     return this.shopsService.findOneById(id);
   }
 
