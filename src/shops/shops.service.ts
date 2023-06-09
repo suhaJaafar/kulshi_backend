@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
@@ -25,48 +26,66 @@ export class ShopsService {
 
   async create(
     createShopDto: CreateShopDto,
-    urls: string[],
     imageFiles: Express.Multer.File[],
   ) {
     const { userId, ...shopData } = createShopDto;
 
-    const user = await this.usersService.findOneById(userId);
-
-    if (user) {
-      if (user.role === UserRole.SHOP) {
-        throw new ConflictException('User is already a shop');
-      }
-
-      user.role = UserRole.SHOP;
-      await this.usersService.update(userId, user);
-
+    try {
       const result = await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
-          const shop = this.shopRepository.create({
-            ...shopData,
-            user,
-          });
+          const user = await this.usersService.findOneById(userId);
 
-          if (urls && urls.length > 0) {
-            const imagePromises = urls.map(async (url, index) => {
-              const imageFile = imageFiles[index];
+          if (!user) {
+            throw new NotFoundException('User not found');
+          }
+
+          if (user.role === UserRole.SHOP) {
+            throw new ConflictException('User is already a shop');
+          }
+
+          user.role = UserRole.SHOP;
+          await queryRunner.manager.save(user);
+
+          const newShop = new Shop();
+          Object.assign(newShop, shopData);
+          newShop.user = user;
+
+          const savedShop = await queryRunner.manager.save(newShop);
+
+          if (imageFiles && imageFiles.length > 0) {
+            const imagePromises = imageFiles.map(async (imageFile) => {
               const image = new Image();
-              image.url = url;
-              image.shop = shop;
-              await this.cloudinaryService.uploadFile(imageFile);
+              let uploadedImage;
+              try {
+                uploadedImage = await this.cloudinaryService.uploadFile(
+                  imageFile,
+                  {
+                    width: 500,
+                    height: 300,
+                  },
+                );
+              } catch (err) {
+                console.error(err);
+                throw new InternalServerErrorException(
+                  'Failed to upload image',
+                );
+              }
+              image.url = uploadedImage.url;
+              image.shop = savedShop;
               return queryRunner.manager.save(image);
             });
 
-            shop.images = await Promise.all(imagePromises);
+            await Promise.all(imagePromises);
           }
 
-          return this.shopRepository.save(shop);
+          return savedShop;
         },
       );
 
       return result;
-    } else {
-      throw new NotFoundException('User not found');
+    } catch (err) {
+      console.error(err);
+      throw new InternalServerErrorException('Failed to create shop');
     }
   }
 

@@ -36,6 +36,7 @@ export class Shop {
 
   @JoinColumn()
   @OneToMany(() => Image, (image) => image.shop)
+  @ApiProperty({ type: () => Image })
   images: Image[];
 
   @CreateDateColumn()

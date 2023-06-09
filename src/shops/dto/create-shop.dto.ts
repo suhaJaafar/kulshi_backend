@@ -13,9 +13,6 @@ export class CreateShopDto {
   @IsString({ each: true })
   urls: string[];
 
-  @IsEmail({}, { each: true })
-  emails: string[];
-
   @IsString()
   userId: string;
 }

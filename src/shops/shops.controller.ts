@@ -20,6 +20,18 @@ import { CLOUDINARY_PROVIDER } from '../cloudinary/cloudinary.provider';
 import { Shop } from './entities/shop.entity';
 import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from '../users/enums';
+import {
+  ApiBadRequestResponse,
+  ApiBearerAuth,
+  ApiBody,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 
 @Controller('shops')
 export class ShopsController {
@@ -32,29 +44,42 @@ export class ShopsController {
   @Post()
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create shop', operationId: 'createShop' })
+  @ApiBody({ type: CreateShopDto })
+  @ApiCreatedResponse({ type: Shop })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
   @UseInterceptors(FilesInterceptor('imageFiles'))
   async create(
     @Body() createShopDto: CreateShopDto,
     @UploadedFiles() imageFiles: Express.Multer.File[],
   ) {
-    const uploadPromises = imageFiles.map((imageFile) =>
-      this.cloudinaryService.uploadFile(imageFile),
+    const createdShop = await this.shopsService.create(
+      createShopDto,
+      imageFiles,
     );
-    const uploadResults = await Promise.all(uploadPromises);
-
-    const urls = uploadResults.map((uploadResult) => uploadResult.secure_url);
-
-    return this.shopsService.create(createShopDto, urls, imageFiles);
+    return createdShop;
   }
 
   @Get()
   @Auth(AuthType.None)
+  @ApiOperation({ summary: 'Get all shops', operationId: 'getShops' })
+  @ApiOkResponse({ type: [Shop] })
   getShops(): Promise<Shop[]> {
     return this.shopsService.findAll();
   }
 
   @Get('by-id/:id')
   @Auth(AuthType.None)
+  @ApiOperation({
+    summary: 'Get shop by id',
+    operationId: 'getShopById',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiOkResponse({ type: Shop })
+  @ApiNotFoundResponse({ description: 'Shop not found' })
+  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   getShopById(@Param('id') id: string): Promise<Shop> {
     return this.shopsService.findOneById(id);
   }
@@ -62,6 +87,16 @@ export class ShopsController {
   @Delete('by-id/:id')
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Remove shop by id',
+    operationId: 'removeShop',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiNotFoundResponse({ description: 'Shop not found' })
+  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   removeShop(@Param('id') id: string): Promise<void> {
     return this.shopsService.removeById(id);
   }
