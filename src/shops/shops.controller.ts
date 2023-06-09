@@ -1,13 +1,13 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Param,
-  UseInterceptors,
-  UploadedFiles,
-  Inject,
+  Controller,
   Delete,
+  Get,
+  Inject,
+  Param,
+  Post,
+  UploadedFiles,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ShopsService } from './shops.service';
 import { CreateShopDto } from './dto/create-shop.dto';
@@ -55,14 +55,14 @@ export class ShopsController {
 
   @Get('by-id/:id')
   @Auth(AuthType.None)
-  getShopById(@Param('id') id: number): Promise<Shop> {
+  getShopById(@Param('id') id: string): Promise<Shop> {
     return this.shopsService.findOneById(id);
   }
 
   @Delete('by-id/:id')
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
-  removeShop(@Param('id') id: number): Promise<void> {
+  removeShop(@Param('id') id: string): Promise<void> {
     return this.shopsService.removeById(id);
   }
 }

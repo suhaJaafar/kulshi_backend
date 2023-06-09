@@ -4,11 +4,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
-import { UpdateShopDto } from './dto/update-shop.dto';
 import { Shop } from './entities/shop.entity';
-import { FindOneOptions, Repository, getRepository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User } from 'src/users/entities/user.entity';
 import { UserRole } from 'src/users/enums';
 import { UsersService } from 'src/users/users.service';
 import { DbTransactionService } from '../common/services/db-transaction/db-transaction.service';
@@ -76,8 +74,9 @@ export class ShopsService {
     return this.shopRepository.find({ relations: ['images'] });
   }
 
-  async findOneById(id: number): Promise<Shop> {
-    const shop = await this.shopRepository.findOne(id, {
+  async findOneById(id: string): Promise<Shop> {
+    const shop = await this.shopRepository.findOne({
+      where: { id },
       relations: ['images'],
     });
     if (!shop) {
@@ -86,7 +85,7 @@ export class ShopsService {
     return shop;
   }
 
-  async removeById(id: number): Promise<void> {
+  async removeById(id: string): Promise<void> {
     const shop = await this.findOneById(id);
     if (!shop) throw new NotFoundException();
     await this.shopRepository.remove(shop);
