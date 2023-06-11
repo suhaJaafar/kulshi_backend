@@ -1,6 +1,8 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateCategoryDto } from './dto/create-category.dto';
@@ -20,7 +22,7 @@ export class CategoriesService {
   ) {}
 
   findAll(): Promise<Category[]> {
-    return this.categoryRepository.find();
+    return this.categoryRepository.find({ relations: ['image'] });
   }
 
   async findOneById(id: number): Promise<Category> {
@@ -40,7 +42,15 @@ export class CategoriesService {
       ...rest,
       image,
     });
-    return this.categoryRepository.save(newCategory);
+    try {
+      return await this.categoryRepository.save(newCategory);
+    } catch (err) {
+      const pgUniqueViolationCode = '23505';
+      if (err.code === pgUniqueViolationCode) {
+        throw new ConflictException();
+      }
+      throw new InternalServerErrorException();
+    }
   }
 
   async updateById(

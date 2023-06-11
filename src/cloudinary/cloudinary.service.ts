@@ -17,7 +17,9 @@ export class CloudinaryService {
       const uploadStream = cloudinary.uploader.upload_stream(
         {
           transformation,
-          folder: this.configService.get<string>('CLOUDINARY_CLOUD_NAME'),
+          folder:
+            this.configService.get<string>('CLOUDINARY_CLOUD_FOLDER') ??
+            'kulshi',
         },
         (error, result) => {
           if (error) return reject(error);

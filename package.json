@@ -23,7 +23,8 @@
     "orm": "pnpm build && typeorm-ts-node-commonjs -d db/data-source.ts",
     "migration:generate": "pnpm run orm migration:generate",
     "migration:run": "pnpm run orm migration:run",
-    "migration:revert": "pnpm run orm migration:revert"
+    "migration:revert": "pnpm run orm migration:revert",
+    "prepare": "husky install"
   },
   "dependencies": {
     "@nestjs/common": "^9.4.1",
@@ -69,6 +70,7 @@
     "eslint": "^8.41.0",
     "eslint-config-prettier": "^8.8.0",
     "eslint-plugin-prettier": "^4.2.1",
+    "husky": "^8.0.3",
     "jest": "29.5.0",
     "prettier": "^2.8.8",
     "source-map-support": "^0.5.21",
