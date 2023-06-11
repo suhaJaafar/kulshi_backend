@@ -1,18 +1,20 @@
-import { IsString } from 'class-validator';
+import { IsString, IsUUID } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateShopDto {
   @IsString()
+  @ApiProperty()
   name: string;
 
   @IsString()
+  @ApiProperty()
   bio: string;
 
   @IsString()
+  @ApiProperty()
   description: string;
 
-  @IsString({ each: true })
-  urls: string[];
-
-  @IsString()
+  @IsUUID()
+  @ApiProperty({ format: 'uuid' })
   userId: string;
 }
