@@ -5,6 +5,7 @@ import {
   Get,
   Inject,
   Param,
+  ParseUUIDPipe,
   Post,
   UploadedFiles,
   UseInterceptors,
@@ -30,10 +31,12 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 
 @Controller('shops')
+@ApiTags('Shops')
 export class ShopsController {
   constructor(
     private readonly shopsService: ShopsService,
@@ -51,15 +54,11 @@ export class ShopsController {
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   @UseInterceptors(FilesInterceptor('imageFiles'))
-  async create(
+  async createShop(
     @Body() createShopDto: CreateShopDto,
     @UploadedFiles() imageFiles: Express.Multer.File[],
   ) {
-    const createdShop = await this.shopsService.create(
-      createShopDto,
-      imageFiles,
-    );
-    return createdShop;
+    return await this.shopsService.create(createShopDto, imageFiles);
   }
 
   @Get()
@@ -76,11 +75,11 @@ export class ShopsController {
     summary: 'Get shop by id',
     operationId: 'getShopById',
   })
-  @ApiParam({ name: 'id', type: Number })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiOkResponse({ type: Shop })
   @ApiNotFoundResponse({ description: 'Shop not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  getShopById(@Param('id') id: string): Promise<Shop> {
+  getShopById(@Param('id', ParseUUIDPipe) id: string): Promise<Shop> {
     return this.shopsService.findOneById(id);
   }
 
