@@ -91,12 +91,12 @@ export class ShopsController {
     summary: 'Remove shop by id',
     operationId: 'removeShop',
   })
-  @ApiParam({ name: 'id', type: Number })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
   @ApiNoContentResponse()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiNotFoundResponse({ description: 'Shop not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  removeShop(@Param('id') id: string): Promise<void> {
+  removeShop(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.shopsService.removeById(id);
   }
 }
