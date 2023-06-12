@@ -10,7 +10,7 @@ import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserRole } from 'src/users/enums';
 import { UsersService } from 'src/users/users.service';
-import { DbTransactionService } from '../common/services/db-transaction/db-transaction.service';
+import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { Image } from '../images/entities/image.entity';
 
@@ -19,70 +19,40 @@ export class ShopsService {
   constructor(
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
+    @InjectRepository(Image)
+    private readonly imageRepository: Repository<Image>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
   ) {}
 
-  async create(
-    createShopDto: CreateShopDto,
-    imageFiles: Express.Multer.File[],
-  ) {
+  async create(createShopDto: CreateShopDto) {
     const { userId, ...shopData } = createShopDto;
 
+    const user = await this.usersService.findOneById(userId);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (user.roles.includes(UserRole.SHOP)) {
+      throw new ConflictException('User is already a shop');
+    }
+
     try {
-      const result = await this.dbTransactionService.runInTransaction(
+      return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
-          const user = await this.usersService.findOneById(userId);
-
-          if (!user) {
-            throw new NotFoundException('User not found');
-          }
-
-          if (user.role === UserRole.SHOP) {
-            throw new ConflictException('User is already a shop');
-          }
-
-          user.role = UserRole.SHOP;
+          user.roles.push(UserRole.SHOP);
           await queryRunner.manager.save(user);
 
-          const newShop = new Shop();
-          Object.assign(newShop, shopData);
+          const newShop = this.shopRepository.create({
+            ...shopData,
+          });
           newShop.user = user;
 
-          const savedShop = await queryRunner.manager.save(newShop);
-
-          if (imageFiles && imageFiles.length > 0) {
-            const imagePromises = imageFiles.map(async (imageFile) => {
-              const image = new Image();
-              let uploadedImage;
-              try {
-                uploadedImage = await this.cloudinaryService.uploadFile(
-                  imageFile,
-                  {
-                    width: 500,
-                    height: 300,
-                  },
-                );
-              } catch (err) {
-                console.error(err);
-                throw new InternalServerErrorException(
-                  'Failed to upload image',
-                );
-              }
-              image.url = uploadedImage.url;
-              image.shop = savedShop;
-              return queryRunner.manager.save(image);
-            });
-
-            await Promise.all(imagePromises);
-          }
-
-          return savedShop;
+          return await queryRunner.manager.save(newShop);
         },
       );
-
-      return result;
     } catch (err) {
       console.error(err);
       throw new InternalServerErrorException('Failed to create shop');
@@ -105,9 +75,31 @@ export class ShopsService {
   }
 
   async removeById(id: string): Promise<void> {
-    const shop = await this.findOneById(id);
-    if (!shop) throw new NotFoundException();
-    await this.shopRepository.remove(shop);
+    const shop = await this.shopRepository.findOne({
+      where: { id },
+      relations: ['user'],
+    });
+    if (!shop?.user) throw new NotFoundException();
+
+    // Deleting images
+    const publicIds = shop.images?.map((image) => image.publicId) || [];
+
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      const user = shop.user;
+      user.roles = user.roles.filter((role) => role !== UserRole.SHOP);
+      user.shop = null;
+      await runner.manager.save(user);
+      await runner.manager.remove(shop);
+    });
+
+    if (publicIds.length > 0) {
+      for (const publicId of publicIds) {
+        if (publicId) {
+          await this.cloudinaryService.deleteFile(publicId);
+        }
+      }
+    }
+
     return;
   }
 }

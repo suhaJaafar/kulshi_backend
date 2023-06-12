@@ -14,7 +14,7 @@ export class CreateShopDto {
   @ApiProperty()
   description: string;
 
-  @IsUUID()
+  @IsUUID('all')
   @ApiProperty({ format: 'uuid' })
   userId: string;
 }

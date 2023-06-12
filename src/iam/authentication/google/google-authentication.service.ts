@@ -56,7 +56,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
           await this.identityService.createUserWithGoogleAccount(loginTicket);
       }
 
-      if (role && existingUser?.role !== role) {
+      if (role && !existingUser?.roles.includes(role)) {
         throw new ForbiddenException();
       }
 

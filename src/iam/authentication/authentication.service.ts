@@ -30,7 +30,7 @@ export class AuthenticationService {
       this.signToken<Omit<ActiveUserData, 'sub'>>(
         user.id,
         this.jwtConfig.accessTokenTtl,
-        { role: user.role },
+        { roles: user.roles },
       ),
       this.signToken<{ refreshToken: string }>(
         user.id,
@@ -40,7 +40,7 @@ export class AuthenticationService {
         },
       ),
     ]);
-    await this.refreshTokenIdsStorage.insert(user.id, refreshTokenId);
+    await this.refreshTokenIdsStorage.insert(user.id, refreshToken);
     return { accessToken, refreshToken };
   }
 
