@@ -1,4 +1,4 @@
-export enum Status {
+export enum BannerStatus {
   ACTIVE = 'ACTIVE',
-  DEACTIVATE = 'DEACTIVATE',
+  INACTIVE = 'INACTIVE',
 }

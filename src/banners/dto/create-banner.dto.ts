@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDate, IsEnum, IsString, isString, isUUID } from 'class-validator';
-import { Status } from '../enums';
+import { IsDate, IsEnum, IsString } from 'class-validator';
+import { BannerStatus } from '../enums';
 
 export class CreateBannerDto {
   @IsString()
@@ -9,15 +9,15 @@ export class CreateBannerDto {
 
   @IsString()
   @ApiProperty({ example: 'Short Description' })
-  shortDes: string;
+  summary: string;
 
   @IsString()
   @ApiProperty({ example: 'Long Description' })
-  longDes: string;
+  content: string;
 
-  @IsEnum(Status)
-  @ApiProperty({ example: 'active' })
-  status: Status;
+  @IsEnum(BannerStatus)
+  @ApiProperty({ example: 'ACTIVE' })
+  bannerStatus: BannerStatus;
 
   @IsDate()
   @ApiProperty({ type: Date })
@@ -27,14 +27,10 @@ export class CreateBannerDto {
   @ApiProperty({ type: Date })
   expireDate: Date;
 
-  @IsString()
   @ApiProperty({ type: 'string', format: 'binary' })
-  cover: any;
+  cover: Express.Multer.File;
 
-  @IsString()
-  @ApiProperty({
-    type: 'simple-array',
-    items: { type: 'string', format: 'binary' },
-  })
-  images: any[];
+  @IsString() // Add this decorator
+  @ApiProperty({ example: 'USER' }) // Add this property
+  ownerType: string; // Add this field
 }

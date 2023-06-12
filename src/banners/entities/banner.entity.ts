@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { Image } from '../../images/entities/image.entity';
-import { Status } from '../enums';
+import { BannerStatus } from '../enums';
 
 @Entity()
 export class Banner {
@@ -24,33 +24,28 @@ export class Banner {
 
   @Column({ type: 'text' })
   @ApiProperty({ example: 'Short Description' })
-  shortDes: string;
+  summary: string;
 
   @Column({ type: 'text' })
   @ApiProperty({ example: 'Long Description' })
-  longDes: string;
+  content: string;
 
-  @Column({ type: 'enum', enum: Status, default: Status.DEACTIVATE })
-  @ApiProperty({ enum: Status, default: Status.DEACTIVATE })
-  status: Status;
+  @Column({ type: 'enum', enum: BannerStatus, default: BannerStatus.INACTIVE })
+  @ApiProperty({ enum: BannerStatus, default: BannerStatus.INACTIVE })
+  bannerStatus: BannerStatus;
 
-  @Column({ type: 'timestamp', nullable: true })
-  @ApiProperty({ type: Date, nullable: true })
+  @Column({ type: 'timestamp' })
+  @ApiProperty({ type: Date })
   startDate: Date;
 
-  @Column({ type: 'timestamp', nullable: true })
-  @ApiProperty({ type: Date, nullable: true })
+  @Column({ type: 'timestamp' })
+  @ApiProperty({ type: Date })
   expireDate: Date;
 
   @OneToOne(() => Image, { cascade: true })
   @JoinColumn()
   @ApiProperty({ type: () => Image })
   cover: Image;
-
-  @JoinColumn()
-  @OneToMany(() => Image, (image) => image.banner)
-  @ApiProperty({ type: () => Image })
-  images: Image[];
 
   @CreateDateColumn()
   createdAt: Date;

@@ -49,9 +49,6 @@ export class Image {
   shop: Shop;
 
   @OneToOne(() => Banner, (banner) => banner.cover)
-  bannerCover: Banner;
-
-  @ManyToOne(() => Banner, (banner) => banner.images)
   banner: Banner;
 
   @CreateDateColumn()

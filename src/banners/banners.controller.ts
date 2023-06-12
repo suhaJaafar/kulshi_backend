@@ -1,49 +1,95 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
+  Get,
+  NotFoundException,
+  Param,
+  Patch,
+  Post,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
-import { BannersService } from './banners.service';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { CreateBannerDto } from './dto/create-banner.dto';
-import { UpdateBannerDto } from './dto/update-banner.dto';
+import { BannersService } from './banners.service';
 import { Banner } from './entities/banner.entity';
-import { Auth } from 'src/iam/decorators/auth.decorator';
 import { AuthType } from 'src/iam/enums';
-import { ApiOkResponse, ApiOperation } from '@nestjs/swagger';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiCreatedResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import { Auth } from 'src/iam/decorators/auth.decorator';
+import { UpdateBannerDto } from './dto/update-banner.dto';
+import { ApiFile } from 'src/common/decorators/api-file.decorator';
 
 @Controller('banners')
+@ApiTags('Banners')
 export class BannersController {
   constructor(private readonly bannersService: BannersService) {}
 
   @Post()
-  create(@Body() createBannerDto: CreateBannerDto) {
-    return this.bannersService.create(createBannerDto);
+  @Auth(AuthType.None)
+  @ApiOperation({ summary: 'Create a banner', operationId: 'createBanner' })
+  @ApiFile({ description: 'Image to upload', required: true })
+  @ApiBody({ type: CreateBannerDto })
+  @ApiCreatedResponse({
+    description: 'Banner created successfully',
+    type: Banner,
+  })
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @UseInterceptors(FileInterceptor('cover'))
+  async createBanner(
+    @UploadedFile() coverImage: Express.Multer.File,
+    @Body() createBannerDto: CreateBannerDto,
+  ) {
+    const createdBanner = await this.bannersService.create(
+      createBannerDto,
+      coverImage,
+    );
+    return { message: 'Banner created successfully', data: createdBanner };
   }
 
   @Get()
   @Auth(AuthType.None)
-  @ApiOperation({ summary: 'Get all banners', operationId: 'getBanner' })
-  @ApiOkResponse({ type: [Banner] })
+  @ApiOperation({ summary: 'Get all banners', operationId: 'getBanners' })
+  @ApiOkResponse({
+    description: 'Banners fetched successfully',
+    type: [Banner],
+  })
   getBanners(): Promise<Banner[]> {
     return this.bannersService.findAll();
   }
 
+  @Get('active')
+  @Auth(AuthType.None)
+  @ApiOperation({
+    summary: 'Get all active banners',
+    operationId: 'getActiveBanners',
+  })
+  @ApiOkResponse({
+    description: 'Active banners fetched successfully',
+    type: [Banner],
+  })
+  getActiveBanners(): Promise<Banner[]> {
+    return this.bannersService.findActive();
+  }
+
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.bannersService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateBannerDto: UpdateBannerDto) {
-    return this.bannersService.update(+id, updateBannerDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.bannersService.remove(+id);
+  @Auth(AuthType.None)
+  @ApiOperation({ summary: 'Get a banner by ID', operationId: 'getBannerById' })
+  @ApiOkResponse({ description: 'Banner fetched successfully', type: Banner })
+  @ApiNotFoundResponse({ description: 'Banner not found' })
+  async getBannerById(@Param('id') id: string): Promise<Banner> {
+    const banner = await this.bannersService.findOneById(id);
+    if (!banner) {
+      throw new NotFoundException('Banner not found');
+    }
+    return banner;
   }
 }
