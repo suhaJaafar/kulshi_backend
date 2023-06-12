@@ -4,9 +4,12 @@ import { AppModule } from './app.module';
 import { setupSwagger } from './utils/setup-swagger.util';
 import * as cookieParser from 'cookie-parser';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { BannerStatusJob } from './banners/banner-status.job';
 
 async function bootstrap() {
   const app: NestExpressApplication = await NestFactory.create(AppModule);
+  const bannerStatusJob = app.get(BannerStatusJob); // Get the BannerStatusJob instance
+  bannerStatusJob.start();
   app.use(cookieParser(process.env.JWT_SECRET));
   app.enableCors({
     // origin: [

@@ -8,12 +8,13 @@ import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { Image } from '../images/entities/image.entity';
 import { Banner } from './entities/banner.entity';
-import { FindOneOptions, Repository } from 'typeorm';
+import { FindManyOptions, FindOneOptions, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BannerStatus } from './enums';
 import { UpdateBannerDto } from './dto/update-banner.dto';
 import { UploadedFile } from '@nestjs/common';
 import { ImageOwnerType } from '../images/enums';
+import { CronJob } from 'cron';
 
 @Injectable()
 export class BannersService {
@@ -61,7 +62,6 @@ export class BannersService {
           newBanner.startDate = startDate;
           newBanner.expireDate = expireDate;
 
-          // Create an Image entity for the cover image
           const coverImageEntity = new Image();
           coverImageEntity.url = coverImageUrl;
           coverImageEntity.ownerType = ownerType as ImageOwnerType;
@@ -69,7 +69,6 @@ export class BannersService {
 
           newBanner.cover = coverImageEntity;
 
-          // Save the banner in the database
           const savedBanner = await queryRunner.manager.save(newBanner);
 
           return savedBanner;
@@ -83,20 +82,21 @@ export class BannersService {
     }
   }
 
-  async findAll(): Promise<Banner[]> {
-    return this.bannerRepository.find({ relations: ['cover'] });
-  }
-
-  async findActive(): Promise<Banner[]> {
-    return this.bannerRepository.find({
-      where: {
-        bannerStatus: BannerStatus.ACTIVE,
-      },
+  async findAll(activeOnly = false): Promise<Banner[]> {
+    const findOptions: FindManyOptions<Banner> = {
       relations: ['cover'],
-    });
+    };
+
+    if (activeOnly) {
+      findOptions.where = {
+        bannerStatus: BannerStatus.ACTIVE,
+      };
+    }
+
+    return this.bannerRepository.find(findOptions);
   }
 
-  async findOneById(id: string): Promise<Banner> {
+  async findOneById(id: number): Promise<Banner> {
     const options: FindOneOptions<Banner> = {
       where: { id },
       relations: ['cover'],
@@ -107,5 +107,22 @@ export class BannersService {
       throw new NotFoundException('Banner not found');
     }
     return banner;
+  }
+
+  async updateStatus(): Promise<void> {
+    const banners = await this.findAll(true);
+    const currentDate = new Date();
+
+    for (const banner of banners) {
+      const expireDate = banner.expireDate;
+
+      if (
+        expireDate <= currentDate &&
+        banner.bannerStatus === BannerStatus.ACTIVE
+      ) {
+        banner.bannerStatus = BannerStatus.INACTIVE;
+        await this.bannerRepository.save(banner);
+      }
+    }
   }
 }

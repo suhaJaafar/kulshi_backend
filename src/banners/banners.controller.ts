@@ -62,8 +62,9 @@ export class BannersController {
     description: 'Banners fetched successfully',
     type: [Banner],
   })
-  getBanners(): Promise<Banner[]> {
-    return this.bannersService.findAll();
+  async getAllBanners(): Promise<Banner[]> {
+    const allBanners = await this.bannersService.findAll();
+    return allBanners;
   }
 
   @Get('active')
@@ -76,8 +77,9 @@ export class BannersController {
     description: 'Active banners fetched successfully',
     type: [Banner],
   })
-  getActiveBanners(): Promise<Banner[]> {
-    return this.bannersService.findActive();
+  async getActiveBanners(): Promise<Banner[]> {
+    const activeBanners = await this.bannersService.findAll(true);
+    return activeBanners;
   }
 
   @Get(':id')
@@ -85,7 +87,7 @@ export class BannersController {
   @ApiOperation({ summary: 'Get a banner by ID', operationId: 'getBannerById' })
   @ApiOkResponse({ description: 'Banner fetched successfully', type: Banner })
   @ApiNotFoundResponse({ description: 'Banner not found' })
-  async getBannerById(@Param('id') id: string): Promise<Banner> {
+  async getBannerById(@Param('id') id: number): Promise<Banner> {
     const banner = await this.bannersService.findOneById(id);
     if (!banner) {
       throw new NotFoundException('Banner not found');

@@ -14,9 +14,9 @@ import { BannerStatus } from '../enums';
 
 @Entity()
 export class Banner {
-  @PrimaryGeneratedColumn('uuid')
-  @ApiProperty({ format: 'uuid' })
-  id: string;
+  @PrimaryGeneratedColumn()
+  @ApiProperty({ type: Number })
+  id: number;
 
   @Column()
   @ApiProperty({ example: 'Banner Title' })
@@ -35,11 +35,11 @@ export class Banner {
   bannerStatus: BannerStatus;
 
   @Column({ type: 'timestamp' })
-  @ApiProperty({ type: Date })
+  @ApiProperty({ type: Date, example: '0000-00-00 00:00' })
   startDate: Date;
 
   @Column({ type: 'timestamp' })
-  @ApiProperty({ type: Date })
+  @ApiProperty({ type: Date, example: '0000-00-00 00:00' })
   expireDate: Date;
 
   @OneToOne(() => Image, { cascade: true })
