@@ -66,6 +66,7 @@ export class AuthenticationService {
       }
       return this.generateTokens(user);
     } catch (err) {
+      console.log(err);
       if (err instanceof InvalidatedRefreshTokenError) {
         // Take action: notify user that his refresh token might have been stolen?
         throw new UnauthorizedException('Access denied');

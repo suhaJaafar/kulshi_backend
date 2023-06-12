@@ -1,4 +1,6 @@
-import { PartialType } from '@nestjs/swagger';
+import { OmitType, PartialType } from '@nestjs/swagger';
 import { CreateImageDto } from './create-image.dto';
 
-export class UpdateImageDto extends PartialType(CreateImageDto) {}
+export class UpdateImageDto extends PartialType(
+  OmitType(CreateImageDto, ['file', 'ownerType']),
+) {}

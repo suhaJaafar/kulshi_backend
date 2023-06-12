@@ -7,4 +7,5 @@ export enum UserRole {
   USER = 'USER',
   ADMIN = 'ADMIN',
   SHOP = 'SHOP',
+  SUPER = 'SUPER',
 }

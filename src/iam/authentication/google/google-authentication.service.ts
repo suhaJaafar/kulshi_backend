@@ -56,13 +56,14 @@ export class GoogleAuthenticationService implements OnModuleInit {
           await this.identityService.createUserWithGoogleAccount(loginTicket);
       }
 
-      if (role && !existingUser?.roles.includes(role)) {
+      if (role && !userToAuthenticate?.roles.includes(role)) {
         throw new ForbiddenException();
       }
 
       return this.authService.generateTokens(userToAuthenticate);
     } catch (err) {
       const pgUniqueViolationCode = '23505';
+      console.log(err);
       if (err.code === pgUniqueViolationCode) {
         throw new ConflictException();
       } else if (err instanceof ForbiddenException) {
