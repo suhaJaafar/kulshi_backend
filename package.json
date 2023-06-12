@@ -23,8 +23,7 @@
     "orm": "pnpm build && typeorm-ts-node-commonjs -d db/data-source.ts",
     "migration:generate": "pnpm run orm migration:generate",
     "migration:run": "pnpm run orm migration:run",
-    "migration:revert": "pnpm run orm migration:revert",
-    "prepare": "husky install"
+    "migration:revert": "pnpm run orm migration:revert"
   },
   "dependencies": {
     "@nestjs/common": "^9.4.1",
