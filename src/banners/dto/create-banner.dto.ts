@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsDate, IsEnum, IsString } from 'class-validator';
 import { BannerStatus } from '../enums';
+import { ImageOwnerType } from 'src/images/enums';
 
 export class CreateBannerDto {
   @IsString()
@@ -30,7 +31,7 @@ export class CreateBannerDto {
   @ApiProperty({ type: 'string', format: 'binary' })
   cover: Express.Multer.File;
 
-  @IsString() // Add this decorator
-  @ApiProperty({ example: 'USER' }) // Add this property
-  ownerType: string; // Add this field
+  @IsEnum(ImageOwnerType)
+  @ApiProperty({ example: 'USER' })
+  ownerType: ImageOwnerType;
 }

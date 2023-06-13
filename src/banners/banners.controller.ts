@@ -19,9 +19,11 @@ import {
   ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
 } from '@nestjs/swagger';
 import { Auth } from 'src/iam/decorators/auth.decorator';
@@ -94,4 +96,61 @@ export class BannersController {
     }
     return banner;
   }
+
+  @Patch('by-id/:id')
+  @ApiOperation({
+    summary: 'Update Banner by id',
+    operationId: 'updateBanner',
+  })
+  @Auth(AuthType.None)
+  @ApiFile({ description: 'Image to upload', required: true })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiBody({ type: UpdateBannerDto })
+  @ApiOkResponse({ type: Banner })
+  @ApiNotFoundResponse({ description: 'Banner not found' })
+  @ApiBadRequestResponse({ description: 'Invalid request param or body' })
+  @UseInterceptors(FileInterceptor('cover'))
+  async updateBanner(
+    @Param('id') id: number,
+    @Body() updateBannerDto: UpdateBannerDto,
+    @UploadedFile() coverImage: Express.Multer.File,
+  ): Promise<Banner> {
+    return this.bannersService.updateBanner(id, updateBannerDto, coverImage);
+  }
+
+  @Delete('by-id/:id')
+  @Auth(AuthType.None)
+  @ApiOperation({
+    summary: 'Remove Banner by id',
+    operationId: 'removeBanner',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiNoContentResponse()
+  //   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiNotFoundResponse({ description: 'Banner not found' })
+  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  async deleteBanner(@Param('id') id: number): Promise<void> {
+    try {
+      await this.bannersService.deleteBanner(id);
+    } catch (err) {
+      throw new NotFoundException('Banner not found');
+    }
+  }
+
+  //   @Delete('by-id/:id')
+  //   @Auth(AuthType.Cookie, AuthType.Bearer)
+  //   @Roles(UserRole.ADMIN)
+  //   @ApiBearerAuth()
+  //   @ApiOperation({
+  //     summary: 'Remove category by id',
+  //     operationId: 'removeCategory',
+  //   })
+  //   @ApiParam({ name: 'id', type: Number })
+  //   @ApiNoContentResponse()
+  //   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  //   @ApiNotFoundResponse({ description: 'Category not found' })
+  //   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  //   removeCategory(@Param('id', ParseIntPipe) id: number): Promise<void> {
+  //     return this.categoriesService.removeById(id);
+  //   }
 }

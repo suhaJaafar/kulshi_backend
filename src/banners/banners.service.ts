@@ -8,7 +8,12 @@ import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { Image } from '../images/entities/image.entity';
 import { Banner } from './entities/banner.entity';
-import { FindManyOptions, FindOneOptions, Repository } from 'typeorm';
+import {
+  DeepPartial,
+  FindManyOptions,
+  FindOneOptions,
+  Repository,
+} from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BannerStatus } from './enums';
 import { UpdateBannerDto } from './dto/update-banner.dto';
@@ -109,6 +114,38 @@ export class BannersService {
     return banner;
   }
 
+  async updateBanner(
+    id: number,
+    updateBannerDto: UpdateBannerDto,
+    coverImage: Express.Multer.File,
+  ): Promise<Banner> {
+    const banner = await this.findOneById(id);
+    if (!banner) {
+      throw new NotFoundException('Banner not found');
+    }
+
+    let coverImageUrl: string;
+    try {
+      const uploadedCoverImage = await this.cloudinaryService.uploadFile(
+        coverImage,
+      );
+      coverImageUrl = uploadedCoverImage.url;
+    } catch (err) {
+      console.error(err);
+      throw new InternalServerErrorException('Failed to upload cover image');
+    }
+
+    const updatedBanner: DeepPartial<Banner> = {
+      ...updateBannerDto,
+      cover: {
+        url: coverImageUrl,
+        ownerType: updateBannerDto.ownerType, // i added this line of code because without it , is alwayes read null value of onerType !!
+      },
+    };
+
+    return this.bannerRepository.save({ ...banner, ...updatedBanner });
+  }
+
   async updateStatus(): Promise<void> {
     const banners = await this.findAll(true);
     const currentDate = new Date();
@@ -123,6 +160,22 @@ export class BannersService {
         banner.bannerStatus = BannerStatus.INACTIVE;
         await this.bannerRepository.save(banner);
       }
+    }
+  }
+
+  async deleteBanner(id: number): Promise<void> {
+    const banner = await this.findOneById(id);
+    if (!banner) {
+      throw new NotFoundException('Banner not found');
+    }
+
+    try {
+      await this.dbTransactionService.runInTransaction(async (queryRunner) => {
+        await queryRunner.manager.remove(banner);
+      });
+    } catch (err) {
+      console.error(err);
+      throw new InternalServerErrorException('Failed to delete banner');
     }
   }
 }
