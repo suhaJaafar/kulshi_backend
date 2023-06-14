@@ -132,7 +132,7 @@ export class BannersController {
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiNoContentResponse()
-  //   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiNotFoundResponse({ description: 'Banner not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   async deleteBanner(@Param('id') id: number): Promise<void> {
