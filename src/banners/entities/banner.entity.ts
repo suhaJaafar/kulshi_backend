@@ -34,12 +34,12 @@ export class Banner {
   @ApiProperty({ enum: BannerStatus, default: BannerStatus.INACTIVE })
   bannerStatus: BannerStatus;
 
-  @Column({ type: 'timestamp' })
-  @ApiProperty({ type: Date, example: '0000-00-00 00:00' })
+  @Column()
+  @ApiProperty()
   startDate: Date;
 
-  @Column({ type: 'timestamp' })
-  @ApiProperty({ type: Date, example: '0000-00-00 00:00' })
+  @Column()
+  @ApiProperty()
   expireDate: Date;
 
   @OneToOne(() => Image, { cascade: true })
