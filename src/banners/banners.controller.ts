@@ -18,6 +18,7 @@ import { AuthType } from 'src/iam/enums';
 import {
   ApiBadRequestResponse,
   ApiBody,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -25,18 +26,25 @@ import {
   ApiOperation,
   ApiParam,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 import { UpdateBannerDto } from './dto/update-banner.dto';
 import { ApiFile } from 'src/common/decorators/api-file.decorator';
+import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from 'src/users/enums';
 
 @Controller('banners')
 @ApiTags('Banners')
+@Auth(AuthType.Cookie, AuthType.Bearer)
+@Roles(UserRole.ADMIN)
+@ApiCookieAuth()
+@ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class BannersController {
   constructor(private readonly bannersService: BannersService) {}
 
   @Post()
-  @Auth(AuthType.None)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create a banner', operationId: 'createBanner' })
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiBody({ type: CreateBannerDto })
@@ -102,7 +110,7 @@ export class BannersController {
     summary: 'Update Banner by id',
     operationId: 'updateBanner',
   })
-  @Auth(AuthType.None)
+  @Roles(UserRole.ADMIN)
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateBannerDto })
@@ -119,7 +127,7 @@ export class BannersController {
   }
 
   @Delete('by-id/:id')
-  @Auth(AuthType.None)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Remove Banner by id',
     operationId: 'removeBanner',
@@ -136,21 +144,4 @@ export class BannersController {
       throw new NotFoundException('Banner not found');
     }
   }
-
-  //   @Delete('by-id/:id')
-  //   @Auth(AuthType.Cookie, AuthType.Bearer)
-  //   @Roles(UserRole.ADMIN)
-  //   @ApiBearerAuth()
-  //   @ApiOperation({
-  //     summary: 'Remove category by id',
-  //     operationId: 'removeCategory',
-  //   })
-  //   @ApiParam({ name: 'id', type: Number })
-  //   @ApiNoContentResponse()
-  //   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  //   @ApiNotFoundResponse({ description: 'Category not found' })
-  //   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  //   removeCategory(@Param('id', ParseIntPipe) id: number): Promise<void> {
-  //     return this.categoriesService.removeById(id);
-  //   }
 }

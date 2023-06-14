@@ -1,4 +1,5 @@
 import {
+  ConflictException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -34,57 +35,47 @@ export class BannersService {
     createBannerDto: CreateBannerDto,
     coverImage: Express.Multer.File,
   ): Promise<Banner> {
-    const {
-      title,
-      summary,
-      content,
-      bannerStatus,
-      startDate,
-      expireDate,
-      ownerType,
-    } = createBannerDto;
+    const { ownerType, ...rest } = createBannerDto;
+    let coverImageUrl: string;
+
     try {
-      const result = await this.dbTransactionService.runInTransaction(
-        async (queryRunner) => {
-          let coverImageUrl: string;
-          try {
-            const uploadedCoverImage = await this.cloudinaryService.uploadFile(
-              coverImage,
-            );
-            coverImageUrl = uploadedCoverImage.url;
-          } catch (err) {
-            console.error(err);
-            throw new InternalServerErrorException(
-              'Failed to upload cover image',
-            );
-          }
-
-          const newBanner = new Banner();
-          newBanner.title = title;
-          newBanner.summary = summary;
-          newBanner.content = content;
-          newBanner.bannerStatus = bannerStatus;
-          newBanner.startDate = startDate;
-          newBanner.expireDate = expireDate;
-
-          const coverImageEntity = new Image();
-          coverImageEntity.url = coverImageUrl;
-          coverImageEntity.ownerType = ownerType as ImageOwnerType;
-          newBanner.cover = coverImageEntity;
-
-          newBanner.cover = coverImageEntity;
-
-          const savedBanner = await queryRunner.manager.save(newBanner);
-
-          return savedBanner;
-        },
+      const uploadedCoverImage = await this.cloudinaryService.uploadFile(
+        coverImage,
       );
-
-      return result;
+      coverImageUrl = uploadedCoverImage.url;
     } catch (err) {
       console.error(err);
-      throw new InternalServerErrorException('Failed to create banner');
+      throw new InternalServerErrorException('Failed to upload cover image');
     }
+
+    const newBanner = new Banner();
+    newBanner.title = rest.title;
+    newBanner.summary = rest.summary;
+    newBanner.content = rest.content;
+    newBanner.bannerStatus = rest.bannerStatus;
+    newBanner.startDate = rest.startDate;
+    newBanner.expireDate = rest.expireDate;
+
+    const coverImageEntity = new Image();
+    coverImageEntity.url = coverImageUrl;
+    coverImageEntity.ownerType = ownerType as ImageOwnerType;
+    newBanner.cover = coverImageEntity;
+
+    const savedBanner = await this.dbTransactionService.runInTransaction(
+      async (queryRunner) => {
+        try {
+          return await queryRunner.manager.save(newBanner);
+        } catch (err) {
+          const pgUniqueViolationCode = '23505';
+          if (err.code === pgUniqueViolationCode) {
+            throw new ConflictException();
+          }
+          throw new InternalServerErrorException();
+        }
+      },
+    );
+
+    return savedBanner;
   }
 
   async findAll(activeOnly = false): Promise<Banner[]> {
