@@ -9,7 +9,7 @@ export class CreateBannerDto {
   title: string;
 
   @IsString()
-  @ApiProperty({ example: 'Short Description' })
+  @ApiProperty({ example: 'Short summary' })
   summary: string;
 
   @IsString()
