@@ -13,7 +13,7 @@ export class CreateBannerDto {
   summary: string;
 
   @IsString()
-  @ApiProperty({ example: 'Text coetent (Supports Markdown)' })
+  @ApiProperty({ example: 'Text content (Supports Markdown)' })
   content: string;
 
   @IsEnum(BannerStatus)
