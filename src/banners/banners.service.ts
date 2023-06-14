@@ -162,7 +162,7 @@ export class BannersService {
     await this.bannerRepository.remove(banner);
 
     if (image) {
-      const imageRepository = this.connection.getRepository(Image); // Replace `connection` with your actual TypeORM connection object
+      const imageRepository = this.connection.getRepository(Image);
       await imageRepository.remove(image);
     }
 

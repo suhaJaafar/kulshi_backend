@@ -47,7 +47,6 @@ export class BannersController {
 
   @Post()
   @Roles(UserRole.ADMIN)
-  @Auth(AuthType.None)
   @ApiOperation({ summary: 'Create a banner', operationId: 'createBanner' })
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiBody({ type: CreateBannerDto })
