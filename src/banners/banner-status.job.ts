@@ -7,7 +7,7 @@ export class BannerStatusJob {
   constructor(private readonly bannersService: BannersService) {}
 
   start(): void {
-    const job = new CronJob('* * * * *', async () => {
+    const job = new CronJob('0 0 * * *', async () => {
       try {
         await this.updateBannerStatus();
       } catch (error) {
