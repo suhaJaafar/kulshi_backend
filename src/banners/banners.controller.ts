@@ -90,7 +90,7 @@ export class BannersController {
     return activeBanners;
   }
 
-  @Get(':id')
+  @Get('by-id/:id')
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get a banner by ID', operationId: 'getBannerById' })
   @ApiOkResponse({ description: 'Banner fetched successfully', type: Banner })
