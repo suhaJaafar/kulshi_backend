@@ -73,8 +73,7 @@ export class BannersController {
     type: [Banner],
   })
   async getAllBanners(): Promise<Banner[]> {
-    const allBanners = await this.bannersService.findAll();
-    return allBanners;
+    return await this.bannersService.findAll();
   }
 
   @Get('active')
