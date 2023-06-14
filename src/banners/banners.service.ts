@@ -14,13 +14,16 @@ import {
   FindManyOptions,
   FindOneOptions,
   Repository,
+  Connection,
 } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { BannerStatus } from './enums';
 import { UpdateBannerDto } from './dto/update-banner.dto';
-import { UploadedFile } from '@nestjs/common';
 import { ImageOwnerType } from '../images/enums';
-import { CronJob } from 'cron';
+
+export interface FindAllOptions {
+  active: boolean;
+}
 
 @Injectable()
 export class BannersService {
@@ -29,13 +32,14 @@ export class BannersService {
     private readonly cloudinaryService: CloudinaryService,
     @InjectRepository(Banner)
     private readonly bannerRepository: Repository<Banner>,
+    private connection: Connection,
   ) {}
 
   async create(
     createBannerDto: CreateBannerDto,
     coverImage: Express.Multer.File,
   ): Promise<Banner> {
-    const { ownerType, ...rest } = createBannerDto;
+    const { ...rest } = createBannerDto;
     let coverImageUrl: string;
 
     try {
@@ -53,12 +57,12 @@ export class BannersService {
     newBanner.summary = rest.summary;
     newBanner.content = rest.content;
     newBanner.bannerStatus = rest.bannerStatus;
-    newBanner.startDate = rest.startDate;
-    newBanner.expireDate = rest.expireDate;
+    newBanner.startAt = rest.startAt;
+    newBanner.expireAt = rest.expireAt;
 
     const coverImageEntity = new Image();
     coverImageEntity.url = coverImageUrl;
-    coverImageEntity.ownerType = ownerType as ImageOwnerType;
+    coverImageEntity.ownerType = ImageOwnerType.BANNER;
     newBanner.cover = coverImageEntity;
 
     const savedBanner = await this.dbTransactionService.runInTransaction(
@@ -78,16 +82,11 @@ export class BannersService {
     return savedBanner;
   }
 
-  async findAll(activeOnly = false): Promise<Banner[]> {
+  async findAll({ active = true }: FindAllOptions): Promise<Banner[]> {
     const findOptions: FindManyOptions<Banner> = {
       relations: ['cover'],
+      where: active ? { bannerStatus: BannerStatus.ACTIVE } : {},
     };
-
-    if (activeOnly) {
-      findOptions.where = {
-        bannerStatus: BannerStatus.ACTIVE,
-      };
-    }
 
     return this.bannerRepository.find(findOptions);
   }
@@ -130,7 +129,6 @@ export class BannersService {
       ...updateBannerDto,
       cover: {
         url: coverImageUrl,
-        ownerType: updateBannerDto.ownerType, // i added this line of code because without it , is alwayes read null value of onerType !!
       },
     };
 
@@ -138,11 +136,11 @@ export class BannersService {
   }
 
   async updateStatus(): Promise<void> {
-    const banners = await this.findAll(true);
+    const banners = await this.findAll({ active: true });
     const currentDate = new Date();
 
     for (const banner of banners) {
-      const expireDate = banner.expireDate;
+      const expireDate = banner.expireAt;
 
       if (
         expireDate <= currentDate &&
@@ -160,13 +158,14 @@ export class BannersService {
       throw new NotFoundException('Banner not found');
     }
 
-    try {
-      await this.dbTransactionService.runInTransaction(async (queryRunner) => {
-        await queryRunner.manager.remove(banner);
-      });
-    } catch (err) {
-      console.error(err);
-      throw new InternalServerErrorException('Failed to delete banner');
+    const image = banner.cover;
+    await this.bannerRepository.remove(banner);
+
+    if (image) {
+      const imageRepository = this.connection.getRepository(Image); // Replace `connection` with your actual TypeORM connection object
+      await imageRepository.remove(image);
     }
+
+    return;
   }
 }

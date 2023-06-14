@@ -30,19 +30,19 @@ export class Banner {
   @ApiProperty({ example: 'Long Description' })
   content: string;
 
-  @Column({ type: 'enum', enum: BannerStatus, default: BannerStatus.INACTIVE })
-  @ApiProperty({ enum: BannerStatus, default: BannerStatus.INACTIVE })
+  @Column({ default: false })
+  @ApiProperty({ default: false })
   bannerStatus: BannerStatus;
 
   @Column()
   @ApiProperty()
-  startDate: Date;
+  startAt: Date;
 
   @Column()
   @ApiProperty()
-  expireDate: Date;
+  expireAt: Date;
 
-  @OneToOne(() => Image, { cascade: true })
+  @OneToOne(() => Image, { cascade: true, onDelete: 'CASCADE' })
   @JoinColumn()
   @ApiProperty({ type: () => Image })
   cover: Image;

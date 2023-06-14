@@ -7,6 +7,7 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -33,6 +34,7 @@ import { UpdateBannerDto } from './dto/update-banner.dto';
 import { ApiFile } from 'src/common/decorators/api-file.decorator';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from 'src/users/enums';
+import { FindAllOptions } from './banners.service';
 
 @Controller('banners')
 @ApiTags('Banners')
@@ -45,6 +47,7 @@ export class BannersController {
 
   @Post()
   @Roles(UserRole.ADMIN)
+  @Auth(AuthType.None)
   @ApiOperation({ summary: 'Create a banner', operationId: 'createBanner' })
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiBody({ type: CreateBannerDto })
@@ -58,36 +61,21 @@ export class BannersController {
     @UploadedFile() coverImage: Express.Multer.File,
     @Body() createBannerDto: CreateBannerDto,
   ): Promise<Banner> {
-    return await this.bannersService.create(
-      createBannerDto,
-      coverImage,
-    );
+    return await this.bannersService.create(createBannerDto, coverImage);
   }
 
   @Get()
   @Auth(AuthType.None)
-  @ApiOperation({ summary: 'Get all banners', operationId: 'getBanners' })
+  @ApiOperation({ summary: 'Get banners', operationId: 'getBanners' })
   @ApiOkResponse({
     description: 'Banners fetched successfully',
     type: [Banner],
   })
-  async getAllBanners(): Promise<Banner[]> {
-    return await this.bannersService.findAll();
-  }
-
-  @Get('active')
-  @Auth(AuthType.None)
-  @ApiOperation({
-    summary: 'Get all active banners',
-    operationId: 'getActiveBanners',
-  })
-  @ApiOkResponse({
-    description: 'Active banners fetched successfully',
-    type: [Banner],
-  })
-  async getActiveBanners(): Promise<Banner[]> {
-    const activeBanners = await this.bannersService.findAll(true);
-    return activeBanners;
+  async getBanners(
+    @Query() options: FindAllOptions = { active: true },
+  ): Promise<Banner[]> {
+    const banners = await this.bannersService.findAll(options);
+    return banners;
   }
 
   @Get(':id')
@@ -132,7 +120,7 @@ export class BannersController {
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiNoContentResponse()
-  //   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiNotFoundResponse({ description: 'Banner not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   async deleteBanner(@Param('id') id: number): Promise<void> {
