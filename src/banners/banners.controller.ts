@@ -57,12 +57,11 @@ export class BannersController {
   async createBanner(
     @UploadedFile() coverImage: Express.Multer.File,
     @Body() createBannerDto: CreateBannerDto,
-  ) {
-    const createdBanner = await this.bannersService.create(
+  ): Promise<Banner> {
+    return await this.bannersService.create(
       createBannerDto,
       coverImage,
     );
-    return { message: 'Banner created successfully', data: createdBanner };
   }
 
   @Get()
