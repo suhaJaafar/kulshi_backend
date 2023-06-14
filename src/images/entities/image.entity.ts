@@ -11,6 +11,7 @@ import { User } from '../../users/entities/user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { ImageOwnerType } from '../enums';
 import { Shop } from 'src/shops/entities/shop.entity';
+import { Service } from 'src/services/entities/service.entity';
 
 @Entity()
 export class Image {
@@ -46,6 +47,9 @@ export class Image {
 
   @ManyToOne(() => Shop, (shop) => shop.images)
   shop: Shop;
+
+  @OneToOne(() => Service, (service) => service.cover)
+  service: Service;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
