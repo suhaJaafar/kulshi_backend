@@ -6,6 +6,8 @@ import {
   Patch,
   Param,
   Delete,
+  ParseIntPipe,
+  NotFoundException,
 } from '@nestjs/common';
 import { UnitsService } from './units.service';
 import { CreateUnitDto } from './dto/create-unit.dto';
@@ -15,7 +17,11 @@ import {
   ApiBody,
   ApiCookieAuth,
   ApiCreatedResponse,
+  ApiNotFoundResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -46,22 +52,61 @@ export class UnitsController {
   }
 
   @Get()
-  findAll() {
+  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @ApiOperation({ summary: 'Get units', operationId: 'getUnits' })
+  @ApiOkResponse({
+    description: 'Units fetched successfully',
+    type: [Unit],
+  })
+  async findAll(): Promise<Unit[]> {
     return this.unitsService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.unitsService.findOne(+id);
+  @Get(':by-id/:id')
+  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @ApiOperation({ summary: 'Get a unit by ID', operationId: 'getUnitById' })
+  @ApiOkResponse({ description: 'unit fetched successfully', type: Unit })
+  @ApiNotFoundResponse({ description: 'unit not found' })
+  async findOneById(@Param('id', ParseIntPipe) id: number): Promise<Unit> {
+    return this.unitsService.findOneById(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUnitDto: UpdateUnitDto) {
-    return this.unitsService.update(+id, updateUnitDto);
+  @Patch('by-id/:id')
+  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Auth(AuthType.None)
+  @ApiOperation({
+    summary: 'Update Unit by id',
+    operationId: 'updateUnit',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiBody({ type: UpdateUnitDto })
+  @ApiOkResponse({ type: Unit })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiNotFoundResponse({ description: 'Unit not found' })
+  @ApiBadRequestResponse({ description: 'Invalid request param or body' })
+  updateCategory(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateUnitDto: UpdateUnitDto,
+  ): Promise<Unit> {
+    return this.unitsService.updateById(id, updateUnitDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.unitsService.remove(+id);
+  @Delete('by-id/:id')
+  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Remove Unit by id',
+    operationId: 'removeUnit',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiNotFoundResponse({ description: 'Unit not found' })
+  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  async deleteUnit(@Param('id') id: number): Promise<void> {
+    try {
+      await this.unitsService.deleteUnit(id);
+    } catch (err) {
+      throw new NotFoundException('Banner not found');
+    }
   }
 }
