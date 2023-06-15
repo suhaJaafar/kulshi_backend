@@ -10,7 +10,12 @@ import { DbTransactionService } from 'src/common/services/db-transaction';
 import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Service } from './entities/service.entity';
-import { FindManyOptions, Repository } from 'typeorm';
+import {
+  Connection,
+  FindManyOptions,
+  FindOneOptions,
+  Repository,
+} from 'typeorm';
 import { ImageOwnerType } from 'src/images/enums';
 import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../images/entities/image.entity';
@@ -29,6 +34,7 @@ export class ServicesService {
     private readonly unitRepository: Repository<Unit>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
+    private connection: Connection,
   ) {}
 
   async create(
@@ -95,15 +101,47 @@ export class ServicesService {
     return this.serviceRepository.find(findOptions);
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} service`;
+  async findOneById(id: number): Promise<Service> {
+    const options: FindOneOptions<Service> = {
+      where: { id },
+      relations: ['cover', 'unit'],
+    };
+
+    const service = await this.serviceRepository.findOne(options);
+
+    if (!service) {
+      throw new NotFoundException('Service not found');
+    }
+
+    return service;
   }
 
   update(id: number, updateServiceDto: UpdateServiceDto) {
     return `This action updates a #${id} service`;
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} service`;
+  async removeById(id: number): Promise<void> {
+    await this.connection.transaction(async (manager) => {
+      const serviceRepository: Repository<Service> =
+        manager.getRepository(Service);
+      const imageRepository: Repository<Image> = manager.getRepository(Image);
+
+      const service = await serviceRepository.find({
+        where: { id },
+        relations: ['cover'],
+      });
+
+      if (service.length === 0) {
+        throw new NotFoundException('Service not found');
+      }
+
+      const image = service[0].cover;
+
+      await serviceRepository.remove(service[0]);
+
+      if (image) {
+        await imageRepository.remove(image);
+      }
+    });
   }
 }

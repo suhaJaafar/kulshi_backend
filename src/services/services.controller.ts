@@ -9,6 +9,7 @@ import {
   UseInterceptors,
   UploadedFile,
   Query,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { FindAllOptions, ServicesService } from './services.service';
 import { CreateServiceDto } from './dto/create-service.dto';
@@ -19,8 +20,11 @@ import {
   ApiBody,
   ApiCookieAuth,
   ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -71,9 +75,16 @@ export class ServicesController {
     return services;
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.servicesService.findOne(+id);
+  @Get('by-id/:id')
+  @Auth(AuthType.None)
+  @ApiOperation({
+    summary: 'Get a service by ID',
+    operationId: 'getServiceById',
+  })
+  @ApiOkResponse({ description: 'Service fetched successfully', type: Service })
+  @ApiNotFoundResponse({ description: 'Service not found' })
+  async findOneById(@Param('id', ParseIntPipe) id: number): Promise<Service> {
+    return this.servicesService.findOneById(id);
   }
 
   @Patch(':id')
@@ -81,8 +92,20 @@ export class ServicesController {
     return this.servicesService.update(+id, updateServiceDto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.servicesService.remove(+id);
+  @Delete('by-id/:id')
+  @Roles(UserRole.ADMIN, UserRole.SHOP)
+  @ApiOperation({
+    summary: 'Remove Service by ID',
+    operationId: 'removeServiceById',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiNoContentResponse({ description: 'Service removed successfully' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiNotFoundResponse({ description: 'Service not found' })
+  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  async removeServiceById(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<void> {
+    await this.servicesService.removeById(id);
   }
 }
