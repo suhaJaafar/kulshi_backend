@@ -4,9 +4,10 @@ import { AppModule } from './app.module';
 import { setupSwagger } from './utils/setup-swagger.util';
 import * as cookieParser from 'cookie-parser';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { resolve } from 'path';
 
 async function bootstrap() {
-  const app: NestExpressApplication = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.use(cookieParser(process.env.JWT_SECRET));
   app.enableCors({
     // origin: [
@@ -17,6 +18,10 @@ async function bootstrap() {
     origin: true,
     credentials: true,
   });
+
+  app.useStaticAssets(resolve('./src/public'));
+  app.setBaseViewsDir(resolve('./src/views'));
+  app.setViewEngine('hbs');
 
   app.useGlobalPipes(
     new ValidationPipe({
