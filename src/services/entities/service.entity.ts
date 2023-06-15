@@ -46,7 +46,7 @@ export class Service {
 
   @JoinColumn()
   @ManyToOne(() => Unit, (unit) => unit.services)
-  unitId: Unit;
+  unit: Unit;
 
   @JoinColumn()
   @OneToOne(() => Image, { cascade: true })

@@ -1,11 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { CreateUnitDto } from './dto/create-unit.dto';
 import { UpdateUnitDto } from './dto/update-unit.dto';
+import { Unit } from './entities/unit.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class UnitsService {
-  create(createUnitDto: CreateUnitDto) {
-    return 'This action adds a new unit';
+  constructor(
+    @InjectRepository(Unit)
+    private readonly unitRepository: Repository<Unit>,
+  ) {}
+
+  async create(createUnitDto: CreateUnitDto): Promise<Unit> {
+    const unit = new Unit();
+    unit.name = createUnitDto.name;
+    unit.ownerType = createUnitDto.ownerType;
+
+    return this.unitRepository.save(unit);
   }
 
   findAll() {
