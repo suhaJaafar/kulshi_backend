@@ -10,12 +10,16 @@ import { DbTransactionService } from 'src/common/services/db-transaction';
 import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Service } from './entities/service.entity';
-import { Repository } from 'typeorm';
+import { FindManyOptions, Repository } from 'typeorm';
 import { ImageOwnerType } from 'src/images/enums';
 import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../images/entities/image.entity';
 import { Express } from 'express';
+import { ServiceStatus } from './enums';
 
+export interface FindAllOptions {
+  AVAILABLE: boolean;
+}
 @Injectable()
 export class ServicesService {
   constructor(
@@ -83,8 +87,12 @@ export class ServicesService {
     return savedService;
   }
 
-  findAll() {
-    return `This action returns all services`;
+  async findAll({ AVAILABLE = true }: FindAllOptions): Promise<Service[]> {
+    const findOptions: FindManyOptions<Service> = {
+      relations: ['cover', 'unit'],
+      where: AVAILABLE ? { serviceStatus: ServiceStatus.AVAILABLE } : {},
+    };
+    return this.serviceRepository.find(findOptions);
   }
 
   findOne(id: number) {

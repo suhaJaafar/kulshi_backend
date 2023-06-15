@@ -8,8 +8,9 @@ import {
   Delete,
   UseInterceptors,
   UploadedFile,
+  Query,
 } from '@nestjs/common';
-import { ServicesService } from './services.service';
+import { FindAllOptions, ServicesService } from './services.service';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { UpdateServiceDto } from './dto/update-service.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -18,6 +19,7 @@ import {
   ApiBody,
   ApiCookieAuth,
   ApiCreatedResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -28,6 +30,7 @@ import { Service } from './entities/service.entity';
 import { ApiFile } from 'src/common/decorators/api-file.decorator';
 import { UserRole } from 'src/users/enums';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
+import { ServiceStatus } from './enums';
 
 @Controller('services')
 @ApiTags('Services')
@@ -55,8 +58,17 @@ export class ServicesController {
   }
 
   @Get()
-  findAll() {
-    return this.servicesService.findAll();
+  @Auth(AuthType.None)
+  @ApiOperation({ summary: 'Get services', operationId: 'getServices' })
+  @ApiOkResponse({
+    description: 'Services fetched successfully',
+    type: [Service],
+  })
+  async getServices(
+    @Query() options: FindAllOptions = { AVAILABLE: true },
+  ): Promise<Service[]> {
+    const services = await this.servicesService.findAll(options);
+    return services;
   }
 
   @Get(':id')

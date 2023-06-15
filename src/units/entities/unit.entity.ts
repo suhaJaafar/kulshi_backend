@@ -20,8 +20,8 @@ export class Unit {
   @ApiProperty({ example: 'Unit Name' })
   name: string;
 
-  @Column({ enum: UnitOwnerType })
-  @ApiProperty({ enum: UnitOwnerType })
+  @Column({ default: false })
+  @ApiProperty({ default: false })
   ownerType: UnitOwnerType;
 
   @OneToMany(() => Service, (service) => service.unit)

@@ -36,12 +36,8 @@ export class Service {
   @ApiProperty({ example: 'Service Cost' })
   cost: number;
 
-  @Column({
-    enum: ServiceStatus,
-    type: 'enum',
-    default: ServiceStatus.NOT_AVAILABLE,
-  })
-  @ApiProperty({ enum: ServiceStatus, default: ServiceStatus.NOT_AVAILABLE })
+  @Column({ default: false })
+  @ApiProperty({ default: false })
   serviceStatus: ServiceStatus;
 
   @JoinColumn()
@@ -49,7 +45,7 @@ export class Service {
   unit: Unit;
 
   @JoinColumn()
-  @OneToOne(() => Image, { cascade: true })
+  @OneToOne(() => Image, { cascade: true, onDelete: 'CASCADE' })
   @ApiProperty({ type: () => Image })
   cover: Image;
 
