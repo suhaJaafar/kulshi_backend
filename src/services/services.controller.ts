@@ -34,7 +34,6 @@ import { Service } from './entities/service.entity';
 import { ApiFile } from 'src/common/decorators/api-file.decorator';
 import { UserRole } from 'src/users/enums';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
-import { ServiceStatus } from './enums';
 
 @Controller('services')
 @ApiTags('Services')
@@ -88,8 +87,21 @@ export class ServicesController {
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateServiceDto: UpdateServiceDto) {
-    return this.servicesService.update(+id, updateServiceDto);
+  @Roles(UserRole.ADMIN, UserRole.SHOP)
+  @UseInterceptors(FileInterceptor('cover'))
+  @ApiFile({ description: 'Image to upload', required: true })
+  @ApiOperation({ summary: 'Update service', operationId: 'updateService' })
+  @ApiBody({ type: UpdateServiceDto })
+  @ApiOkResponse({ description: 'Service updated successfully', type: Service })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiNotFoundResponse({ description: 'Service not found' })
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  update(
+    @Param('id') id: number,
+    @Body() updateServiceDto: UpdateServiceDto,
+    @UploadedFile() coverImage: Express.Multer.File,
+  ): Promise<Service> {
+    return this.servicesService.updateService(id, updateServiceDto, coverImage);
   }
 
   @Delete('by-id/:id')

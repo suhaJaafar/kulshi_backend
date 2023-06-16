@@ -12,6 +12,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Service } from './entities/service.entity';
 import {
   Connection,
+  DeepPartial,
   FindManyOptions,
   FindOneOptions,
   Repository,
@@ -116,8 +117,41 @@ export class ServicesService {
     return service;
   }
 
-  update(id: number, updateServiceDto: UpdateServiceDto) {
-    return `This action updates a #${id} service`;
+  async updateService(
+    id: number,
+    updateServiceDto: UpdateServiceDto,
+    coverImage: Express.Multer.File,
+  ): Promise<Service> {
+    const service = await this.findOneById(id);
+    if (!service) {
+      throw new NotFoundException('Service not found');
+    }
+
+    let coverImageUrl: string;
+    try {
+      const uploadedCoverImage = await this.cloudinaryService.uploadFile(
+        coverImage,
+      );
+      coverImageUrl = uploadedCoverImage.url;
+    } catch (err) {
+      console.error(err);
+      throw new InternalServerErrorException('Failed to upload cover image');
+    }
+
+    const updatedService: DeepPartial<Service> = {
+      ...updateServiceDto,
+      cover: {
+        url: coverImageUrl,
+        ownerType: ImageOwnerType.SERVICE,
+      },
+    };
+
+    const savedService = await this.serviceRepository.save({
+      ...service,
+      ...updatedService,
+    });
+
+    return savedService;
   }
 
   async removeById(id: number): Promise<void> {

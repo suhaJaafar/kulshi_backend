@@ -72,8 +72,7 @@ export class UnitsController {
   }
 
   @Patch('by-id/:id')
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
-  @Auth(AuthType.None)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Update Unit by id',
     operationId: 'updateUnit',
@@ -92,7 +91,7 @@ export class UnitsController {
   }
 
   @Delete('by-id/:id')
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Remove Unit by id',
     operationId: 'removeUnit',
