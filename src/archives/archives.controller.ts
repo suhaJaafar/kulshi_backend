@@ -1,0 +1,96 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
+import { ArchivesService } from './archives.service';
+import { CreateArchiveDto } from './dto/create-archive.dto';
+import { UpdateArchiveDto } from './dto/update-archive.dto';
+import { Auth } from '../iam/decorators/auth.decorator';
+import { AuthType } from '../iam/enums';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../users/enums';
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+  OmitType,
+} from '@nestjs/swagger';
+import { Archive } from './entities/archive.entity';
+
+@Controller('archives')
+@ApiTags('Archives')
+export class ArchivesController {
+  constructor(private readonly archivesService: ArchivesService) {}
+
+  @Post()
+  @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiOperation({ summary: 'Create an archive', operationId: 'createArchive' })
+  @ApiBody({ type: CreateArchiveDto })
+  @ApiCreatedResponse({ type: Archive })
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  create(@Body() createArchiveDto: CreateArchiveDto) {
+    return this.archivesService.create(createArchiveDto);
+  }
+
+  @Get()
+  @Auth(AuthType.None)
+  @ApiOperation({ summary: 'Get all archives', operationId: 'getAllArchives' })
+  @ApiOkResponse({ type: [OmitType(Archive, ['content'])] })
+  findAll() {
+    return this.archivesService.findAll();
+  }
+
+  @Get('by-id/:id')
+  @Auth(AuthType.None)
+  @ApiOperation({
+    summary: 'Get an archive by id',
+    operationId: 'getArchiveById',
+  })
+  @ApiOkResponse({ type: Archive })
+  findOne(@Param('id', ParseIntPipe) id: number) {
+    return this.archivesService.findOne(+id);
+  }
+
+  @Patch('by-id/:id')
+  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiOperation({
+    summary: 'Update an archive',
+    operationId: 'updateArchiveById',
+  })
+  @ApiBody({ type: UpdateArchiveDto })
+  @ApiOkResponse({ type: Archive })
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateArchiveDto: UpdateArchiveDto,
+  ) {
+    return this.archivesService.update(id, updateArchiveDto);
+  }
+
+  @Delete('by-id/:id')
+  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiOperation({
+    summary: 'Delete an archive',
+    operationId: 'deleteArchiveById',
+  })
+  @ApiNoContentResponse()
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.archivesService.remove(id);
+  }
+}

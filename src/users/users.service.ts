@@ -14,6 +14,7 @@ import { DbTransactionService } from '../common/services/db-transaction';
 import { Express } from 'express';
 import { Image } from '../images/entities/image.entity';
 import { ImageOwnerType } from '../images/enums';
+import { UserRole } from './enums';
 
 @Injectable()
 export class UsersService {
@@ -99,5 +100,12 @@ export class UsersService {
       await this.cloudinaryService.deleteFile(oldImage.publicId);
     }
     return updatedUser;
+  }
+
+  async updateUserRole(userId: string, newRoles: UserRole[]): Promise<User> {
+    const user = await this.findOneById(userId);
+    if (!user) throw new NotFoundException();
+    user.roles = newRoles;
+    return this.userRepo.save(user);
   }
 }

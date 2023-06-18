@@ -31,11 +31,19 @@ export class Shop {
   @ApiProperty({ example: 'Shop Description' })
   description: string;
 
+  @Column({ default: false })
+  @ApiProperty({ default: false })
+  active: boolean;
+
+  @Column({ nullable: true })
+  @ApiProperty()
+  approved?: Date;
+
   @OneToOne(() => User, (user) => user.shop)
   user: User;
 
   @JoinColumn()
-  @OneToMany(() => Image, (image) => image.shop)
+  @OneToMany(() => Image, (image) => image.shop, { cascade: true })
   @ApiProperty({ type: () => Image })
   images: Image[];
 

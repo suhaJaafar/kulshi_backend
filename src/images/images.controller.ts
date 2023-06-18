@@ -8,6 +8,7 @@ import {
   Param,
   ParseEnumPipe,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
   UploadedFile,
@@ -34,6 +35,7 @@ import { ImageOwnerType } from './enums';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiFile } from '../common/decorators/api-file.decorator';
 import { CreateCategoryImageDto } from './dto/create-category-image.dto';
+import { UpdateImageDto } from './dto/update-image.dto';
 
 @Controller('images')
 @ApiTags('Images')
@@ -70,6 +72,22 @@ export class ImagesController {
     });
   }
 
+  @Patch('by-id/:id')
+  @ApiOperation({
+    summary: 'Update image by id',
+    operationId: 'updateImageById',
+  })
+  @ApiBody({ type: UpdateImageDto })
+  @ApiOkResponse({ type: Image })
+  @ApiBadRequestResponse({ description: 'Bad request' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  updateImageById(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateImageDto: UpdateImageDto,
+  ) {
+    return this.imagesService.update(id, updateImageDto);
+  }
+
   @Get()
   @ApiOperation({ summary: 'Get all images', operationId: 'getImages' })
   @ApiOkResponse({ type: [Image] })
@@ -80,7 +98,7 @@ export class ImagesController {
     return this.imagesService.findAll(ownerType);
   }
 
-  @Get(':id')
+  @Get('by-id/:id')
   @ApiOperation({ summary: 'Get image by id', operationId: 'getImageById' })
   @ApiOkResponse({ type: Image })
   @ApiBadRequestResponse({ description: 'Bad request' })
@@ -88,7 +106,7 @@ export class ImagesController {
     return this.imagesService.findOneById(id);
   }
 
-  @Delete(':id')
+  @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Delete image by id',

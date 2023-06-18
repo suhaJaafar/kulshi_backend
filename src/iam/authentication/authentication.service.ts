@@ -30,7 +30,7 @@ export class AuthenticationService {
       this.signToken<Omit<ActiveUserData, 'sub'>>(
         user.id,
         this.jwtConfig.accessTokenTtl,
-        { role: user.role },
+        { roles: user.roles },
       ),
       this.signToken<{ refreshToken: string }>(
         user.id,
@@ -40,7 +40,7 @@ export class AuthenticationService {
         },
       ),
     ]);
-    await this.refreshTokenIdsStorage.insert(user.id, refreshTokenId);
+    await this.refreshTokenIdsStorage.insert(user.id, refreshToken);
     return { accessToken, refreshToken };
   }
 
@@ -66,6 +66,7 @@ export class AuthenticationService {
       }
       return this.generateTokens(user);
     } catch (err) {
+      console.log(err);
       if (err instanceof InvalidatedRefreshTokenError) {
         // Take action: notify user that his refresh token might have been stolen?
         throw new UnauthorizedException('Access denied');
