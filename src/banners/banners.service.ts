@@ -42,7 +42,9 @@ export class BannersService {
     let coverImageUrl: string;
 
     try {
-      const uploadedCoverImage = await this.cloudinaryService.uploadFile(coverImage);
+      const uploadedCoverImage = await this.cloudinaryService.uploadFile(
+        coverImage,
+      );
       coverImageUrl = uploadedCoverImage.url;
     } catch (err) {
       console.error(err);
@@ -62,21 +64,22 @@ export class BannersService {
     coverImageEntity.ownerType = ImageOwnerType.BANNER;
     newBanner.cover = coverImageEntity;
 
-    const savedBanner = await this.dbTransactionService.runInTransaction(async (queryRunner) => {
-      try {
-        return await queryRunner.manager.save(newBanner);
-      } catch (err) {
-        const pgUniqueViolationCode = '23505';
-        if (err.code === pgUniqueViolationCode) {
-          throw new ConflictException();
+    const savedBanner = await this.dbTransactionService.runInTransaction(
+      async (queryRunner) => {
+        try {
+          return await queryRunner.manager.save(newBanner);
+        } catch (err) {
+          const pgUniqueViolationCode = '23505';
+          if (err.code === pgUniqueViolationCode) {
+            throw new ConflictException();
+          }
+          throw new InternalServerErrorException();
         }
-        throw new InternalServerErrorException();
-      }
-    });
+      },
+    );
 
     return savedBanner;
   }
-
 
   async findAll({ active = true }: FindAllOptions): Promise<Banner[]> {
     const findOptions: FindManyOptions<Banner> = {
