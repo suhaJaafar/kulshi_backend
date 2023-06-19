@@ -22,6 +22,7 @@ import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../images/entities/image.entity';
 import { Express } from 'express';
 import { ServiceStatus } from './enums';
+import { Shop } from 'src/shops/entities/shop.entity';
 
 export interface FindAllOptions {
   AVAILABLE: boolean;
@@ -33,6 +34,8 @@ export class ServicesService {
     private readonly serviceRepository: Repository<Service>,
     @InjectRepository(Unit)
     private readonly unitRepository: Repository<Unit>,
+    @InjectRepository(Shop)
+    private readonly shopRepository: Repository<Shop>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
     private connection: Connection,
@@ -41,8 +44,8 @@ export class ServicesService {
   async create(
     createServiceDto: CreateServiceDto,
     coverImage: Express.Multer.File,
+    shopId: string,
   ): Promise<Service> {
-    const { unitId, ...rest } = createServiceDto;
     let coverImageUrl: string;
 
     try {
@@ -56,7 +59,7 @@ export class ServicesService {
     }
 
     const unit = await this.unitRepository.findOne({
-      where: { id: unitId },
+      where: { id: createServiceDto.unitId },
       relations: ['services'],
     });
 
@@ -64,14 +67,20 @@ export class ServicesService {
       throw new NotFoundException('Unit not found');
     }
 
-    const newService = new Service();
-    newService.name = rest.name;
-    newService.summay = rest.summay;
-    newService.description = rest.description;
-    newService.cost = +rest.cost;
-    newService.serviceStatus = rest.serviceStatus;
-    newService.unit = unit;
+    const shop = await this.shopRepository.findOne({ where: { id: shopId } });
 
+    if (!shop) {
+      throw new NotFoundException('Shop not found');
+    }
+
+    const newService = new Service();
+    newService.name = createServiceDto.name;
+    newService.summay = createServiceDto.summay;
+    newService.description = createServiceDto.description;
+    newService.cost = +createServiceDto.cost;
+    newService.serviceStatus = createServiceDto.serviceStatus;
+    newService.unit = unit;
+    newService.shop = shop;
     const coverImageEntity = new Image();
     coverImageEntity.url = coverImageUrl;
     coverImageEntity.ownerType = ImageOwnerType.SERVICE;

@@ -7,11 +7,13 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Service } from 'src/services/entities/service.entity';
 
 @Entity()
 export class Shop {
@@ -46,6 +48,9 @@ export class Shop {
   @OneToMany(() => Image, (image) => image.shop, { cascade: true })
   @ApiProperty({ type: () => Image })
   images: Image[];
+
+  @ManyToOne(() => Service, (service) => service.shop)
+  services: Service[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

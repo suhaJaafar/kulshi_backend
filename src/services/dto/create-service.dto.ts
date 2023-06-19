@@ -35,4 +35,9 @@ export class CreateServiceDto {
 
   @ApiProperty({ type: 'string', format: 'binary' })
   cover: Express.Multer.File;
+
+  @ApiProperty({ example: 'Shop ID' })
+  @IsNotEmpty()
+  @IsString()
+  shopId: string;
 }

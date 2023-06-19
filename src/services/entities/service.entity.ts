@@ -13,6 +13,7 @@ import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../../images/entities/image.entity';
 
 import { ServiceStatus } from '../enums';
+import { Shop } from 'src/shops/entities/shop.entity';
 
 @Entity()
 export class Service {
@@ -48,6 +49,10 @@ export class Service {
   @OneToOne(() => Image, { cascade: true, onDelete: 'CASCADE' })
   @ApiProperty({ type: () => Image })
   cover: Image;
+
+  @JoinColumn({ name: 'shopId' })
+  @ManyToOne(() => Shop, (shop) => shop.services)
+  shop: Shop;
 
   @CreateDateColumn()
   createdAt: Date;

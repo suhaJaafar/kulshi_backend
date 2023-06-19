@@ -37,27 +37,29 @@ import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 
 @Controller('services')
 @ApiTags('Services')
-@Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN, UserRole.SHOP)
-@ApiCookieAuth()
-@ApiUnauthorizedResponse({ description: 'Unauthorized' })
+// @Auth(AuthType.Cookie, AuthType.Bearer)
+// @Roles(UserRole.ADMIN, UserRole.SHOP)
+// @ApiCookieAuth()
+// @ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN, UserRole.SHOP)
+//   @Roles(UserRole.ADMIN, UserRole.SHOP)
+@Auth(AuthType.None)
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiOperation({ summary: 'Create services', operationId: 'createServices' })
   @ApiBody({ type: CreateServiceDto })
   @ApiCreatedResponse({ type: Service })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+//   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   create(
     @Body() createServiceDto: CreateServiceDto,
     @UploadedFile() coverImage: Express.Multer.File,
+    @Body('shopId') shopId: string,
   ) {
-    return this.servicesService.create(createServiceDto, coverImage);
+    return this.servicesService.create(createServiceDto, coverImage, shopId);
   }
 
   @Get()
@@ -86,8 +88,10 @@ export class ServicesController {
     return this.servicesService.findOneById(id);
   }
 
+  
   @Patch(':id')
-  @Roles(UserRole.ADMIN, UserRole.SHOP)
+  // @Roles(UserRole.ADMIN, UserRole.SHOP)
+  @Auth(AuthType.None)
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiOperation({ summary: 'Update service', operationId: 'updateService' })
@@ -96,13 +100,14 @@ export class ServicesController {
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiNotFoundResponse({ description: 'Service not found' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
-  update(
+  async update(
     @Param('id') id: number,
     @Body() updateServiceDto: UpdateServiceDto,
     @UploadedFile() coverImage: Express.Multer.File,
   ): Promise<Service> {
     return this.servicesService.updateService(id, updateServiceDto, coverImage);
   }
+
 
   @Delete('by-id/:id')
   @Roles(UserRole.ADMIN, UserRole.SHOP)
