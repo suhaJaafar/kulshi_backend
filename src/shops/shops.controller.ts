@@ -7,7 +7,6 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
-  UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
 import { ShopsService } from './shops.service';
@@ -15,7 +14,6 @@ import { CreateShopDto } from './dto/create-shop.dto';
 import { Auth } from '../iam/decorators/auth.decorator';
 import { AuthType } from '../iam/enums';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import { Express } from 'express';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CLOUDINARY_PROVIDER } from '../cloudinary/cloudinary.provider';
 import { Shop } from './entities/shop.entity';
@@ -54,11 +52,8 @@ export class ShopsController {
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   @UseInterceptors(FilesInterceptor('imageFiles'))
-  async createShop(
-    @Body() createShopDto: CreateShopDto,
-    @UploadedFiles() imageFiles: Express.Multer.File[],
-  ) {
-    return await this.shopsService.create(createShopDto, imageFiles);
+  async createShop(@Body() createShopDto: CreateShopDto) {
+    return await this.shopsService.create(createShopDto);
   }
 
   @Get()

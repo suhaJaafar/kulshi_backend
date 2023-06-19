@@ -1,0 +1,59 @@
+/** CSS Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --accent: #229601;
+}
+
+a {
+  color: var(--accent);
+}
+
+body {
+  padding: 1rem 1.5rem;
+  margin-bottom: 2rem;
+  line-height: 1.5;
+}
+
+main {
+  max-width: 1200px;
+  margin-inline: auto;
+}
+
+
+header img {
+  margin-inline: auto;
+  width: 90%;
+  max-width: 300px;
+  display: block;
+}
+
+html[lang=ar] body {
+  direction: rtl;
+}
+
+h2 {
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+h1 {
+  text-align: center;
+  font-size: 2.5rem;
+  margin-block: 4rem;
+}
+
+ul {
+  padding-inline-start: 1.5rem;
+  margin-top: 0.5rem;
+}
+
+@Media (prefers-color-scheme: dark) {
+  body {
+    background-color: #333;
+    color: #fff;
+  }
+}

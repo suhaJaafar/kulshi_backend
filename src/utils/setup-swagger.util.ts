@@ -23,6 +23,11 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Images', 'Images uploaded to the platform')
     .addTag('Users', 'Users of the platform')
     .addTag('Shops', 'Shops registered on the platform')
+    .addTag('Archives', 'Archives of the platform (e.g. terms of service)')
+    .addTag(
+      'Static pages',
+      'Static pages of the platform (e.g. terms of service)',
+    )
     .addBearerAuth()
     .build();
 

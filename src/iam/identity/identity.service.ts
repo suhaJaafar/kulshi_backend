@@ -8,6 +8,8 @@ import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-accou
 import { Image } from '../../images/entities/image.entity';
 import { DbTransactionService } from '../../common/services/db-transaction';
 import { ImageOwnerType } from '../../images/enums';
+import { ConfigService } from '@nestjs/config';
+import { UserRole } from '../../users/enums';
 
 @Injectable()
 export class IdentityService {
@@ -20,6 +22,7 @@ export class IdentityService {
     private readonly phoneAccountRepo: Repository<PhoneAccount>,
     @InjectRepository(Image)
     private readonly imageRepo: Repository<Image>,
+    private readonly configService: ConfigService,
   ) {}
 
   async findUserByEmail(email: string) {
@@ -63,6 +66,9 @@ export class IdentityService {
       email_verified,
       picture,
     } = loginTicket.getPayload() || {};
+    const superUsers = this.configService
+      .get<string>('SUPER_USERS')
+      ?.split(',');
 
     let createdUser: User;
 
@@ -112,6 +118,10 @@ export class IdentityService {
               googleAccount: newGoogleAccount,
               image: newImage,
             });
+
+            if (superUsers?.includes(email)) {
+              newUser.roles = [UserRole.USER, UserRole.ADMIN, UserRole.SUPER];
+            }
 
             await queryRunner.manager.save(newUser);
 

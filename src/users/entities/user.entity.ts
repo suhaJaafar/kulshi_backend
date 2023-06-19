@@ -42,9 +42,14 @@ export class User {
   @ApiProperty({ format: 'email', nullable: true })
   email?: string;
 
-  @Column({ type: 'enum', enum: UserRole, default: UserRole.USER })
-  @ApiProperty({ enum: UserRole, default: UserRole.USER })
-  role: UserRole;
+  @Column({
+    type: 'enum',
+    enum: UserRole,
+    array: true,
+    default: [UserRole.USER],
+  })
+  @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.USER] })
+  roles: UserRole[];
 
   @JoinColumn()
   @OneToOne(() => GoogleAccount, { cascade: true })
@@ -60,8 +65,8 @@ export class User {
   image: Image;
 
   @JoinColumn()
-  @OneToOne(() => Shop, (shop) => shop.user)
-  shop: Shop;
+  @OneToOne(() => Shop, (shop) => shop.user, { nullable: true, cascade: true })
+  shop: Shop | null;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

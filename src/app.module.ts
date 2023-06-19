@@ -13,6 +13,7 @@ import { DbTransactionService } from './common/services/db-transaction';
 import { CategoriesModule } from './categories/categories.module';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { ShopsModule } from './shops/shops.module';
+import { ArchivesModule } from './archives/archives.module';
 import { BannersModule } from './banners/banners.module';
 
 @Module({
@@ -43,6 +44,7 @@ import { BannersModule } from './banners/banners.module';
     CategoriesModule,
     CloudinaryModule,
     ShopsModule,
+    ArchivesModule,
     BannersModule,
   ],
   controllers: [AppController],
