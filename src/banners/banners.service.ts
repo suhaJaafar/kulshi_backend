@@ -39,13 +39,10 @@ export class BannersService {
     createBannerDto: CreateBannerDto,
     coverImage: Express.Multer.File,
   ): Promise<Banner> {
-    const { ...rest } = createBannerDto;
     let coverImageUrl: string;
 
     try {
-      const uploadedCoverImage = await this.cloudinaryService.uploadFile(
-        coverImage,
-      );
+      const uploadedCoverImage = await this.cloudinaryService.uploadFile(coverImage);
       coverImageUrl = uploadedCoverImage.url;
     } catch (err) {
       console.error(err);
@@ -53,34 +50,33 @@ export class BannersService {
     }
 
     const newBanner = new Banner();
-    newBanner.title = rest.title;
-    newBanner.summary = rest.summary;
-    newBanner.content = rest.content;
-    newBanner.bannerStatus = rest.bannerStatus;
-    newBanner.startAt = rest.startAt;
-    newBanner.expireAt = rest.expireAt;
+    newBanner.title = createBannerDto.title;
+    newBanner.summary = createBannerDto.summary;
+    newBanner.content = createBannerDto.content;
+    newBanner.bannerStatus = createBannerDto.bannerStatus;
+    newBanner.startAt = createBannerDto.startAt;
+    newBanner.expireAt = createBannerDto.expireAt;
 
     const coverImageEntity = new Image();
     coverImageEntity.url = coverImageUrl;
     coverImageEntity.ownerType = ImageOwnerType.BANNER;
     newBanner.cover = coverImageEntity;
 
-    const savedBanner = await this.dbTransactionService.runInTransaction(
-      async (queryRunner) => {
-        try {
-          return await queryRunner.manager.save(newBanner);
-        } catch (err) {
-          const pgUniqueViolationCode = '23505';
-          if (err.code === pgUniqueViolationCode) {
-            throw new ConflictException();
-          }
-          throw new InternalServerErrorException();
+    const savedBanner = await this.dbTransactionService.runInTransaction(async (queryRunner) => {
+      try {
+        return await queryRunner.manager.save(newBanner);
+      } catch (err) {
+        const pgUniqueViolationCode = '23505';
+        if (err.code === pgUniqueViolationCode) {
+          throw new ConflictException();
         }
-      },
-    );
+        throw new InternalServerErrorException();
+      }
+    });
 
     return savedBanner;
   }
+
 
   async findAll({ active = true }: FindAllOptions): Promise<Banner[]> {
     const findOptions: FindManyOptions<Banner> = {
