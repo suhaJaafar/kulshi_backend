@@ -41,7 +41,7 @@ export class Image {
   @OneToOne(() => User, (user) => user.image)
   user: User;
 
-  @OneToOne(() => Category, (category) => category.image)
+  @ManyToOne(() => Category, (category) => category.images)
   category: Category;
 
   @ManyToOne(() => Shop, (shop) => shop.images)
