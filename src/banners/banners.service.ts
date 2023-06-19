@@ -1,0 +1,170 @@
+import {
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
+import { DbTransactionService } from '../common/services/db-transaction/db-transaction.service';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
+import { CreateBannerDto } from './dto/create-banner.dto';
+import { Image } from '../images/entities/image.entity';
+import { Banner } from './entities/banner.entity';
+import {
+  DeepPartial,
+  FindManyOptions,
+  FindOneOptions,
+  Repository,
+  Connection,
+} from 'typeorm';
+import { InjectRepository } from '@nestjs/typeorm';
+import { BannerStatus } from './enums';
+import { UpdateBannerDto } from './dto/update-banner.dto';
+import { ImageOwnerType } from '../images/enums';
+
+export interface FindAllOptions {
+  active: boolean;
+}
+
+@Injectable()
+export class BannersService {
+  constructor(
+    private readonly dbTransactionService: DbTransactionService,
+    private readonly cloudinaryService: CloudinaryService,
+    @InjectRepository(Banner)
+    private readonly bannerRepository: Repository<Banner>,
+    private connection: Connection,
+  ) {}
+
+  async create(
+    createBannerDto: CreateBannerDto,
+    coverImage: Express.Multer.File,
+  ): Promise<Banner> {
+    let coverImageUrl: string;
+
+    try {
+      const uploadedCoverImage = await this.cloudinaryService.uploadFile(
+        coverImage,
+      );
+      coverImageUrl = uploadedCoverImage.url;
+    } catch (err) {
+      console.error(err);
+      throw new InternalServerErrorException('Failed to upload cover image');
+    }
+
+    const newBanner = new Banner();
+    newBanner.title = createBannerDto.title;
+    newBanner.summary = createBannerDto.summary;
+    newBanner.content = createBannerDto.content;
+    newBanner.bannerStatus = createBannerDto.bannerStatus;
+    newBanner.startAt = createBannerDto.startAt;
+    newBanner.expireAt = createBannerDto.expireAt;
+
+    const coverImageEntity = new Image();
+    coverImageEntity.url = coverImageUrl;
+    coverImageEntity.ownerType = ImageOwnerType.BANNER;
+    newBanner.cover = coverImageEntity;
+
+    const savedBanner = await this.dbTransactionService.runInTransaction(
+      async (queryRunner) => {
+        try {
+          return await queryRunner.manager.save(newBanner);
+        } catch (err) {
+          const pgUniqueViolationCode = '23505';
+          if (err.code === pgUniqueViolationCode) {
+            throw new ConflictException();
+          }
+          throw new InternalServerErrorException();
+        }
+      },
+    );
+
+    return savedBanner;
+  }
+
+  async findAll({ active = true }: FindAllOptions): Promise<Banner[]> {
+    const findOptions: FindManyOptions<Banner> = {
+      relations: ['cover'],
+      where: active ? { bannerStatus: BannerStatus.ACTIVE } : {},
+    };
+
+    return this.bannerRepository.find(findOptions);
+  }
+
+  async findOneById(id: number): Promise<Banner> {
+    const options: FindOneOptions<Banner> = {
+      where: { id },
+      relations: ['cover'],
+    };
+
+    const banner = await this.bannerRepository.findOne(options);
+    if (!banner) {
+      throw new NotFoundException('Banner not found');
+    }
+    return banner;
+  }
+
+  async updateBanner(
+    id: number,
+    updateBannerDto: UpdateBannerDto,
+    coverImage: Express.Multer.File,
+  ): Promise<Banner> {
+    const banner = await this.findOneById(id);
+    if (!banner) {
+      throw new NotFoundException('Banner not found');
+    }
+
+    let coverImageUrl: string;
+    try {
+      const uploadedCoverImage = await this.cloudinaryService.uploadFile(
+        coverImage,
+      );
+      coverImageUrl = uploadedCoverImage.url;
+    } catch (err) {
+      console.error(err);
+      throw new InternalServerErrorException('Failed to upload cover image');
+    }
+
+    const updatedBanner: DeepPartial<Banner> = {
+      ...updateBannerDto,
+      cover: {
+        url: coverImageUrl,
+      },
+    };
+
+    return this.bannerRepository.save({ ...banner, ...updatedBanner });
+  }
+
+  async updateStatus(): Promise<void> {
+    const banners = await this.findAll({ active: true });
+    const currentDate = new Date();
+
+    for (const banner of banners) {
+      const expireDate = banner.expireAt;
+
+      if (
+        expireDate <= currentDate &&
+        banner.bannerStatus === BannerStatus.ACTIVE
+      ) {
+        banner.bannerStatus = BannerStatus.INACTIVE;
+        await this.bannerRepository.save(banner);
+      }
+    }
+  }
+
+  async deleteBanner(id: number): Promise<void> {
+    const banner = await this.findOneById(id);
+    if (!banner) {
+      throw new NotFoundException('Banner not found');
+    }
+
+    const image = banner.cover;
+    await this.bannerRepository.remove(banner);
+
+    if (image) {
+      const imageRepository = this.connection.getRepository(Image);
+      await imageRepository.remove(image);
+    }
+
+    return;
+  }
+}
