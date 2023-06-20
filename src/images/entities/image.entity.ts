@@ -10,8 +10,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { ImageOwnerType } from '../enums';
-import { Shop } from '../../shops/entities/shop.entity';
-import { Banner } from '../../banners/entities/banner.entity';
+import { Shop } from 'src/shops/entities/shop.entity';
 
 @Entity()
 export class Image {
@@ -47,9 +46,6 @@ export class Image {
 
   @ManyToOne(() => Shop, (shop) => shop.images)
   shop: Shop;
-
-  @OneToOne(() => Banner, (banner) => banner.cover)
-  banner: Banner;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
