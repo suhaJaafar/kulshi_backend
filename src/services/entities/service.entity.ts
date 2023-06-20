@@ -11,8 +11,6 @@ import {
 } from 'typeorm';
 import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../../images/entities/image.entity';
-
-import { ServiceStatus } from '../enums';
 import { Shop } from 'src/shops/entities/shop.entity';
 
 @Entity()
@@ -26,20 +24,20 @@ export class Service {
   name: string;
 
   @Column()
-  @ApiProperty({ example: 'Service Summay' })
-  summay: string;
+  @ApiProperty({ example: 'Short summary' })
+  summary: string;
 
   @Column()
-  @ApiProperty({ example: 'Service Description' })
+  @ApiProperty({ example: 'Text content (Supports Markdown)' })
   description: string;
 
   @Column()
-  @ApiProperty({ example: 'Service Cost' })
+  @ApiProperty({ example: 'Service Cost (should be a number)' })
   cost: number;
 
   @Column({ default: false })
   @ApiProperty({ default: false })
-  serviceStatus: ServiceStatus;
+  available: boolean;
 
   @JoinColumn()
   @ManyToOne(() => Unit, (unit) => unit.services)

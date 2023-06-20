@@ -1,43 +1,55 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsNumber, IsString } from 'class-validator';
-import { ServiceStatus } from '../enums';
+import { IsBooleanString } from 'class-validator';
 
 export class CreateServiceDto {
   @ApiProperty({ example: 'Service Name' })
-  @IsNotEmpty()
-  @IsString()
   name: string;
 
-  @ApiProperty({ example: 'Service Summay' })
-  @IsNotEmpty()
-  @IsString()
-  summay: string;
+  @ApiProperty({ example: 'Short summary' })
+  summary: string;
 
-  @ApiProperty({ example: 'Service Description' })
-  @IsNotEmpty()
-  @IsString()
+  @ApiProperty({ example: 'Text content (Supports Markdown)' })
   description: string;
 
-  @ApiProperty({ example: 199 })
-  @IsNotEmpty()
-  @IsNumber()
+  @ApiProperty({ example: 'Service Cost (should be a number)' })
   cost: number;
 
-  @IsEnum(ServiceStatus)
-  @ApiProperty({ example: 'AVAILABLE' })
-  @IsNotEmpty()
-  serviceStatus: ServiceStatus;
+  @ApiProperty({ default: false })
+  available: boolean;
 
-  @ApiProperty({ example: 1 })
-  @IsNotEmpty()
-  @IsNumber()
+  @ApiProperty({ type: 'number' })
   unitId: number;
 
   @ApiProperty({ type: 'string', format: 'binary' })
   cover: Express.Multer.File;
 
   @ApiProperty({ example: 'Shop ID' })
-  @IsNotEmpty()
-  @IsString()
+  shopId: string;
+}
+
+export class CreateServiceFormDataDto {
+  @ApiProperty({ example: 'Service Name' })
+  name: string;
+
+  @ApiProperty({ example: 'Short summary' })
+  summary: string;
+
+  @ApiProperty({ example: 'Text content (Supports Markdown)' })
+  description: string;
+
+  @ApiProperty({ example: 'Service Cost (should be a number)' })
+  cost: number;
+
+  @IsBooleanString()
+  @ApiProperty({ type: Boolean })
+  available: string;
+
+  @ApiProperty({ type: Number })
+  unitId: number;
+
+  @ApiProperty({ type: 'string', format: 'binary' })
+  cover: Express.Multer.File;
+
+  @ApiProperty({ example: 'Shop ID' })
   shopId: string;
 }

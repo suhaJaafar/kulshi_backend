@@ -10,9 +10,13 @@ import {
   UploadedFile,
   Query,
   ParseIntPipe,
+  BadRequestException,
 } from '@nestjs/common';
-import { FindAllOptions, ServicesService } from './services.service';
-import { CreateServiceDto } from './dto/create-service.dto';
+import { ServicesService } from './services.service';
+import {
+  CreateServiceDto,
+  CreateServiceFormDataDto,
+} from './dto/create-service.dto';
 import { UpdateServiceDto } from './dto/update-service.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
@@ -25,6 +29,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -34,46 +39,61 @@ import { Service } from './entities/service.entity';
 import { ApiFile } from 'src/common/decorators/api-file.decorator';
 import { UserRole } from 'src/users/enums';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
+import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
+import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
+import { FileValidatorInterceptor } from '../common/interceptors/file-validator/file-validator.interceptor';
 
 @Controller('services')
 @ApiTags('Services')
-// @Auth(AuthType.Cookie, AuthType.Bearer)
-// @Roles(UserRole.ADMIN, UserRole.SHOP)
-// @ApiCookieAuth()
-// @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+@Auth(AuthType.Cookie, AuthType.Bearer)
+@Roles(UserRole.ADMIN, UserRole.SHOP)
+@ApiCookieAuth()
+@ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
   @Post()
-//   @Roles(UserRole.ADMIN, UserRole.SHOP)
-@Auth(AuthType.None)
-  @UseInterceptors(FileInterceptor('cover'))
+  @Roles(UserRole.SHOP)
+  @UseInterceptors(FileInterceptor('cover'), FileValidatorInterceptor)
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiOperation({ summary: 'Create services', operationId: 'createServices' })
   @ApiBody({ type: CreateServiceDto })
   @ApiCreatedResponse({ type: Service })
-//   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
-  create(
-    @Body() createServiceDto: CreateServiceDto,
-    @UploadedFile() coverImage: Express.Multer.File,
-    @Body('shopId') shopId: string,
-  ) {
-    return this.servicesService.create(createServiceDto, coverImage, shopId);
+  async create(
+    @UploadedFile() cover: Express.Multer.File,
+    @Body() createServiceDto: CreateServiceFormDataDto,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<Service> {
+    const dto = {
+      ...createServiceDto,
+      available: createServiceDto.available === 'true',
+      cover,
+    };
+    return await this.servicesService.create(dto, user);
   }
 
   @Get()
   @Auth(AuthType.None)
+  @ApiQuery({
+    name: 'avilable',
+    required: false,
+    type: Boolean,
+    description: 'Service status (available or unavailable)',
+  })
   @ApiOperation({ summary: 'Get services', operationId: 'getServices' })
   @ApiOkResponse({
-    description: 'Services fetched successfully',
     type: [Service],
   })
   async getServices(
-    @Query() options: FindAllOptions = { AVAILABLE: true },
+    @Query()
+    queryParams: {
+      available?: 'true' | 'false';
+    },
   ): Promise<Service[]> {
-    const services = await this.servicesService.findAll(options);
-    return services;
+    const available = this.parseStringBoolean(queryParams.available);
+    return await this.servicesService.findAll({ available });
   }
 
   @Get('by-id/:id')
@@ -88,13 +108,11 @@ export class ServicesController {
     return this.servicesService.findOneById(id);
   }
 
-  
   @Patch(':id')
-  // @Roles(UserRole.ADMIN, UserRole.SHOP)
-  @Auth(AuthType.None)
+  @Roles(UserRole.SHOP)
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: true })
-  @ApiOperation({ summary: 'Update service', operationId: 'updateService' })
+  @ApiOperation({ summary: 'Update service', operationId: 'updateServiceById' })
   @ApiBody({ type: UpdateServiceDto })
   @ApiOkResponse({ description: 'Service updated successfully', type: Service })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
@@ -105,15 +123,17 @@ export class ServicesController {
     @Body() updateServiceDto: UpdateServiceDto,
     @UploadedFile() coverImage: Express.Multer.File,
   ): Promise<Service> {
-    return this.servicesService.updateService(id, updateServiceDto, coverImage);
+    return this.servicesService.UpdateServiceDto(id, {
+      ...updateServiceDto,
+      cover: coverImage,
+    });
   }
 
-
   @Delete('by-id/:id')
-  @Roles(UserRole.ADMIN, UserRole.SHOP)
+  @Roles(UserRole.SHOP)
   @ApiOperation({
-    summary: 'Remove Service by ID',
-    operationId: 'removeServiceById',
+    summary: 'Delete Service by ID',
+    operationId: 'deleteServiceById',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiNoContentResponse({ description: 'Service removed successfully' })
@@ -124,5 +144,14 @@ export class ServicesController {
     @Param('id', ParseIntPipe) id: number,
   ): Promise<void> {
     await this.servicesService.removeById(id);
+  }
+
+  private parseStringBoolean(value?: string): boolean | undefined {
+    if (value === undefined) return undefined;
+    try {
+      return JSON.parse(value);
+    } catch (err) {
+      throw new BadRequestException('Invalid query param');
+    }
   }
 }
