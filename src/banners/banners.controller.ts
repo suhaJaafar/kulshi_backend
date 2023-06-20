@@ -35,7 +35,10 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Auth } from 'src/iam/decorators/auth.decorator';
-import { UpdateBannerDto } from './dto/update-banner.dto';
+import {
+  UpdateBannerDto,
+  UpdateBannerFormDataDto,
+} from './dto/update-banner.dto';
 import { ApiFile } from 'src/common/decorators/api-file.decorator';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from 'src/users/enums';
@@ -64,7 +67,7 @@ export class BannersController {
     @UploadedFile() cover: Express.Multer.File,
     @Body() createBannerDto: CreateBannerFormDataDto,
   ): Promise<Banner> {
-    const dto = {
+    const dto: CreateBannerDto = {
       ...createBannerDto,
       active: createBannerDto.active === 'true',
       startAt: new Date(createBannerDto.startAt),
@@ -130,17 +133,23 @@ export class BannersController {
   @ApiBadRequestResponse({ description: 'Invalid request param or body' })
   @UseInterceptors(
     FileInterceptor('cover'),
-    // new FileValidatorInterceptor().configure({ required: false }),
+    new FileValidatorInterceptor().configure({ required: false }),
   )
   async updateBannerById(
     @Param('id') id: number,
-    @Body() updateBannerDto: UpdateBannerDto,
-    @UploadedFile() coverImage: Express.Multer.File,
+    @Body() updateBannerDto: UpdateBannerFormDataDto,
+    @UploadedFile() cover: Express.Multer.File,
   ): Promise<Banner> {
-    return this.bannersService.updateBanner(id, {
-      ...updateBannerDto,
-      cover: coverImage,
-    });
+    const { startAt, expireAt, active, ...formData } = updateBannerDto;
+    const dto: UpdateBannerDto = {
+      ...formData,
+      active: updateBannerDto.active === 'true',
+      cover,
+    };
+    if (active !== undefined) dto.active = active === 'true';
+    if (startAt !== undefined) dto.startAt = new Date(startAt);
+    if (expireAt !== undefined) dto.expireAt = new Date(expireAt);
+    return this.bannersService.updateBanner(id, dto);
   }
 
   @Delete('by-id/:id')
