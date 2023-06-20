@@ -4,25 +4,20 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
-import { DbTransactionService } from '../common/services/db-transaction/db-transaction.service';
+import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { Image } from '../images/entities/image.entity';
 import { Banner } from './entities/banner.entity';
-import {
-  DeepPartial,
-  FindManyOptions,
-  FindOneOptions,
-  Repository,
-  Connection,
-} from 'typeorm';
+import { Connection, FindOneOptions, Raw, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { BannerStatus } from './enums';
 import { UpdateBannerDto } from './dto/update-banner.dto';
 import { ImageOwnerType } from '../images/enums';
+import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
 
 export interface FindAllOptions {
-  active: boolean;
+  active?: boolean;
+  current?: boolean;
 }
 
 @Injectable()
@@ -35,59 +30,71 @@ export class BannersService {
     private connection: Connection,
   ) {}
 
-  async create(
-    createBannerDto: CreateBannerDto,
-    coverImage: Express.Multer.File,
-  ): Promise<Banner> {
-    let coverImageUrl: string;
+  async create(createBannerDto: CreateBannerDto): Promise<Banner> {
+    const { cover: coverImage, ...rest } = createBannerDto;
+
+    let uploadedImage: CloudinaryResponse | undefined;
 
     try {
-      const uploadedCoverImage = await this.cloudinaryService.uploadFile(
-        coverImage,
-      );
-      coverImageUrl = uploadedCoverImage.url;
-    } catch (err) {
-      console.error(err);
-      throw new InternalServerErrorException('Failed to upload cover image');
-    }
-
-    const newBanner = new Banner();
-    newBanner.title = createBannerDto.title;
-    newBanner.summary = createBannerDto.summary;
-    newBanner.content = createBannerDto.content;
-    newBanner.bannerStatus = createBannerDto.bannerStatus;
-    newBanner.startAt = createBannerDto.startAt;
-    newBanner.expireAt = createBannerDto.expireAt;
-
-    const coverImageEntity = new Image();
-    coverImageEntity.url = coverImageUrl;
-    coverImageEntity.ownerType = ImageOwnerType.BANNER;
-    newBanner.cover = coverImageEntity;
-
-    const savedBanner = await this.dbTransactionService.runInTransaction(
-      async (queryRunner) => {
-        try {
+      return await this.dbTransactionService.runInTransaction(
+        async (queryRunner) => {
+          // Create banner
+          const newBanner = this.bannerRepository.create(rest);
+          // Upload cover image to Cloudinary
+          uploadedImage = await this.cloudinaryService.uploadFile(coverImage);
+          // Create cover image
+          const cover = new Image();
+          cover.url = uploadedImage.url;
+          cover.ownerType = ImageOwnerType.BANNER;
+          cover.publicId = uploadedImage.public_id;
+          // Assign cover image to banner
+          newBanner.cover = cover;
+          // Save everything
           return await queryRunner.manager.save(newBanner);
-        } catch (err) {
-          const pgUniqueViolationCode = '23505';
-          if (err.code === pgUniqueViolationCode) {
-            throw new ConflictException();
-          }
-          throw new InternalServerErrorException();
-        }
-      },
-    );
-
-    return savedBanner;
+        },
+      );
+    } catch (err) {
+      if (uploadedImage) {
+        // Delete uploaded image from Cloudinary
+        await this.cloudinaryService.deleteFile(uploadedImage.publicId);
+      }
+      const pgUniqueViolationCode = '23505';
+      if (err.code === pgUniqueViolationCode) {
+        throw new ConflictException();
+      }
+      throw new InternalServerErrorException();
+    }
   }
 
-  async findAll({ active = true }: FindAllOptions): Promise<Banner[]> {
-    const findOptions: FindManyOptions<Banner> = {
-      relations: ['cover'],
-      where: active ? { bannerStatus: BannerStatus.ACTIVE } : {},
-    };
+  async findAll({ active, current }: FindAllOptions = {}): Promise<Banner[]> {
+    const relations: string[] = ['cover'];
 
-    return this.bannerRepository.find(findOptions);
+    /**
+     * Current running banners
+     * This includes active banners that have started but not expired yet
+     */
+    if (current) {
+      const currentDate = new Date();
+      return this.bannerRepository.find({
+        relations,
+        where: {
+          active: true,
+          startAt: Raw((alias) => `${alias} <= :currentDate`, { currentDate }),
+          expireAt: Raw((alias) => `${alias} >= :currentDate`, { currentDate }),
+        },
+      });
+    }
+
+    /** Active or inactive banners */
+    if (active !== undefined) {
+      return this.bannerRepository.find({
+        relations,
+        where: { active },
+      });
+    }
+
+    /** Return all banners */
+    return this.bannerRepository.find({ relations });
   }
 
   async findOneById(id: number): Promise<Banner> {
@@ -105,47 +112,66 @@ export class BannersService {
 
   async updateBanner(
     id: number,
-    updateBannerDto: UpdateBannerDto,
-    coverImage: Express.Multer.File,
+    { cover, ...updateBannerDto }: UpdateBannerDto,
   ): Promise<Banner> {
     const banner = await this.findOneById(id);
     if (!banner) {
       throw new NotFoundException('Banner not found');
     }
 
-    let coverImageUrl: string;
-    try {
-      const uploadedCoverImage = await this.cloudinaryService.uploadFile(
-        coverImage,
-      );
-      coverImageUrl = uploadedCoverImage.url;
-    } catch (err) {
-      console.error(err);
-      throw new InternalServerErrorException('Failed to upload cover image');
-    }
+    let oldCover: Image;
+    let uploadedImage: CloudinaryResponse;
 
-    const updatedBanner: DeepPartial<Banner> = {
-      ...updateBannerDto,
-      cover: {
-        url: coverImageUrl,
-      },
-    };
+    // return this.bannerRepository.save({ ...banner, ...updatedBanner });
+    return await this.dbTransactionService
+      .runInTransaction(async (queryRunner) => {
+        /** Merge the new DTO with the old banner */
+        const updatedBanner = this.bannerRepository.merge(
+          banner,
+          updateBannerDto,
+        );
 
-    return this.bannerRepository.save({ ...banner, ...updatedBanner });
+        /** Upload new cover image to Cloudinary */
+        if (cover) {
+          uploadedImage = await this.cloudinaryService.uploadFile(cover);
+          /** Create new cover image */
+          const newCover = new Image();
+          newCover.url = uploadedImage.url;
+          newCover.ownerType = ImageOwnerType.BANNER;
+          newCover.publicId = uploadedImage.public_id;
+          /** Save a reference to the old cover image in case of failure */
+          oldCover = banner.cover;
+          /** Assign new cover image to banner */
+          updatedBanner.cover = newCover;
+        }
+        /** Save everything */
+        return queryRunner.manager.save(updatedBanner);
+      })
+      .then(async (banner) => {
+        /** Operation succeeded. Delete old cover image from Cloudinary */
+        if (oldCover?.publicId) {
+          await this.cloudinaryService.deleteFile(oldCover.publicId);
+        }
+        return banner;
+      })
+      .catch(async (err) => {
+        /** Operation failed. Delete newly uploaded cover image from Cloudinary */
+        if (uploadedImage?.publicId) {
+          await this.cloudinaryService.deleteFile(uploadedImage.publicId);
+        }
+        return err;
+      });
   }
 
-  async updateStatus(): Promise<void> {
+  async updateStatusForAll(): Promise<void> {
     const banners = await this.findAll({ active: true });
     const currentDate = new Date();
 
     for (const banner of banners) {
       const expireDate = banner.expireAt;
 
-      if (
-        expireDate <= currentDate &&
-        banner.bannerStatus === BannerStatus.ACTIVE
-      ) {
-        banner.bannerStatus = BannerStatus.INACTIVE;
+      if (expireDate <= currentDate && banner.active) {
+        banner.active = false;
         await this.bannerRepository.save(banner);
       }
     }
@@ -158,11 +184,16 @@ export class BannersService {
     }
 
     const image = banner.cover;
+    const cloudinaryPublicId = image?.publicId;
     await this.bannerRepository.remove(banner);
 
     if (image) {
       const imageRepository = this.connection.getRepository(Image);
       await imageRepository.remove(image);
+
+      if (cloudinaryPublicId) {
+        await this.cloudinaryService.deleteFile(cloudinaryPublicId);
+      }
     }
 
     return;

@@ -9,7 +9,6 @@ import {
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { Image } from '../../images/entities/image.entity';
-import { BannerStatus } from '../enums';
 
 @Entity()
 export class Banner {
@@ -31,7 +30,7 @@ export class Banner {
 
   @Column({ default: false })
   @ApiProperty({ default: false })
-  bannerStatus: BannerStatus;
+  active: boolean;
 
   @Column()
   @ApiProperty()

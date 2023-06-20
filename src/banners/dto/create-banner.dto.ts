@@ -1,8 +1,30 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDate, IsEnum, IsString } from 'class-validator';
-import { BannerStatus } from '../enums';
+import { IsBooleanString, IsDateString, IsString } from 'class-validator';
 
 export class CreateBannerDto {
+  @ApiProperty({ example: 'Banner Title' })
+  title: string;
+
+  @ApiProperty({ example: 'Short summary' })
+  summary: string;
+
+  @ApiProperty({ example: 'Text content (Supports Markdown)' })
+  content: string;
+
+  @ApiProperty()
+  active: boolean;
+
+  @ApiProperty()
+  startAt: Date;
+
+  @ApiProperty()
+  expireAt: Date;
+
+  @ApiProperty({ type: 'string', format: 'binary' })
+  cover: Express.Multer.File;
+}
+
+export class CreateBannerFormDataDto {
   @IsString()
   @ApiProperty({ example: 'Banner Title' })
   title: string;
@@ -15,17 +37,17 @@ export class CreateBannerDto {
   @ApiProperty({ example: 'Text content (Supports Markdown)' })
   content: string;
 
-  @IsEnum(BannerStatus)
-  @ApiProperty({ example: 'ACTIVE' })
-  bannerStatus: BannerStatus;
+  @IsBooleanString()
+  @ApiProperty({ type: Boolean })
+  active: string;
 
-  @IsDate()
+  @IsDateString()
   @ApiProperty({ type: Date })
-  startAt: Date;
+  startAt: string;
 
-  @IsDate()
+  @IsDateString()
   @ApiProperty({ type: Date })
-  expireAt: Date;
+  expireAt: string;
 
   @ApiProperty({ type: 'string', format: 'binary' })
   cover: Express.Multer.File;

@@ -74,10 +74,12 @@ export class GoogleAuthenticationController {
       return response.json(tokens).end();
     }
 
+    const backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
+
     const cookieOptions: CookieOptions = {
       httpOnly: true,
       signed: true,
-      secure: true,
+      secure: backendURL.startsWith('https://'),
       sameSite: false,
     };
 
