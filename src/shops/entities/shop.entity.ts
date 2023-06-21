@@ -12,6 +12,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Bundle } from 'src/bundles/entities/bundle.entity';
 
 @Entity()
 export class Shop {
@@ -46,6 +47,9 @@ export class Shop {
   @OneToMany(() => Image, (image) => image.shop, { cascade: true })
   @ApiProperty({ type: () => Image })
   images: Image[];
+
+  @OneToMany(() => Bundle, (bundle) => bundle.shop)
+  bundles: Bundle[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
