@@ -72,7 +72,6 @@ export class ServicesService {
           // Get unit
           const unit = await this.unitRepository.findOne({
             where: { id: createServiceDto.unitId },
-            relations: ['services'],
           });
           if (!unit) {
             throw new NotFoundException('Unit not found');
