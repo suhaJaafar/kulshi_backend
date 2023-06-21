@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBooleanString } from 'class-validator';
+import { IsBooleanString, IsNumberString, IsString } from 'class-validator';
 
 export class CreateServiceDto {
   @ApiProperty({ example: 'Service Name' })
@@ -28,15 +28,19 @@ export class CreateServiceDto {
 }
 
 export class CreateServiceFormDataDto {
+  @IsString()
   @ApiProperty({ example: 'Service Name' })
   name: string;
 
+  @IsString()
   @ApiProperty({ example: 'Short summary' })
   summary: string;
 
+  @IsString()
   @ApiProperty({ example: 'Text content (Supports Markdown)' })
   description: string;
 
+  @IsNumberString()
   @ApiProperty({ example: 'Service Cost (should be a number)' })
   cost: number;
 
@@ -44,12 +48,14 @@ export class CreateServiceFormDataDto {
   @ApiProperty({ type: Boolean })
   available: string;
 
+  @IsNumberString()
   @ApiProperty({ type: Number })
   unitId: number;
 
   @ApiProperty({ type: 'string', format: 'binary' })
   cover: Express.Multer.File;
 
+  @IsString()
   @ApiProperty({ example: 'Shop ID' })
   shopId: string;
 }
