@@ -62,11 +62,12 @@ export class ServicesService {
           );
 
           // Create cover image entity
-          const coverImageEntity = new Image();
-          coverImageEntity.url = uploadedCoverImage.url;
-          coverImageEntity.ownerType = ImageOwnerType.SERVICE;
+          const cover = new Image();
+          cover.url = uploadedCoverImage.url;
+          cover.publicId = uploadedCoverImage.public_id;
+          cover.ownerType = ImageOwnerType.SERVICE;
           // Assign cover image to service
-          newService.cover = coverImageEntity;
+          newService.cover = cover;
 
           // Get unit
           const unit = await this.unitRepository.findOne({
