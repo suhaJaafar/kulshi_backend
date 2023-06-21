@@ -137,6 +137,7 @@ export class ServicesController {
   }
 
   @Delete('by-id/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
   @ApiOperation({
     summary: 'Delete Service by ID',
