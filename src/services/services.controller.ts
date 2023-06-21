@@ -51,7 +51,6 @@ import { FileValidatorInterceptor } from '../common/interceptors/file-validator/
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.SHOP)
 @ApiCookieAuth()
-@ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
