@@ -111,7 +111,7 @@ export class ServicesController {
     return this.servicesService.findOneById(id);
   }
 
-  @Patch(':id')
+  @Patch('by-id/:id')
   @Roles(UserRole.SHOP)
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: true })
