@@ -20,6 +20,7 @@ export class CloudinaryService {
           folder:
             this.configService.get<string>('CLOUDINARY_CLOUD_FOLDER') ??
             'kulshi',
+          allowed_formats: ['jpg', 'jpeg', 'png', 'svg', 'webp'],
         },
         (error, result) => {
           if (error) return reject(error);
