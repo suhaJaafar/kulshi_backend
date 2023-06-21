@@ -41,7 +41,7 @@ export class CreateServiceFormDataDto {
   description: string;
 
   @IsNumberString()
-  @ApiProperty({ example: 'Service Cost (should be a number)' })
+  @ApiProperty({ example: 'Service Cost' })
   cost: number;
 
   @IsBooleanString()
