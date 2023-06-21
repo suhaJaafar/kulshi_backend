@@ -178,33 +178,6 @@ export class ServicesService {
       });
   }
 
-  //   async removeById(id: number): Promise<void> {
-  //     await this.connection.transaction(async (manager) => {
-  //       const serviceRepository: Repository<Service> =
-  //         manager.getRepository(Service);
-  //       const imageRepository: Repository<Image> = manager.getRepository(Image);
-
-  //       const service = await serviceRepository.find({
-  //         where: { id },
-  //         relations: ['cover'],
-  //       });
-
-  //       if (service.length === 0) {
-  //         throw new NotFoundException('Service not found');
-  //       }
-
-  //       const image = service[0].cover;
-  //       const cloudinaryPublicId = image?.publicId;
-  //       await serviceRepository.remove(service[0]);
-
-  //       if (image) {
-  //         await imageRepository.remove(image);
-  //         if (cloudinaryPublicId) {
-  //           await this.cloudinaryService.deleteFile(cloudinaryPublicId);
-  //         }
-  //       }
-  //     });
-  //   }
 
   async removeById(id: number): Promise<void> {
     const service = await this.findOneById(id);
