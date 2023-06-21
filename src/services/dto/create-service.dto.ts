@@ -17,7 +17,7 @@ export class CreateServiceDto {
   @ApiProperty({ default: false })
   available: boolean;
 
-  @ApiProperty({ type: 'number' })
+  @ApiProperty()
   unitId: number;
 
   @ApiProperty({ type: 'string', format: 'binary' })
