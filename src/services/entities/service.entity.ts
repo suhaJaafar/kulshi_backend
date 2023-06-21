@@ -32,7 +32,7 @@ export class Service {
   description: string;
 
   @Column()
-  @ApiProperty({ example: 'Service Cost (should be a number)' })
+  @ApiProperty({ example: 'Service Cost' })
   cost: number;
 
   @Column({ default: false })
