@@ -48,7 +48,7 @@ export class Service {
   @ApiProperty({ type: () => Image })
   cover: Image;
 
-  @JoinColumn({ name: 'shopId' })
+  @JoinColumn()
   @ManyToOne(() => Shop, (shop) => shop.services)
   shop: Shop;
 
