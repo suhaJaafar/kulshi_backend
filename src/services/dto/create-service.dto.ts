@@ -11,7 +11,7 @@ export class CreateServiceDto {
   @ApiProperty({ example: 'Text content (Supports Markdown)' })
   description: string;
 
-  @ApiProperty({ example: 'Service Cost (should be a number)' })
+  @ApiProperty({ example: 'Service Cost' })
   cost: number;
 
   @ApiProperty({ default: false })
