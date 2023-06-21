@@ -17,7 +17,10 @@ import {
   CreateServiceDto,
   CreateServiceFormDataDto,
 } from './dto/create-service.dto';
-import { UpdateServiceDto } from './dto/update-service.dto';
+import {
+  UpdateServiceDto,
+  UpdateServiceFormDataDto,
+} from './dto/update-service.dto';
 import { FileInterceptor } from '@nestjs/platform-express';
 import {
   ApiBadRequestResponse,
@@ -113,20 +116,25 @@ export class ServicesController {
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiOperation({ summary: 'Update service', operationId: 'updateServiceById' })
-  @ApiBody({ type: UpdateServiceDto })
+  @ApiBody({ type: UpdateServiceFormDataDto })
   @ApiOkResponse({ description: 'Service updated successfully', type: Service })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiNotFoundResponse({ description: 'Service not found' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   async update(
     @Param('id') id: number,
-    @Body() updateServiceDto: UpdateServiceDto,
+    @Body() updateServiceDto: UpdateServiceFormDataDto,
     @UploadedFile() coverImage: Express.Multer.File,
   ): Promise<Service> {
-    return this.servicesService.UpdateServiceDto(id, {
-      ...updateServiceDto,
+    const { available, ...formData } = updateServiceDto;
+    const dto: UpdateServiceDto = {
+      ...formData,
+      available: updateServiceDto.available === 'true',
       cover: coverImage,
-    });
+    };
+    if (available !== undefined) dto.available = available === 'true';
+
+    return this.servicesService.UpdateService(id, dto);
   }
 
   @Delete('by-id/:id')

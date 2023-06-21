@@ -136,7 +136,7 @@ export class ServicesService {
     return service;
   }
 
-  async UpdateServiceDto(
+  async UpdateService(
     id: number,
     { cover, ...updateServiceDto }: UpdateServiceDto,
   ): Promise<Service> {
