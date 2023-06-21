@@ -41,7 +41,6 @@ export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create units', operationId: 'createUnits' })
   @ApiBody({ type: CreateUnitDto })
   @ApiCreatedResponse({ type: Unit })
