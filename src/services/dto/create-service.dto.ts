@@ -55,7 +55,7 @@ export class CreateServiceFormDataDto {
   @ApiProperty({ type: 'string', format: 'binary' })
   cover: Express.Multer.File;
 
-  @IsString()
-  @ApiProperty({ example: 'Shop ID' })
+  @IsUUID()
+  @ApiProperty({ example: 'Shop ID', format: 'uuid' })
   shopId: string;
 }
