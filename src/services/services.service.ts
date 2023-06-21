@@ -108,7 +108,6 @@ export class ServicesService {
   async findAll({ available }: FindAllOptions = {}): Promise<Service[]> {
     const findOptions: FindManyOptions<Service> = {
       relations: ['cover', 'unit'],
-      where: { available },
     };
     if (available !== undefined) {
       return this.serviceRepository.find({
