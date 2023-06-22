@@ -12,6 +12,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
 
 @Entity()
 export class Shop {
@@ -46,6 +47,13 @@ export class Shop {
   @OneToMany(() => Image, (image) => image.shop, { cascade: true })
   @ApiProperty({ type: () => Image })
   images: Image[];
+
+  @JoinColumn()
+  @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
+    nullable: true,
+    cascade: true,
+  })
+  phoneNumbers: PhoneNumber[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
