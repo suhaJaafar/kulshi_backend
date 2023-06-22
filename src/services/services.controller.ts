@@ -60,7 +60,7 @@ export class ServicesController {
   @Roles(UserRole.SHOP)
   @UseInterceptors(FileInterceptor('cover'), FileValidatorInterceptor)
   @ApiFile({ description: 'Image to upload', required: true })
-  @ApiOperation({ summary: 'Create a service', operationId: 'createServices' })
+  @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
   @ApiBody({ type: CreateServiceDto })
   @ApiCreatedResponse({ type: Service })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
@@ -140,6 +140,7 @@ export class ServicesController {
   }
 
   @Delete('by-id/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
   @ApiOperation({
     summary: 'Delete Service by ID',

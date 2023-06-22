@@ -22,14 +22,14 @@ export class CreateServiceDto {
   @ApiProperty({ default: false })
   available: boolean;
 
-  @ApiProperty({ type: 'number' })
+  @ApiProperty()
   unitId: number;
 
   @ApiProperty({ type: 'string', format: 'binary' })
   cover: Express.Multer.File;
 
-  @ApiProperty({ example: 'User ID' })
-  userId: string;
+  @ApiProperty({ example: 'Shop ID', format: 'uuid' })
+  shopId: string;
 }
 
 export class CreateServiceFormDataDto {

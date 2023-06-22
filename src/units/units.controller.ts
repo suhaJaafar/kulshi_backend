@@ -92,6 +92,7 @@ export class UnitsController {
 
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Remove Unit by id',
     operationId: 'removeUnit',
