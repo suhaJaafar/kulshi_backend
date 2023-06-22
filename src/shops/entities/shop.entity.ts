@@ -49,8 +49,6 @@ export class Shop {
   @ApiProperty({ type: () => Image })
   images: Image[];
 
-
-
   @CreateDateColumn()
   @ApiProperty({ type: Date })
   createdAt: Date;

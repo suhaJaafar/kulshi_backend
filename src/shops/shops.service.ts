@@ -13,10 +13,14 @@ import { UsersService } from 'src/users/users.service';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { Image } from '../images/entities/image.entity';
+import { Service } from 'src/services/entities/service.entity';
+import { User } from 'src/users/entities/user.entity';
 
 @Injectable()
 export class ShopsService {
   constructor(
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
     @InjectRepository(Image)
@@ -101,5 +105,21 @@ export class ShopsService {
     }
 
     return;
+  }
+
+  async findServicesByShopId(shopId: string): Promise<Service[]> {
+    const shop = await this.shopRepository.findOne({
+      where: { id: shopId },
+      relations: ['user'],
+    });
+
+    if (!shop) {
+      throw new NotFoundException('Shop not found');
+    }
+
+    const user = shop.user;
+    const services = await this.usersService.findServicesByUserId(user.id);
+
+    return services;
   }
 }

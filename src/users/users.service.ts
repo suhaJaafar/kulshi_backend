@@ -7,7 +7,7 @@ import {
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindManyOptions, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { DbTransactionService } from '../common/services/db-transaction';
@@ -15,18 +15,30 @@ import { Express } from 'express';
 import { Image } from '../images/entities/image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
+import { Service } from 'src/services/entities/service.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectRepository(Image) private readonly imageRepo: Repository<Image>,
+    @InjectRepository(Service)
+    private readonly serviceRepository: Repository<Service>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
   findAll(): Promise<User[]> {
     return this.userRepo.find({ relations: ['image'] });
+  }
+
+  async findServicesByUserId(userId: string): Promise<Service[]> {
+    const options: FindManyOptions<Service> = {
+      where: { user: { id: userId } },
+      relations: ['user'],
+    };
+
+    return this.serviceRepository.find(options);
   }
 
   async findOneById(id: string): Promise<User> {
