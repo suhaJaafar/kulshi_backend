@@ -11,6 +11,8 @@ import {
   Query,
   ParseIntPipe,
   BadRequestException,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { ServicesService } from './services.service';
 import {
@@ -51,7 +53,6 @@ import { FileValidatorInterceptor } from '../common/interceptors/file-validator/
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.SHOP)
 @ApiCookieAuth()
-@ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
@@ -59,7 +60,7 @@ export class ServicesController {
   @Roles(UserRole.SHOP)
   @UseInterceptors(FileInterceptor('cover'), FileValidatorInterceptor)
   @ApiFile({ description: 'Image to upload', required: true })
-  @ApiOperation({ summary: 'Create services', operationId: 'createServices' })
+  @ApiOperation({ summary: 'Create a service', operationId: 'createServices' })
   @ApiBody({ type: CreateServiceDto })
   @ApiCreatedResponse({ type: Service })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
@@ -78,7 +79,7 @@ export class ServicesController {
   }
 
   @Get()
-  @Auth(AuthType.None)
+  @Roles(UserRole.SHOP)
   @ApiQuery({
     name: 'avilable',
     required: false,
@@ -100,7 +101,7 @@ export class ServicesController {
   }
 
   @Get('by-id/:id')
-  @Auth(AuthType.None)
+  @Roles(UserRole.SHOP)
   @ApiOperation({
     summary: 'Get a service by ID',
     operationId: 'getServiceById',
@@ -125,6 +126,7 @@ export class ServicesController {
     @Param('id') id: number,
     @Body() updateServiceDto: UpdateServiceFormDataDto,
     @UploadedFile() coverImage: Express.Multer.File,
+    @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
     const { available, ...formData } = updateServiceDto;
     const dto: UpdateServiceDto = {
@@ -134,7 +136,7 @@ export class ServicesController {
     };
     if (available !== undefined) dto.available = available === 'true';
 
-    return this.servicesService.UpdateService(id, dto);
+    return this.servicesService.UpdateService(id, user, dto);
   }
 
   @Delete('by-id/:id')
@@ -144,14 +146,16 @@ export class ServicesController {
     operationId: 'deleteServiceById',
   })
   @ApiParam({ name: 'id', type: Number })
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse({ description: 'Service removed successfully' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiNotFoundResponse({ description: 'Service not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   async removeServiceById(
     @Param('id', ParseIntPipe) id: number,
+    @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    await this.servicesService.removeById(id);
+    await this.servicesService.removeById(id, user);
   }
 
   private parseStringBoolean(value?: string): boolean | undefined {

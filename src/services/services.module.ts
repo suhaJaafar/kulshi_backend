@@ -7,11 +7,11 @@ import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from 'src/images/entities/image.entity';
 import { CloudinaryModule } from 'src/cloudinary/cloudinary.module';
 import { DbTransactionService } from 'src/common/services/db-transaction';
-import { Shop } from 'src/shops/entities/shop.entity';
+import { User } from 'src/users/entities/user.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Service, Unit, Image, Shop]),
+    TypeOrmModule.forFeature([Service, Unit, Image, User]),
     CloudinaryModule,
   ],
   controllers: [ServicesController],

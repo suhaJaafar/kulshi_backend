@@ -12,6 +12,7 @@ import {
 import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../../images/entities/image.entity';
 import { Shop } from 'src/shops/entities/shop.entity';
+import { User } from 'src/users/entities/user.entity';
 
 @Entity()
 export class Service {
@@ -32,7 +33,7 @@ export class Service {
   description: string;
 
   @Column()
-  @ApiProperty({ example: 'Service Cost (should be a number)' })
+  @ApiProperty({ example: 'Service Cost' })
   cost: number;
 
   @Column({ default: false })
@@ -48,9 +49,9 @@ export class Service {
   @ApiProperty({ type: () => Image })
   cover: Image;
 
-  @JoinColumn({ name: 'shopId' })
-  @ManyToOne(() => Shop, (shop) => shop.services)
-  shop: Shop;
+  @JoinColumn()
+  @ManyToOne(() => User, (user) => user.services)
+  user: User;
 
   @CreateDateColumn()
   createdAt: Date;

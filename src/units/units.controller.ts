@@ -8,6 +8,8 @@ import {
   Delete,
   ParseIntPipe,
   NotFoundException,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import { UnitsService } from './units.service';
 import { CreateUnitDto } from './dto/create-unit.dto';
@@ -41,7 +43,6 @@ export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create units', operationId: 'createUnits' })
   @ApiBody({ type: CreateUnitDto })
   @ApiCreatedResponse({ type: Unit })
@@ -72,7 +73,6 @@ export class UnitsController {
   }
 
   @Patch('by-id/:id')
-  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Update Unit by id',
     operationId: 'updateUnit',
@@ -91,7 +91,7 @@ export class UnitsController {
   }
 
   @Delete('by-id/:id')
-  @Roles(UserRole.ADMIN)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Remove Unit by id',
     operationId: 'removeUnit',
