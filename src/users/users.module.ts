@@ -7,9 +7,13 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { ConfigService } from '@nestjs/config';
 import { Image } from '../images/entities/image.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
+import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Image]), CloudinaryModule],
+  imports: [
+    TypeOrmModule.forFeature([User, Image, PhoneNumber]),
+    CloudinaryModule,
+  ],
   controllers: [UsersController],
   providers: [UsersService, ConfigService, DbTransactionService],
 })

@@ -13,6 +13,7 @@ import { UsersService } from 'src/users/users.service';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { Image } from '../images/entities/image.entity';
+import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
 
 @Injectable()
 export class ShopsService {
@@ -21,14 +22,47 @@ export class ShopsService {
     private readonly shopRepository: Repository<Shop>,
     @InjectRepository(Image)
     private readonly imageRepository: Repository<Image>,
+    @InjectRepository(PhoneNumber)
+    private readonly phoneNumberRepository: Repository<PhoneNumber>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
   ) {}
 
-  async create(createShopDto: CreateShopDto) {
-    const { userId, ...shopData } = createShopDto;
+  //   async create(createShopDto: CreateShopDto) {
+  //     const { userId, phone_number, post_code, ...shopData } = createShopDto;
+  //     const user = await this.usersService.findOneById(userId);
 
+  //     if (!user) {
+  //       throw new NotFoundException('User not found');
+  //     }
+
+  //     if (user.roles.includes(UserRole.SHOP)) {
+  //       throw new ConflictException('User is already a shop');
+  //     }
+
+  //     try {
+  //       return await this.dbTransactionService.runInTransaction(
+  //         async (queryRunner) => {
+  //           user.roles.push(UserRole.SHOP);
+  //           await queryRunner.manager.save(user);
+
+  //           const newShop = this.shopRepository.create({
+  //             ...shopData,
+  //           });
+  //           newShop.user = user;
+
+  //           return await queryRunner.manager.save(newShop);
+  //         },
+  //       );
+  //     } catch (err) {
+  //       console.error(err);
+  //       throw new InternalServerErrorException('Failed to create shop');
+  //     }
+  //   }
+
+  async create(createShopDto: CreateShopDto) {
+    const { userId, phone_number, post_code, ...shopData } = createShopDto;
     const user = await this.usersService.findOneById(userId);
 
     if (!user) {
@@ -48,6 +82,13 @@ export class ShopsService {
           const newShop = this.shopRepository.create({
             ...shopData,
           });
+
+          // Create a new PhoneNumber entity and associate it with the shop
+          const phoneNumber = new PhoneNumber();
+          phoneNumber.phone_number = phone_number;
+          phoneNumber.post_code = post_code;
+          newShop.phoneNumbers = [phoneNumber];
+
           newShop.user = user;
 
           return await queryRunner.manager.save(newShop);

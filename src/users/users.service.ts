@@ -15,12 +15,15 @@ import { Express } from 'express';
 import { Image } from '../images/entities/image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
+import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectRepository(Image) private readonly imageRepo: Repository<Image>,
+    @InjectRepository(PhoneNumber)
+    private readonly phoneNumberRepository: Repository<PhoneNumber>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -38,8 +41,16 @@ export class UsersService {
     return user;
   }
 
-  create(createUserDto: CreateUserDto): Promise<User> {
-    const newUser = this.userRepo.create(createUserDto);
+  async create(createUserDto: CreateUserDto): Promise<User> {
+    const { phone_number, post_code, ...userData } = createUserDto;
+
+    const phoneNumber = new PhoneNumber();
+    phoneNumber.phone_number = phone_number;
+    phoneNumber.post_code = post_code;
+
+    const newUser = this.userRepo.create(userData);
+    newUser.phoneNumber = phoneNumber;
+
     return this.userRepo.save(newUser);
   }
 

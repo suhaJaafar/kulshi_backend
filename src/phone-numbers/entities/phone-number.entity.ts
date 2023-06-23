@@ -7,11 +7,16 @@ import {
   Entity,
   ManyToOne,
   OneToOne,
+  PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 
 @Entity()
 export class PhoneNumber {
+  @PrimaryGeneratedColumn()
+  @ApiProperty({ type: Number })
+  id: number;
+
   @Column()
   @ApiProperty({ type: 'number' })
   post_code: number;

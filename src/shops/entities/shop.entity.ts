@@ -52,6 +52,7 @@ export class Shop {
   @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
     nullable: true,
     cascade: true,
+    onDelete: 'CASCADE',
   })
   phoneNumbers: PhoneNumber[];
 
