@@ -106,7 +106,7 @@ export class UnitsController {
     try {
       await this.unitsService.deleteUnit(id);
     } catch (err) {
-      throw new NotFoundException('Banner not found');
+      throw new NotFoundException('Unit not found');
     }
   }
 }

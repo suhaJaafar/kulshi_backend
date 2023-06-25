@@ -28,8 +28,11 @@ export class CreateServiceDto {
   @ApiProperty({ type: 'string', format: 'binary' })
   cover: Express.Multer.File;
 
-  @ApiProperty({ example: 'User ID' })
-  userId: string;
+  //   @ApiProperty({ example: 'User ID' })
+  //   userId: string;
+
+  @ApiProperty({ example: 'Shop ID' })
+  shopId: string;
 }
 
 export class CreateServiceFormDataDto {
@@ -61,6 +64,6 @@ export class CreateServiceFormDataDto {
   cover: Express.Multer.File;
 
   @IsUUID()
-  @ApiProperty({ example: 'User ID', format: 'uuid' })
-  userId: string;
+  @ApiProperty({ example: 'Shop ID', format: 'uuid' })
+  shopId: string;
 }

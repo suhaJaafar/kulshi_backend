@@ -45,13 +45,13 @@ export class Service {
   unit: Unit;
 
   @JoinColumn()
-  @OneToOne(() => Image, { cascade: true, onDelete: 'CASCADE' })
+  @OneToOne(() => Image)
   @ApiProperty({ type: () => Image })
   cover: Image;
 
   @JoinColumn()
-  @ManyToOne(() => User, (user) => user.services)
-  user: User;
+  @ManyToOne(() => Shop, (shop) => shop.services)
+  shop: Shop;
 
   @CreateDateColumn()
   createdAt: Date;

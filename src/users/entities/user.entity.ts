@@ -5,7 +5,6 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
-  ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -16,7 +15,6 @@ import { Image } from '../../images/entities/image.entity';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
 import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
 import { Shop } from '../../shops/entities/shop.entity';
-import { Service } from 'src/services/entities/service.entity';
 
 @Entity()
 export class User {
@@ -69,9 +67,6 @@ export class User {
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.user, { nullable: true, cascade: true })
   shop: Shop | null;
-
-  @ManyToOne(() => Service, (service) => service.user)
-  services: Service[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

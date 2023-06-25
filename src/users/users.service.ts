@@ -32,15 +32,6 @@ export class UsersService {
     return this.userRepo.find({ relations: ['image'] });
   }
 
-  async findServicesByUserId(userId: string): Promise<Service[]> {
-    const options: FindManyOptions<Service> = {
-      where: { user: { id: userId } },
-      relations: ['user'],
-    };
-
-    return this.serviceRepository.find(options);
-  }
-
   async findOneById(id: string): Promise<User> {
     const user = await this.userRepo.findOne({
       where: { id },

@@ -106,20 +106,4 @@ export class ShopsService {
 
     return;
   }
-
-  async findServicesByShopId(shopId: string): Promise<Service[]> {
-    const shop = await this.shopRepository.findOne({
-      where: { id: shopId },
-      relations: ['user'],
-    });
-
-    if (!shop) {
-      throw new NotFoundException('Shop not found');
-    }
-
-    const user = shop.user;
-    const services = await this.usersService.findServicesByUserId(user.id);
-
-    return services;
-  }
 }

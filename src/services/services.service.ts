@@ -15,11 +15,10 @@ import { FindManyOptions, FindOneOptions, Repository } from 'typeorm';
 import { ImageOwnerType } from 'src/images/enums';
 import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../images/entities/image.entity';
-import { Express } from 'express';
-import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { CloudinaryResponse } from 'src/cloudinary/interfaces/cloudinary-response';
 import { User } from 'src/users/entities/user.entity';
+import { Shop } from 'src/shops/entities/shop.entity';
 
 export interface FindAllOptions {
   available?: boolean;
@@ -33,6 +32,8 @@ export class ServicesService {
     private readonly unitRepository: Repository<Unit>,
     @InjectRepository(User)
     private readonly userRepository: Repository<User>,
+    @InjectRepository(Shop)
+    private readonly shopRepository: Repository<Shop>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -62,13 +63,15 @@ export class ServicesService {
 
           // Get shop
           const userId = user.sub;
-          const shop = await this.userRepository.findOne({
+          const shopOwner = await this.userRepository.findOne({
             where: { id: userId },
+            relations: ['shop'],
           });
-          if (!shop) {
+
+          if (!shopOwner || !shopOwner.shop) {
             throw new NotFoundException('Shop not found');
           }
-          newService.user = shop;
+          newService.shop = shopOwner.shop;
 
           // Upload cover image to Cloudinary
           uploadedCoverImage = await this.cloudinaryService.uploadFile(
@@ -140,7 +143,7 @@ export class ServicesService {
     if (!service) {
       throw new NotFoundException('Service not found');
     }
-    if (service.user.id !== user.sub) {
+    if (service.shop.id !== user.sub) {
       throw new ForbiddenException('You are not allowed to edit this service');
     }
 
@@ -184,7 +187,7 @@ export class ServicesService {
     if (!service) {
       throw new NotFoundException('Service not found');
     }
-    if (service.user.id !== user.sub) {
+    if (service.shop.id !== user.sub) {
       throw new ForbiddenException('You are not allowed to edit this service');
     }
 

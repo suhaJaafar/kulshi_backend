@@ -49,6 +49,9 @@ export class Shop {
   @ApiProperty({ type: () => Image })
   images: Image[];
 
+  @ManyToOne(() => Service, (service) => service.shop)
+  services: Service[];
+
   @CreateDateColumn()
   @ApiProperty({ type: Date })
   createdAt: Date;

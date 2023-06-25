@@ -96,26 +96,4 @@ export class ShopsController {
   removeShop(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.shopsService.removeById(id);
   }
-
-  @Get(':id/services')
-  @Auth(AuthType.None)
-  @ApiOperation({
-    summary: 'Get all services by id shop',
-    operationId: 'getServicesByShopId',
-  })
-  @ApiParam({ name: 'id', type: String, format: 'uuid' })
-  @ApiOkResponse({ type: Shop })
-  @ApiNotFoundResponse({ description: 'Service not found' })
-  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  async getServicesByShopId(@Param('id') id: string): Promise<Service[]> {
-    try {
-      const services = await this.shopsService.findServicesByShopId(id);
-      return services;
-    } catch (error) {
-      if (error instanceof NotFoundException) {
-        throw new NotFoundException('Shop not found');
-      }
-      throw error;
-    }
-  }
 }

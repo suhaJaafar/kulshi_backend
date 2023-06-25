@@ -48,7 +48,10 @@ export class Image {
   @ManyToOne(() => Shop, (shop) => shop.images)
   shop: Shop;
 
-  @OneToOne(() => Service, (service) => service.cover)
+  @OneToOne(() => Service, (service) => service.cover, {
+    cascade: true,
+    onDelete: 'CASCADE',
+  })
   service: Service;
 
   @CreateDateColumn()
