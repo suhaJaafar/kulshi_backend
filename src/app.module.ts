@@ -15,6 +15,7 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { ShopsModule } from './shops/shops.module';
 import { ArchivesModule } from './archives/archives.module';
 import { BannersModule } from './banners/banners.module';
+import { OpeningHoursModule } from './opening-hours/opening-hours.module';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { BannersModule } from './banners/banners.module';
     ShopsModule,
     ArchivesModule,
     BannersModule,
+    OpeningHoursModule,
   ],
   controllers: [AppController],
   providers: [DbTransactionService],

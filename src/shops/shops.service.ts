@@ -13,6 +13,7 @@ import { UsersService } from 'src/users/users.service';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { Image } from '../images/entities/image.entity';
+import { OpeningHour } from 'src/opening-hours/entities/opening-hour.entity';
 
 @Injectable()
 export class ShopsService {
@@ -21,6 +22,8 @@ export class ShopsService {
     private readonly shopRepository: Repository<Shop>,
     @InjectRepository(Image)
     private readonly imageRepository: Repository<Image>,
+    @InjectRepository(OpeningHour)
+    private readonly openingHourRepository: Repository<OpeningHour>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
@@ -66,7 +69,7 @@ export class ShopsService {
   async findOneById(id: string): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['images'],
+      relations: ['images', 'openingHours'],
     });
     if (!shop) {
       throw new NotFoundException('Shop not found');
