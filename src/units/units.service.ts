@@ -43,10 +43,6 @@ export class UnitsService {
     return this.unitRepository.save(updatedUnit);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} unit`;
-  }
-
   async deleteUnit(id: number): Promise<void> {
     const unit = await this.findOneById(id);
     if (!unit) throw new NotFoundException();
