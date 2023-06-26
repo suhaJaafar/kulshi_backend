@@ -28,8 +28,6 @@ export class CreateServiceDto {
   @ApiProperty({ type: 'string', format: 'binary' })
   cover: Express.Multer.File;
 
-  //   @ApiProperty({ example: 'User ID' })
-  //   userId: string;
 
   @ApiProperty({ example: 'Shop ID' })
   shopId: string;
