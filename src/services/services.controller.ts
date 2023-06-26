@@ -79,7 +79,7 @@ export class ServicesController {
   }
 
   @Get()
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.SHOP, UserRole.ADMIN, UserRole.USER)
   @ApiQuery({
     name: 'avilable',
     required: false,
