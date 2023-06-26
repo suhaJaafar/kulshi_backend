@@ -11,6 +11,7 @@ import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'src/users/entities/user.entity';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
+import { DbTransactionService } from 'src/common/services/db-transaction';
 
 @Injectable()
 export class OpeningHoursService {
@@ -20,8 +21,62 @@ export class OpeningHoursService {
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
     @InjectRepository(User)
-    private readonly userRepository: Repository<Shop>,
+    private readonly userRepository: Repository<User>,
+    private readonly dbTransactionService: DbTransactionService,
   ) {}
+
+  //   async create(
+  //     createOpeningHourDto: CreateOpeningHourDto,
+  //     userId: string,
+  //   ): Promise<OpeningHour> {
+  //     const { shopId, ...openingHourData } = createOpeningHourDto;
+
+  //     const shop = await this.shopRepository.findOne({ where: { id: shopId } });
+
+  //     if (!shop) {
+  //       throw new Error('Shop not found');
+  //     }
+
+  //     const user = await this.userRepository.findOne({ where: { id: userId } });
+  //     if (!user) throw new NotFoundException();
+  //     const openingHour = new OpeningHour();
+  //     openingHour.shop = shop;
+  //     openingHour.timeFrom = openingHourData.timeFrom;
+  //     openingHour.timeTo = openingHourData.timeTo;
+  //     openingHour.day = openingHourData.day;
+
+  //     return this.openingHourRepository.save(openingHour);
+  //   }
+
+  //   async create(
+  //     createOpeningHourDto: CreateOpeningHourDto,
+  //     userId: string,
+  //   ): Promise<OpeningHour> {
+  //     const { shopId, ...openingHourData } = createOpeningHourDto;
+
+  //     const shopOwner = await this.userRepository.findOne({
+  //       where: { id: userId },
+  //       relations: ['shop'],
+  //     });
+
+  //     if (!shopOwner || !shopOwner.shop) {
+  //       throw new NotFoundException('Shop not found');
+  //     }
+
+  //     const { shop } = shopOwner;
+
+  //     if (shop.id !== shopId) {
+  //       throw new NotAcceptableException('Invalid shop ID');
+  //     }
+
+  //     const openingHour = new OpeningHour();
+  //     openingHour.shop = shop;
+  //     openingHour.timeFrom = openingHourData.timeFrom;
+  //     openingHour.timeTo = openingHourData.timeTo;
+  //     openingHour.day = openingHourData.day;
+
+  //     return this.openingHourRepository.save(openingHour);
+  //   }
 
   async create(
     createOpeningHourDto: CreateOpeningHourDto,
@@ -29,21 +84,41 @@ export class OpeningHoursService {
   ): Promise<OpeningHour> {
     const { shopId, ...openingHourData } = createOpeningHourDto;
 
-    const shop = await this.shopRepository.findOne({ where: { id: shopId } });
+    let createdOpeningHour: OpeningHour;
 
-    if (!shop) {
-      throw new Error('Shop not found');
+    try {
+      return await this.dbTransactionService.runInTransaction(
+        async (queryRunner) => {
+          const shopOwner = await this.userRepository.findOne({
+            where: { id: userId },
+            relations: ['shop'],
+          });
+
+          if (!shopOwner || !shopOwner.shop) {
+            throw new NotFoundException('Shop not found');
+          }
+
+          const { shop } = shopOwner;
+
+          if (shop.id !== shopId) {
+            throw new NotAcceptableException('Invalid shop ID');
+          }
+
+          const openingHour = new OpeningHour();
+          openingHour.shop = shop;
+          openingHour.timeFrom = openingHourData.timeFrom;
+          openingHour.timeTo = openingHourData.timeTo;
+          openingHour.day = openingHourData.day;
+
+          createdOpeningHour = await queryRunner.manager.save(openingHour);
+
+          return createdOpeningHour;
+        },
+      );
+    } catch (error) {
+      // Handle error and rollback transaction if necessary
+      throw error;
     }
-
-    const user = await this.userRepository.findOne({ where: { id: userId } });
-    if (!user) throw new NotFoundException();
-    const openingHour = new OpeningHour();
-    openingHour.shop = shop;
-    openingHour.timeFrom = openingHourData.timeFrom;
-    openingHour.timeTo = openingHourData.timeTo;
-    openingHour.day = openingHourData.day;
-
-    return this.openingHourRepository.save(openingHour);
   }
 
   async getAll(): Promise<OpeningHour[]> {
@@ -66,27 +141,25 @@ export class OpeningHoursService {
     id: number,
     updateOpeningHourDto: UpdateOpeningHourDto,
   ): Promise<OpeningHour> {
-    const openingHour = await this.openingHourRepository.findOne({
-      where: { id },
-    });
+    return await this.dbTransactionService.runInTransaction(
+      async (queryRunner) => {
+        const openingHour = await this.openingHourRepository.findOne({
+          where: { id },
+          relations: ['shop'],
+        });
 
-    if (!openingHour) {
-      throw new NotFoundException('Opening hour not found');
-    }
+        if (!openingHour) {
+          throw new NotFoundException('Opening hour not found');
+        }
 
-    if (updateOpeningHourDto.timeFrom !== undefined) {
-      openingHour.timeFrom = updateOpeningHourDto.timeFrom;
-    }
+        const updatedOpeningHour = this.openingHourRepository.merge(
+          openingHour,
+          updateOpeningHourDto,
+        );
 
-    if (updateOpeningHourDto.timeTo !== undefined) {
-      openingHour.timeTo = updateOpeningHourDto.timeTo;
-    }
-
-    if (updateOpeningHourDto.day !== undefined) {
-      openingHour.day = updateOpeningHourDto.day;
-    }
-
-    return this.openingHourRepository.save(openingHour);
+        return await queryRunner.manager.save(updatedOpeningHour);
+      },
+    );
   }
 
   async delete(id: number): Promise<void> {
