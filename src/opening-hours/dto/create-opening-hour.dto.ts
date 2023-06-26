@@ -17,8 +17,4 @@ export class CreateOpeningHourDto {
   @IsUUID()
   @ApiProperty({ example: 'Shop ID', format: 'uuid' })
   shopId: string;
-
-  @IsUUID()
-  @ApiProperty({ example: 'User ID', format: 'uuid' })
-  userId: string;
 }
