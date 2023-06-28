@@ -50,14 +50,13 @@ import { FileValidatorInterceptor } from '../common/interceptors/file-validator/
 
 @Controller('services')
 @ApiTags('Services')
-@Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.SHOP)
-@ApiCookieAuth()
 export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
   @Post()
+  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
+  @ApiCookieAuth()
   @UseInterceptors(FileInterceptor('cover'), FileValidatorInterceptor)
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
@@ -79,7 +78,7 @@ export class ServicesController {
   }
 
   @Get()
-  @Roles(UserRole.SHOP, UserRole.ADMIN, UserRole.USER)
+  @Auth(AuthType.None)
   @ApiQuery({
     name: 'avilable',
     required: false,
@@ -101,19 +100,23 @@ export class ServicesController {
   }
 
   @Get('by-id/:id')
-  @Roles(UserRole.SHOP)
+  @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Get a service by ID',
     operationId: 'getServiceById',
   })
   @ApiOkResponse({ description: 'Service fetched successfully', type: Service })
   @ApiNotFoundResponse({ description: 'Service not found' })
-  async getServiceById(@Param('id', ParseIntPipe) id: number): Promise<Service> {
+  async getServiceById(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<Service> {
     return this.servicesService.findOneById(id);
   }
 
   @Patch('by-id/:id')
+  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
+  @ApiCookieAuth()
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiOperation({ summary: 'Update service', operationId: 'updateServiceById' })
@@ -134,13 +137,15 @@ export class ServicesController {
       available: available === 'true',
       cover: coverImage,
     };
-
-    return this.servicesService.UpdateService(id, user, dto);
+    const { sub: userId } = user;
+    return this.servicesService.UpdateService(id, userId, dto);
   }
 
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
+  @ApiCookieAuth()
   @ApiOperation({
     summary: 'Delete Service by ID',
     operationId: 'deleteServiceById',
@@ -155,7 +160,8 @@ export class ServicesController {
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    await this.servicesService.removeById(id, user);
+    const { sub: userId } = user;
+    await this.servicesService.removeById(id, userId);
   }
 
   private parseStringBoolean(value?: string): boolean | undefined {

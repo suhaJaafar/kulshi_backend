@@ -40,7 +40,7 @@ export class UnitsController {
 
   @Post()
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.ADMIN)
   @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Create units', operationId: 'createUnits' })
@@ -53,7 +53,7 @@ export class UnitsController {
 
   @Get()
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.SHOP)
   @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Get units', operationId: 'getUnits' })
@@ -67,7 +67,7 @@ export class UnitsController {
 
   @Get(':by-id/:id')
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.SHOP)
   @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Get a unit by ID', operationId: 'getUnitById' })
@@ -103,7 +103,8 @@ export class UnitsController {
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
   @ApiCookieAuth()
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })  @ApiOperation({
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiOperation({
     summary: 'Remove Unit by id',
     operationId: 'removeUnit',
   })

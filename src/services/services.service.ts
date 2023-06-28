@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
+  NotAcceptableException,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateServiceDto } from './dto/create-service.dto';
@@ -136,15 +137,29 @@ export class ServicesService {
 
   async UpdateService(
     id: number,
-    user: ActiveUserData,
+    userId: string,
     { cover, ...updateServiceDto }: UpdateServiceDto,
   ): Promise<Service> {
     const service = await this.findOneById(id);
     if (!service) {
       throw new NotFoundException('Service not found');
     }
-    if (service.shop.id !== user.sub) {
-      throw new ForbiddenException('You are not allowed to edit this service');
+    const ownerService = await this.serviceRepository.findOne({
+      where: { id },
+      relations: ['shop'],
+    });
+
+    if (!ownerService) {
+      throw new NotFoundException('Owner Service not found');
+    }
+
+    const shopOwner = await this.shopRepository.findOne({
+      where: { id: ownerService.shop.id },
+      relations: ['user'],
+    });
+
+    if (!shopOwner || shopOwner.user.id !== userId) {
+      throw new NotAcceptableException('Unauthorized to update Service');
     }
 
     let oldCover: Image;
@@ -182,13 +197,28 @@ export class ServicesService {
       });
   }
 
-  async removeById(id: number, user: ActiveUserData): Promise<void> {
+  async removeById(id: number, userId: string): Promise<void> {
     const service = await this.findOneById(id);
     if (!service) {
       throw new NotFoundException('Service not found');
     }
-    if (service.shop.id !== user.sub) {
-      throw new ForbiddenException('You are not allowed to edit this service');
+
+    const ownerService = await this.serviceRepository.findOne({
+      where: { id },
+      relations: ['shop'],
+    });
+
+    if (!ownerService) {
+      throw new NotFoundException('Owner Service hour not found');
+    }
+
+    const shopOwner = await this.shopRepository.findOne({
+      where: { id: ownerService.shop.id },
+      relations: ['user'],
+    });
+
+    if (!shopOwner || shopOwner.user.id !== userId) {
+      throw new NotAcceptableException('Unauthorized to update service');
     }
 
     const image = service.cover;
