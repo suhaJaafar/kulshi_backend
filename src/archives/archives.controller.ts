@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Req,
 } from '@nestjs/common';
 import { ArchivesService } from './archives.service';
 import { CreateArchiveDto } from './dto/create-archive.dto';
@@ -19,6 +20,7 @@ import {
   ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
+  ApiHeader,
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
@@ -27,6 +29,9 @@ import {
   OmitType,
 } from '@nestjs/swagger';
 import { Archive } from './entities/archive.entity';
+import { SupportedLanguages } from '../common/enum';
+import { Request } from 'express';
+import { isEnum } from 'class-validator';
 
 @Controller('archives')
 @ApiTags('Archives')
@@ -62,6 +67,22 @@ export class ArchivesController {
   @ApiOkResponse({ type: Archive })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.archivesService.findOne(+id);
+  }
+
+  @Get('by-slug/:slug')
+  @Auth(AuthType.None)
+  @ApiOperation({
+    summary: 'Get an archive by slug',
+    operationId: 'getArchiveBySlug',
+  })
+  @ApiHeader({ name: 'Accept-Language', description: 'Language code' })
+  @ApiOkResponse({ type: Archive })
+  findOneBySlug(@Param('slug') slug: string, @Req() req: Request) {
+    let lang = req.header('Accept-Language') as SupportedLanguages;
+    if (!isEnum(lang, SupportedLanguages)) {
+      lang = SupportedLanguages.AR;
+    }
+    return this.archivesService.findOneBySlug(slug, lang);
   }
 
   @Patch('by-id/:id')
