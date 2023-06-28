@@ -108,7 +108,7 @@ export class ServicesController {
   })
   @ApiOkResponse({ description: 'Service fetched successfully', type: Service })
   @ApiNotFoundResponse({ description: 'Service not found' })
-  async findOneById(@Param('id', ParseIntPipe) id: number): Promise<Service> {
+  async getServiceById(@Param('id', ParseIntPipe) id: number): Promise<Service> {
     return this.servicesService.findOneById(id);
   }
 
