@@ -96,9 +96,6 @@ export class UsersService {
       console.error(err);
       throw new InternalServerErrorException();
     }
-    if (oldImage.publicId) {
-      await this.cloudinaryService.deleteFile(oldImage.publicId);
-    }
     return updatedUser;
   }
 

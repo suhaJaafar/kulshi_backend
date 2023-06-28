@@ -1,4 +1,5 @@
 import {
+  AfterRemove,
   Column,
   CreateDateColumn,
   Entity,
@@ -11,6 +12,9 @@ import { User } from '../../users/entities/user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { ImageOwnerType } from '../enums';
 import { Shop } from 'src/shops/entities/shop.entity';
+import { Banner } from '../../banners/entities/banner.entity';
+import { CloudinaryService } from '../../cloudinary/cloudinary.service';
+import { ConfigService } from '@nestjs/config';
 
 @Entity()
 export class Image {
@@ -39,15 +43,48 @@ export class Image {
   keywords?: string[];
 
   @OneToOne(() => User, (user) => user.image)
-  user: User;
+  user?: User;
 
   @OneToOne(() => Category, (category) => category.image)
-  category: Category;
+  category?: Category;
 
   @ManyToOne(() => Shop, (shop) => shop.images)
-  shop: Shop;
+  shop?: Shop;
+
+  @OneToOne(() => Banner, (banner) => banner.cover, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  banner?: Banner;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
   createdAt: Date;
+
+  /** Creates an instance of an Image entity. */
+  static create(
+    newImage: Omit<Image, ExcludedEntityFields | 'deleteCloudinaryImage'>,
+  ): Image {
+    const image = new Image();
+    image.url = newImage.url;
+    image.alt = newImage.alt;
+    image.publicId = newImage.publicId;
+    image.ownerType = newImage.ownerType;
+    image.keywords = newImage.keywords;
+    image.user = newImage.user;
+    image.category = newImage.category;
+    image.shop = newImage.shop;
+    return image;
+  }
+
+  /** Deletes the image from Cloudinary. */
+  @AfterRemove()
+  async deleteCloudinaryImage() {
+    if (this.publicId) {
+      const configService = new ConfigService();
+      const cloudinaryService = new CloudinaryService(configService);
+
+      await cloudinaryService.deleteFile(this.publicId);
+    }
+  }
 }
