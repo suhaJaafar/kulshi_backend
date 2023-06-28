@@ -131,10 +131,9 @@ export class ServicesController {
     const { available, ...formData } = updateServiceDto;
     const dto: UpdateServiceDto = {
       ...formData,
-      available: updateServiceDto.available === 'true',
+      available: available === 'true',
       cover: coverImage,
     };
-    if (available !== undefined) dto.available = available === 'true';
 
     return this.servicesService.UpdateService(id, user, dto);
   }
