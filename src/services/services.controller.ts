@@ -123,7 +123,7 @@ export class ServicesController {
   @ApiNotFoundResponse({ description: 'Service not found' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   async update(
-    @Param('id') id: number,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateServiceDto: UpdateServiceFormDataDto,
     @UploadedFile() coverImage: Express.Multer.File,
     @ActiveUser() user: ActiveUserData,
