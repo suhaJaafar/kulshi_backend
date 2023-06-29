@@ -24,7 +24,6 @@ import {
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { PhoneNumber } from './entities/phone-number.entity';
 import { AuthType } from 'src/iam/enums';
@@ -110,7 +109,7 @@ export class PhoneNumbersController {
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   async deletephoneNumber(@Param('id') id: number): Promise<void> {
     try {
-      await this.phoneNumbersService.deletePhnoeNumber(id);
+      await this.phoneNumbersService.delete(id);
     } catch (err) {
       throw new NotFoundException('Phone Number not found');
     }

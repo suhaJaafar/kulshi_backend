@@ -106,7 +106,7 @@ export class UsersController {
   }
 
   @Post()
-  @Auth(AuthType.None)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create a new user', operationId: 'createUser' })
   @ApiBody({ type: CreateUserDto })
   @ApiCreatedResponse({ type: User, description: 'Newly created user' })

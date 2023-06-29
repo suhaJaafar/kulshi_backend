@@ -14,6 +14,7 @@ import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { Image } from '../images/entities/image.entity';
 import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
+import { User } from 'src/users/entities/user.entity';
 
 @Injectable()
 export class ShopsService {
@@ -24,42 +25,12 @@ export class ShopsService {
     private readonly imageRepository: Repository<Image>,
     @InjectRepository(PhoneNumber)
     private readonly phoneNumberRepository: Repository<PhoneNumber>,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
   ) {}
-
-  //   async create(createShopDto: CreateShopDto) {
-  //     const { userId, phone_number, post_code, ...shopData } = createShopDto;
-  //     const user = await this.usersService.findOneById(userId);
-
-  //     if (!user) {
-  //       throw new NotFoundException('User not found');
-  //     }
-
-  //     if (user.roles.includes(UserRole.SHOP)) {
-  //       throw new ConflictException('User is already a shop');
-  //     }
-
-  //     try {
-  //       return await this.dbTransactionService.runInTransaction(
-  //         async (queryRunner) => {
-  //           user.roles.push(UserRole.SHOP);
-  //           await queryRunner.manager.save(user);
-
-  //           const newShop = this.shopRepository.create({
-  //             ...shopData,
-  //           });
-  //           newShop.user = user;
-
-  //           return await queryRunner.manager.save(newShop);
-  //         },
-  //       );
-  //     } catch (err) {
-  //       console.error(err);
-  //       throw new InternalServerErrorException('Failed to create shop');
-  //     }
-  //   }
 
   async create(createShopDto: CreateShopDto) {
     const { userId, phone_number, post_code, ...shopData } = createShopDto;
@@ -87,8 +58,9 @@ export class ShopsService {
           const phoneNumber = new PhoneNumber();
           phoneNumber.phone_number = phone_number;
           phoneNumber.post_code = post_code;
-          newShop.phoneNumbers = [phoneNumber];
+          const savedPhoneNumber = await queryRunner.manager.save(phoneNumber);
 
+          newShop.phoneNumbers = [savedPhoneNumber];
           newShop.user = user;
 
           return await queryRunner.manager.save(newShop);
@@ -118,19 +90,29 @@ export class ShopsService {
   async removeById(id: string): Promise<void> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['user'],
+      relations: ['user', 'phoneNumbers'],
     });
-    if (!shop?.user) throw new NotFoundException();
 
-    // Deleting images
+    if (!shop?.user) {
+      throw new NotFoundException('Shop not found');
+    }
+
     const publicIds = shop.images?.map((image) => image.publicId) || [];
 
     await this.dbTransactionService.runInTransaction(async (runner) => {
+      const userRepository = runner.manager.getRepository(User);
+      const shopRepository = runner.manager.getRepository(Shop);
+      const phoneNumberRepository = runner.manager.getRepository(PhoneNumber);
+
       const user = shop.user;
       user.roles = user.roles.filter((role) => role !== UserRole.SHOP);
       user.shop = null;
-      await runner.manager.save(user);
-      await runner.manager.remove(shop);
+
+      await userRepository.save(user);
+      await shopRepository.remove(shop);
+
+      const phoneNumbers = shop.phoneNumbers;
+      await phoneNumberRepository.remove(phoneNumbers);
     });
 
     if (publicIds.length > 0) {

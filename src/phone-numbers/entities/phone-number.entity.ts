@@ -25,10 +25,18 @@ export class PhoneNumber {
   @ApiProperty({ type: 'number' })
   phone_number: number;
 
-  @OneToOne(() => User)
+  @OneToOne(() => User, {
+    nullable: true,
+    cascade: true,
+    onDelete: 'CASCADE',
+  })
   user: User;
 
-  @ManyToOne(() => Shop, (shop) => shop.phoneNumbers)
+  @ManyToOne(() => Shop, (shop) => shop.phoneNumbers, {
+    nullable: true,
+    cascade: true,
+    onDelete: 'CASCADE',
+  })
   shop: Shop;
 
   @CreateDateColumn()

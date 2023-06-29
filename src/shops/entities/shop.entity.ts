@@ -49,11 +49,7 @@ export class Shop {
   images: Image[];
 
   @JoinColumn()
-  @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
-    nullable: true,
-    cascade: true,
-    onDelete: 'CASCADE',
-  })
+  @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop)
   phoneNumbers: PhoneNumber[];
 
   @CreateDateColumn()

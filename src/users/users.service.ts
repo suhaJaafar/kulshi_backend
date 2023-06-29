@@ -62,9 +62,27 @@ export class UsersService {
   }
 
   async remove(id: string): Promise<void> {
-    const user = await this.findOneById(id);
-    if (!user) throw new NotFoundException();
-    await this.userRepo.remove(user);
+    const user = await this.userRepo.findOne({
+      where: { id },
+      relations: ['phoneNumber'],
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const phoneNumber = user.phoneNumber;
+
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      const userRepository = runner.manager.getRepository(User);
+      const phoneNumberRepository = runner.manager.getRepository(PhoneNumber);
+
+      await userRepository.remove(user);
+
+      if (phoneNumber) {
+        await phoneNumberRepository.remove(phoneNumber);
+      }
+    });
+
     return;
   }
 

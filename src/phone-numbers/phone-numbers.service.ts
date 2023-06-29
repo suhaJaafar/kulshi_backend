@@ -51,11 +51,7 @@ export class PhoneNumbersService {
     return this.phnoeNumberRepository.save(updatePhoneNumber);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} phnoe number`;
-  }
-
-  async deletePhnoeNumber(id: number): Promise<void> {
+  async delete(id: number): Promise<void> {
     const phnoeNumber = await this.findOneById(id);
     if (!phnoeNumber) throw new NotFoundException();
     await this.phnoeNumberRepository.remove(phnoeNumber);
