@@ -61,14 +61,12 @@ export class OpeningHoursController {
   }
 
   @Get()
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN, UserRole.SHOP, UserRole.USER)
+  @Auth(AuthType.None)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Get all Opening Hours',
     operationId: 'getOpeningHours',
   })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOkResponse({ type: [OpeningHour] })
   async getAllOpeningHours(): Promise<OpeningHour[]> {
     return this.openingHoursService.getAll();
@@ -125,9 +123,7 @@ export class OpeningHoursController {
   async updateById(
     @Param('id') id: number,
     @Body() updateOpeningHourDto: UpdateOpeningHourByIdDto,
-    // @ActiveUser() user: ActiveUserData,
   ): Promise<OpeningHour> {
-    // const { sub: userId } = user;
     return this.openingHoursService.updateById(id, updateOpeningHourDto);
   }
 
