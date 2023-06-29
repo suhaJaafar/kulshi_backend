@@ -1,7 +1,9 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
+  NotAcceptableException,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
@@ -13,6 +15,7 @@ import { UsersService } from 'src/users/users.service';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { Image } from '../images/entities/image.entity';
+import { UpdateShopDto } from './dto/update-shop.dto';
 
 @Injectable()
 export class ShopsService {
@@ -72,6 +75,30 @@ export class ShopsService {
       throw new NotFoundException('Shop not found');
     }
     return shop;
+  }
+
+  async update(
+    id: string,
+    updateShopDto: UpdateShopDto,
+    userId: string,
+    userRole: UserRole,
+  ): Promise<Shop> {
+    const shop = await this.shopRepository.findOne({
+      where: { id },
+      relations: ['user'],
+    });
+    if (!shop) {
+      throw new BadRequestException('Shop is not found');
+    }
+
+    const isShopOwner = shop.user.id === userId || userRole === UserRole.ADMIN;
+
+    if (!isShopOwner) {
+      throw new NotAcceptableException('Unauthorized to update shop');
+    }
+
+    const updatedShop = this.shopRepository.merge(shop, updateShopDto);
+    return await this.shopRepository.save(updatedShop);
   }
 
   async removeById(id: string): Promise<void> {

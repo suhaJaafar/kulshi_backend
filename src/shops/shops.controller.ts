@@ -6,6 +6,7 @@ import {
   Inject,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   UseInterceptors,
 } from '@nestjs/common';
@@ -32,6 +33,9 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { UpdateShopDto } from './dto/update-shop.dto';
+import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
+import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 
 @Controller('shops')
 @ApiTags('Shops')
@@ -76,6 +80,26 @@ export class ShopsController {
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   getShopById(@Param('id', ParseUUIDPipe) id: string): Promise<Shop> {
     return this.shopsService.findOneById(id);
+  }
+
+  @Patch('by-shop-admin/:id')
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Update a shop by ID',
+    operationId: 'updateShopById',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiOkResponse({ type: Shop })
+  @ApiNotFoundResponse({ description: 'Shop not found' })
+  async updateShop(
+    @Param('id') id: string,
+    @Body() updateShopDto: UpdateShopDto,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<Shop> {
+    const { sub: userId, roles: userRoles } = user;
+    const userRole = userRoles[0];
+    return this.shopsService.update(id, updateShopDto, userId, userRole);
   }
 
   @Delete('by-id/:id')
