@@ -36,6 +36,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiFile } from '../common/decorators/api-file.decorator';
 import { CreateCategoryImageDto } from './dto/create-category-image.dto';
 import { UpdateImageDto } from './dto/update-image.dto';
+import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
 
 @Controller('images')
 @ApiTags('Images')
@@ -57,7 +58,7 @@ export class ImagesController {
   @ApiBadRequestResponse({ description: 'Bad request' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   addCategoryImage(
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile(ParseFilePipe) file: Express.Multer.File,
     @Body() createImageDto: CreateCategoryImageDto,
   ) {
     let keywords: string[] = [];

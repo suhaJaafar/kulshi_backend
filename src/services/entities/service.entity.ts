@@ -12,7 +12,6 @@ import {
 import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../../images/entities/image.entity';
 import { Shop } from 'src/shops/entities/shop.entity';
-import { User } from 'src/users/entities/user.entity';
 
 @Entity()
 export class Service {

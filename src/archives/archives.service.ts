@@ -37,7 +37,6 @@ export class ArchivesService {
     if (!archive) throw new NotFoundException();
     return archive;
   }
-
   async findOneBySlug(
     slug: string,
     lang: SupportedLanguages,

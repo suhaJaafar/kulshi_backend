@@ -13,7 +13,6 @@ import { UsersService } from 'src/users/users.service';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { Image } from '../images/entities/image.entity';
-import { Service } from 'src/services/entities/service.entity';
 import { User } from 'src/users/entities/user.entity';
 
 @Injectable()
