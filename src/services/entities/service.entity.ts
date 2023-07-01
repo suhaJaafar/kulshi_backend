@@ -33,7 +33,7 @@ export class Service {
   description: string;
 
   @Column()
-  @ApiProperty({ example: 'Service Cost' })
+  @ApiProperty({ example: 199, description: 'Cost Of Service' })
   cost: number;
 
   @Column({ default: false })
@@ -41,6 +41,7 @@ export class Service {
   available: boolean;
 
   @JoinColumn()
+  @ApiProperty({ title: 'Unit' })
   @ManyToOne(() => Unit, (unit) => unit.services)
   unit: Unit;
 
@@ -54,8 +55,10 @@ export class Service {
   shop: Shop;
 
   @CreateDateColumn()
+  @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })
   createdAt: Date;
 
   @UpdateDateColumn()
+  @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })
   updatedAt: Date;
 }

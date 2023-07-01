@@ -16,7 +16,7 @@ export class CreateServiceDto {
   @ApiProperty({ example: 'Text content (Supports Markdown)' })
   description: string;
 
-  @ApiProperty({ example: 'Service Cost' })
+  @ApiProperty({ example: 199 })
   cost: number;
 
   @ApiProperty({ default: false })
@@ -47,7 +47,7 @@ export class CreateServiceFormDataDto {
   description: string;
 
   @IsNumberString()
-  @ApiProperty({ example: 'Service Cost' })
+  @ApiProperty({ example: 199 })
   cost: number;
 
   @IsBooleanString()

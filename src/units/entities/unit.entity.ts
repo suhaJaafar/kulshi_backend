@@ -28,8 +28,10 @@ export class Unit {
   services: Service[];
 
   @CreateDateColumn()
+  @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })
   createdAt: Date;
 
   @UpdateDateColumn()
+  @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })
   updatedAt: Date;
 }
