@@ -7,7 +7,7 @@ import {
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindManyOptions, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { DbTransactionService } from '../common/services/db-transaction';
@@ -98,9 +98,6 @@ export class UsersService {
       await this.cloudinaryService.deleteFile(uploadedImage.public_id);
       console.error(err);
       throw new InternalServerErrorException();
-    }
-    if (oldImage.publicId) {
-      await this.cloudinaryService.deleteFile(oldImage.publicId);
     }
     return updatedUser;
   }

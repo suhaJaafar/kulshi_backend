@@ -6,9 +6,14 @@ import { BannersController } from './banners.controller';
 import { BannersService } from './banners.service';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { DbTransactionService } from '../common/services/db-transaction';
+import { ImagesModule } from '../images/images.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Banner, Image]), CloudinaryModule],
+  imports: [
+    TypeOrmModule.forFeature([Banner, Image]),
+    CloudinaryModule,
+    ImagesModule,
+  ],
   controllers: [BannersController],
   providers: [BannersService, DbTransactionService],
 })

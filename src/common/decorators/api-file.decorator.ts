@@ -6,15 +6,6 @@ interface ApiFileOptions {
   required?: boolean;
 }
 
-class FileUploadDto {
-  @ApiProperty({
-    type: 'string',
-    format: 'binary',
-    description: 'File to upload',
-  })
-  file: Express.Multer.File;
-}
-
 export const ApiFile =
   ({ name = 'file', description, required }: ApiFileOptions): MethodDecorator =>
   (
@@ -22,6 +13,16 @@ export const ApiFile =
     propertyKey: string | symbol,
     descriptor: PropertyDescriptor,
   ) => {
+    class FileUploadDto {
+      @ApiProperty({
+        name,
+        type: 'string',
+        format: 'binary',
+        description: description ?? 'File to upload',
+      })
+      file: Express.Multer.File;
+    }
+
     ApiConsumes('multipart/form-data')(target, propertyKey, descriptor);
     ApiBody({ type: FileUploadDto })(target, propertyKey, descriptor);
     ApiBody({
