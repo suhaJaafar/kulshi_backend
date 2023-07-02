@@ -160,8 +160,7 @@ export class ServicesService {
     if (!shopOwner || shopOwner.user.id !== userId) {
       throw new NotAcceptableException('Unauthorized to update Service');
     }
-
-    let oldCover: Image;
+    let oldCover: Image | undefined = undefined;
     let uploadedImage: CloudinaryResponse;
     return await this.dbTransactionService
       .runInTransaction(async (queryRunner) => {
@@ -177,6 +176,7 @@ export class ServicesService {
           newCover.ownerType = ImageOwnerType.SERVICE;
           newCover.publicId = uploadedImage.public_id;
           oldCover = service.cover;
+
           updatedService.cover = newCover;
         }
         return queryRunner.manager.save(updatedService);
