@@ -8,11 +8,10 @@ import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { Image } from '../images/entities/image.entity';
 import { Banner } from './entities/banner.entity';
-import { Connection, FindOneOptions, Raw, Repository } from 'typeorm';
+import { FindOneOptions, Raw, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UpdateBannerDto } from './dto/update-banner.dto';
 import { ImageOwnerType } from '../images/enums';
-import { ImagesService } from '../images/images.service';
 
 export interface FindAllOptions {
   active?: boolean;
@@ -26,8 +25,6 @@ export class BannersService {
     private readonly cloudinaryService: CloudinaryService,
     @InjectRepository(Banner)
     private readonly bannerRepository: Repository<Banner>,
-    private connection: Connection,
-    private readonly imageService: ImagesService,
   ) {}
 
   async create(createBannerDto: CreateBannerDto): Promise<Banner> {

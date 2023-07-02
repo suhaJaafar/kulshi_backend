@@ -12,6 +12,7 @@ import { User } from '../../users/entities/user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { ImageOwnerType } from '../enums';
 import { Shop } from 'src/shops/entities/shop.entity';
+import { Service } from 'src/services/entities/service.entity';
 import { Banner } from '../../banners/entities/banner.entity';
 import { CloudinaryService } from '../../cloudinary/cloudinary.service';
 import { ConfigService } from '@nestjs/config';
@@ -57,6 +58,12 @@ export class Image {
   })
   banner?: Banner;
 
+  @OneToOne(() => Service, (service) => service.cover, {
+    cascade: true,
+    onDelete: 'CASCADE',
+  })
+  service?: Service;
+
   @CreateDateColumn()
   @ApiProperty({ type: Date })
   createdAt: Date;
@@ -74,6 +81,7 @@ export class Image {
     image.user = newImage.user;
     image.category = newImage.category;
     image.shop = newImage.shop;
+    image.service = newImage.service;
     return image;
   }
 
