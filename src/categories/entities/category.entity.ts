@@ -3,7 +3,7 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
-  OneToOne,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -29,13 +29,15 @@ export class Category {
   keywords: string[];
 
   @JoinColumn()
-  @OneToOne(() => Image)
+  @ManyToOne(() => Image, (image) => image.categories, { cascade: true })
   @ApiProperty({ type: () => Image })
   image: Image;
 
   @CreateDateColumn()
+  @ApiProperty()
   createdAt: Date;
 
   @UpdateDateColumn()
+  @ApiProperty()
   updatedAt: Date;
 }

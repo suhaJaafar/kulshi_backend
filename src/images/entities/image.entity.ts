@@ -1,8 +1,10 @@
 import {
+  AfterRemove,
   Column,
   CreateDateColumn,
   Entity,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
@@ -11,6 +13,10 @@ import { User } from '../../users/entities/user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { ImageOwnerType } from '../enums';
 import { Shop } from 'src/shops/entities/shop.entity';
+import { Service } from 'src/services/entities/service.entity';
+import { Banner } from '../../banners/entities/banner.entity';
+import { CloudinaryService } from '../../cloudinary/cloudinary.service';
+import { ConfigService } from '@nestjs/config';
 
 @Entity()
 export class Image {
@@ -39,15 +45,47 @@ export class Image {
   keywords?: string[];
 
   @OneToOne(() => User, (user) => user.image)
-  user: User;
+  user?: User;
 
-  @OneToOne(() => Category, (category) => category.image)
-  category: Category;
+  @OneToMany(() => Category, (category) => category.image)
+  categories?: Category[];
 
   @ManyToOne(() => Shop, (shop) => shop.images)
-  shop: Shop;
+  shop?: Shop;
+
+  @OneToOne(() => Banner, (banner) => banner.cover, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  banner?: Banner;
+
+  @OneToOne(() => Service, (service) => service.cover, {
+    cascade: true,
+    onDelete: 'CASCADE',
+  })
+  service?: Service;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
   createdAt: Date;
+
+  /** Creates an instance of an Image entity. */
+  static create(
+    newImage: Omit<Image, ExcludedEntityFields | 'deleteCloudinaryImage'>,
+  ): Image {
+    const image = new Image();
+    Object.assign(image, newImage);
+    return image;
+  }
+
+  /** Deletes the image from Cloudinary. */
+  @AfterRemove()
+  async deleteCloudinaryImage() {
+    if (this.publicId) {
+      const configService = new ConfigService();
+      const cloudinaryService = new CloudinaryService(configService);
+
+      await cloudinaryService.deleteFile(this.publicId);
+    }
+  }
 }

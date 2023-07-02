@@ -60,7 +60,6 @@ export class CategoriesController {
   @Post()
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
-  @ApiBearerAuth()
   @ApiOperation({ summary: 'Create category', operationId: 'createCategory' })
   @ApiBody({ type: CreateCategoryDto })
   @ApiCreatedResponse({ type: Category })

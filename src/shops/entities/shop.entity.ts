@@ -7,12 +7,14 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Bundle } from 'src/bundles/entities/bundle.entity';
+import { Service } from 'src/services/entities/service.entity';
 
 @Entity()
 export class Shop {
@@ -50,6 +52,9 @@ export class Shop {
 
   @OneToMany(() => Bundle, (bundle) => bundle.shop)
   bundles: Bundle[];
+
+  @ManyToOne(() => Service, (service) => service.shop)
+  services: Service[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
