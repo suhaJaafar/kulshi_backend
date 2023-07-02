@@ -13,8 +13,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Bundle } from 'src/bundles/entities/bundle.entity';
 import { Service } from 'src/services/entities/service.entity';
+import { Bundle } from '../../bundles/entities/bundle.entity';
 
 @Entity()
 export class Shop {
@@ -48,13 +48,13 @@ export class Shop {
   @JoinColumn()
   @OneToMany(() => Image, (image) => image.shop, { cascade: true })
   @ApiProperty({ type: () => Image })
-  images: Image[];
+  images?: Image[];
 
   @OneToMany(() => Bundle, (bundle) => bundle.shop)
   bundles: Bundle[];
 
   @ManyToOne(() => Service, (service) => service.shop)
-  services: Service[];
+  services?: Service[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

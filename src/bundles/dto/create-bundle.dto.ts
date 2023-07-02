@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNumber, IsString } from 'class-validator';
 
-export class BundleDTO {
+export class CreateBundleDto {
   @IsString()
   @ApiProperty({ example: 'Bundle Name' })
   name: string;

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Shop } from 'src/shops/entities/shop.entity';
+import { Service } from '../../services/entities/service.entity';
 import {
   Column,
   CreateDateColumn,
@@ -11,6 +11,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Shop } from '../../shops/entities/shop.entity';
+import { Unit } from '../../units/entities/unit.entity';
 
 @Entity()
 export class Bundle {
@@ -27,18 +29,18 @@ export class Bundle {
   content: string;
 
   @Column({ type: 'float' })
-  @ApiProperty({ example: 'Shop price' })
+  @ApiProperty({ example: 'Shop prices' })
   price: number;
 
   @JoinColumn()
-  @ManyToOne(() => Unit, (unit) => unit.bundles)
+  @ManyToOne(() => Unit, (unit) => unit.bundles, { cascade: true })
   unit: Unit;
 
   @JoinColumn()
   @ManyToOne(() => Shop, (shop) => shop.bundles)
   shop: Shop;
 
-  @ManyToMany(() => Service, (service) => service.bundles)
+  @ManyToMany(() => Service)
   @JoinTable()
   services: Service[];
 

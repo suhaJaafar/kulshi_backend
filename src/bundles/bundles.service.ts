@@ -5,7 +5,7 @@ import { UpdateBundleDto } from './dto/update-bundle.dto';
 @Injectable()
 export class BundlesService {
   create(createBundleDto: CreateBundleDto) {
-    return 'This action adds a new bundle';
+    return `This action adds a new bundle ${createBundleDto.name}`;
   }
 
   findAll() {
@@ -17,7 +17,7 @@ export class BundlesService {
   }
 
   update(id: number, updateBundleDto: UpdateBundleDto) {
-    return `This action updates a #${id} bundle`;
+    return `This action updates a #${id} bundle ${updateBundleDto.name}`;
   }
 
   remove(id: number) {
