@@ -74,17 +74,19 @@ export class ServicesService {
           newService.shop = shopOwner.shop;
 
           // Upload cover image to Cloudinary
-          uploadedCoverImage = await this.cloudinaryService.uploadFile(
-            coverImage,
-          );
+          if (coverImage) {
+            uploadedCoverImage = await this.cloudinaryService.uploadFile(
+              coverImage,
+            );
 
-          // Create cover image entity
-          const cover = new Image();
-          cover.url = uploadedCoverImage.url;
-          cover.publicId = uploadedCoverImage.public_id;
-          cover.ownerType = ImageOwnerType.SERVICE;
-          // Assign cover image to service
-          newService.cover = cover;
+            // Create cover image entity
+            const cover = new Image();
+            cover.url = uploadedCoverImage.url;
+            cover.publicId = uploadedCoverImage.public_id;
+            cover.ownerType = ImageOwnerType.SERVICE;
+            // Assign cover image to service
+            newService.cover = cover;
+          }
 
           // Save everything
           return await queryRunner.manager.save(newService);

@@ -58,7 +58,7 @@ export class ServicesController {
   @Roles(UserRole.SHOP)
   @ApiCookieAuth()
   @UseInterceptors(FileInterceptor('cover'), FileValidatorInterceptor)
-  @ApiFile({ description: 'Image to upload', required: true })
+  @ApiFile({ description: 'Image to upload', required: false })
   @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
   @ApiBody({ type: CreateServiceDto })
   @ApiCreatedResponse({ type: Service })

@@ -46,7 +46,7 @@ export class Service {
 
   @JoinColumn()
   @OneToOne(() => Image)
-  @ApiProperty({ type: () => Image })
+  @ApiProperty({ type: () => Image, required: false })
   cover?: Image;
 
   @JoinColumn()
