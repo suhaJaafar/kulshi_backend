@@ -58,14 +58,12 @@ export class CategoriesController {
   }
 
   @Post()
-  //   @Auth(AuthType.Cookie, AuthType.Bearer)
-  //   @Roles(UserRole.ADMIN)
-  //   @ApiBearerAuth()
-  @Auth(AuthType.None)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create category', operationId: 'createCategory' })
   @ApiBody({ type: CreateCategoryDto })
   @ApiCreatedResponse({ type: Category })
-  //   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   createCategory(
     @Body() createCategoryDto: CreateCategoryDto,
