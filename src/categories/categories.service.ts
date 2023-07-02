@@ -46,7 +46,7 @@ export class CategoriesService {
 
     const newCategory = this.categoryRepository.create({
       ...rest,
-      images: [image],
+      image,
     });
 
     try {
