@@ -15,12 +15,15 @@ import { Express } from 'express';
 import { Image } from '../images/entities/image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
+import { Service } from 'src/services/entities/service.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectRepository(Image) private readonly imageRepo: Repository<Image>,
+    @InjectRepository(Service)
+    private readonly serviceRepository: Repository<Service>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -95,9 +98,6 @@ export class UsersService {
       await this.cloudinaryService.deleteFile(uploadedImage.public_id);
       console.error(err);
       throw new InternalServerErrorException();
-    }
-    if (oldImage.publicId) {
-      await this.cloudinaryService.deleteFile(oldImage.publicId);
     }
     return updatedUser;
   }

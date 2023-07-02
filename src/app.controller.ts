@@ -6,7 +6,6 @@ import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 import { mangle } from 'marked-mangle';
 import { SupportedLanguages } from './common/enum';
-import { ApiOperation, ApiProduces, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 marked.use(gfmHeadingId());
 marked.use(mangle());
@@ -18,17 +17,6 @@ export class AppController {
 
   @Get('terms-of-service')
   @Render('template')
-  @ApiTags('Static pages')
-  @ApiQuery({
-    enum: SupportedLanguages,
-    enumName: 'SupportedLanguages',
-    name: 'lang',
-  })
-  @ApiOperation({
-    summary: 'Access terms of service static page',
-    operationId: 'getStaticTermsOfServiceHTML',
-  })
-  @ApiProduces('text/html')
   async getStaticTermsOfServiceHTML(
     @Query('lang') lang: SupportedLanguages = SupportedLanguages.AR,
   ) {
@@ -45,17 +33,6 @@ export class AppController {
 
   @Get('privacy-policy')
   @Render('template')
-  @ApiTags('Static pages')
-  @ApiQuery({
-    enum: SupportedLanguages,
-    enumName: 'SupportedLanguages',
-    name: 'lang',
-  })
-  @ApiOperation({
-    summary: 'Access privacy policy static page',
-    operationId: 'getStaticPrivacyPolicyHTML',
-  })
-  @ApiProduces('text/html')
   async getStaticPrivacyPolicyHTML(
     @Query('lang') lang: SupportedLanguages = SupportedLanguages.AR,
   ) {
