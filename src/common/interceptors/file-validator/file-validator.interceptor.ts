@@ -20,7 +20,7 @@ export const SUPPORTED_MIME_TYPES = [
 
 @Injectable()
 export class FileValidatorInterceptor implements NestInterceptor {
-  private required = false;
+  private required = true;
   private multiple = false;
   private maxSize = MAX_FILE_SIZE;
 

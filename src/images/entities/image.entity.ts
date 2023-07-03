@@ -58,10 +58,7 @@ export class Image {
   })
   banner?: Banner;
 
-  @OneToOne(() => Service, (service) => service.cover, {
-    cascade: true,
-    onDelete: 'CASCADE',
-  })
+  @OneToOne(() => Service, (service) => service.cover)
   service?: Service;
 
   @CreateDateColumn()

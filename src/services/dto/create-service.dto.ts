@@ -59,8 +59,7 @@ export class CreateServiceFormDataDto {
   @ApiProperty({ type: Number })
   unitId: number;
 
-  @ApiProperty({ type: 'string', format: 'binary', required: false })
-  @IsOptional()
+  @ApiProperty({ type: 'string', format: 'binary'})
   cover?: Express.Multer.File;
 
   @IsUUID()

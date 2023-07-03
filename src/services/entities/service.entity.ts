@@ -45,9 +45,13 @@ export class Service {
   unit: Unit;
 
   @JoinColumn()
-  @OneToOne(() => Image)
-  @ApiProperty({ type: () => Image, required: false })
-  cover?: Image;
+  @OneToOne(() => Image, {
+    nullable: true,
+    cascade: true,
+    orphanedRowAction: 'delete',
+  })
+  @ApiProperty({ type: () => Image, nullable: true })
+  cover?: Image | null;
 
   @JoinColumn()
   @ManyToOne(() => Shop, (shop) => shop.services)

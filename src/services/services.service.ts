@@ -34,6 +34,8 @@ export class ServicesService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
+    @InjectRepository(Image)
+    private readonly imageRepository: Repository<Image>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -162,8 +164,10 @@ export class ServicesService {
     if (!shopOwner || shopOwner.user.id !== userId) {
       throw new NotAcceptableException('Unauthorized to update Service');
     }
-    let oldCover: Image | undefined = undefined;
+
+    let oldCover: Image | null;
     let uploadedImage: CloudinaryResponse;
+
     return await this.dbTransactionService
       .runInTransaction(async (queryRunner) => {
         const updatedService = this.serviceRepository.merge(
@@ -172,15 +176,22 @@ export class ServicesService {
         );
 
         if (cover) {
+          if (service.cover) {
+            oldCover = service.cover;
+            if (oldCover.publicId) {
+              await this.cloudinaryService.deleteFile(oldCover.publicId);
+            }
+          }
+
           uploadedImage = await this.cloudinaryService.uploadFile(cover);
           const newCover = new Image();
           newCover.url = uploadedImage.url;
           newCover.ownerType = ImageOwnerType.SERVICE;
           newCover.publicId = uploadedImage.public_id;
-          oldCover = service.cover;
 
           updatedService.cover = newCover;
         }
+
         return queryRunner.manager.save(updatedService);
       })
       .then(async (service) => {
@@ -190,7 +201,6 @@ export class ServicesService {
         return service;
       })
       .catch(async (err) => {
-        /** Operation failed. Delete newly uploaded cover image from Cloudinary */
         if (uploadedImage?.publicId) {
           await this.cloudinaryService.deleteFile(uploadedImage.publicId);
         }

@@ -57,7 +57,10 @@ export class ServicesController {
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
   @ApiCookieAuth()
-  @UseInterceptors(FileInterceptor('cover'), FileValidatorInterceptor)
+  @UseInterceptors(
+    FileInterceptor('cover'),
+    new FileValidatorInterceptor().configure({ required: false }),
+  )
   @ApiFile({ description: 'Image to upload', required: false })
   @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
   @ApiBody({ type: CreateServiceDto })
@@ -117,7 +120,10 @@ export class ServicesController {
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
   @ApiCookieAuth()
-  @UseInterceptors(FileInterceptor('cover'))
+  @UseInterceptors(
+    FileInterceptor('cover'),
+    new FileValidatorInterceptor().configure({ required: false }),
+  )
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiOperation({ summary: 'Update service', operationId: 'updateServiceById' })
   @ApiBody({ type: UpdateServiceFormDataDto })
