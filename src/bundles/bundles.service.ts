@@ -2,13 +2,14 @@ import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
+  NotAcceptableException,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { CreateBundleDto } from './dto/create-bundle.dto';
 import { UpdateBundleDto } from './dto/update-bundle.dto';
 import { Bundle } from './entities/bundle.entity';
-import { Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { Shop } from 'src/shops/entities/shop.entity';
@@ -16,7 +17,6 @@ import { Service } from 'src/services/entities/service.entity';
 import { Unit } from 'src/units/entities/unit.entity';
 import { User } from 'src/users/entities/user.entity';
 import { DbTransactionService } from 'src/common/services/db-transaction';
-import { UserRole } from 'src/users/enums';
 
 @Injectable()
 export class BundlesService {
@@ -38,7 +38,7 @@ export class BundlesService {
     createBundleDto: CreateBundleDto,
     user: ActiveUserData,
   ): Promise<Bundle> {
-    const { unitId, shopId, serviceIds, ...rest } = createBundleDto;
+    const { serviceIds, ...rest } = createBundleDto;
 
     try {
       return await this.dbTransactionService.runInTransaction(
@@ -48,7 +48,7 @@ export class BundlesService {
 
           // Get unit
           const unit = await this.unitRepository.findOne({
-            where: { id: unitId },
+            where: { id: createBundleDto.unitId },
           });
           if (!unit) {
             throw new NotFoundException('Unit not found');
@@ -56,29 +56,15 @@ export class BundlesService {
           newBundle.unit = unit;
 
           // Get shop
-          let shop: Shop | undefined;
-          if (user.roles.includes(UserRole.SHOP)) {
-            const shopOwner = await this.userRepository.findOne({
-              where: { id: user.sub },
-              relations: ['shop'],
-            });
+          const shopOwner = await this.userRepository.findOne({
+            where: { id: user.sub },
+            relations: ['shop'],
+          });
 
-            if (!shopOwner || !shopOwner.shop) {
-              throw new NotFoundException('Shop not found');
-            }
-            shop = shopOwner.shop;
-          } else if (user.roles.includes(UserRole.ADMIN)) {
-            shop =
-              (await this.shopRepository.findOne({
-                where: { id: String(shopId) },
-              })) ?? undefined;
-
-            if (!shop) {
-              throw new NotFoundException('Shop not found');
-            }
-          } else {
-            throw new UnauthorizedException('Unauthorized');
+          if (!shopOwner || !shopOwner.shop) {
+            throw new NotFoundException('Shop not found');
           }
+          const shop = shopOwner.shop;
           newBundle.shop = shop;
 
           // Get services
@@ -102,11 +88,94 @@ export class BundlesService {
     }
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} bundle`;
+  async update(
+    id: number,
+    updateBundleDto: UpdateBundleDto,
+    userId: string,
+  ): Promise<Bundle> {
+    const bundle = await this.findOneById(id);
+    if (!bundle) {
+      throw new NotFoundException('Bundle not found');
+    }
+
+    const ownerBundle = await this.bundleRepository.findOne({
+      where: { id },
+      relations: ['shop'],
+    });
+
+    if (!ownerBundle) {
+      throw new NotFoundException('Owner bundle not found');
+    }
+
+    const shopOwner = await this.shopRepository.findOne({
+      where: { id: ownerBundle.shop.id },
+      relations: ['user'],
+    });
+
+    if (!shopOwner || shopOwner.user.id !== userId) {
+      throw new NotAcceptableException('Unauthorized to update bundle');
+    }
+
+    // Get unit by ID from the DTO
+    const unit = await this.unitRepository.findOne({
+      where: { id: updateBundleDto.unitId },
+    });
+
+    if (!unit) {
+      throw new NotFoundException('Unit not found');
+    }
+
+    // Check if the user has permission to update the bundle
+    if (bundle.shop.id !== shopOwner.id) {
+      throw new UnauthorizedException('Unauthorized');
+    }
+
+    if (updateBundleDto.serviceIds && updateBundleDto.serviceIds.length > 0) {
+      // Get updated services by IDs from the DTO
+      const updatedServices = await this.serviceRepository.findByIds(
+        updateBundleDto.serviceIds,
+      );
+
+      if (updatedServices.length !== updateBundleDto.serviceIds.length) {
+        throw new NotFoundException('Invalid service(s)');
+      }
+
+      bundle.services = updatedServices;
+    }
+
+    // Update the unit relationship
+    bundle.unit = unit;
+
+    // Update other properties of the bundle
+    Object.assign(bundle, updateBundleDto);
+
+    // Save the updated bundle
+    return await this.bundleRepository.save(bundle);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} bundle`;
+  async findAll(): Promise<Bundle[]> {
+    return this.bundleRepository.find({ relations: ['services', 'unit'] });
+  }
+
+  async findOneById(id: number): Promise<Bundle> {
+    const Option: FindOneOptions<Bundle> = {
+      where: { id },
+      relations: ['unit', 'services', 'shop'],
+    };
+
+    const bundle = await this.bundleRepository.findOne(Option);
+
+    if (!bundle) {
+      throw new NotFoundException('Bundle not found');
+    }
+
+    return bundle;
+  }
+
+  async delete(id: number): Promise<void> {
+    const bundle = await this.findOneById(id);
+    if (!bundle) throw new NotFoundException();
+    await this.bundleRepository.remove(bundle);
+    return;
   }
 }
