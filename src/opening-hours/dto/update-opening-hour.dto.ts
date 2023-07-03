@@ -3,8 +3,10 @@ import { CreateOpeningHourDto } from './create-opening-hour.dto';
 
 export class UpdateOpeningHourDto extends PartialType(CreateOpeningHourDto) {}
 
-export class UpdateOpeningHourByIdDto {
-  timeFrom?: string;
-  timeTo?: string;
-  day?: string;
+export class UpdateOpeningHourByIdDto extends PartialType(
+  CreateOpeningHourDto,
+) {
+  timeFrom: Date;
+  timeTo: Date;
+  day: string;
 }

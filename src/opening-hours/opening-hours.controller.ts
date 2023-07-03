@@ -6,7 +6,8 @@ import {
   Patch,
   Param,
   Delete,
-  NotAcceptableException,
+  HttpStatus,
+  HttpCode,
 } from '@nestjs/common';
 import { OpeningHoursService } from './opening-hours.service';
 import { CreateOpeningHourDto } from './dto/create-opening-hour.dto';
@@ -100,13 +101,17 @@ export class OpeningHoursController {
   @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ type: OpeningHour })
   @ApiNotFoundResponse({ description: 'Opening Hour not found' })
-  async update(
+  async updateByShopId(
     @Param('id') id: number,
     @Body() updateOpeningHourDto: UpdateOpeningHourDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<OpeningHour> {
     const { sub: userId } = user;
-    return this.openingHoursService.update(id, updateOpeningHourDto, userId);
+    return this.openingHoursService.updateByShop(
+      id,
+      updateOpeningHourDto,
+      userId,
+    );
   }
 
   @Patch('by-id/:id')
@@ -131,6 +136,7 @@ export class OpeningHoursController {
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
   @ApiBearerAuth()
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Remove Opening Hour by id',
     operationId: 'removeOpeningHour',

@@ -69,7 +69,7 @@ export class OpeningHoursService {
     }
   }
 
-  async update(
+  async updateByShop(
     id: number,
     updateOpeningHourDto: UpdateOpeningHourDto,
     userId: string,
