@@ -4,6 +4,7 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToMany,
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -12,6 +13,7 @@ import {
 import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../../images/entities/image.entity';
 import { Shop } from 'src/shops/entities/shop.entity';
+import { Bundle } from 'src/bundles/entities/bundle.entity';
 
 @Entity()
 export class Service {
@@ -52,6 +54,9 @@ export class Service {
   @JoinColumn()
   @ManyToOne(() => Shop, (shop) => shop.services)
   shop: Shop;
+
+  @ManyToMany(() => Bundle, (bundle) => bundle.services)
+  bundles?: Bundle[];
 
   @CreateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })

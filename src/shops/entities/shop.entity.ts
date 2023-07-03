@@ -51,7 +51,7 @@ export class Shop {
   images?: Image[];
 
   @OneToMany(() => Bundle, (bundle) => bundle.shop)
-  bundles: Bundle[];
+  bundles?: Bundle[];
 
   @ManyToOne(() => Service, (service) => service.shop)
   services?: Service[];

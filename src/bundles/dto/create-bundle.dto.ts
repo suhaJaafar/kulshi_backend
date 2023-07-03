@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsString } from 'class-validator';
+import { IsArray, IsNumber, IsString } from 'class-validator';
 
 export class CreateBundleDto {
   @IsString()
@@ -11,18 +11,18 @@ export class CreateBundleDto {
   content: string;
 
   @IsNumber()
-  @ApiProperty({ example: 'Shop price' })
+  @ApiProperty({ example: 199 })
   price: number;
 
   @IsNumber()
   @ApiProperty({ type: Number })
   unitId: number;
 
-  @IsNumber()
-  @ApiProperty({ type: Number })
-  shopId: number;
+  @IsString()
+  @ApiProperty({ type: String })
+  shopId: string;
 
-  @IsNumber()
+  @IsArray()
   @ApiProperty({ type: [Number] })
   serviceIds: number[];
 }

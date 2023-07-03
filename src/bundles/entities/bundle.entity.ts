@@ -29,7 +29,7 @@ export class Bundle {
   content: string;
 
   @Column({ type: 'float' })
-  @ApiProperty({ example: 'Shop prices' })
+  @ApiProperty({ example: 199 })
   price: number;
 
   @JoinColumn()
