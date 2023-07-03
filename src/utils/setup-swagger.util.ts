@@ -25,6 +25,7 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Shops', 'Shops registered on the platform')
     .addTag('Banners', 'Banners displayed on the platform')
     .addTag('Archives', 'Archives of the platform (e.g. terms of service)')
+    .addTag('Opening Hours', 'Opening Hours for shops of the platform')
     .addTag(
       'Static pages',
       'Static pages of the platform (e.g. terms of service)',
