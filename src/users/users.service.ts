@@ -57,8 +57,24 @@ export class UsersService {
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
     const user = await this.findOneById(id);
     if (!user) throw new NotFoundException();
-    const newUser = this.userRepo.merge(user, updateUserDto);
-    return this.userRepo.save(newUser);
+
+    this.userRepo.merge(user, updateUserDto);
+
+    if (updateUserDto.phone_number || updateUserDto.post_code) {
+      let phoneNumber = user.phoneNumber;
+      if (!phoneNumber) {
+        phoneNumber = new PhoneNumber();
+        user.phoneNumber = phoneNumber;
+      }
+      if (updateUserDto.phone_number !== undefined) {
+        phoneNumber.phone_number = updateUserDto.phone_number;
+      }
+      if (updateUserDto.post_code !== undefined) {
+        phoneNumber.post_code = updateUserDto.post_code;
+      }
+    }
+
+    return this.userRepo.save(user);
   }
 
   async remove(id: string): Promise<void> {

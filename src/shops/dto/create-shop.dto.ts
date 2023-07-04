@@ -18,9 +18,9 @@ export class CreateShopDto {
   @ApiProperty({ format: 'uuid' })
   userId: string;
 
-  @ApiProperty({ type: 'number' })
-  @IsNumber()
-  post_code: number;
+  @ApiProperty({ type: 'string' })
+  @IsString()
+  post_code: string;
 
   @ApiProperty({ type: 'number' })
   @IsNumber()

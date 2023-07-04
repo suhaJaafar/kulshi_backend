@@ -26,6 +26,11 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Banners', 'Banners displayed on the platform')
     .addTag('Archives', 'Archives of the platform (e.g. terms of service)')
     .addTag(
+      'Phone Numbers',
+      'Phone Numbers for users and shops of the platform',
+    )
+
+    .addTag(
       'Static pages',
       'Static pages of the platform (e.g. terms of service)',
     )

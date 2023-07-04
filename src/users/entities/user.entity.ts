@@ -69,8 +69,11 @@ export class User {
   @OneToOne(() => Shop, (shop) => shop.user, { nullable: true, cascade: true })
   shop: Shop | null;
 
+  @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.user, {
+    cascade: true,
+    eager: true,
+  })
   @JoinColumn()
-  @OneToOne(() => PhoneNumber, { cascade: true })
   phoneNumber: PhoneNumber;
 
   @CreateDateColumn()

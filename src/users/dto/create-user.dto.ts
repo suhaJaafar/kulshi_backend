@@ -22,9 +22,9 @@ export class CreateUserDto {
   @IsOptional()
   email?: string;
 
-  @ApiProperty({ type: 'number' })
-  @IsNumber()
-  post_code: number;
+  @ApiProperty({ type: 'string' })
+  @IsString()
+  post_code: string;
 
   @ApiProperty({ type: 'number' })
   @IsNumber()

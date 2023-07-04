@@ -73,13 +73,13 @@ export class ShopsService {
   }
 
   async findAll(): Promise<Shop[]> {
-    return this.shopRepository.find({ relations: ['images'] });
+    return this.shopRepository.find({ relations: ['images', 'phoneNumbers'] });
   }
 
   async findOneById(id: string): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['images'],
+      relations: ['images', 'phoneNumbers'],
     });
     if (!shop) {
       throw new NotFoundException('Shop not found');

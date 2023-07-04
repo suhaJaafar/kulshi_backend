@@ -30,7 +30,7 @@ import { AuthType } from 'src/iam/enums';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 
 @Controller('phone-numbers')
-@ApiTags('Phone-numbers')
+@ApiTags('Phone Numbers')
 export class PhoneNumbersController {
   constructor(private readonly phoneNumbersService: PhoneNumbersService) {}
 
