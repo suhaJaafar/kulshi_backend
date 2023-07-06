@@ -4,8 +4,11 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   NotFoundException,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -13,10 +16,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import {
-  CreateBannerDto,
-  CreateBannerFormDataDto,
-} from './dto/create-banner.dto';
+import { CreateBannerDto } from './dto/create-banner.dto';
 import { BannersService } from './banners.service';
 import { Banner } from './entities/banner.entity';
 import { AuthType } from 'src/iam/enums';
@@ -35,46 +35,35 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Auth } from 'src/iam/decorators/auth.decorator';
-import {
-  UpdateBannerDto,
-  UpdateBannerFormDataDto,
-} from './dto/update-banner.dto';
-import { ApiFile } from 'src/common/decorators/api-file.decorator';
+import { UpdateBannerDto } from './dto/update-banner.dto';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from 'src/users/enums';
 import { FileValidatorInterceptor } from '../common/interceptors/file-validator/file-validator.interceptor';
+import { ApiFile } from '../common/decorators/api-file.decorator';
+import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
 
 @Controller('banners')
 @ApiTags('Banners')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiCookieAuth()
-@ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class BannersController {
   constructor(private readonly bannersService: BannersService) {}
 
   @Post()
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create a banner', operationId: 'createBanner' })
-  @ApiFile({ description: 'Image to upload', required: true })
   @ApiBody({ type: CreateBannerDto })
   @ApiCreatedResponse({
     description: 'Banner created successfully',
     type: Banner,
   })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @UseInterceptors(FileInterceptor('cover'), FileValidatorInterceptor)
+  @UseInterceptors(FileInterceptor('cover'))
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async createBanner(
-    @UploadedFile() cover: Express.Multer.File,
-    @Body() createBannerDto: CreateBannerFormDataDto,
+    @Body() createBannerDto: CreateBannerDto,
   ): Promise<Banner> {
-    const dto: CreateBannerDto = {
-      ...createBannerDto,
-      active: createBannerDto.active === 'true',
-      startAt: new Date(createBannerDto.startAt),
-      expireAt: new Date(createBannerDto.expireAt),
-      cover,
-    };
-    return await this.bannersService.create(dto);
+    return await this.bannersService.create(createBannerDto);
   }
 
   @Get()
@@ -124,32 +113,64 @@ export class BannersController {
     summary: 'Update Banner by id',
     operationId: 'updateBannerById',
   })
-  @Roles(UserRole.ADMIN)
-  @ApiFile({ description: 'Image to upload', required: true })
   @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateBannerDto })
   @ApiOkResponse({ type: Banner })
   @ApiNotFoundResponse({ description: 'Banner not found' })
   @ApiBadRequestResponse({ description: 'Invalid request param or body' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @UseInterceptors(
     FileInterceptor('cover'),
     new FileValidatorInterceptor().configure({ required: false }),
   )
   async updateBannerById(
     @Param('id') id: number,
-    @Body() updateBannerDto: UpdateBannerFormDataDto,
-    @UploadedFile() cover: Express.Multer.File,
+    @Body() updateBannerDto: UpdateBannerDto,
   ): Promise<Banner> {
-    const { startAt, expireAt, active, ...formData } = updateBannerDto;
-    const dto: UpdateBannerDto = {
-      ...formData,
-      active: updateBannerDto.active === 'true',
-      cover,
-    };
-    if (active !== undefined) dto.active = active === 'true';
-    if (startAt !== undefined) dto.startAt = new Date(startAt);
-    if (expireAt !== undefined) dto.expireAt = new Date(expireAt);
-    return this.bannersService.updateBanner(id, dto);
+    return this.bannersService.updateBanner(id, updateBannerDto);
+  }
+
+  @Patch('image/by-id/:id')
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Update Banner image by id',
+    operationId: 'updateBannerImageById',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiFile({ name: 'cover', description: 'Banner image', required: true })
+  @ApiOkResponse({ type: Banner })
+  @ApiNotFoundResponse({ description: 'Banner not found' })
+  @ApiBadRequestResponse({ description: 'Invalid request param or body' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @UseInterceptors(FileInterceptor('cover'))
+  async updateBannerImageById(
+    @Param('id') id: number,
+    @UploadedFile(ParseFilePipe) cover: Express.Multer.File,
+  ): Promise<Banner> {
+    return this.bannersService.updateBannerImage(id, cover);
+  }
+
+  @Delete('image/by-id/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Remove Banner image by id',
+    operationId: 'deleteBannerImageById',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiNotFoundResponse({ description: 'Banner not found' })
+  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  async deleteBannerImageById(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<void> {
+    try {
+      await this.bannersService.deleteBannerImage(id);
+    } catch (err) {
+      console.error('ERROR:', err.message);
+      throw new NotFoundException('Banner not found');
+    }
   }
 
   @Delete('by-id/:id')
@@ -163,7 +184,7 @@ export class BannersController {
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiNotFoundResponse({ description: 'Banner not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  async deleteBannerById(@Param('id') id: number): Promise<void> {
+  async deleteBannerById(@Param('id', ParseIntPipe) id: number): Promise<void> {
     try {
       await this.bannersService.deleteBanner(id);
     } catch (err) {

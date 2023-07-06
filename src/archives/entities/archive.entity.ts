@@ -51,6 +51,6 @@ export class Archive {
   @BeforeInsert()
   @BeforeUpdate()
   updateSlug() {
-    this.slug = this.name.toLowerCase().replace(/\s/g, '-');
+    this.slug = this.name.trim().toLowerCase().replace(/\s+/g, '-');
   }
 }

@@ -8,10 +8,15 @@ import { User } from 'src/users/entities/user.entity';
 import { Image } from 'src/images/entities/image.entity';
 import { DbTransactionService } from 'src/common/services/db-transaction';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module';
+import { Service } from 'src/services/entities/service.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Shop, User, Image]), CloudinaryModule],
+  imports: [
+    TypeOrmModule.forFeature([Shop, User, Image, Service]),
+    CloudinaryModule,
+  ],
   controllers: [ShopsController],
   providers: [ShopsService, UsersService, DbTransactionService],
+  exports: [ShopsService],
 })
 export class ShopsModule {}

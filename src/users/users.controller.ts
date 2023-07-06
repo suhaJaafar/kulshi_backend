@@ -69,6 +69,22 @@ export class UsersController {
     return this.usersService.findOneById(userId);
   }
 
+  @Patch('profile')
+  @Roles(UserRole.USER)
+  @ApiOperation({
+    summary: 'Update current user profile',
+    operationId: 'updateProfile',
+  })
+  @ApiOkResponse({ type: User })
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  updateProfile(
+    @ActiveUser('sub') userId: string,
+    @Body() updateUserDto: UpdateUserDto,
+  ): Promise<User> {
+    return this.usersService.update(userId, updateUserDto);
+  }
+
   @Post('profile/image')
   @HttpCode(HttpStatus.OK)
   @Roles(UserRole.ADMIN, UserRole.USER, UserRole.SHOP)

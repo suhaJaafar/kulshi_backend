@@ -7,7 +7,7 @@ import {
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { DbTransactionService } from '../common/services/db-transaction';
@@ -15,12 +15,15 @@ import { Express } from 'express';
 import { Image } from '../images/entities/image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
+import { Service } from 'src/services/entities/service.entity';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectRepository(Image) private readonly imageRepo: Repository<Image>,
+    @InjectRepository(Service)
+    private readonly serviceRepository: Repository<Service>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -29,10 +32,14 @@ export class UsersService {
     return this.userRepo.find({ relations: ['image'] });
   }
 
-  async findOneById(id: string): Promise<User> {
+  async findOneById(
+    id: string,
+    options: FindOneOptions<User> = {},
+  ): Promise<User> {
     const user = await this.userRepo.findOne({
       where: { id },
       relations: ['image'],
+      ...options,
     });
     if (!user) throw new NotFoundException();
     return user;
@@ -95,9 +102,6 @@ export class UsersService {
       await this.cloudinaryService.deleteFile(uploadedImage.public_id);
       console.error(err);
       throw new InternalServerErrorException();
-    }
-    if (oldImage.publicId) {
-      await this.cloudinaryService.deleteFile(oldImage.publicId);
     }
     return updatedUser;
   }
