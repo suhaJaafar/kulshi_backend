@@ -134,4 +134,10 @@ export class IdentityService {
       throw new BadRequestException('Email is required');
     }
   }
+
+  async isAdmin(userId: string) {
+    const user = await this.userRepo.findOne({ where: { id: userId } });
+    if (!user) return false;
+    return user.roles.includes(UserRole.ADMIN);
+  }
 }
