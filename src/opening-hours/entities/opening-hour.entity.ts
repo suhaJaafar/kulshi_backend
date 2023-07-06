@@ -10,6 +10,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Weekday } from '../enums';
 
 @Entity()
 export class OpeningHour {
@@ -19,15 +20,15 @@ export class OpeningHour {
 
   @Column()
   @ApiProperty()
-  timeFrom: Date;
+  openFrom: Date;
 
   @Column()
   @ApiProperty()
-  timeTo: Date;
+  openTo: Date;
 
-  @Column()
-  @ApiProperty()
-  day: string;
+  @Column({ type: 'enum', enum: Weekday })
+  @ApiProperty({ enum: Weekday })
+  day: Weekday;
 
   @ManyToOne(() => Shop, (shop) => shop.openingHours, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'shopId' })

@@ -55,8 +55,8 @@ export class OpeningHoursService {
 
           const openingHour = new OpeningHour();
           openingHour.shop = shop;
-          openingHour.timeFrom = openingHourData.timeFrom;
-          openingHour.timeTo = openingHourData.timeTo;
+          openingHour.openFrom = openingHourData.openFrom;
+          openingHour.openTo = openingHourData.openTo;
           openingHour.day = openingHourData.day;
 
           createdOpeningHour = await queryRunner.manager.save(openingHour);
