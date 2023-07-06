@@ -17,5 +17,6 @@ import { Service } from 'src/services/entities/service.entity';
   ],
   controllers: [ShopsController],
   providers: [ShopsService, UsersService, DbTransactionService],
+  exports: [ShopsService],
 })
 export class ShopsModule {}

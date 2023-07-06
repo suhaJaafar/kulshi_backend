@@ -7,7 +7,7 @@ import {
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { DbTransactionService } from '../common/services/db-transaction';
@@ -32,10 +32,14 @@ export class UsersService {
     return this.userRepo.find({ relations: ['image'] });
   }
 
-  async findOneById(id: string): Promise<User> {
+  async findOneById(
+    id: string,
+    options: FindOneOptions<User> = {},
+  ): Promise<User> {
     const user = await this.userRepo.findOne({
       where: { id },
       relations: ['image'],
+      ...options,
     });
     if (!user) throw new NotFoundException();
     return user;

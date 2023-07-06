@@ -1,10 +1,6 @@
-import { PartialType } from '@nestjs/swagger';
-import {
-  CreateServiceDto,
-  CreateServiceFormDataDto,
-} from './create-service.dto';
+import { OmitType, PartialType } from '@nestjs/swagger';
+import { CreateServiceDto } from './create-service.dto';
 
-export class UpdateServiceDto extends PartialType(CreateServiceDto) {}
-export class UpdateServiceFormDataDto extends PartialType(
-  CreateServiceFormDataDto,
+export class UpdateServiceDto extends PartialType(
+  OmitType(CreateServiceDto, ['shopId']),
 ) {}

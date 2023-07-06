@@ -42,5 +42,6 @@ import { DbTransactionService } from '../common/services/db-transaction';
     DbTransactionService,
   ],
   controllers: [GoogleAuthenticationController, AuthenticationController],
+  exports: [IdentityService],
 })
 export class IamModule {}
