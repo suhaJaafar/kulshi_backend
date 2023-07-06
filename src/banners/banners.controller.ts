@@ -97,6 +97,7 @@ export class BannersController {
   @Get('by-id/:id')
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get a banner by ID', operationId: 'getBannerById' })
+  @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ description: 'Banner fetched successfully', type: Banner })
   @ApiNotFoundResponse({ description: 'Banner not found' })
   async getBannerById(@Param('id') id: number): Promise<Banner> {

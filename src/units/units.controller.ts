@@ -1,15 +1,15 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  ParseIntPipe,
-  NotFoundException,
+  Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
 } from '@nestjs/common';
 import { UnitsService } from './units.service';
 import { CreateUnitDto } from './dto/create-unit.dto';
@@ -19,8 +19,8 @@ import {
   ApiBody,
   ApiCookieAuth,
   ApiCreatedResponse,
-  ApiNotFoundResponse,
   ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -65,12 +65,13 @@ export class UnitsController {
     return this.unitsService.findAll();
   }
 
-  @Get(':by-id/:id')
+  @Get('by-id/:id')
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
   @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Get a unit by ID', operationId: 'getUnitById' })
+  @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ description: 'unit fetched successfully', type: Unit })
   @ApiNotFoundResponse({ description: 'unit not found' })
   async findOneById(@Param('id', ParseIntPipe) id: number): Promise<Unit> {

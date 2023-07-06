@@ -24,6 +24,7 @@ import {
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
   OmitType,
@@ -64,6 +65,7 @@ export class ArchivesController {
     summary: 'Get an archive by id',
     operationId: 'getArchiveById',
   })
+  @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ type: Archive })
   findOne(@Param('id', ParseIntPipe) id: number) {
     return this.archivesService.findOne(+id);
@@ -75,6 +77,7 @@ export class ArchivesController {
     summary: 'Get an archive by slug',
     operationId: 'getArchiveBySlug',
   })
+  @ApiParam({ name: 'slug', type: String })
   @ApiHeader({ name: 'Accept-Language', description: 'Language code' })
   @ApiOkResponse({ type: Archive })
   findOneBySlug(@Param('slug') slug: string, @Req() req: Request) {
@@ -91,6 +94,7 @@ export class ArchivesController {
     summary: 'Update an archive',
     operationId: 'updateArchiveById',
   })
+  @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateArchiveDto })
   @ApiOkResponse({ type: Archive })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
@@ -108,6 +112,7 @@ export class ArchivesController {
     summary: 'Delete an archive',
     operationId: 'deleteArchiveById',
   })
+  @ApiParam({ name: 'id', type: Number })
   @ApiNoContentResponse()
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })

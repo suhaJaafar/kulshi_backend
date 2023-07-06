@@ -104,6 +104,7 @@ export class ServicesController {
     summary: 'Get a service by ID',
     operationId: 'getServiceById',
   })
+  @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ description: 'Service fetched successfully', type: Service })
   @ApiNotFoundResponse({ description: 'Service not found' })
   async getServiceById(
@@ -117,6 +118,7 @@ export class ServicesController {
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiOperation({ summary: 'Update service', operationId: 'updateServiceById' })
+  @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateServiceDto })
   @ApiOkResponse({ description: 'Service updated successfully', type: Service })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
