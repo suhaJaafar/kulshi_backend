@@ -45,9 +45,13 @@ export class Service {
   unit: Unit;
 
   @JoinColumn()
-  @OneToOne(() => Image)
-  @ApiProperty({ type: () => Image })
-  cover: Image;
+  @OneToOne(() => Image, {
+    nullable: true,
+    cascade: true,
+    orphanedRowAction: 'delete',
+  })
+  @ApiProperty({ type: () => Image, nullable: true })
+  cover?: Image | null;
 
   @JoinColumn()
   @ManyToOne(() => Shop, (shop) => shop.services)
@@ -60,4 +64,10 @@ export class Service {
   @UpdateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })
   updatedAt: Date;
+
+  static create(data: Omit<Service, ExcludedEntityFields>): Service {
+    const entity = new Service();
+    Object.assign(entity, data);
+    return entity;
+  }
 }

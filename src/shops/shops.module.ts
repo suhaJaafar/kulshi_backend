@@ -18,5 +18,6 @@ import { OpeningHour } from 'src/opening-hours/entities/opening-hour.entity';
   ],
   controllers: [ShopsController],
   providers: [ShopsService, UsersService, DbTransactionService],
+  exports: [ShopsService],
 })
 export class ShopsModule {}

@@ -13,5 +13,6 @@ import { Service } from 'src/services/entities/service.entity';
   imports: [TypeOrmModule.forFeature([User, Image, Service]), CloudinaryModule],
   controllers: [UsersController],
   providers: [UsersService, ConfigService, DbTransactionService],
+  exports: [UsersService],
 })
 export class UsersModule {}

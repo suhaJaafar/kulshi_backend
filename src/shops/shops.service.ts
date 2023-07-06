@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
 import { Shop } from './entities/shop.entity';
-import { Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserRole } from 'src/users/enums';
 import { UsersService } from 'src/users/users.service';
@@ -69,10 +69,15 @@ export class ShopsService {
     return this.shopRepository.find({ relations: ['images'] });
   }
 
-  async findOneById(id: string): Promise<Shop> {
+  async findOneById(
+    id: string,
+    options: FindOneOptions<Shop> = {},
+  ): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
+
       relations: ['images', 'openingHours'],
+      ...options,
     });
     if (!shop) {
       throw new NotFoundException('Shop not found');

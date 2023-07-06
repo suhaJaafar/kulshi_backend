@@ -1,66 +1,58 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
-  IsBooleanString,
-  IsNumberString,
+  IsBoolean,
+  IsNotEmpty,
+  IsNumber,
   IsString,
   IsUUID,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 export class CreateServiceDto {
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'Service Name' })
   name: string;
 
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'Short summary' })
   summary: string;
 
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'Text content (Supports Markdown)' })
   description: string;
 
+  @IsNumber()
+  @IsNotEmpty()
   @ApiProperty({ example: 199 })
   cost: number;
 
-  @ApiProperty({ default: false })
+  @IsBoolean()
+  @IsNotEmpty()
+  @ApiProperty()
+  @Transform(({ value }) => value == true)
   available: boolean;
 
-  @ApiProperty()
-  unitId: number;
-
-  @ApiProperty({ type: 'string', format: 'binary' })
-  cover: Express.Multer.File;
-
-  @ApiProperty({ example: 'Shop ID' })
-  shopId: string;
-}
-
-export class CreateServiceFormDataDto {
-  @IsString()
-  @ApiProperty({ example: 'Service Name' })
-  name: string;
-
-  @IsString()
-  @ApiProperty({ example: 'Short summary' })
-  summary: string;
-
-  @IsString()
-  @ApiProperty({ example: 'Text content (Supports Markdown)' })
-  description: string;
-
-  @IsNumberString()
-  @ApiProperty({ example: 199 })
-  cost: number;
-
-  @IsBooleanString()
-  @ApiProperty()
-  available: string;
-
-  @IsNumberString()
+  @IsNumber()
+  @IsNotEmpty()
   @ApiProperty({ type: Number })
   unitId: number;
 
-  @ApiProperty({ type: 'string', format: 'binary' })
-  cover: Express.Multer.File;
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    nullable: true,
+    required: false,
+  })
+  cover?: Express.Multer.File;
 
   @IsUUID()
-  @ApiProperty({ example: 'Shop ID', format: 'uuid' })
+  @IsNotEmpty()
+  @ApiProperty({
+    example: 'ebf4068a-09b3-45ff-ab1a-bdf1c8de0e07',
+    format: 'uuid',
+  })
   shopId: string;
 }
