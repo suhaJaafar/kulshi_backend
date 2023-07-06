@@ -1,0 +1,58 @@
+import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  IsUUID,
+} from 'class-validator';
+import { Transform } from 'class-transformer';
+
+export class CreateServiceDto {
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: 'Service Name' })
+  name: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: 'Short summary' })
+  summary: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: 'Text content (Supports Markdown)' })
+  description: string;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ example: 199 })
+  cost: number;
+
+  @IsBoolean()
+  @IsNotEmpty()
+  @ApiProperty()
+  @Transform(({ value }) => value == true)
+  available: boolean;
+
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ type: Number })
+  unitId: number;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    nullable: true,
+    required: false,
+  })
+  cover?: Express.Multer.File;
+
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({
+    example: 'ebf4068a-09b3-45ff-ab1a-bdf1c8de0e07',
+    format: 'uuid',
+  })
+  shopId: string;
+}

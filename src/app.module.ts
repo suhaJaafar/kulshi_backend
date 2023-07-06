@@ -13,6 +13,8 @@ import { DbTransactionService } from './common/services/db-transaction';
 import { CategoriesModule } from './categories/categories.module';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { ShopsModule } from './shops/shops.module';
+import { ServicesModule } from './services/services.module';
+import { UnitsModule } from './units/units.module';
 import { ArchivesModule } from './archives/archives.module';
 import { BannersModule } from './banners/banners.module';
 import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
@@ -45,6 +47,8 @@ import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
     CategoriesModule,
     CloudinaryModule,
     ShopsModule,
+    ServicesModule,
+    UnitsModule,
     ArchivesModule,
     BannersModule,
     PhoneNumbersModule,

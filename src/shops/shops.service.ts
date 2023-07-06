@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
 import { Shop } from './entities/shop.entity';
-import { Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserRole } from 'src/users/enums';
 import { UsersService } from 'src/users/users.service';
@@ -19,14 +19,14 @@ import { User } from 'src/users/entities/user.entity';
 @Injectable()
 export class ShopsService {
   constructor(
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
     @InjectRepository(Image)
     private readonly imageRepository: Repository<Image>,
     @InjectRepository(PhoneNumber)
     private readonly phoneNumberRepository: Repository<PhoneNumber>,
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
@@ -76,10 +76,14 @@ export class ShopsService {
     return this.shopRepository.find({ relations: ['images', 'phoneNumbers'] });
   }
 
-  async findOneById(id: string): Promise<Shop> {
+  async findOneById(
+    id: string,
+    options: FindOneOptions<Shop> = {},
+  ): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
       relations: ['images', 'phoneNumbers'],
+      ...options,
     });
     if (!shop) {
       throw new NotFoundException('Shop not found');

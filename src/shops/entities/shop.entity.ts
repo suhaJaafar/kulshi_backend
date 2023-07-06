@@ -7,12 +7,14 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
+import { Service } from 'src/services/entities/service.entity';
 
 @Entity()
 export class Shop {
@@ -54,6 +56,9 @@ export class Shop {
     eager: true,
   })
   phoneNumbers: PhoneNumber[];
+
+  @ManyToOne(() => Service, (service) => service.shop)
+  services: Service[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
