@@ -9,7 +9,7 @@ import {
 import { CreateBundleDto } from './dto/create-bundle.dto';
 import { UpdateBundleDto } from './dto/update-bundle.dto';
 import { Bundle } from './entities/bundle.entity';
-import { FindOneOptions, Repository } from 'typeorm';
+import { FindOneOptions, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { Shop } from 'src/shops/entities/shop.entity';
@@ -38,7 +38,7 @@ export class BundlesService {
     createBundleDto: CreateBundleDto,
     user: ActiveUserData,
   ): Promise<Bundle> {
-    const { serviceIds, ...rest } = createBundleDto;
+    const { servicesIds, ...rest } = createBundleDto;
 
     try {
       return await this.dbTransactionService.runInTransaction(
@@ -68,8 +68,10 @@ export class BundlesService {
           newBundle.shop = shop;
 
           // Get services
-          const services = await this.serviceRepository.findByIds(serviceIds);
-          if (services.length !== serviceIds.length) {
+          const services = await this.serviceRepository.findBy({
+            id: In(servicesIds),
+          });
+          if (services.length !== servicesIds.length) {
             throw new NotFoundException('Invalid service(s)');
           }
           newBundle.services = services;
@@ -130,13 +132,15 @@ export class BundlesService {
       throw new UnauthorizedException('Unauthorized');
     }
 
-    if (updateBundleDto.serviceIds && updateBundleDto.serviceIds.length > 0) {
+    if (updateBundleDto.servicesIds && updateBundleDto.servicesIds.length > 0) {
       // Get updated services by IDs from the DTO
-      const updatedServices = await this.serviceRepository.findByIds(
-        updateBundleDto.serviceIds,
-      );
+      const updatedServices = await this.serviceRepository.find({
+        where: {
+          id: In(updateBundleDto.servicesIds),
+        },
+      });
 
-      if (updatedServices.length !== updateBundleDto.serviceIds.length) {
+      if (updatedServices.length !== updateBundleDto.servicesIds.length) {
         throw new NotFoundException('Invalid service(s)');
       }
 

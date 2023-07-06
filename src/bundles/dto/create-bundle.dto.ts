@@ -7,8 +7,8 @@ export class CreateBundleDto {
   name: string;
 
   @IsString()
-  @ApiProperty({ example: 'Bundle content' })
-  content: string;
+  @ApiProperty({ example: 'Bundle description' })
+  description: string;
 
   @IsNumber()
   @ApiProperty({ example: 199 })
@@ -24,5 +24,5 @@ export class CreateBundleDto {
 
   @IsArray()
   @ApiProperty({ type: [Number] })
-  serviceIds: number[];
+  servicesIds: number[];
 }

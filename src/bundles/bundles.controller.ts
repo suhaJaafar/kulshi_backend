@@ -36,12 +36,12 @@ import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 
 @Controller('bundles')
+@Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiTags('Bundles')
 export class BundlesController {
   constructor(private readonly bundlesService: BundlesService) {}
 
   @Post()
-  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
   @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
@@ -59,7 +59,6 @@ export class BundlesController {
   }
 
   @Patch('by-id/:id')
-  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
   @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
@@ -101,7 +100,6 @@ export class BundlesController {
 
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
   @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
@@ -114,10 +112,6 @@ export class BundlesController {
   @ApiNotFoundResponse({ description: 'Bundle not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   async deleteBundle(@Param('id') id: number): Promise<void> {
-    try {
-      await this.bundlesService.delete(id);
-    } catch (err) {
-      throw new NotFoundException('Bundle not found');
-    }
+    await this.bundlesService.delete(id);
   }
 }
