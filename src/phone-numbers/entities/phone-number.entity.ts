@@ -18,8 +18,8 @@ export class PhoneNumber {
   id: number;
 
   @Column()
-  @ApiProperty({ type: 'string' })
-  post_code: string;
+  @ApiProperty({ type: 'number' })
+  post_code: number;
 
   @Column()
   @ApiProperty({ type: 'number' })
