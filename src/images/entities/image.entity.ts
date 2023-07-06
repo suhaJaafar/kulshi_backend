@@ -4,6 +4,7 @@ import {
   CreateDateColumn,
   Entity,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
@@ -46,8 +47,8 @@ export class Image {
   @OneToOne(() => User, (user) => user.image)
   user?: User;
 
-  @OneToOne(() => Category, (category) => category.image)
-  category?: Category;
+  @OneToMany(() => Category, (category) => category.image)
+  categories?: Category[];
 
   @ManyToOne(() => Shop, (shop) => shop.images)
   shop?: Shop;
@@ -70,15 +71,7 @@ export class Image {
     newImage: Omit<Image, ExcludedEntityFields | 'deleteCloudinaryImage'>,
   ): Image {
     const image = new Image();
-    image.url = newImage.url;
-    image.alt = newImage.alt;
-    image.publicId = newImage.publicId;
-    image.ownerType = newImage.ownerType;
-    image.keywords = newImage.keywords;
-    image.user = newImage.user;
-    image.category = newImage.category;
-    image.shop = newImage.shop;
-    image.service = newImage.service;
+    Object.assign(image, newImage);
     return image;
   }
 

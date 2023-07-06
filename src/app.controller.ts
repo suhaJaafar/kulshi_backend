@@ -6,11 +6,13 @@ import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 import { mangle } from 'marked-mangle';
 import { SupportedLanguages } from './common/enum';
+import { ApiTags } from '@nestjs/swagger';
 
 marked.use(gfmHeadingId());
 marked.use(mangle());
 
 @Controller('')
+@ApiTags('Static pages')
 @Auth(AuthType.None)
 export class AppController {
   constructor(private readonly archivesService: ArchivesService) {}
