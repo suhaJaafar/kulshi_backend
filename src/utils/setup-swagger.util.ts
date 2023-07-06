@@ -30,6 +30,9 @@ export function setupSwagger(app: INestApplication) {
       'Static pages',
       'Static pages of the platform (e.g. terms of service)',
     )
+    .addTag('Services', 'Services for shop of the platform')
+    .addTag('Units', 'Units of the platform')
+
     .addBearerAuth()
     .build();
 

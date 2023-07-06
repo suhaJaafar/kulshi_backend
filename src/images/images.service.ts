@@ -45,9 +45,6 @@ export class ImagesService {
     const image = await this.imageRepository.findOneBy({ id });
     if (!image) throw new NotFoundException();
     await this.imageRepository.remove(image);
-    if (image.publicId) {
-      await this.cloudinaryService.deleteFile(image.publicId);
-    }
     return;
   }
 }

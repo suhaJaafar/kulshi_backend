@@ -36,12 +36,19 @@ export class CategoriesService {
 
   async create(createCategoryDto: CreateCategoryDto): Promise<Category> {
     const { imageId, ...rest } = createCategoryDto;
-    const image = await this.imageRepository.findOneBy({ id: imageId });
-    if (!image) throw new BadRequestException('Image not found');
+
+    const image = await this.imageRepository.findOne({
+      where: { id: imageId },
+    });
+    if (!image) {
+      throw new BadRequestException('Image not found');
+    }
+
     const newCategory = this.categoryRepository.create({
       ...rest,
       image,
     });
+
     try {
       return await this.categoryRepository.save(newCategory);
     } catch (err) {

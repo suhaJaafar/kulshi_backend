@@ -14,6 +14,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { OpeningHour } from 'src/opening-hours/entities/opening-hour.entity';
+import { Service } from 'src/services/entities/service.entity';
 
 @Entity()
 export class Shop {
@@ -51,6 +52,9 @@ export class Shop {
 
   @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop)
   openingHours: OpeningHour[];
+
+  @ManyToOne(() => Service, (service) => service.shop)
+  services: Service[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
