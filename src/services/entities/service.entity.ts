@@ -4,7 +4,9 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToMany,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -12,6 +14,8 @@ import {
 import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../../images/entities/image.entity';
 import { Shop } from 'src/shops/entities/shop.entity';
+import { User } from 'src/users/entities/user.entity';
+import { Favorite } from 'src/favorites/entities/favorite.entity';
 
 @Entity()
 export class Service {
@@ -56,6 +60,12 @@ export class Service {
   @JoinColumn()
   @ManyToOne(() => Shop, (shop) => shop.services)
   shop: Shop;
+
+  @ManyToMany(() => User, (user) => user.favoriteServices)
+  users: User[];
+
+  @OneToMany(() => Favorite, (favorite) => favorite.service)
+  favorites: Favorite[];
 
   @CreateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })

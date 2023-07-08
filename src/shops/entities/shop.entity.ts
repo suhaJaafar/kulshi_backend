@@ -7,6 +7,7 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -14,6 +15,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Service } from 'src/services/entities/service.entity';
+import { Favorite } from 'src/favorites/entities/favorite.entity';
 
 @Entity()
 export class Shop {
@@ -51,6 +53,12 @@ export class Shop {
 
   @ManyToOne(() => Service, (service) => service.shop)
   services: Service[];
+
+  @ManyToMany(() => User, (user) => user.favoriteShops)
+  users: User[];
+
+  @OneToMany(() => Favorite, (favorite) => favorite.shop)
+  favorites: Favorite[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
