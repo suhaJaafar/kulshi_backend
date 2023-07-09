@@ -93,6 +93,7 @@ export class ShopsService {
 
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const user = shop.user;
+      if (!user) throw new NotFoundException();
       user.roles = user.roles.filter((role) => role !== UserRole.SHOP);
       user.shop = null;
       await runner.manager.save(user);

@@ -42,7 +42,7 @@ export class Service {
   @JoinColumn()
   @ApiProperty({ title: 'Unit' })
   @ManyToOne(() => Unit, (unit) => unit.services)
-  unit: Unit;
+  unit?: Unit;
 
   @JoinColumn()
   @OneToOne(() => Image, {
@@ -55,7 +55,7 @@ export class Service {
 
   @JoinColumn()
   @ManyToOne(() => Shop, (shop) => shop.services)
-  shop: Shop;
+  shop?: Shop;
 
   @CreateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })

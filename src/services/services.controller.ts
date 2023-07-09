@@ -41,17 +41,13 @@ import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
-import { IdentityService } from '../iam/identity/identity.service';
 
 @Controller('services')
 @ApiTags('Services')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiCookieAuth()
 export class ServicesController {
-  constructor(
-    private readonly servicesService: ServicesService,
-    private readonly identityService: IdentityService,
-  ) {}
+  constructor(private readonly servicesService: ServicesService) {}
 
   @Post()
   @Roles(UserRole.SHOP)
@@ -69,7 +65,7 @@ export class ServicesController {
     @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
     const dto = { ...createServiceDto, cover };
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     if (isAdmin) {
       return await this.servicesService.createServiceAsAdmin(dto);
     }
@@ -131,7 +127,7 @@ export class ServicesController {
     cover: Express.Multer.File,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     const dto = { ...updateServiceDto, cover };
     if (isAdmin) {
       return this.servicesService.updateServiceById(id, dto);
@@ -156,7 +152,7 @@ export class ServicesController {
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     if (isAdmin) {
       return this.servicesService.removeServiceById(id);
     }
@@ -180,7 +176,7 @@ export class ServicesController {
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     if (isAdmin) {
       return this.servicesService.removeCoverById(id);
     }

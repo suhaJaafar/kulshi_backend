@@ -13,10 +13,7 @@ export class UnitsService {
   ) {}
 
   async create(createUnitDto: CreateUnitDto): Promise<Unit> {
-    const unit = new Unit();
-    unit.name = createUnitDto.name;
-    unit.ownerType = createUnitDto.ownerType;
-
+    const unit = Unit.create({ name: createUnitDto.name });
     return this.unitRepository.save(unit);
   }
 

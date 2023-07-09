@@ -202,7 +202,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.updateServiceById(id, updateServiceDto);
@@ -231,7 +231,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.removeServiceById(id);
@@ -259,7 +259,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.removeCoverById(id);
