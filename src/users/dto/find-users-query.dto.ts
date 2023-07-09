@@ -3,8 +3,9 @@ import { Gender, UserRole } from '../enums';
 import { IsEnum, IsOptional } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
+import { User } from '../entities/user.entity';
 
-export class FindUsersQueryDto extends PaginationQueryDto {
+export class FindUsersQueryDto extends PaginationQueryDto<keyof User> {
   @ApiProperty({ enum: UserRole, isArray: true, required: false })
   @IsEnum(UserRole, { each: true })
   @IsOptional()

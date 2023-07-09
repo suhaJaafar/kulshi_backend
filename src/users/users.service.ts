@@ -12,6 +12,7 @@ import {
   ArrayContains,
   FindManyOptions,
   FindOneOptions,
+  FindOptionsOrder,
   Not,
   Repository,
 } from 'typeorm';
@@ -39,9 +40,15 @@ export class UsersService {
   async findAll(
     params: FindUsersQueryDto = {},
   ): Promise<FindManyResponse<User>> {
+    const { order, orderBy } = params;
+    let sort: FindOptionsOrder<User> = {};
+    if (order && orderBy) {
+      sort = { [orderBy]: order };
+    }
     const options: FindManyOptions<User> = {
       take: params.limit ?? 10,
       relations: ['image'],
+      order: sort,
       where: {},
     };
 

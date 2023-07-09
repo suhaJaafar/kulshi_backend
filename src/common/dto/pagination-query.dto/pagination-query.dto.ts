@@ -1,7 +1,14 @@
-import { IsNumber, IsOptional, IsPositive } from 'class-validator';
+import {
+  IsEnum,
+  IsNumber,
+  IsOptional,
+  IsPositive,
+  IsString,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { SortOrder } from '../../enum';
 
-export class PaginationQueryDto {
+export class PaginationQueryDto<T> {
   @IsOptional()
   @IsPositive()
   @IsNumber()
@@ -12,4 +19,14 @@ export class PaginationQueryDto {
   @IsNumber()
   @ApiProperty({ default: 0, required: false })
   offset?: number;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ required: false, type: String })
+  orderBy?: T;
+
+  @IsOptional()
+  @IsEnum(SortOrder)
+  @ApiProperty({ enum: SortOrder, required: false })
+  order?: SortOrder;
 }
