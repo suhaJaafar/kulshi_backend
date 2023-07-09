@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { DbTransactionService } from '../../common/services/db-transaction';
 import { User } from '../../users/entities/user.entity';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
@@ -23,11 +27,17 @@ export class SeederService {
   ) {}
 
   async seedUsers(count: number): Promise<User[]> {
-    const randomUsers: RandomUser[] = await fetch(
-      `${randomUserApi}/?results=${count}`,
-    )
-      .then((res) => res.json() as Promise<RandomUsersResponse>)
-      .then((res) => res.results);
+    const randomUsers: RandomUser[] = [];
+    try {
+      await fetch(`${randomUserApi}/?results=${count}`)
+        .then((res) => res.json() as Promise<RandomUsersResponse>)
+        .then((res) => randomUsers.push(...res.results));
+    } catch (err) {
+      console.error(err);
+      throw new InternalServerErrorException(
+        'Failed to fetch images for users',
+      );
+    }
     return await this.dbTransactionService.runInTransaction((runner) => {
       const googleAccountsRepo = runner.manager.getRepository(GoogleAccount);
       const usersRepo = runner.manager.getRepository(User);
@@ -153,11 +163,16 @@ export class SeederService {
   }
 
   private generateImageUrl() {
-    return fetch(`${randomImageApi}600/400`).then((response) => {
-      if (response.ok) {
-        return response.url;
-      }
+    try {
+      return fetch(`${randomImageApi}/600/400`).then((response) => {
+        if (response.ok) {
+          return response.url;
+        }
+        return faker.image.imageUrl(600, 400);
+      });
+    } catch (err) {
+      console.error(err);
       return faker.image.imageUrl(600, 400);
-    });
+    }
   }
 }

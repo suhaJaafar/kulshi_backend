@@ -7,15 +7,7 @@ import {
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import {
-  And,
-  ArrayContains,
-  FindManyOptions,
-  FindOneOptions,
-  FindOptionsOrder,
-  Not,
-  Repository,
-} from 'typeorm';
+import { And, ArrayContains, FindOneOptions, Not, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { DbTransactionService } from '../common/services/db-transaction';
@@ -25,6 +17,7 @@ import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
 import { Service } from 'src/services/entities/service.entity';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
+import { getPaginationOptions } from '../common/utils/pagination.util';
 
 @Injectable()
 export class UsersService {
@@ -40,19 +33,10 @@ export class UsersService {
   async findAll(
     params: FindUsersQueryDto = {},
   ): Promise<FindManyResponse<User>> {
-    const { order, orderBy } = params;
-    let sort: FindOptionsOrder<User> = {};
-    if (order && orderBy) {
-      sort = { [orderBy]: order };
-    }
-    const options: FindManyOptions<User> = {
-      take: params.limit ?? 10,
-      relations: ['image'],
-      order: sort,
-      where: {},
-    };
+    const options = getPaginationOptions<User>(params);
+    options.relations = ['image'];
 
-    if (params.offset) options.skip = params.offset;
+    // Filter by roles
     if (params.roles) {
       options.where = {
         ...options.where,
@@ -68,6 +52,8 @@ export class UsersService {
         };
       }
     }
+
+    // Filter by gender
     if (params.gender) {
       options.where = {
         ...options.where,

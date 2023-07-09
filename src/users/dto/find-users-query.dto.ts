@@ -1,11 +1,28 @@
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagination-query.dto';
 import { Gender, UserRole } from '../enums';
-import { IsEnum, IsOptional } from 'class-validator';
+import { IsEnum, IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { User } from '../entities/user.entity';
 
-export class FindUsersQueryDto extends PaginationQueryDto<keyof User> {
+const UserProps: Array<keyof User> = [
+  'id',
+  'givenName',
+  'familyName',
+  'email',
+  'gender',
+  'roles',
+  'createdAt',
+  'updatedAt',
+];
+
+export class FindUsersQueryDto extends PaginationQueryDto {
+  @IsOptional()
+  @IsString()
+  @IsIn(UserProps)
+  @ApiProperty({ required: false, type: String })
+  orderBy?: keyof User;
+
   @ApiProperty({ enum: UserRole, isArray: true, required: false })
   @IsEnum(UserRole, { each: true })
   @IsOptional()

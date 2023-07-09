@@ -8,7 +8,7 @@ import {
 import { ApiProperty } from '@nestjs/swagger';
 import { SortOrder } from '../../enum';
 
-export class PaginationQueryDto<T> {
+export class PaginationQueryDto {
   @IsOptional()
   @IsPositive()
   @IsNumber()
@@ -21,12 +21,11 @@ export class PaginationQueryDto<T> {
   offset?: number;
 
   @IsOptional()
-  @IsString()
-  @ApiProperty({ required: false, type: String })
-  orderBy?: T;
-
-  @IsOptional()
   @IsEnum(SortOrder)
   @ApiProperty({ enum: SortOrder, required: false })
   order?: SortOrder;
+
+  @IsOptional()
+  @IsString()
+  orderBy?: string;
 }

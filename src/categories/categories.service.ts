@@ -11,6 +11,8 @@ import { Category } from './entities/category.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Image } from '../images/entities/image.entity';
+import { FindCategoriesQueryDto } from './dto/find-categories-query.dto';
+import { getPaginationOptions } from '../common/utils/pagination.util';
 
 @Injectable()
 export class CategoriesService {
@@ -21,8 +23,13 @@ export class CategoriesService {
     private imageRepository: Repository<Image>,
   ) {}
 
-  findAll(): Promise<Category[]> {
-    return this.categoryRepository.find({ relations: ['image'] });
+  async findAll(
+    params: FindCategoriesQueryDto = {},
+  ): Promise<FindManyResponse<Category>> {
+    const options = getPaginationOptions<Category>(params);
+    options.relations = ['image'];
+    const [data, total] = await this.categoryRepository.findAndCount(options);
+    return { data, total };
   }
 
   async findOneById(id: number): Promise<Category> {

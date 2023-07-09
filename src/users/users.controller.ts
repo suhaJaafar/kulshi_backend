@@ -29,7 +29,6 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
-  ApiProperty,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -43,14 +42,7 @@ import { UserRole } from './enums';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiFile } from '../common/decorators/api-file.decorator';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
-
-class FindManyDto implements FindManyResponse<User> {
-  @ApiProperty({ type: [User] })
-  data: User[];
-
-  @ApiProperty()
-  total: number;
-}
+import { findManyDto } from '../common/dto/find-many.dto';
 
 @Controller('users')
 @ApiTags('Users')
@@ -63,7 +55,7 @@ export class UsersController {
 
   @Get()
   @ApiOperation({ summary: 'Get all users', operationId: 'getUsers' })
-  @ApiOkResponse({ type: FindManyDto, description: 'The list of users' })
+  @ApiOkResponse({ type: findManyDto(User), description: 'The list of users' })
   getUsers(
     @Query() params?: FindUsersQueryDto,
   ): Promise<FindManyResponse<User>> {
