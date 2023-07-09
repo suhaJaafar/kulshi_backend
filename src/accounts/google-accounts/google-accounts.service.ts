@@ -4,6 +4,8 @@ import { GoogleAccount } from './entities/google-account.entity';
 import { Repository } from 'typeorm';
 import { CreateGoogleAccountDto } from './dto/create-google-account.dto';
 import { UpdateGoogleAccountDto } from './dto/update-google-account.dto';
+import { FindGoogleAccountsQueryDto } from './dto/find-google-accounts-query.dto';
+import { getPaginationOptions } from '../../common/utils/pagination.util';
 
 @Injectable()
 export class GoogleAccountsService {
@@ -12,8 +14,12 @@ export class GoogleAccountsService {
     private readonly googleAccountRepo: Repository<GoogleAccount>,
   ) {}
 
-  async findAll(): Promise<GoogleAccount[]> {
-    return await this.googleAccountRepo.find();
+  async findAll(
+    params: FindGoogleAccountsQueryDto = {},
+  ): Promise<FindManyResponse<GoogleAccount>> {
+    const options = getPaginationOptions(params);
+    const [data, total] = await this.googleAccountRepo.findAndCount(options);
+    return { data, total };
   }
 
   async findOneById(id: string): Promise<GoogleAccount | null> {

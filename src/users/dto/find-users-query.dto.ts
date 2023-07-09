@@ -6,7 +6,6 @@ import { Transform } from 'class-transformer';
 import { User } from '../entities/user.entity';
 
 const UserProps: Array<keyof User> = [
-  'id',
   'givenName',
   'familyName',
   'email',
