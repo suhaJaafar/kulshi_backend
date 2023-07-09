@@ -4,7 +4,6 @@ import { IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 const CategoryProps: Array<keyof Category> = [
-  'id',
   'name',
   'description',
   'keywords',
