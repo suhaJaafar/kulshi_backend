@@ -5,10 +5,14 @@ import { SeederService } from './seeder.service';
 import { Shop } from '../../shops/entities/shop.entity';
 import { Unit } from '../../units/entities/unit.entity';
 import { Category } from '../../categories/entities/category.entity';
+import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
+import { Auth } from '../../iam/decorators/auth.decorator';
+import { AuthType } from '../../iam/enums';
+import { UserRole } from '../../users/enums';
 
 @Controller('seeder')
-// @Roles(UserRole.ADMIN)
-// @Auth(AuthType.Bearer, AuthType.Cookie)
+@Roles(UserRole.ADMIN)
+@Auth(AuthType.Bearer, AuthType.Cookie)
 @ApiExcludeController()
 export class SeederController {
   constructor(private readonly seederService: SeederService) {}
