@@ -74,7 +74,7 @@ export class SeederService {
 
   async seedShops(count: number): Promise<Shop[]> {
     const users = await this.seedUsers(count);
-    const units = await this.unitsService.findAll();
+    const { data: units } = await this.unitsService.findAll();
     return await this.dbTransactionService.runInTransaction(async (runner) => {
       const shops: Shop[] = [];
 

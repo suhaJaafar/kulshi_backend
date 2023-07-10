@@ -4,6 +4,8 @@ import { UpdateUnitDto } from './dto/update-unit.dto';
 import { Unit } from './entities/unit.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { getPaginationOptions } from '../common/utils/pagination.util';
+import { FindUnitsQueryDto } from './dto/find-units-query.dto';
 
 @Injectable()
 export class UnitsService {
@@ -17,8 +19,12 @@ export class UnitsService {
     return this.unitRepository.save(unit);
   }
 
-  async findAll(): Promise<Unit[]> {
-    return this.unitRepository.find();
+  async findAll(
+    params: FindUnitsQueryDto = {},
+  ): Promise<FindManyResponse<Unit>> {
+    const options = getPaginationOptions<Unit>(params);
+    const [data, total] = await this.unitRepository.findAndCount(options);
+    return { data, total };
   }
 
   async findOneById(id: number): Promise<Unit> {
