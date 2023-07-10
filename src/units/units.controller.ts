@@ -90,7 +90,7 @@ export class UnitsController {
   @ApiOkResponse({ type: Unit })
   @ApiNotFoundResponse({ description: 'Unit not found' })
   @ApiBadRequestResponse({ description: 'Invalid request param or body' })
-  updateCategory(
+  updateUnit(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUnitDto: UpdateUnitDto,
   ): Promise<Unit> {
