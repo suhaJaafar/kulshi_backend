@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -28,7 +27,6 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
-  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -41,6 +39,7 @@ import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
+import { FindServicesQueryDto } from './dto/find-services-query.dto';
 
 @Controller('services')
 @ApiTags('Services')
@@ -50,7 +49,7 @@ export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
   @Post()
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.SHOP, UserRole.ADMIN)
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: false, name: 'cover' })
   @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
@@ -74,24 +73,12 @@ export class ServicesController {
 
   @Get()
   @Auth(AuthType.None)
-  @ApiQuery({
-    name: 'available',
-    required: false,
-    type: Boolean,
-    description: 'Service status (available or unavailable)',
-  })
   @ApiOperation({ summary: 'Get services', operationId: 'getServices' })
   @ApiOkResponse({
     type: [Service],
   })
-  async getServices(
-    @Query()
-    queryParams: {
-      available?: 'true' | 'false';
-    },
-  ): Promise<Service[]> {
-    const available = this.parseStringBoolean(queryParams.available);
-    return await this.servicesService.findAll({ available });
+  async getServices(@Query() params: FindServicesQueryDto): Promise<Service[]> {
+    return await this.servicesService.findAll(params);
   }
 
   @Get('by-id/:id')
@@ -181,14 +168,5 @@ export class ServicesController {
       return this.servicesService.removeCoverById(id);
     }
     await this.servicesService.removeServiceCoverByIdAndOwner(id, user);
-  }
-
-  private parseStringBoolean(value?: string): boolean | undefined {
-    if (value === undefined) return undefined;
-    try {
-      return JSON.parse(value);
-    } catch (err) {
-      throw new BadRequestException('Invalid query param');
-    }
   }
 }

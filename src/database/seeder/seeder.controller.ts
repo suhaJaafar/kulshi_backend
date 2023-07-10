@@ -1,5 +1,5 @@
 import { Controller, Param, ParseIntPipe, Post } from '@nestjs/common';
-import { ApiExcludeController } from '@nestjs/swagger';
+import { ApiExcludeController, ApiTags } from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
 import { SeederService } from './seeder.service';
 import { Shop } from '../../shops/entities/shop.entity';
@@ -13,6 +13,7 @@ import { UserRole } from '../../users/enums';
 @Controller('seeder')
 @Roles(UserRole.ADMIN)
 @Auth(AuthType.Bearer, AuthType.Cookie)
+@ApiTags('Seeder')
 @ApiExcludeController()
 export class SeederController {
   constructor(private readonly seederService: SeederService) {}

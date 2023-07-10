@@ -76,7 +76,6 @@ export class SeederService {
     const users = await this.seedUsers(count);
     const units = await this.unitsService.findAll();
     return await this.dbTransactionService.runInTransaction(async (runner) => {
-      const shopsRepo = runner.manager.getRepository(Shop);
       const shops: Shop[] = [];
 
       for (let i = 0; i < users.length; i++) {
@@ -116,13 +115,14 @@ export class SeederService {
               cover: null,
               available: faker.datatype.boolean(),
               unit: units[faker.datatype.number(units.length - 1)],
+              shop,
             }),
           );
         }
-        shop.services = services;
-        shops.push(shop);
+        shops.push(await runner.manager.save(shop));
+        await runner.manager.save(services);
       }
-      return shopsRepo.save(shops);
+      return shops;
     });
   }
 
