@@ -36,6 +36,7 @@ import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 
 @Controller('bundles')
 @Auth(AuthType.Cookie, AuthType.Bearer)
+@Roles(UserRole.SHOP)
 @ApiTags('Bundles')
 export class BundlesController {
   constructor(private readonly bundlesService: BundlesService) {}

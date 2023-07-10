@@ -24,9 +24,9 @@ export class Bundle {
   @ApiProperty({ example: 'Bundle Name' })
   name: string;
 
-  @Column({ type: 'text' })
-  @ApiProperty({ example: 'Bundle content' })
-  content: string;
+  @Column()
+  @ApiProperty({ example: 'Text content (Supports Markdown)' })
+  description: string;
 
   @Column({ type: 'float' })
   @ApiProperty({ example: 199 })
@@ -51,4 +51,10 @@ export class Bundle {
   @UpdateDateColumn()
   @ApiProperty({ type: Date })
   updatedAt: Date;
+
+  static create(data: Omit<Bundle, ExcludedEntityFields>): Bundle {
+    const entity = new Bundle();
+    Object.assign(entity, data);
+    return entity;
+  }
 }

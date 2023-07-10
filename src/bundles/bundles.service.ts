@@ -43,9 +43,6 @@ export class BundlesService {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
-          // Create bundle
-          const newBundle = this.bundleRepository.create(rest);
-
           // Get unit
           const unit = await this.unitRepository.findOne({
             where: { id: createBundleDto.unitId },
@@ -53,7 +50,6 @@ export class BundlesService {
           if (!unit) {
             throw new NotFoundException('Unit not found');
           }
-          newBundle.unit = unit;
 
           // Get shop
           const shopOwner = await this.userRepository.findOne({
@@ -65,7 +61,6 @@ export class BundlesService {
             throw new NotFoundException('Shop not found');
           }
           const shop = shopOwner.shop;
-          newBundle.shop = shop;
 
           // Get services
           const services = await this.serviceRepository.findBy({
@@ -74,6 +69,17 @@ export class BundlesService {
           if (services.length !== servicesIds.length) {
             throw new NotFoundException('Invalid service(s)');
           }
+
+          // Create bundle
+          const newBundle = Bundle.create({
+            ...rest,
+            unit,
+            shop,
+            services,
+          });
+
+          newBundle.unit = unit;
+          newBundle.shop = shop;
           newBundle.services = services;
 
           // Save everything
@@ -114,7 +120,7 @@ export class BundlesService {
       relations: ['user'],
     });
 
-    if (!shopOwner || shopOwner.user.id !== userId) {
+    if (!shopOwner || shopOwner.user!.id !== userId) {
       throw new NotAcceptableException('Unauthorized to update bundle');
     }
 
