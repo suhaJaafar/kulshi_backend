@@ -58,6 +58,8 @@ export class Shop {
     cascade: ['insert', 'update', 'recover'],
   })
   @ApiProperty({ type: () => [Service], nullable: true })
+  services?: Service[];
+
   @CreateDateColumn()
   @ApiProperty({ type: Date })
   createdAt: Date;
