@@ -32,7 +32,13 @@ export class CreateServiceDto {
   @IsBoolean()
   @IsNotEmpty()
   @ApiProperty()
-  @Transform(({ value }) => value == true)
+  @Transform(({ value }): boolean | undefined => {
+    try {
+      const parsed = JSON.parse(value);
+      if (typeof parsed === 'boolean') return parsed;
+    } catch (_) {}
+    return undefined;
+  })
   available: boolean;
 
   @IsNumber()

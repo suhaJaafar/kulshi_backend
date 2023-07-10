@@ -7,7 +7,6 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { UnitOwnerType } from '../enums';
 import { Service } from 'src/services/entities/service.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 
@@ -17,15 +16,12 @@ export class Unit {
   @ApiProperty({ type: Number })
   id: number;
 
-  @Column()
+  @Column({ unique: true })
   @ApiProperty({ example: 'Unit Name' })
   name: string;
 
-  @Column({ default: false })
-  @ApiProperty({ default: false })
-  ownerType: UnitOwnerType;
-
   @OneToMany(() => Service, (service) => service.unit)
+  @ApiProperty({ type: () => [Service], nullable: true })
   services?: Service[];
 
   @OneToMany(() => Bundle, (bundle) => bundle.unit)
@@ -38,4 +34,10 @@ export class Unit {
   @UpdateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })
   updatedAt: Date;
+
+  static create(data: Omit<Unit, ExcludedEntityFields | 'services'>) {
+    const entity = new Unit();
+    Object.assign(entity, data);
+    return entity;
+  }
 }

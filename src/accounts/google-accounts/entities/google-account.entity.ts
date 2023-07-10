@@ -39,7 +39,12 @@ export class GoogleAccount {
   picture?: string;
 
   @OneToOne(() => User, (user) => user.googleAccount)
-  @ApiProperty({ name: 'userId', type: 'string', format: 'uuid' })
+  @ApiProperty({
+    name: 'userId',
+    type: 'string',
+    format: 'uuid',
+    nullable: true,
+  })
   user: User;
 
   @CreateDateColumn()
@@ -49,4 +54,10 @@ export class GoogleAccount {
   @UpdateDateColumn()
   @ApiProperty({ type: Date })
   updatedAt: Date;
+
+  static create(data: Omit<GoogleAccount, ExcludedEntityFields>) {
+    const entity = new GoogleAccount();
+    Object.assign(entity, data);
+    return entity;
+  }
 }

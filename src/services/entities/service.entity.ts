@@ -12,9 +12,8 @@ import {
 } from 'typeorm';
 import { Unit } from 'src/units/entities/unit.entity';
 import { Image } from '../../images/entities/image.entity';
-import { Shop } from 'src/shops/entities/shop.entity';
 import { Bundle } from 'src/bundles/entities/bundle.entity';
-
+import { Shop } from '../../shops/entities/shop.entity';
 @Entity()
 export class Service {
   @PrimaryGeneratedColumn()
@@ -44,7 +43,7 @@ export class Service {
   @JoinColumn()
   @ApiProperty({ title: 'Unit' })
   @ManyToOne(() => Unit, (unit) => unit.services)
-  unit: Unit;
+  unit?: Unit;
 
   @JoinColumn()
   @OneToOne(() => Image, {
@@ -55,9 +54,9 @@ export class Service {
   @ApiProperty({ type: () => Image, nullable: true })
   cover?: Image | null;
 
-  @JoinColumn()
   @ManyToOne(() => Shop, (shop) => shop.services)
-  shop: Shop;
+  @ApiProperty({ type: () => Shop, nullable: true })
+  shop?: Shop;
 
   @ManyToMany(() => Bundle, (bundle) => bundle.services)
   bundles?: Bundle[];
