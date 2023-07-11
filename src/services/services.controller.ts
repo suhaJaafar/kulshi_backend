@@ -39,7 +39,10 @@ import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
-import { FindServicesQueryDto } from './dto/find-services-query.dto';
+import {
+  FindManyServicesDto,
+  FindServicesQueryDto,
+} from './dto/find-services-query.dto';
 
 @Controller('services')
 @ApiTags('Services')
@@ -75,9 +78,11 @@ export class ServicesController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get services', operationId: 'getServices' })
   @ApiOkResponse({
-    type: [Service],
+    type: FindManyServicesDto,
   })
-  async getServices(@Query() params: FindServicesQueryDto): Promise<Service[]> {
+  async getServices(
+    @Query() params: FindServicesQueryDto,
+  ): Promise<FindManyResponse<Service>> {
     return await this.servicesService.findAll(params);
   }
 

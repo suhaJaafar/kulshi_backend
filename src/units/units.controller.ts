@@ -33,8 +33,10 @@ import { AuthType } from 'src/iam/enums';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 import { UserRole } from 'src/users/enums';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
-import { FindUnitsQueryDto } from './dto/find-units-query.dto';
-import { findManyDto } from '../common/dto/find-many.dto';
+import {
+  FindManyUnitsDto,
+  FindUnitsQueryDto,
+} from './dto/find-units-query.dto';
 
 @Controller('units')
 @ApiTags('Units')
@@ -60,7 +62,7 @@ export class UnitsController {
   @ApiOperation({ summary: 'Get units', operationId: 'getUnits' })
   @ApiOkResponse({
     description: 'Units fetched successfully',
-    type: findManyDto(Unit),
+    type: FindManyUnitsDto,
   })
   async findAll(
     @Query() params?: FindUnitsQueryDto,

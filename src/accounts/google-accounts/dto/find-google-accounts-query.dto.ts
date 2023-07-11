@@ -19,3 +19,13 @@ export class FindGoogleAccountsQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, type: String })
   orderBy?: keyof GoogleAccount;
 }
+
+export class FindManyGoogleAccountsDto
+  implements FindManyResponse<GoogleAccount>
+{
+  @ApiProperty({ type: [GoogleAccount] })
+  data: GoogleAccount[];
+
+  @ApiProperty()
+  total: number;
+}

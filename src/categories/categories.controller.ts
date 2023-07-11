@@ -30,8 +30,10 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { FindCategoriesQueryDto } from './dto/find-categories-query.dto';
-import { findManyDto } from '../common/dto/find-many.dto';
+import {
+  FindCategoriesQueryDto,
+  FindManyCategoriesDto,
+} from './dto/find-categories-query.dto';
 
 @Controller('categories')
 @ApiTags('Categories')
@@ -41,7 +43,7 @@ export class CategoriesController {
   @Get()
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get all categories', operationId: 'getCategories' })
-  @ApiOkResponse({ type: findManyDto(Category) })
+  @ApiOkResponse({ type: FindManyCategoriesDto })
   getCategories(
     @Query() params?: FindCategoriesQueryDto,
   ): Promise<FindManyResponse<Category>> {

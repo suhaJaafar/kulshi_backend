@@ -12,3 +12,11 @@ export class FindUnitsQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, type: String })
   orderBy?: keyof Unit;
 }
+
+export class FindManyUnitsDto implements FindManyResponse<Unit> {
+  @ApiProperty({ type: [Unit] })
+  data: Unit[];
+
+  @ApiProperty()
+  total: number;
+}

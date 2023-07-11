@@ -20,3 +20,11 @@ export class FindShopsQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, type: String })
   orderBy?: keyof Shop;
 }
+
+export class FindManyShopsDto implements FindManyResponse<Shop> {
+  @ApiProperty({ type: [Shop] })
+  data: Shop[];
+
+  @ApiProperty()
+  total: number;
+}

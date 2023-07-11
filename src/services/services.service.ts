@@ -106,7 +106,9 @@ export class ServicesService {
     return this.createService(createServiceDto, shop);
   }
 
-  async findAll(params: FindServicesQueryDto = {}): Promise<Service[]> {
+  async findAll(
+    params: FindServicesQueryDto = {},
+  ): Promise<FindManyResponse<Service>> {
     const options = getPaginationOptions<Service>(params);
     options.relations = ['cover', 'unit'];
     // Availability filter
@@ -114,7 +116,8 @@ export class ServicesService {
       options.where = { ...options.where, available: params.available };
     }
 
-    return this.serviceRepository.find(options);
+    const [data, total] = await this.serviceRepository.findAndCount(options);
+    return { data, total };
   }
 
   async findOneById(
