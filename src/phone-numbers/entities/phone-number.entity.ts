@@ -44,4 +44,10 @@ export class PhoneNumber {
   @UpdateDateColumn()
   @ApiProperty({ type: Date })
   updatedAt: Date;
+
+  static create(data: Omit<PhoneNumber, ExcludedEntityFields>): PhoneNumber {
+    const entity = new PhoneNumber();
+    Object.assign(entity, data);
+    return entity;
+  }
 }
