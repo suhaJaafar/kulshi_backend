@@ -45,9 +45,22 @@ export class Shop {
   user?: User;
 
   @JoinColumn()
-  @OneToMany(() => Image, (image) => image.shop, { cascade: true })
+  @OneToOne(() => Image, {
+    nullable: true,
+    cascade: true,
+    orphanedRowAction: 'delete',
+  })
   @ApiProperty({ type: () => Image, nullable: true })
-  images?: Image[];
+  cover?: Image | null;
+
+  @JoinColumn()
+  @OneToMany(() => Image, (image) => image.shop, {
+    nullable: true,
+    cascade: true,
+    orphanedRowAction: 'delete',
+  })
+  @ApiProperty({ type: () => Image, nullable: true })
+  images?: Image[] | null;
 
   @JoinColumn()
   @OneToMany(() => Shop, (shop) => shop.services, {
