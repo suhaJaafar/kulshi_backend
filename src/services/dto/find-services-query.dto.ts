@@ -37,3 +37,11 @@ export class FindServicesQueryDto extends PaginationQueryDto {
   })
   available?: boolean;
 }
+
+export class FindManyServicesDto implements FindManyResponse<Service> {
+  @ApiProperty({ type: [Service] })
+  data: Service[];
+
+  @ApiProperty()
+  total: number;
+}

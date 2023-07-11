@@ -49,3 +49,11 @@ export class FindUsersQueryDto extends PaginationQueryDto {
   @ApiProperty({ enum: Gender, required: false })
   gender?: Gender;
 }
+
+export class FindManyUsersDto implements FindManyResponse<User> {
+  @ApiProperty({ type: [User] })
+  data: User[];
+
+  @ApiProperty()
+  total: number;
+}

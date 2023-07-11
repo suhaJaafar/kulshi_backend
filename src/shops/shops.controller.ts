@@ -43,6 +43,10 @@ import { findManyDto } from '../common/dto/find-many.dto';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { ApiFile } from 'src/common/decorators/api-file.decorator';
 import { ParseFilePipe } from 'src/common/pipes/parse-file-pipe/parse-file.pipe';
+import {
+  FindManyShopsDto,
+  FindShopsQueryDto,
+} from './dto/find-shops-query.dto';
 
 @Controller('shops')
 @ApiTags('Shops')
@@ -70,7 +74,7 @@ export class ShopsController {
   @Get()
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get all shops', operationId: 'getShops' })
-  @ApiOkResponse({ type: findManyDto(Shop) })
+  @ApiOkResponse({ type: FindManyShopsDto })
   getShops(
     @Query() params?: FindShopsQueryDto,
   ): Promise<FindManyResponse<Shop>> {

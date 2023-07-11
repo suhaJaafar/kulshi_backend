@@ -25,8 +25,10 @@ import { AuthType } from '../../iam/enums';
 import { GoogleAccount } from './entities/google-account.entity';
 import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from '../../users/enums';
-import { FindGoogleAccountsQueryDto } from './dto/find-google-accounts-query.dto';
-import { findManyDto } from '../../common/dto/find-many.dto';
+import {
+  FindGoogleAccountsQueryDto,
+  FindManyGoogleAccountsDto,
+} from './dto/find-google-accounts-query.dto';
 
 @Controller('accounts/google')
 @ApiTags('Google Accounts')
@@ -42,7 +44,7 @@ export class GoogleAccountsController {
     summary: 'Get all Google accounts',
     operationId: 'getGoogleAccounts',
   })
-  @ApiOkResponse({ type: findManyDto(GoogleAccount) })
+  @ApiOkResponse({ type: FindManyGoogleAccountsDto })
   getGoogleAccounts(
     @Query() params?: FindGoogleAccountsQueryDto,
   ): Promise<FindManyResponse<GoogleAccount>> {
