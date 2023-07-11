@@ -50,7 +50,7 @@ export class Shop {
   @ApiProperty({ type: () => Image, nullable: true })
   images?: Image[];
 
-  @OneToMany(() => Bundle, (bundle) => bundle.shop)
+  @OneToMany(() => Bundle, (bundle) => bundle.shop, { cascade: ['remove'] })
   bundles?: Bundle[];
 
   @JoinColumn()

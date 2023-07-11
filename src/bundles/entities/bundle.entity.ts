@@ -17,7 +17,7 @@ import { Unit } from '../../units/entities/unit.entity';
 @Entity()
 export class Bundle {
   @PrimaryGeneratedColumn()
-  @ApiProperty({ type: Number })
+  @ApiProperty()
   id: number;
 
   @Column()
@@ -28,7 +28,7 @@ export class Bundle {
   @ApiProperty({ example: 'Text content (Supports Markdown)' })
   description: string;
 
-  @Column({ type: 'float' })
+  @Column()
   @ApiProperty({ example: 199 })
   price: number;
 
@@ -37,10 +37,10 @@ export class Bundle {
   unit: Unit;
 
   @JoinColumn()
-  @ManyToOne(() => Shop, (shop) => shop.bundles)
+  @ManyToOne(() => Shop, (shop) => shop.bundles, { cascade: ['update'] })
   shop: Shop;
 
-  @ManyToMany(() => Service)
+  @ManyToMany(() => Service, (service) => service.bundles)
   @JoinTable()
   services: Service[];
 

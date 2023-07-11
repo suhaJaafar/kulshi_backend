@@ -35,15 +35,15 @@ import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 
 @Controller('bundles')
+@ApiCookieAuth()
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.SHOP)
+@Roles(UserRole.SHOP, UserRole.ADMIN)
 @ApiTags('Bundles')
 export class BundlesController {
   constructor(private readonly bundlesService: BundlesService) {}
 
   @Post()
   @Roles(UserRole.SHOP)
-  @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Create bundles', operationId: 'createBundles' })
   @ApiBody({ type: CreateBundleDto })
@@ -60,7 +60,6 @@ export class BundlesController {
 
   @Patch('by-id/:id')
   @Roles(UserRole.SHOP)
-  @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Update a bundle', operationId: 'updateBundle' })
   @ApiParam({ name: 'id', description: 'Bundle ID' })
@@ -101,7 +100,6 @@ export class BundlesController {
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
-  @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({
     summary: 'Remove Bundle by id',

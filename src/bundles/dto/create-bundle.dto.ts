@@ -22,14 +22,6 @@ export class CreateBundleDto {
   @ApiProperty({ type: Number })
   unitId: number;
 
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({
-    example: 'ebf4068a-09b3-45ff-ab1a-bdf1c8de0e07',
-    format: 'uuid',
-  })
-  shopId: string;
-
   @IsArray()
   @IsNotEmpty()
   @ApiProperty({ type: [Number] })
