@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -28,7 +27,6 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
-  ApiQuery,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -41,20 +39,17 @@ import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
-import { IdentityService } from '../iam/identity/identity.service';
+import { FindServicesQueryDto } from './dto/find-services-query.dto';
 
 @Controller('services')
 @ApiTags('Services')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiCookieAuth()
 export class ServicesController {
-  constructor(
-    private readonly servicesService: ServicesService,
-    private readonly identityService: IdentityService,
-  ) {}
+  constructor(private readonly servicesService: ServicesService) {}
 
   @Post()
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.SHOP, UserRole.ADMIN)
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: false, name: 'cover' })
   @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
@@ -69,7 +64,7 @@ export class ServicesController {
     @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
     const dto = { ...createServiceDto, cover };
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     if (isAdmin) {
       return await this.servicesService.createServiceAsAdmin(dto);
     }
@@ -78,24 +73,12 @@ export class ServicesController {
 
   @Get()
   @Auth(AuthType.None)
-  @ApiQuery({
-    name: 'available',
-    required: false,
-    type: Boolean,
-    description: 'Service status (available or unavailable)',
-  })
   @ApiOperation({ summary: 'Get services', operationId: 'getServices' })
   @ApiOkResponse({
     type: [Service],
   })
-  async getServices(
-    @Query()
-    queryParams: {
-      available?: 'true' | 'false';
-    },
-  ): Promise<Service[]> {
-    const available = this.parseStringBoolean(queryParams.available);
-    return await this.servicesService.findAll({ available });
+  async getServices(@Query() params: FindServicesQueryDto): Promise<Service[]> {
+    return await this.servicesService.findAll(params);
   }
 
   @Get('by-id/:id')
@@ -104,6 +87,7 @@ export class ServicesController {
     summary: 'Get a service by ID',
     operationId: 'getServiceById',
   })
+  @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ description: 'Service fetched successfully', type: Service })
   @ApiNotFoundResponse({ description: 'Service not found' })
   async getServiceById(
@@ -117,6 +101,7 @@ export class ServicesController {
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiOperation({ summary: 'Update service', operationId: 'updateServiceById' })
+  @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateServiceDto })
   @ApiOkResponse({ description: 'Service updated successfully', type: Service })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
@@ -129,7 +114,7 @@ export class ServicesController {
     cover: Express.Multer.File,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     const dto = { ...updateServiceDto, cover };
     if (isAdmin) {
       return this.servicesService.updateServiceById(id, dto);
@@ -154,7 +139,7 @@ export class ServicesController {
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     if (isAdmin) {
       return this.servicesService.removeServiceById(id);
     }
@@ -178,19 +163,10 @@ export class ServicesController {
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     if (isAdmin) {
       return this.servicesService.removeCoverById(id);
     }
     await this.servicesService.removeServiceCoverByIdAndOwner(id, user);
-  }
-
-  private parseStringBoolean(value?: string): boolean | undefined {
-    if (value === undefined) return undefined;
-    try {
-      return JSON.parse(value);
-    } catch (err) {
-      throw new BadRequestException('Invalid query param');
-    }
   }
 }

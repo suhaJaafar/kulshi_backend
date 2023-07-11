@@ -7,6 +7,7 @@ import {
   NotFoundException,
   Param,
   ParseUUIDPipe,
+  Query,
 } from '@nestjs/common';
 import { GoogleAccountsService } from './google-accounts.service';
 import {
@@ -24,6 +25,8 @@ import { AuthType } from '../../iam/enums';
 import { GoogleAccount } from './entities/google-account.entity';
 import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from '../../users/enums';
+import { FindGoogleAccountsQueryDto } from './dto/find-google-accounts-query.dto';
+import { findManyDto } from '../../common/dto/find-many.dto';
 
 @Controller('accounts/google')
 @ApiTags('Google Accounts')
@@ -39,9 +42,11 @@ export class GoogleAccountsController {
     summary: 'Get all Google accounts',
     operationId: 'getGoogleAccounts',
   })
-  @ApiOkResponse({ type: [GoogleAccount] })
-  getGoogleAccounts(): Promise<GoogleAccount[]> {
-    return this.googleAccountsService.findAll();
+  @ApiOkResponse({ type: findManyDto(GoogleAccount) })
+  getGoogleAccounts(
+    @Query() params?: FindGoogleAccountsQueryDto,
+  ): Promise<FindManyResponse<GoogleAccount>> {
+    return this.googleAccountsService.findAll(params);
   }
 
   @Get('by-id/:id')

@@ -12,6 +12,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UploadedFile,
   UseInterceptors,
 } from '@nestjs/common';
@@ -40,6 +41,8 @@ import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from './enums';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiFile } from '../common/decorators/api-file.decorator';
+import { FindUsersQueryDto } from './dto/find-users-query.dto';
+import { findManyDto } from '../common/dto/find-many.dto';
 
 @Controller('users')
 @ApiTags('Users')
@@ -52,9 +55,11 @@ export class UsersController {
 
   @Get()
   @ApiOperation({ summary: 'Get all users', operationId: 'getUsers' })
-  @ApiOkResponse({ type: [User], description: 'The list of users' })
-  getUsers(): Promise<User[]> {
-    return this.usersService.findAll();
+  @ApiOkResponse({ type: findManyDto(User), description: 'The list of users' })
+  getUsers(
+    @Query() params?: FindUsersQueryDto,
+  ): Promise<FindManyResponse<User>> {
+    return this.usersService.findAll(params);
   }
 
   @Get('profile')

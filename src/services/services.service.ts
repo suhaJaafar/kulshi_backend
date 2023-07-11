@@ -12,7 +12,7 @@ import { DbTransactionService } from 'src/common/services/db-transaction';
 import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Service } from './entities/service.entity';
-import { FindManyOptions, FindOneOptions, Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { ImageOwnerType } from 'src/images/enums';
 import { Image } from '../images/entities/image.entity';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
@@ -22,10 +22,9 @@ import { UsersService } from '../users/users.service';
 import { ShopsService } from '../shops/shops.service';
 import { Shop } from '../shops/entities/shop.entity';
 import { Unit } from '../units/entities/unit.entity';
+import { FindServicesQueryDto } from './dto/find-services-query.dto';
+import { getPaginationOptions } from '../common/utils/pagination.util';
 
-export interface FindAllOptions {
-  available?: boolean;
-}
 @Injectable()
 export class ServicesService {
   constructor(
@@ -107,18 +106,15 @@ export class ServicesService {
     return this.createService(createServiceDto, shop);
   }
 
-  async findAll({ available }: FindAllOptions = {}): Promise<Service[]> {
-    const findOptions: FindManyOptions<Service> = {
-      relations: ['cover', 'unit'],
-    };
-    if (available !== undefined) {
-      return this.serviceRepository.find({
-        ...findOptions,
-        where: { available },
-      });
+  async findAll(params: FindServicesQueryDto = {}): Promise<Service[]> {
+    const options = getPaginationOptions<Service>(params);
+    options.relations = ['cover', 'unit'];
+    // Availability filter
+    if (params.available !== undefined) {
+      options.where = { ...options.where, available: params.available };
     }
 
-    return this.serviceRepository.find(findOptions);
+    return this.serviceRepository.find(options);
   }
 
   async findOneById(
@@ -202,7 +198,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.updateServiceById(id, updateServiceDto);
@@ -231,7 +227,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.removeServiceById(id);
@@ -259,7 +255,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.removeCoverById(id);

@@ -8,6 +8,7 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseInterceptors,
 } from '@nestjs/common';
 import { ShopsService } from './shops.service';
@@ -36,6 +37,8 @@ import {
 import { UpdateShopDto } from './dto/update-shop.dto';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
+import { findManyDto } from '../common/dto/find-many.dto';
+import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 
 @Controller('shops')
 @ApiTags('Shops')
@@ -63,9 +66,11 @@ export class ShopsController {
   @Get()
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get all shops', operationId: 'getShops' })
-  @ApiOkResponse({ type: [Shop] })
-  getShops(): Promise<Shop[]> {
-    return this.shopsService.findAll();
+  @ApiOkResponse({ type: findManyDto(Shop) })
+  getShops(
+    @Query() params?: FindShopsQueryDto,
+  ): Promise<FindManyResponse<Shop>> {
+    return this.shopsService.findAll(params);
   }
 
   @Get('by-id/:id')

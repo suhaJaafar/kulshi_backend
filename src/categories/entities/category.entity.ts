@@ -30,8 +30,8 @@ export class Category {
 
   @JoinColumn()
   @ManyToOne(() => Image, (image) => image.categories, { cascade: true })
-  @ApiProperty({ type: () => Image })
-  image: Image;
+  @ApiProperty({ type: () => Image, nullable: true })
+  image?: Image;
 
   @CreateDateColumn()
   @ApiProperty()
@@ -40,4 +40,10 @@ export class Category {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
+
+  static create(data: Omit<Category, ExcludedEntityFields>) {
+    const category = new Category();
+    Object.assign(category, data);
+    return category;
+  }
 }

@@ -7,13 +7,12 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
-  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Service } from 'src/services/entities/service.entity';
+import { Service } from '../../services/entities/service.entity';
 
 @Entity()
 export class Shop {
@@ -42,15 +41,20 @@ export class Shop {
   approved?: Date;
 
   @OneToOne(() => User, (user) => user.shop)
-  user: User;
+  @ApiProperty({ type: () => User, nullable: true })
+  user?: User;
 
   @JoinColumn()
   @OneToMany(() => Image, (image) => image.shop, { cascade: true })
-  @ApiProperty({ type: () => Image })
-  images: Image[];
+  @ApiProperty({ type: () => Image, nullable: true })
+  images?: Image[];
 
-  @ManyToOne(() => Service, (service) => service.shop)
-  services: Service[];
+  @JoinColumn()
+  @OneToMany(() => Shop, (shop) => shop.services, {
+    cascade: ['insert', 'update', 'recover'],
+  })
+  @ApiProperty({ type: () => [Service], nullable: true })
+  services?: Service[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })
@@ -59,4 +63,10 @@ export class Shop {
   @UpdateDateColumn()
   @ApiProperty({ type: Date })
   updatedAt: Date;
+
+  static create(data: Omit<Shop, ExcludedEntityFields>) {
+    const shop = new Shop();
+    Object.assign(shop, data);
+    return shop;
+  }
 }

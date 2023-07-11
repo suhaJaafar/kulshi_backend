@@ -17,6 +17,8 @@ import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { Image } from '../images/entities/image.entity';
 import { UpdateShopDto } from './dto/update-shop.dto';
 import { User } from 'src/users/entities/user.entity';
+import { FindShopsQueryDto } from './dto/find-shops-query.dto';
+import { getPaginationOptions } from '../common/utils/pagination.util';
 
 @Injectable()
 export class ShopsService {
@@ -65,8 +67,13 @@ export class ShopsService {
     }
   }
 
-  async findAll(): Promise<Shop[]> {
-    return this.shopRepository.find({ relations: ['images'] });
+  async findAll(
+    params: FindShopsQueryDto = {},
+  ): Promise<FindManyResponse<Shop>> {
+    const options = getPaginationOptions<Shop>(params);
+    options.relations = ['images'];
+    const [data, total] = await this.shopRepository.findAndCount(options);
+    return { data, total };
   }
 
   async findOneById(
@@ -120,6 +127,7 @@ export class ShopsService {
 
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const user = shop.user;
+      if (!user) throw new NotFoundException();
       user.roles = user.roles.filter((role) => role !== UserRole.SHOP);
       user.shop = null;
       await runner.manager.save(user);
