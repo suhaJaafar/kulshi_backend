@@ -10,6 +10,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { UnitsService } from './units.service';
 import { CreateUnitDto } from './dto/create-unit.dto';
@@ -32,18 +33,21 @@ import { AuthType } from 'src/iam/enums';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 import { UserRole } from 'src/users/enums';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
+import { FindUnitsQueryDto } from './dto/find-units-query.dto';
+import { findManyDto } from '../common/dto/find-many.dto';
 
 @Controller('units')
 @ApiTags('Units')
+@ApiCookieAuth()
+@Auth(AuthType.Cookie, AuthType.Bearer)
+@Roles(UserRole.SHOP, UserRole.ADMIN)
 export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
   @Post()
-  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
-  @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiOperation({ summary: 'Create units', operationId: 'createUnits' })
+  @ApiOperation({ summary: 'Create units', operationId: 'createUnit' })
   @ApiBody({ type: CreateUnitDto })
   @ApiCreatedResponse({ type: Unit })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
@@ -52,23 +56,19 @@ export class UnitsController {
   }
 
   @Get()
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.SHOP)
-  @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Get units', operationId: 'getUnits' })
   @ApiOkResponse({
     description: 'Units fetched successfully',
-    type: [Unit],
+    type: findManyDto(Unit),
   })
-  async findAll(): Promise<Unit[]> {
-    return this.unitsService.findAll();
+  async findAll(
+    @Query() params?: FindUnitsQueryDto,
+  ): Promise<FindManyResponse<Unit>> {
+    return this.unitsService.findAll(params);
   }
 
   @Get('by-id/:id')
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.SHOP)
-  @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Get a unit by ID', operationId: 'getUnitById' })
   @ApiParam({ name: 'id', type: Number })
@@ -79,9 +79,7 @@ export class UnitsController {
   }
 
   @Patch('by-id/:id')
-  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
-  @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({
     summary: 'Update Unit by id',
@@ -92,7 +90,7 @@ export class UnitsController {
   @ApiOkResponse({ type: Unit })
   @ApiNotFoundResponse({ description: 'Unit not found' })
   @ApiBadRequestResponse({ description: 'Invalid request param or body' })
-  updateCategory(
+  updateUnit(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUnitDto: UpdateUnitDto,
   ): Promise<Unit> {
@@ -101,9 +99,7 @@ export class UnitsController {
 
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
-  @ApiCookieAuth()
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({
     summary: 'Remove Unit by id',
