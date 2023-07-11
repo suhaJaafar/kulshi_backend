@@ -19,3 +19,11 @@ export class FindCategoriesQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, type: String })
   orderBy?: keyof Category;
 }
+
+export class FindManyCategoriesDto implements FindManyResponse<Category> {
+  @ApiProperty({ type: [Category] })
+  data: Category[];
+
+  @ApiProperty()
+  total: number;
+}
