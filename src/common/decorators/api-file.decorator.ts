@@ -1,13 +1,12 @@
 import { ApiBody, ApiConsumes, ApiProperty } from '@nestjs/swagger';
 
 interface ApiFileOptions {
-  name?: string;
   description?: string;
   required?: boolean;
 }
 
 export const ApiFile =
-  ({ name = 'file', description, required }: ApiFileOptions): MethodDecorator =>
+  ({ description, required }: ApiFileOptions): MethodDecorator =>
   (
     target: any,
     propertyKey: string | symbol,
@@ -15,7 +14,6 @@ export const ApiFile =
   ) => {
     class FileUploadDto {
       @ApiProperty({
-        name,
         type: 'string',
         format: 'binary',
         description: description ?? 'File to upload',
@@ -36,17 +34,13 @@ export const ApiFile =
             description,
           },
         },
-        required: [required ? name : ''].filter(Boolean),
+        required: [required ? 'file' : ''].filter(Boolean),
       },
     })(target, propertyKey, descriptor);
   };
 
 export const ApiFiles =
-  ({
-    name = 'files',
-    description,
-    required,
-  }: ApiFileOptions): MethodDecorator =>
+  ({ description, required }: ApiFileOptions): MethodDecorator =>
   (
     target: any,
     propertyKey: string | symbol,
@@ -54,7 +48,6 @@ export const ApiFiles =
   ) => {
     class FileUploadDto {
       @ApiProperty({
-        name,
         type: 'array',
         items: {
           type: 'string',
@@ -79,7 +72,7 @@ export const ApiFiles =
             },
           },
         },
-        required: [required ? name : ''].filter(Boolean),
+        required: [required ? 'files' : ''].filter(Boolean),
       },
     })(target, propertyKey, descriptor);
   };
