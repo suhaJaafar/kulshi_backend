@@ -54,7 +54,7 @@ export class ServicesController {
   @Post()
   @Roles(UserRole.SHOP, UserRole.ADMIN)
   @UseInterceptors(FileInterceptor('cover'))
-  @ApiFile({ description: 'Image to upload', required: false, name: 'cover' })
+  @ApiFile({ description: 'Image to upload', required: false })
   @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
   @ApiBody({ type: CreateServiceDto })
   @ApiCreatedResponse({ type: Service })
@@ -62,11 +62,11 @@ export class ServicesController {
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   async create(
     @UploadedFile(new ParseFilePipe({ fileIsRequired: false }))
-    cover: Express.Multer.File,
+    file: Express.Multer.File,
     @Body() createServiceDto: CreateServiceDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
-    const dto = { ...createServiceDto, cover };
+    const dto = { ...createServiceDto, cover: file };
     const isAdmin = user.roles.includes(UserRole.ADMIN);
     if (isAdmin) {
       return await this.servicesService.createServiceAsAdmin(dto);
