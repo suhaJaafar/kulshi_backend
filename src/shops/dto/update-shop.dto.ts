@@ -1,32 +1,24 @@
-// import { OmitType, PartialType } from '@nestjs/swagger';
-// import { CreateShopDto } from './create-shop.dto';
-
-// export class UpdateShopDto extends PartialType(
-//   OmitType(CreateShopDto, ['userId']),
-// ) {}
-
-import { IsBoolean, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsBoolean, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 
 export class UpdateShopDto {
-  @IsOptional()
   @IsString()
-  @ApiProperty({ required: false })
-  name?: string;
+  @ApiProperty()
+  @IsOptional()
+  name: string;
 
-  @IsOptional()
   @IsString()
-  @ApiProperty({ required: false })
-  bio?: string;
+  @ApiProperty()
+  @IsOptional()
+  bio: string;
 
-  @IsOptional()
   @IsString()
-  @ApiProperty({ required: false })
-  description?: string;
+  @ApiProperty()
+  @IsOptional()
+  description: string;
 
   @IsBoolean()
-  @IsOptional()
   @ApiProperty()
   @Transform(({ value }): boolean | undefined => {
     try {
@@ -35,10 +27,9 @@ export class UpdateShopDto {
     } catch (_) {}
     return undefined;
   })
-  active: boolean;
+  active?: boolean;
 
   @IsOptional()
-  @IsString()
   @ApiProperty({ required: false })
   approved?: Date;
 
@@ -51,21 +42,9 @@ export class UpdateShopDto {
   cover?: Express.Multer.File;
 
   @ApiProperty({
-    type: 'string',
-    format: 'binary',
-    nullable: true,
+    type: 'array',
+    items: { type: 'string', format: 'binary' },
     required: false,
-    isArray: true,
   })
-  images?: Express.Multer.File;
-
-  @IsOptional()
-  @IsString({ each: true })
-  @ApiProperty({ required: false, isArray: true })
-  services?: string;
-
-  //   @IsOptional()
-  //   @IsUUID('all')
-  //   @ApiProperty({ format: 'uuid', required: false })
-  //   userId?: string;
+  images?: Express.Multer.File[];
 }

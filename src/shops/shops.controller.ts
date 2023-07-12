@@ -11,6 +11,7 @@ import {
   Post,
   Query,
   UploadedFile,
+  UploadedFiles,
   UseInterceptors,
 } from '@nestjs/common';
 import { ShopsService } from './shops.service';
@@ -40,7 +41,6 @@ import { UpdateShopDto } from './dto/update-shop.dto';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { findManyDto } from '../common/dto/find-many.dto';
-import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { ApiFile } from 'src/common/decorators/api-file.decorator';
 import { ParseFilePipe } from 'src/common/pipes/parse-file-pipe/parse-file.pipe';
 import {
@@ -66,7 +66,6 @@ export class ShopsController {
   @ApiCreatedResponse({ type: Shop })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @UseInterceptors(FilesInterceptor('imageFiles'))
   async createShop(@Body() createShopDto: CreateShopDto) {
     return await this.shopsService.create(createShopDto);
   }
@@ -95,30 +94,11 @@ export class ShopsController {
     return this.shopsService.findOneById(id);
   }
 
-  //   @Patch('by-shop-admin/:id')
-  //   @Auth(AuthType.Cookie, AuthType.Bearer)
-  //   @Roles(UserRole.SHOP, UserRole.ADMIN)
-  //   @ApiOperation({
-  //     summary: 'Update a shop by ID',
-  //     operationId: 'updateShopById',
-  //   })
-  //   @ApiParam({ name: 'id', format: 'uuid' })
-  //   @ApiOkResponse({ type: Shop })
-  //   @ApiNotFoundResponse({ description: 'Shop not found' })
-  //   async updateShop(
-  //     @Param('id') id: string,
-  //     @Body() updateShopDto: UpdateShopDto,
-  //     @ActiveUser() user: ActiveUserData,
-  //   ): Promise<Shop> {
-  //     const { sub: userId, roles: userRoles } = user;
-  //     const userRole = userRoles[0];
-  //     return this.shopsService.update(id, updateShopDto, userId, userRole);
-  //   }
-
   @Patch('by-id/:id')
   @Roles(UserRole.SHOP, UserRole.ADMIN)
-  @UseInterceptors(FileInterceptor('cover'))
-  @ApiFile({ description: 'Image to upload', required: true })
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @UseInterceptors(FileInterceptor('cover'), FilesInterceptor('images'))
+  @ApiFile({ description: 'Cover image to upload', required: false })
   @ApiOperation({ summary: 'Update shop', operationId: 'updateShopById' })
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ type: UpdateShopDto })
@@ -127,12 +107,13 @@ export class ShopsController {
   @ApiNotFoundResponse({ description: 'Shop not found' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   async update(
-    @Param('id', ParseIntPipe) id: string,
+    @Param('id') id: string,
     @Body() updateServiceDto: UpdateShopDto,
     @UploadedFile(new ParseFilePipe({ fileIsRequired: false }))
     cover: Express.Multer.File,
-    images: Express.Multer.File,
-    @ActiveUser() user: ActiveUserData,
+    @UploadedFiles() images: Express.Multer.File[],
+    @ActiveUser()
+    user: ActiveUserData,
   ): Promise<Shop> {
     const isAdmin = user.roles.includes(UserRole.ADMIN);
     const dto = { ...updateServiceDto, cover, images };

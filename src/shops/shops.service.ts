@@ -97,62 +97,64 @@ export class ShopsService {
 
   async updateShopById(
     id: string,
-    { cover, images, services, ...updateShopDto }: UpdateShopDto,
+    { cover: coverImage, images, ...updateShopDto }: UpdateShopDto,
   ): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['services', 'images', 'cover'],
+      relations: ['cover', 'images'],
     });
 
-    if (!Object.values(updateShopDto).length && !cover && !services) {
+    if (!Object.values(updateShopDto).length && !coverImage && !images) {
       throw new BadRequestException('No data provided');
     }
 
-    if (!shop) throw new BadRequestException('Owner Shop not found');
+    if (!shop) {
+      throw new BadRequestException('Owner Shop not found');
+    }
 
-    let uploadedImage: CloudinaryResponse;
+    let uploadedCover: CloudinaryResponse | undefined;
+    const uploadedImages: Image[] = [];
 
-    return await this.dbTransactionService
-      .runInTransaction(async (queryRunner) => {
-        const updatedShop = this.shopRepository.merge(shop, updateShopDto);
-        if (cover) {
-          if (shop.cover) {
-            const oldCover = shop.cover;
-            shop.cover = null;
-            await queryRunner.manager.save(shop);
-            await queryRunner.manager.getRepository(Image).remove(oldCover);
-          }
-          uploadedImage = await this.cloudinaryService.uploadFile(cover);
-          updatedShop.cover = Image.create({
-            url: uploadedImage.url,
-            ownerType: ImageOwnerType.SHOP,
-            publicId: uploadedImage.public_id,
-          });
-        }
+    if (coverImage) {
+      uploadedCover = await this.cloudinaryService.uploadFile(coverImage);
 
-        if (images) {
-          if (shop.images) {
-            const oldImages = shop.images;
-            shop.images = null;
-            await queryRunner.manager.save(shop);
-            await queryRunner.manager.getRepository(Image).remove(oldImages);
-          }
-          uploadedImage = await this.cloudinaryService.uploadFile(images);
-          updatedShop.cover = Image.create({
-            url: uploadedImage.url,
-            ownerType: ImageOwnerType.SHOP,
-            publicId: uploadedImage.public_id,
-          });
-        }
+      // Create cover image
+      const cover = new Image();
+      cover.url = uploadedCover.url;
+      cover.publicId = uploadedCover.public_id;
+      cover.ownerType = ImageOwnerType.SHOP;
+      shop.cover = cover;
+    }
 
-        return queryRunner.manager.save(updatedShop);
-      })
-      .catch(async (err) => {
-        if (uploadedImage?.publicId) {
-          await this.cloudinaryService.deleteFile(uploadedImage.publicId);
-        }
-        throw err;
-      });
+    // Handle images upload
+    if (images && images.length > 0) {
+      if (shop.images && shop.images.length > 0) {
+        const oldImages = shop.images;
+        shop.images = [];
+        await this.shopRepository.save(shop);
+        await this.imageRepository.remove(oldImages);
+      }
+
+      for (const image of images) {
+        const uploadedImage = await this.cloudinaryService.uploadFile(image);
+        const img = Image.create({
+          url: uploadedImage.url,
+          ownerType: ImageOwnerType.SHOP,
+          publicId: uploadedImage.public_id,
+        });
+
+        uploadedImages.push(img);
+      }
+
+      shop.images = uploadedImages;
+    }
+
+    // Update the remaining fields in the shop entity based on the provided DTO
+    if (Object.values(updateShopDto).length > 0) {
+      Object.assign(shop, updateShopDto);
+    }
+
+    return this.shopRepository.save(shop);
   }
 
   async updateShopByIdAndOwner(
@@ -169,30 +171,6 @@ export class ShopsService {
 
     return this.updateShopById(id, updateShopDto);
   }
-
-  //   async update(
-  //     id: string,
-  //     updateShopDto: UpdateShopDto,
-  //     userId: string,
-  //     userRole: UserRole,
-  //   ): Promise<Shop> {
-  //     const shop = await this.shopRepository.findOne({
-  //       where: { id },
-  //       relations: ['user'],
-  //     });
-  //     if (!shop) {
-  //       throw new BadRequestException('Shop is not found');
-  //     }
-
-  //     const isShopOwner = shop.user!.id === userId || userRole === UserRole.ADMIN;
-
-  //     if (!isShopOwner) {
-  //       throw new NotAcceptableException('Unauthorized to update shop');
-  //     }
-
-  //     const updatedShop = this.shopRepository.merge(shop, updateShopDto);
-  //     return await this.shopRepository.save(updatedShop);
-  //   }
 
   async removeById(id: string): Promise<void> {
     const shop = await this.shopRepository.findOne({

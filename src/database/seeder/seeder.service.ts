@@ -88,7 +88,7 @@ export class SeederService {
           user,
           images: [],
           active: faker.datatype.boolean(),
-          approved: faker.datatype.boolean() ? faker.date.past() : undefined,
+        //   approved: faker.datatype.boolean() ? faker.date.past() : undefined,
         });
 
         // Generate 3 images for each shop

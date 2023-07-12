@@ -13,6 +13,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Service } from '../../services/entities/service.entity';
+import { IsDate } from 'class-validator';
 
 @Entity()
 export class Shop {
@@ -37,7 +38,8 @@ export class Shop {
   active: boolean;
 
   @Column({ nullable: true })
-  @ApiProperty()
+  @IsDate()
+  @ApiProperty({ type: Date })
   approved?: Date;
 
   @OneToOne(() => User, (user) => user.shop)
