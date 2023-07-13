@@ -7,7 +7,7 @@ import {
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { FindOneOptions, Repository } from 'typeorm';
+import { And, ArrayContains, FindOneOptions, Not, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { DbTransactionService } from '../common/services/db-transaction';
@@ -17,6 +17,8 @@ import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
 import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
 import { Service } from 'src/services/entities/service.entity';
+import { FindUsersQueryDto } from './dto/find-users-query.dto';
+import { getPaginationOptions } from '../common/utils/pagination.util';
 
 @Injectable()
 export class UsersService {
@@ -31,8 +33,39 @@ export class UsersService {
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
-  findAll(): Promise<User[]> {
-    return this.userRepo.find({ relations: ['image'] });
+  async findAll(
+    params: FindUsersQueryDto = {},
+  ): Promise<FindManyResponse<User>> {
+    const options = getPaginationOptions<User>(params);
+    options.relations = ['image'];
+
+    // Filter by roles
+    if (params.roles) {
+      options.where = {
+        ...options.where,
+        roles: ArrayContains(params.roles),
+      };
+      if (params.excludeRoles) {
+        options.where = {
+          ...options.where,
+          roles: And(
+            ArrayContains(params.roles),
+            Not(ArrayContains(params.excludeRoles)),
+          ),
+        };
+      }
+    }
+
+    // Filter by gender
+    if (params.gender) {
+      options.where = {
+        ...options.where,
+        gender: params.gender,
+      };
+    }
+
+    const [data, total] = await this.userRepo.findAndCount(options);
+    return { data, total };
   }
 
   async findOneById(

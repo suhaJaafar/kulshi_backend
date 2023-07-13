@@ -18,6 +18,7 @@ import { UnitsModule } from './units/units.module';
 import { ArchivesModule } from './archives/archives.module';
 import { BannersModule } from './banners/banners.module';
 import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
+import { SeederModule } from './database/seeder/seeder.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
     ArchivesModule,
     BannersModule,
     PhoneNumbersModule,
+    SeederModule,
   ],
   controllers: [AppController],
   providers: [DbTransactionService],

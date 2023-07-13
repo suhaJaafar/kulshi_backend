@@ -1,9 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateUnitDto } from './dto/create-unit.dto';
 import { UpdateUnitDto } from './dto/update-unit.dto';
 import { Unit } from './entities/unit.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { getPaginationOptions } from '../common/utils/pagination.util';
+import { FindUnitsQueryDto } from './dto/find-units-query.dto';
 
 @Injectable()
 export class UnitsService {
@@ -13,15 +20,24 @@ export class UnitsService {
   ) {}
 
   async create(createUnitDto: CreateUnitDto): Promise<Unit> {
-    const unit = new Unit();
-    unit.name = createUnitDto.name;
-    unit.ownerType = createUnitDto.ownerType;
-
-    return this.unitRepository.save(unit);
+    const unit = Unit.create({ name: createUnitDto.name });
+    try {
+      return await this.unitRepository.save(unit);
+    } catch (err) {
+      const pgUniqueViolationCode = '23505';
+      if (err.code === pgUniqueViolationCode) {
+        throw new ConflictException();
+      }
+      throw new InternalServerErrorException(err);
+    }
   }
 
-  async findAll(): Promise<Unit[]> {
-    return this.unitRepository.find();
+  async findAll(
+    params: FindUnitsQueryDto = {},
+  ): Promise<FindManyResponse<Unit>> {
+    const options = getPaginationOptions<Unit>(params);
+    const [data, total] = await this.unitRepository.findAndCount(options);
+    return { data, total };
   }
 
   async findOneById(id: number): Promise<Unit> {
@@ -40,7 +56,15 @@ export class UnitsService {
     const unit = await this.findOneById(id);
     if (!unit) throw new NotFoundException();
     const updatedUnit = this.unitRepository.merge(unit, updateUnitDto);
-    return this.unitRepository.save(updatedUnit);
+    try {
+      return await this.unitRepository.save(updatedUnit);
+    } catch (err) {
+      const pgUniqueViolationCode = '23505';
+      if (err.code === pgUniqueViolationCode) {
+        throw new ConflictException();
+      }
+      throw new InternalServerErrorException(err);
+    }
   }
 
   async deleteUnit(id: number): Promise<void> {
