@@ -1,6 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Shop } from 'src/shops/entities/shop.entity';
-import { User } from 'src/users/entities/user.entity';
 import {
   Column,
   CreateDateColumn,
@@ -11,19 +10,22 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Weekday } from '../enums';
+import { IsDate } from 'class-validator';
 
 @Entity()
 export class OpeningHour {
   @PrimaryGeneratedColumn()
-  @ApiProperty({ type: Number })
+  @ApiProperty()
   id: number;
 
   @Column()
-  @ApiProperty()
+  @IsDate()
+  @ApiProperty({ type: Date })
   openFrom: Date;
 
   @Column()
-  @ApiProperty()
+  @IsDate()
+  @ApiProperty({ type: Date })
   openTo: Date;
 
   @Column({ type: 'enum', enum: Weekday })
@@ -39,4 +41,10 @@ export class OpeningHour {
 
   @UpdateDateColumn()
   updatedAt: Date;
+
+  static create(data: Omit<OpeningHour, ExcludedEntityFields>): OpeningHour {
+    const entity = new OpeningHour();
+    Object.assign(entity, data);
+    return entity;
+  }
 }

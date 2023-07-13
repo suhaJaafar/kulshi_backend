@@ -1,23 +1,27 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsUUID, IsEnum } from 'class-validator';
+import { IsDateString, IsUUID, IsEnum, IsNotEmpty, IsDate } from 'class-validator';
 import { Weekday } from '../enums';
 
 export class CreateOpeningHourDto {
   @ApiProperty({ type: Date })
-  @IsDateString()
+  @IsNotEmpty()
+  @IsDate()
   openFrom: Date;
 
   @ApiProperty()
-  @IsDateString()
+  @IsNotEmpty()
+  @IsDate()
   openTo: Date;
 
   @ApiProperty({ enum: Weekday })
+  @IsNotEmpty()
   @IsEnum(Weekday)
   day: Weekday;
 
   @IsUUID()
+  @IsNotEmpty()
   @ApiProperty({
-    example: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+    example: 'ebf4068a-09b3-45ff-ab1a-bdf1c8de0e07',
     format: 'uuid',
   })
   shopId: string;
