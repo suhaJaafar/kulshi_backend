@@ -18,6 +18,7 @@ import { UnitsModule } from './units/units.module';
 import { ArchivesModule } from './archives/archives.module';
 import { BannersModule } from './banners/banners.module';
 import { OpeningHoursModule } from './opening-hours/opening-hours.module';
+import { SeederModule } from './database/seeder/seeder.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { OpeningHoursModule } from './opening-hours/opening-hours.module';
     ArchivesModule,
     BannersModule,
     OpeningHoursModule,
+    SeederModule,
   ],
   controllers: [AppController],
   providers: [DbTransactionService],

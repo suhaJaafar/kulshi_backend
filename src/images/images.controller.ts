@@ -23,6 +23,7 @@ import {
   ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -78,6 +79,7 @@ export class ImagesController {
     summary: 'Update image by id',
     operationId: 'updateImageById',
   })
+  @ApiParam({ name: 'id', type: 'number', required: true })
   @ApiBody({ type: UpdateImageDto })
   @ApiOkResponse({ type: Image })
   @ApiBadRequestResponse({ description: 'Bad request' })
@@ -101,6 +103,7 @@ export class ImagesController {
 
   @Get('by-id/:id')
   @ApiOperation({ summary: 'Get image by id', operationId: 'getImageById' })
+  @ApiParam({ name: 'id', type: 'number', required: true })
   @ApiOkResponse({ type: Image })
   @ApiBadRequestResponse({ description: 'Bad request' })
   getImageById(@Param('id', ParseIntPipe) id: number) {
@@ -113,6 +116,7 @@ export class ImagesController {
     summary: 'Delete image by id',
     operationId: 'removeImageById',
   })
+  @ApiParam({ name: 'id', type: 'number', required: true })
   @ApiNoContentResponse()
   @ApiBadRequestResponse({ description: 'Bad request' })
   async removeImageById(@Param('id', ParseIntPipe) id: number): Promise<void> {

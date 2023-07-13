@@ -10,6 +10,7 @@ import { DbTransactionService } from '../../common/services/db-transaction';
 import { ImageOwnerType } from '../../images/enums';
 import { ConfigService } from '@nestjs/config';
 import { UserRole } from '../../users/enums';
+import { ActiveUserData } from '../interfaces/active-user-data.interface';
 
 @Injectable()
 export class IdentityService {
@@ -135,8 +136,8 @@ export class IdentityService {
     }
   }
 
-  async isAdmin(userId: string) {
-    const user = await this.userRepo.findOne({ where: { id: userId } });
+  async isUserAdmin(activeUser: ActiveUserData) {
+    const user = await this.userRepo.findOneBy({ id: activeUser.sub });
     if (!user) return false;
     return user.roles.includes(UserRole.ADMIN);
   }

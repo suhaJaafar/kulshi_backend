@@ -7,6 +7,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   UseInterceptors,
 } from '@nestjs/common';
 import { ShopsService } from './shops.service';
@@ -32,6 +33,10 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import {
+  FindManyShopsDto,
+  FindShopsQueryDto,
+} from './dto/find-shops-query.dto';
 
 @Controller('shops')
 @ApiTags('Shops')
@@ -59,9 +64,11 @@ export class ShopsController {
   @Get()
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get all shops', operationId: 'getShops' })
-  @ApiOkResponse({ type: [Shop] })
-  getShops(): Promise<Shop[]> {
-    return this.shopsService.findAll();
+  @ApiOkResponse({ type: FindManyShopsDto })
+  getShops(
+    @Query() params?: FindShopsQueryDto,
+  ): Promise<FindManyResponse<Shop>> {
+    return this.shopsService.findAll(params);
   }
 
   @Get('by-id/:id')
