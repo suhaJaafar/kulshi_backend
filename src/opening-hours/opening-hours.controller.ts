@@ -9,6 +9,7 @@ import {
   HttpStatus,
   HttpCode,
   ParseIntPipe,
+  Query,
 } from '@nestjs/common';
 import { OpeningHoursService } from './opening-hours.service';
 import { CreateOpeningHourDto } from './dto/create-opening-hour.dto';
@@ -34,15 +35,13 @@ import { OpeningHour } from './entities/opening-hour.entity';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { IdentityService } from 'src/iam/identity/identity.service';
+import { FindOpeningHoursQueryDto } from './dto/find-opening-hours-query.dto';
 
 @Controller('opening-hours')
 @ApiTags('Opening Hours')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 export class OpeningHoursController {
-  constructor(
-    private readonly openingHoursService: OpeningHoursService,
-    private readonly identityService: IdentityService,
-  ) {}
+  constructor(private readonly openingHoursService: OpeningHoursService) {}
 
   @Post()
   @Roles(UserRole.SHOP, UserRole.ADMIN)
@@ -60,12 +59,13 @@ export class OpeningHoursController {
     @ActiveUser() user: ActiveUserData,
   ): Promise<OpeningHour> {
     const dto = { ...createOpeningHourDto };
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     if (isAdmin) {
       return await this.openingHoursService.createOpeningHourAsAdmin(dto);
     }
     return await this.openingHoursService.createOpeningHourByUser(dto, user);
   }
+  // const isAdmin = await this.identityService.isAdmin(user.sub);
 
   @Get()
   @Auth(AuthType.None)
@@ -75,8 +75,10 @@ export class OpeningHoursController {
     operationId: 'getOpeningHours',
   })
   @ApiOkResponse({ type: [OpeningHour] })
-  async getAllOpeningHours(): Promise<OpeningHour[]> {
-    return this.openingHoursService.getAll();
+  getAllOpeningHours(
+    @Query() params?: FindOpeningHoursQueryDto,
+  ): Promise<FindManyResponse<OpeningHour>> {
+    return this.openingHoursService.findAll(params);
   }
 
   @Get('by-id/:id')
@@ -110,7 +112,7 @@ export class OpeningHoursController {
     @Body() updateOpeningHourDto: UpdateOpeningHourDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<OpeningHour> {
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     const dto = { ...updateOpeningHourDto };
     if (isAdmin) {
       return this.openingHoursService.updateById(id, dto);
@@ -135,7 +137,7 @@ export class OpeningHoursController {
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    const isAdmin = await this.identityService.isAdmin(user.sub);
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
     if (isAdmin) {
       return this.openingHoursService.removeOpeningHourById(id);
     }

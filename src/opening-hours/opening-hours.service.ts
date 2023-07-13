@@ -16,6 +16,8 @@ import { DbTransactionService } from 'src/common/services/db-transaction';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { UsersService } from 'src/users/users.service';
 import { ShopsService } from 'src/shops/shops.service';
+import { FindOpeningHoursQueryDto } from './dto/find-opening-hours-query.dto';
+import { getPaginationOptions } from 'src/common/utils/pagination.util';
 
 @Injectable()
 export class OpeningHoursService {
@@ -122,8 +124,15 @@ export class OpeningHoursService {
     return this.updateById(id, updateOpeningHourDto);
   }
 
-  async getAll(): Promise<OpeningHour[]> {
-    return this.openingHourRepository.find();
+  async findAll(
+    params: FindOpeningHoursQueryDto = {},
+  ): Promise<FindManyResponse<OpeningHour>> {
+    const options = getPaginationOptions<OpeningHour>(params);
+    options.relations = ['image'];
+    const [data, total] = await this.openingHourRepository.findAndCount(
+      options,
+    );
+    return { data, total };
   }
 
   async findOne(

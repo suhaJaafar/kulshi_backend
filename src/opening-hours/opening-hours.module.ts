@@ -11,12 +11,7 @@ import { ShopsModule } from 'src/shops/shops.module';
 import { IamModule } from 'src/iam/iam.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([OpeningHour]),
-    UsersModule,
-    ShopsModule,
-    IamModule,
-  ],
+  imports: [TypeOrmModule.forFeature([OpeningHour]), UsersModule, ShopsModule],
   controllers: [OpeningHoursController],
   providers: [OpeningHoursService, DbTransactionService],
 })
