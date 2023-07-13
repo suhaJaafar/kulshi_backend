@@ -9,6 +9,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { BundlesService } from './bundles.service';
 import { CreateBundleDto } from './dto/create-bundle.dto';
@@ -33,6 +34,7 @@ import {
 } from '@nestjs/swagger';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
+import { FindBundlesQueryDto } from './dto/find-bundles-query.dto';
 
 @Controller('bundles')
 @ApiCookieAuth()
@@ -81,8 +83,10 @@ export class BundlesController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get all bundle', operationId: 'getBundles' })
   @ApiOkResponse({ type: [Bundle] })
-  getBundles(): Promise<Bundle[]> {
-    return this.bundlesService.findAll();
+  getBundles(
+    @Query() params?: FindBundlesQueryDto,
+  ): Promise<FindManyResponse<Bundle>> {
+    return this.bundlesService.findAll(params);
   }
 
   @Get('by-id/:id')
