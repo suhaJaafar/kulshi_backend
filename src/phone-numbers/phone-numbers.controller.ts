@@ -28,14 +28,17 @@ import {
 import { PhoneNumber } from './entities/phone-number.entity';
 import { AuthType } from 'src/iam/enums';
 import { Auth } from 'src/iam/decorators/auth.decorator';
+import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from 'src/users/enums';
 
 @Controller('phone-numbers')
+@Auth(AuthType.Cookie, AuthType.Bearer)
+@Roles(UserRole.ADMIN)
 @ApiTags('Phone Numbers')
 export class PhoneNumbersController {
   constructor(private readonly phoneNumbersService: PhoneNumbersService) {}
 
   @Post()
-  @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Create Phone number',
     operationId: 'createPhoneNumbers',
@@ -48,7 +51,6 @@ export class PhoneNumbersController {
   }
 
   @Get()
-  @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Get phone numbers',
     operationId: 'getPhoneNumbers',
@@ -62,7 +64,6 @@ export class PhoneNumbersController {
   }
 
   @Get(':by-id/:id')
-  @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Get a phone number by ID',
     operationId: 'getPhoneNumberById',
@@ -79,7 +80,6 @@ export class PhoneNumbersController {
   }
 
   @Patch('by-id/:id')
-  @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Update Phone number by id',
     operationId: 'updatePhoneNumber',
@@ -97,7 +97,6 @@ export class PhoneNumbersController {
   }
 
   @Delete('by-id/:id')
-  @Auth(AuthType.None)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Remove Phone Number by id',
