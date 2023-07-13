@@ -10,6 +10,7 @@ import {
   NotFoundException,
   HttpCode,
   HttpStatus,
+  Query,
 } from '@nestjs/common';
 import { PhoneNumbersService } from './phone-numbers.service';
 import { CreatePhoneNumberDto } from './dto/create-phone-number.dto';
@@ -30,6 +31,7 @@ import { AuthType } from 'src/iam/enums';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from 'src/users/enums';
+import { FindPhoneNumbersQueryDto } from './dto/find-phone-numbers-query.dto';
 
 @Controller('phone-numbers')
 @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -59,8 +61,10 @@ export class PhoneNumbersController {
     description: 'Phone numbers fetched successfully',
     type: [PhoneNumber],
   })
-  async findAll(): Promise<PhoneNumber[]> {
-    return this.phoneNumbersService.findAll();
+  findAllPhineNumbers(
+    @Query() params?: FindPhoneNumbersQueryDto,
+  ): Promise<FindManyResponse<PhoneNumber>> {
+    return this.phoneNumbersService.findAll(params);
   }
 
   @Get(':by-id/:id')

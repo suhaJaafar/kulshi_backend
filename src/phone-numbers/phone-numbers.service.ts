@@ -4,12 +4,14 @@ import { UpdatePhoneNumberDto } from './dto/update-phone-number.dto';
 import { PhoneNumber } from './entities/phone-number.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { getPaginationOptions } from 'src/common/utils/pagination.util';
+import { FindPhoneNumbersQueryDto } from './dto/find-phone-numbers-query.dto';
 
 @Injectable()
 export class PhoneNumbersService {
   constructor(
     @InjectRepository(PhoneNumber)
-    private readonly phnoeNumberRepository: Repository<PhoneNumber>,
+    private readonly phoneNumberRepository: Repository<PhoneNumber>,
   ) {}
 
   async create(
@@ -19,15 +21,21 @@ export class PhoneNumbersService {
     phoneNumber.post_code = creatPhoneNumberDto.post_code;
     phoneNumber.phone_number = creatPhoneNumberDto.phone_number;
 
-    return this.phnoeNumberRepository.save(phoneNumber);
+    return this.phoneNumberRepository.save(phoneNumber);
   }
 
-  async findAll(): Promise<PhoneNumber[]> {
-    return this.phnoeNumberRepository.find();
+  async findAll(
+    params: FindPhoneNumbersQueryDto = {},
+  ): Promise<FindManyResponse<PhoneNumber>> {
+    const options = getPaginationOptions<PhoneNumber>(params);
+    const [data, total] = await this.phoneNumberRepository.findAndCount(
+      options,
+    );
+    return { data, total };
   }
 
   async findOneById(id: number): Promise<PhoneNumber> {
-    const phnoeNumber = await this.phnoeNumberRepository.findOne({
+    const phnoeNumber = await this.phoneNumberRepository.findOne({
       where: { id },
     });
 
@@ -44,17 +52,17 @@ export class PhoneNumbersService {
   ): Promise<PhoneNumber> {
     const phnoeNumber = await this.findOneById(id);
     if (!phnoeNumber) throw new NotFoundException();
-    const updatePhoneNumber = this.phnoeNumberRepository.merge(
+    const updatePhoneNumber = this.phoneNumberRepository.merge(
       phnoeNumber,
       updatePhoneNumberDto,
     );
-    return this.phnoeNumberRepository.save(updatePhoneNumber);
+    return this.phoneNumberRepository.save(updatePhoneNumber);
   }
 
   async delete(id: number): Promise<void> {
     const phnoeNumber = await this.findOneById(id);
     if (!phnoeNumber) throw new NotFoundException();
-    await this.phnoeNumberRepository.remove(phnoeNumber);
+    await this.phoneNumberRepository.remove(phnoeNumber);
     return;
   }
 }
