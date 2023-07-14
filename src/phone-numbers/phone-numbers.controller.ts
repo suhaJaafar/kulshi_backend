@@ -31,7 +31,10 @@ import { AuthType } from 'src/iam/enums';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from 'src/users/enums';
-import { FindPhoneNumbersQueryDto } from './dto/find-phone-numbers-query.dto';
+import {
+  FindManyPhoneNumbersDto,
+  FindPhoneNumbersQueryDto,
+} from './dto/find-phone-numbers-query.dto';
 
 @Controller('phone-numbers')
 @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -59,7 +62,7 @@ export class PhoneNumbersController {
   })
   @ApiOkResponse({
     description: 'Phone numbers fetched successfully',
-    type: [PhoneNumber],
+    type: FindManyPhoneNumbersDto,
   })
   findAllPhineNumbers(
     @Query() params?: FindPhoneNumbersQueryDto,
