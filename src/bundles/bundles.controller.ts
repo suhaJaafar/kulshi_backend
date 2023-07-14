@@ -34,7 +34,7 @@ import {
 } from '@nestjs/swagger';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
-import { FindBundlesQueryDto } from './dto/find-bundles-query.dto';
+import { FindBundlesQueryDto, FindManyBundlesDto } from './dto/find-bundles-query.dto';
 
 @Controller('bundles')
 @ApiCookieAuth()
@@ -82,7 +82,7 @@ export class BundlesController {
   @Get()
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get all bundle', operationId: 'getBundles' })
-  @ApiOkResponse({ type: [Bundle] })
+  @ApiOkResponse({ type: FindManyBundlesDto })
   getBundles(
     @Query() params?: FindBundlesQueryDto,
   ): Promise<FindManyResponse<Bundle>> {
