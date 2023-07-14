@@ -35,7 +35,7 @@ import { OpeningHour } from './entities/opening-hour.entity';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { IdentityService } from 'src/iam/identity/identity.service';
-import { FindOpeningHoursQueryDto } from './dto/find-opening-hours-query.dto';
+import { FindManyOpeningHoursDto, FindOpeningHoursQueryDto } from './dto/find-opening-hours-query.dto';
 
 @Controller('opening-hours')
 @ApiTags('Opening Hours')
@@ -90,7 +90,7 @@ export class OpeningHoursController {
     operationId: 'getOpeningHourById',
   })
   @ApiParam({ name: 'id', type: Number })
-  @ApiOkResponse({ type: OpeningHour })
+  @ApiOkResponse({ type: FindManyOpeningHoursDto })
   @ApiNotFoundResponse({ description: 'Opening Hour not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   async getOpeningHourById(@Param('id') id: number): Promise<OpeningHour> {
