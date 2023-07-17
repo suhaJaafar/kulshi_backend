@@ -19,11 +19,11 @@ export class CreateBundleDto {
 
   @IsNumber()
   @IsNotEmpty()
-  @ApiProperty({ type: Number })
+  @ApiProperty({ type: Number, example: 1 })
   unitId: number;
 
   @IsArray()
   @IsNotEmpty()
-  @ApiProperty({ type: [Number] })
+  @ApiProperty({ type: [Number], example: [1] })
   servicesIds: number[];
 }

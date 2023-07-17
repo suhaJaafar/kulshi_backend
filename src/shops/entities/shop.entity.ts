@@ -54,7 +54,7 @@ export class Shop {
   bundles?: Bundle[];
 
   @JoinColumn()
-  @OneToMany(() => Shop, (shop) => shop.services, {
+  @OneToMany(() => Service, (service) => service.shop, {
     cascade: ['insert', 'update', 'recover'],
   })
   @ApiProperty({ type: () => [Service], nullable: true })

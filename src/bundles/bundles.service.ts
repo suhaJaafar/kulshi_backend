@@ -1,9 +1,6 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
-  InternalServerErrorException,
-  NotAcceptableException,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -13,7 +10,6 @@ import { Bundle } from './entities/bundle.entity';
 import { FindOneOptions, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
-import { Shop } from 'src/shops/entities/shop.entity';
 import { Service } from 'src/services/entities/service.entity';
 import { Unit } from 'src/units/entities/unit.entity';
 import { User } from 'src/users/entities/user.entity';
@@ -25,12 +21,6 @@ export class BundlesService {
   constructor(
     @InjectRepository(Bundle)
     private readonly bundleRepository: Repository<Bundle>,
-    @InjectRepository(Service)
-    private readonly serviceRepository: Repository<Service>,
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
-    @InjectRepository(Shop)
-    private readonly shopRepository: Repository<Shop>,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
@@ -43,6 +33,8 @@ export class BundlesService {
     return await this.dbTransactionService.runInTransaction(
       async (queryRunner) => {
         const unitRepo = queryRunner.manager.getRepository(Unit);
+        const userRepo = queryRunner.manager.getRepository(User);
+        const serviceRepo = queryRunner.manager.getRepository(Service);
         // Get unit
         const unit = await unitRepo.findOne({
           where: { id: createBundleDto.unitId },
@@ -52,7 +44,7 @@ export class BundlesService {
         }
 
         // Get shop
-        const shopOwner = await this.userRepository.findOne({
+        const shopOwner = await userRepo.findOne({
           where: { id: user.sub },
           relations: ['shop'],
         });
@@ -63,7 +55,7 @@ export class BundlesService {
         const shop = shopOwner.shop;
 
         // Get services
-        const services = await this.serviceRepository.find({
+        const services = await serviceRepo.find({
           where: {
             id: In(servicesIds),
             shop: {
@@ -98,8 +90,11 @@ export class BundlesService {
       async (queryRunner) => {
         const unitRepo = queryRunner.manager.getRepository(Unit);
         const userRepo = queryRunner.manager.getRepository(User);
+        const serviceRepo = queryRunner.manager.getRepository(Service);
         // Get bundle by ID
         const bundle = await this.findOneById(id);
+        if (!bundle) throw new NotFoundException('Bundle not found!');
+
         // Get shop
         const shopOwner = await userRepo.findOne({
           where: { id: userId },
@@ -130,7 +125,7 @@ export class BundlesService {
 
         if (servicesIds && servicesIds.length > 0) {
           // Get updated services by IDs from the DTO
-          const services = await this.serviceRepository.find({
+          const services = await serviceRepo.find({
             where: {
               id: In(servicesIds),
               shop: {
@@ -165,7 +160,10 @@ export class BundlesService {
   async findOneById(id: number): Promise<Bundle> {
     const Option: FindOneOptions<Bundle> = {
       where: { id },
-      relations: ['unit', 'services', 'shop'],
+      relations: {
+        unit: true,
+        services: { unit: true },
+      },
     };
 
     const bundle = await this.bundleRepository.findOne(Option);

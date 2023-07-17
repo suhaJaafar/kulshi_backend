@@ -3,8 +3,8 @@ import {
   Controller,
   Delete,
   Get,
-  HttpStatus,
   HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
@@ -24,35 +24,35 @@ import {
   ApiBody,
   ApiCookieAuth,
   ApiCreatedResponse,
+  ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
-  ApiNoContentResponse,
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
-import { FindBundlesQueryDto, FindManyBundlesDto } from './dto/find-bundles-query.dto';
+import {
+  FindBundlesQueryDto,
+  FindManyBundlesDto,
+} from './dto/find-bundles-query.dto';
 
 @Controller('bundles')
 @ApiCookieAuth()
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.SHOP, UserRole.ADMIN)
 @ApiTags('Bundles')
 export class BundlesController {
   constructor(private readonly bundlesService: BundlesService) {}
 
   @Post()
   @Roles(UserRole.SHOP)
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiOperation({ summary: 'Create bundles', operationId: 'createBundles' })
+  @ApiOperation({ summary: 'Create bundles', operationId: 'createBundle' })
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: Bundle })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @Post()
-  @ApiBody({ type: CreateBundleDto })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async createBundle(
     @Body() createBundleDto: CreateBundleDto,
     @ActiveUser() user: ActiveUserData,
@@ -62,15 +62,15 @@ export class BundlesController {
 
   @Patch('by-id/:id')
   @Roles(UserRole.SHOP)
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Update a bundle', operationId: 'updateBundle' })
   @ApiParam({ name: 'id', description: 'Bundle ID' })
   @ApiBody({ type: UpdateBundleDto })
   @ApiOkResponse({ type: Bundle })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   @ApiNotFoundResponse({ description: 'Bundle not found' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async updateBundle(
-    @Param('id') bundleId: string,
+    @Param('id', ParseIntPipe) bundleId: string,
     @Body() updateBundleDto: UpdateBundleDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Bundle> {
@@ -104,7 +104,6 @@ export class BundlesController {
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({
     summary: 'Remove Bundle by id',
     operationId: 'removeBundle',
@@ -113,7 +112,8 @@ export class BundlesController {
   @ApiNoContentResponse()
   @ApiNotFoundResponse({ description: 'Bundle not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  async deleteBundle(@Param('id') id: number): Promise<void> {
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  async deleteBundle(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.bundlesService.delete(id);
   }
 }

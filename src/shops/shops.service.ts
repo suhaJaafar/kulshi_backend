@@ -68,7 +68,11 @@ export class ShopsService {
     params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
     const options = getPaginationOptions<Shop>(params);
-    options.relations = ['images'];
+    options.relations = {
+      images: true,
+      services: { unit: true },
+      bundles: { unit: true },
+    };
     const [data, total] = await this.shopRepository.findAndCount(options);
     return { data, total };
   }
