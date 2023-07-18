@@ -13,6 +13,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
+import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Service } from '../../services/entities/service.entity';
 
 @Entity()
@@ -50,6 +51,9 @@ export class Shop {
   @ApiProperty({ type: () => Image, nullable: true })
   images?: Image[];
 
+  @OneToMany(() => Bundle, (bundle) => bundle.shop, { cascade: ['remove'] })
+  bundles?: Bundle[];
+
   @JoinColumn()
   @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
     cascade: true,
@@ -57,7 +61,7 @@ export class Shop {
   })
   phoneNumbers: PhoneNumber[];
 
-  @OneToMany(() => Shop, (shop) => shop.services, {
+  @OneToMany(() => Service, (service) => service.shop, {
     cascade: ['insert', 'update', 'recover'],
   })
   @ApiProperty({ type: () => [Service], nullable: true })
