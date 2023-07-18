@@ -8,14 +8,14 @@ import {
   Entity,
   JoinColumn,
   ManyToMany,
-  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Service } from 'src/services/entities/service.entity';
 import { Favorite } from 'src/favorites/entities/favorite.entity';
+import { Bundle } from '../../bundles/entities/bundle.entity';
+import { Service } from '../../services/entities/service.entity';
 
 @Entity()
 export class Shop {
@@ -44,15 +44,23 @@ export class Shop {
   approved?: Date;
 
   @OneToOne(() => User, (user) => user.shop)
-  user: User;
+  @ApiProperty({ type: () => User, nullable: true })
+  user?: User;
 
   @JoinColumn()
   @OneToMany(() => Image, (image) => image.shop, { cascade: true })
-  @ApiProperty({ type: () => Image })
-  images: Image[];
+  @ApiProperty({ type: () => Image, nullable: true })
+  images?: Image[];
 
-  @ManyToOne(() => Service, (service) => service.shop)
-  services: Service[];
+  @OneToMany(() => Bundle, (bundle) => bundle.shop, { cascade: ['remove'] })
+  bundles?: Bundle[];
+
+  @JoinColumn()
+  @OneToMany(() => Service, (service) => service.shop, {
+    cascade: ['insert', 'update', 'recover'],
+  })
+  @ApiProperty({ type: () => [Service], nullable: true })
+  services?: Service[];
 
   @ManyToMany(() => User, (user) => user.favoriteShops)
   users: User[];
@@ -67,4 +75,10 @@ export class Shop {
   @UpdateDateColumn()
   @ApiProperty({ type: Date })
   updatedAt: Date;
+
+  static create(data: Omit<Shop, ExcludedEntityFields>) {
+    const shop = new Shop();
+    Object.assign(shop, data);
+    return shop;
+  }
 }

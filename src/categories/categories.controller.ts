@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CategoriesService } from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
@@ -29,6 +30,10 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import {
+  FindCategoriesQueryDto,
+  FindManyCategoriesDto,
+} from './dto/find-categories-query.dto';
 
 @Controller('categories')
 @ApiTags('Categories')
@@ -38,9 +43,11 @@ export class CategoriesController {
   @Get()
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get all categories', operationId: 'getCategories' })
-  @ApiOkResponse({ type: [Category] })
-  getCategories(): Promise<Category[]> {
-    return this.categoriesService.findAll();
+  @ApiOkResponse({ type: FindManyCategoriesDto })
+  getCategories(
+    @Query() params?: FindCategoriesQueryDto,
+  ): Promise<FindManyResponse<Category>> {
+    return this.categoriesService.findAll(params);
   }
 
   @Get('by-id/:id')

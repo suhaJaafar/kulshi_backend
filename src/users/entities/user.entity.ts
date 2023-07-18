@@ -58,20 +58,23 @@ export class User {
 
   @JoinColumn()
   @OneToOne(() => GoogleAccount, { cascade: true })
-  googleAccount?: GoogleAccount;
+  @ApiProperty({ type: () => GoogleAccount, nullable: true })
+  googleAccount?: GoogleAccount | null;
 
   @JoinColumn()
   @OneToOne(() => PhoneAccount, { cascade: true })
-  phoneAccount?: PhoneAccount;
+  @ApiProperty({ type: () => PhoneAccount, nullable: true })
+  phoneAccount?: PhoneAccount | null;
 
   @JoinColumn()
   @OneToOne(() => Image, { cascade: true })
   @ApiProperty({ type: () => Image })
-  image: Image;
+  image?: Image | null;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.user, { nullable: true, cascade: true })
-  shop: Shop | null;
+  @ApiProperty({ type: () => Shop, nullable: true })
+  shop?: Shop | null;
 
   @OneToMany(() => Favorite, (favorite) => favorite.user, { cascade: true })
   favoriteItems: Favorite[];
@@ -98,5 +101,16 @@ export class User {
     this.displayName = this.familyName
       ? `${this.givenName} ${this.familyName}`
       : this.givenName;
+  }
+
+  static create(
+    data: Omit<
+      User,
+      ExcludedEntityFields | 'roles' | 'displayName' | 'updateDisplayName'
+    >,
+  ): User {
+    const user = new User();
+    Object.assign(user, data);
+    return user;
   }
 }

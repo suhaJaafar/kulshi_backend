@@ -24,6 +24,7 @@ export class CreateServiceDto {
   @ApiProperty({ example: 'Text content (Supports Markdown)' })
   description: string;
 
+  @Transform(({ value }): number => parseInt(value))
   @IsNumber()
   @IsNotEmpty()
   @ApiProperty({ example: 199 })
@@ -32,12 +33,19 @@ export class CreateServiceDto {
   @IsBoolean()
   @IsNotEmpty()
   @ApiProperty()
-  @Transform(({ value }) => value == true)
+  @Transform(({ value }): boolean | undefined => {
+    try {
+      const parsed = JSON.parse(value);
+      if (typeof parsed === 'boolean') return parsed;
+    } catch (_) {}
+    return undefined;
+  })
   available: boolean;
 
+  @Transform(({ value }): number => parseInt(value))
   @IsNumber()
   @IsNotEmpty()
-  @ApiProperty({ type: Number })
+  @ApiProperty({ type: Number, example: 1 })
   unitId: number;
 
   @ApiProperty({

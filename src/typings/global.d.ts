@@ -3,3 +3,8 @@ declare module 'marked-mangle' {
 }
 
 declare type ExcludedEntityFields = 'id' | 'createdAt' | 'updatedAt';
+
+declare interface FindManyResponse<T> {
+  data: T[];
+  total: number;
+}
