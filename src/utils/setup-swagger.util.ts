@@ -32,6 +32,7 @@ export function setupSwagger(app: INestApplication) {
     )
     .addTag('Services', 'Services for shop of the platform')
     .addTag('Units', 'Units of the platform')
+    .addTag('Bundles', 'Bundles of services of the platform')
     .addBearerAuth()
     .build();
 
