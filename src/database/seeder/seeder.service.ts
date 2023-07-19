@@ -65,6 +65,9 @@ export class SeederService {
           googleAccount,
           image,
           gender,
+          favoriteItems: [],
+          favoriteServices: [],
+          favoriteShops: [],
         });
         users.push(user);
       }
@@ -89,6 +92,8 @@ export class SeederService {
           images: [],
           active: faker.datatype.boolean(),
           approved: faker.datatype.boolean() ? faker.date.past() : undefined,
+          users: [],
+          favorites: [],
         });
 
         // Generate 3 images for each shop
@@ -116,6 +121,8 @@ export class SeederService {
               available: faker.datatype.boolean(),
               unit: units[faker.datatype.number(units.length - 1)],
               shop,
+              users: [],
+              favorites: [],
             }),
           );
         }

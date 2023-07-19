@@ -28,18 +28,14 @@ export class FavoritesService {
     }
 
     const favorite = new Favorite();
-    favorite.user = user;
-    if (createFavoriteDto.shop === undefined) {
-      throw new Error('Shop is not found.');
-    }
-    favorite.shop = createFavoriteDto.shop;
+    favorite.favoriteItems = user;
 
-    if (createFavoriteDto.service === undefined) {
-      throw new Error('Service is not found.');
+    if (
+      createFavoriteDto.shop === undefined &&
+      createFavoriteDto.service === undefined
+    ) {
+      throw new Error('Either shop or service should be provided.');
     }
-    favorite.service = createFavoriteDto.service;
-
-    const savedFavorite = await this.favoriteRepository.save(favorite);
 
     // Initialize favoriteServices and favoriteShops if they are undefined
     if (!user.favoriteServices) {
@@ -49,25 +45,41 @@ export class FavoritesService {
       user.favoriteShops = [];
     }
 
-    // Update the user's favoriteServices and favoriteShops arrays
-    user.favoriteServices.push(createFavoriteDto.service);
-    user.favoriteShops.push(createFavoriteDto.shop);
+    if (createFavoriteDto.shop !== undefined) {
+      favorite.shop = createFavoriteDto.shop;
+      user.favoriteShops.push(createFavoriteDto.shop);
+    }
+
+    if (createFavoriteDto.service !== undefined) {
+      favorite.service = createFavoriteDto.service;
+      user.favoriteServices.push(createFavoriteDto.service);
+    }
+
+    const savedFavorite = await this.favoriteRepository.save(favorite);
 
     await this.userRepository.save(user);
 
     return savedFavorite;
   }
 
-  async getFavorites(userId: string): Promise<Favorite[]> {
-    const user = await this.userRepository.findOne({ where: { id: userId } });
+  async getFavorites(
+    userId: string,
+    filterByShop = false,
+    filterByService = false,
+  ): Promise<Favorite[]> {
+    const relations: string[] = ['favoriteItems'];
 
-    if (!user) {
-      throw new NotFoundException('User not found');
+    if (filterByShop) {
+      relations.push('favoriteShops');
+    }
+
+    if (filterByService) {
+      relations.push('favoriteServices');
     }
 
     const userWithFavorites = await this.userRepository.findOne({
       where: { id: userId },
-      relations: ['favoriteItems'],
+      relations,
     });
 
     if (!userWithFavorites) {
@@ -77,44 +89,35 @@ export class FavoritesService {
     return userWithFavorites.favoriteItems;
   }
 
-  async getFavoriteShopsAndServices(
-    userId: string,
-  ): Promise<{ shops: Shop[]; services: Service[] }> {
-    const user = await this.userRepository.findOne({
-      where: { id: userId },
-      relations: ['favoriteShops', 'favoriteServices'],
-    });
+  async deleteFavorite(userId: string, favoriteId: number): Promise<void> {
+    const user = await this.userRepository.findOne({ where: { id: userId } });
 
     if (!user) {
       throw new NotFoundException('User not found');
     }
-
-    return { shops: user.favoriteShops, services: user.favoriteServices };
-  }
-
-  async getFavoriteServices(userId: string): Promise<Service[]> {
-    const user = await this.userRepository.findOne({
-      where: { id: userId },
-      relations: ['favoriteServices'],
+    const favorite = await this.favoriteRepository.findOne({
+      where: { id: favoriteId },
     });
 
-    if (!user) {
-      throw new NotFoundException('User not found');
+    if (!favorite) {
+      throw new NotFoundException('Favorite not found');
     }
 
-    return user.favoriteServices;
-  }
+    // Remove the favorite from the user's arrays
+    user.favoriteItems = user.favoriteItems.filter(
+      (item) => item.id !== favoriteId,
+    );
+    user.favoriteServices = user.favoriteServices.filter(
+      (service) => service.id !== favorite.service.id,
+    );
+    user.favoriteShops = user.favoriteShops.filter(
+      (shop) => shop.id !== favorite.shop.id,
+    );
 
-  async getFavoriteShops(userId: string): Promise<Shop[]> {
-    const user = await this.userRepository.findOne({
-      where: { id: userId },
-      relations: ['favoriteShops'],
-    });
+    // Delete the favorite
+    await this.favoriteRepository.remove(favorite);
 
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    return user.favoriteShops;
+    // Save the updated user
+    await this.userRepository.save(user);
   }
 }

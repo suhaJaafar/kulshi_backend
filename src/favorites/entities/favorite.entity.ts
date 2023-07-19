@@ -9,7 +9,7 @@ export class Favorite {
   id: number;
 
   @ManyToOne(() => User, (user) => user.favoriteItems)
-  user: User;
+  favoriteItems: User;
 
   @ManyToOne(() => Shop, (shop) => shop.favorites)
   shop: Shop;

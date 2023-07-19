@@ -76,15 +76,18 @@ export class User {
   @ApiProperty({ type: () => Shop, nullable: true })
   shop?: Shop | null;
 
-  @OneToMany(() => Favorite, (favorite) => favorite.user, { cascade: true })
+  @JoinColumn({ name: 'userId' })
+  @OneToMany(() => Favorite, (favorite) => favorite.favoriteItems, {
+    cascade: ['insert', 'update'],
+  })
   favoriteItems: Favorite[];
 
-  @ManyToMany(() => Service, { cascade: true })
-  @JoinTable()
+  @ManyToMany(() => Service, { cascade: ['insert', 'update'] })
+  @JoinTable({ name: 'serviceId' })
   favoriteServices: Service[];
 
-  @ManyToMany(() => Shop, { cascade: true })
-  @JoinTable()
+  @ManyToMany(() => Shop, { cascade: ['insert', 'update'] })
+  @JoinTable({ name: 'shopId' })
   favoriteShops: Shop[];
 
   @CreateDateColumn()
