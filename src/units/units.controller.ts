@@ -29,10 +29,10 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { Unit } from './entities/unit.entity';
-import { AuthType } from 'src/iam/enums';
-import { Auth } from 'src/iam/decorators/auth.decorator';
-import { UserRole } from 'src/users/enums';
-import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
+import { AuthType } from '../iam/enums';
+import { Auth } from '../iam/decorators/auth.decorator';
+import { UserRole } from '../users/enums';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
 import {
   FindManyUnitsDto,
   FindUnitsQueryDto,

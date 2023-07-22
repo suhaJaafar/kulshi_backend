@@ -4,13 +4,13 @@ import { ShopsController } from './shops.controller';
 import { Shop } from './entities/shop.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersService } from '../users/users.service';
-import { User } from 'src/users/entities/user.entity';
-import { Image } from 'src/images/entities/image.entity';
-import { DbTransactionService } from 'src/common/services/db-transaction';
+import { User } from '../users/entities/user.entity';
+import { Image } from '../images/entities/image.entity';
+import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module';
-import { Service } from 'src/services/entities/service.entity';
-import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
-import { OpeningHour } from 'src/opening-hours/entities/opening-hour.entity';
+import { Service } from '../services/entities/service.entity';
+import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
+import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
 
 @Module({
   imports: [

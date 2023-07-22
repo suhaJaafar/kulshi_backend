@@ -10,10 +10,11 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Unit } from 'src/units/entities/unit.entity';
+import { Unit } from '../../units/entities/unit.entity';
 import { Image } from '../../images/entities/image.entity';
-import { Bundle } from 'src/bundles/entities/bundle.entity';
+import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Shop } from '../../shops/entities/shop.entity';
+
 @Entity()
 export class Service {
   @PrimaryGeneratedColumn()

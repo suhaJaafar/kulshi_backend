@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Shop } from 'src/shops/entities/shop.entity';
+import { Shop } from '../../shops/entities/shop.entity';
 import {
   Column,
   CreateDateColumn,

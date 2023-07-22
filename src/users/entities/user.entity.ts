@@ -15,7 +15,7 @@ import { Image } from '../../images/entities/image.entity';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
 import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
 import { Shop } from '../../shops/entities/shop.entity';
-import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
+import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
 
 @Entity()
 export class User {

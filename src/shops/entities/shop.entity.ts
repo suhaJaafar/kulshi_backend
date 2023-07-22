@@ -12,8 +12,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
-import { OpeningHour } from 'src/opening-hours/entities/opening-hour.entity';
+import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
+import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Service } from '../../services/entities/service.entity';
 

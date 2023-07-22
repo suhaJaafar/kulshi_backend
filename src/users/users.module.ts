@@ -7,8 +7,8 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { ConfigService } from '@nestjs/config';
 import { Image } from '../images/entities/image.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
-import { Service } from 'src/services/entities/service.entity';
-import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
+import { Service } from '../services/entities/service.entity';
+import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 
 @Module({
   imports: [

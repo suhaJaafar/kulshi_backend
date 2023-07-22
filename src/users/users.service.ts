@@ -15,8 +15,8 @@ import { Express } from 'express';
 import { Image } from '../images/entities/image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
-import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
-import { Service } from 'src/services/entities/service.entity';
+import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
+import { Service } from '../services/entities/service.entity';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 
