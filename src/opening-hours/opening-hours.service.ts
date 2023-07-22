@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Injectable,
-  NotAcceptableException,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -11,7 +10,6 @@ import { OpeningHour } from './entities/opening-hour.entity';
 import { Shop } from 'src/shops/entities/shop.entity';
 import { FindOneOptions, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { User } from 'src/users/entities/user.entity';
 import { DbTransactionService } from 'src/common/services/db-transaction';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { UsersService } from 'src/users/users.service';

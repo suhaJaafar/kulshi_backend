@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsDateString, IsUUID, IsEnum, IsNotEmpty, IsDate } from 'class-validator';
+import { IsDate, IsEnum, IsNotEmpty, IsUUID } from 'class-validator';
 import { Weekday } from '../enums';
 
 export class CreateOpeningHourDto {

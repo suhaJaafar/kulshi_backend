@@ -1,14 +1,14 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  HttpStatus,
+  Get,
   HttpCode,
+  HttpStatus,
+  Param,
   ParseIntPipe,
+  Patch,
+  Post,
   Query,
 } from '@nestjs/common';
 import { OpeningHoursService } from './opening-hours.service';
@@ -34,8 +34,10 @@ import {
 import { OpeningHour } from './entities/opening-hour.entity';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
-import { IdentityService } from 'src/iam/identity/identity.service';
-import { FindManyOpeningHoursDto, FindOpeningHoursQueryDto } from './dto/find-opening-hours-query.dto';
+import {
+  FindManyOpeningHoursDto,
+  FindOpeningHoursQueryDto,
+} from './dto/find-opening-hours-query.dto';
 
 @Controller('opening-hours')
 @ApiTags('Opening Hours')

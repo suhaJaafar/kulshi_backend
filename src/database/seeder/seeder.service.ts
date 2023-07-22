@@ -17,6 +17,7 @@ import { Unit } from '../../units/entities/unit.entity';
 import { randomImageApi, randomUserApi, unitsNames } from './contants';
 import { Category } from '../../categories/entities/category.entity';
 import { ImagesService } from '../../images/images.service';
+import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
 
 @Injectable()
 export class SeederService {
@@ -42,6 +43,7 @@ export class SeederService {
       const googleAccountsRepo = runner.manager.getRepository(GoogleAccount);
       const usersRepo = runner.manager.getRepository(User);
       const imageRepo = runner.manager.getRepository(Image);
+      const phoneNumberRepo = runner.manager.getRepository(PhoneNumber);
 
       const users: User[] = [];
       for (let i = 0; i < randomUsers.length; i++) {
@@ -56,6 +58,12 @@ export class SeederService {
           url: randomUser.picture.large,
           ownerType: ImageOwnerType.USER,
         });
+
+        const phoneNumber = phoneNumberRepo.create({
+          post_code: randomUser.location.postcode,
+          phone_number: parseInt(randomUser.phone),
+        });
+
         const gender =
           randomUser.gender === 'male' ? Gender.MALE : Gender.FEMALE;
         const user = User.create({
@@ -65,7 +73,9 @@ export class SeederService {
           googleAccount,
           image,
           gender,
+          phoneNumber,
         });
+
         users.push(user);
       }
       return usersRepo.save(users);
@@ -90,6 +100,7 @@ export class SeederService {
           active: faker.datatype.boolean(),
           approved: faker.datatype.boolean() ? faker.date.past() : undefined,
           openingHours: [],
+          phoneNumbers: [],
         });
 
         // Generate 3 images for each shop
