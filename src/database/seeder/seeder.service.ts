@@ -18,7 +18,6 @@ import { randomImageApi, randomUserApi, unitsNames } from './contants';
 import { Category } from '../../categories/entities/category.entity';
 import { ImagesService } from '../../images/images.service';
 import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
-import { PhoneNumbersService } from 'src/phone-numbers/phone-numbers.service';
 
 @Injectable()
 export class SeederService {

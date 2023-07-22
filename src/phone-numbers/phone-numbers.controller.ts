@@ -1,15 +1,15 @@
 import {
-  Controller,
-  Get,
-  Post,
   Body,
-  Patch,
-  Param,
+  Controller,
   Delete,
-  ParseIntPipe,
-  NotFoundException,
+  Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
   Query,
 } from '@nestjs/common';
 import { PhoneNumbersService } from './phone-numbers.service';
@@ -18,6 +18,7 @@ import { UpdatePhoneNumberDto } from './dto/update-phone-number.dto';
 import {
   ApiBadRequestResponse,
   ApiBody,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -37,6 +38,7 @@ import {
 } from './dto/find-phone-numbers-query.dto';
 
 @Controller('phone-numbers')
+@ApiCookieAuth()
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiTags('Phone Numbers')
@@ -64,7 +66,7 @@ export class PhoneNumbersController {
     description: 'Phone numbers fetched successfully',
     type: FindManyPhoneNumbersDto,
   })
-  findAllPhineNumbers(
+  findAllPhoneNumbers(
     @Query() params?: FindPhoneNumbersQueryDto,
   ): Promise<FindManyResponse<PhoneNumber>> {
     return this.phoneNumbersService.findAll(params);
@@ -113,7 +115,9 @@ export class PhoneNumbersController {
   @ApiNoContentResponse()
   @ApiNotFoundResponse({ description: 'Phone Number not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  async deletephoneNumber(@Param('id') id: number): Promise<void> {
+  async deletePhoneNumber(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<void> {
     try {
       await this.phoneNumbersService.delete(id);
     } catch (err) {
