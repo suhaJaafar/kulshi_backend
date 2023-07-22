@@ -13,6 +13,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
+import { OpeningHour } from 'src/opening-hours/entities/opening-hour.entity';
 import { Favorite } from 'src/favorites/entities/favorite.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Service } from '../../services/entities/service.entity';
@@ -52,10 +54,19 @@ export class Shop {
   @ApiProperty({ type: () => Image, nullable: true })
   images?: Image[];
 
+  @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop)
+  openingHours: OpeningHour[];
+
   @OneToMany(() => Bundle, (bundle) => bundle.shop, { cascade: ['remove'] })
   bundles?: Bundle[];
 
   @JoinColumn()
+  @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
+    cascade: true,
+    eager: true,
+  })
+  phoneNumbers: PhoneNumber[];
+
   @OneToMany(() => Service, (service) => service.shop, {
     cascade: ['insert', 'update', 'recover'],
   })

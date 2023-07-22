@@ -18,6 +18,7 @@ import { Image } from '../../images/entities/image.entity';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
 import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
 import { Shop } from '../../shops/entities/shop.entity';
+import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
 import { Service } from 'src/services/entities/service.entity';
 import { Favorite } from 'src/favorites/entities/favorite.entity';
 
@@ -75,6 +76,13 @@ export class User {
   @OneToOne(() => Shop, (shop) => shop.user, { nullable: true, cascade: true })
   @ApiProperty({ type: () => Shop, nullable: true })
   shop?: Shop | null;
+
+  @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.user, {
+    cascade: true,
+    eager: true,
+  })
+  @JoinColumn()
+  phoneNumber: PhoneNumber;
 
   @JoinColumn({ name: 'userId' })
   @OneToMany(() => Favorite, (favorite) => favorite.favoriteItems, {

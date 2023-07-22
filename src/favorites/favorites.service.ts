@@ -1,12 +1,9 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateFavoriteDto } from './dto/create-favorite.dto';
-import { UpdateFavoriteDto } from './dto/update-favorite.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from 'src/users/entities/user.entity';
 import { Favorite } from './entities/favorite.entity';
-import { Shop } from 'src/shops/entities/shop.entity';
-import { Service } from 'src/services/entities/service.entity';
 
 @Injectable()
 export class FavoritesService {

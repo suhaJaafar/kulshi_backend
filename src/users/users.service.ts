@@ -15,6 +15,7 @@ import { Express } from 'express';
 import { Image } from '../images/entities/image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
+import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
 import { Service } from 'src/services/entities/service.entity';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
@@ -24,6 +25,8 @@ export class UsersService {
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectRepository(Image) private readonly imageRepo: Repository<Image>,
+    @InjectRepository(PhoneNumber)
+    private readonly phoneNumberRepository: Repository<PhoneNumber>,
     @InjectRepository(Service)
     private readonly serviceRepository: Repository<Service>,
     private readonly cloudinaryService: CloudinaryService,
@@ -78,22 +81,64 @@ export class UsersService {
     return user;
   }
 
-  create(createUserDto: CreateUserDto): Promise<User> {
-    const newUser = this.userRepo.create(createUserDto);
+  async create(createUserDto: CreateUserDto): Promise<User> {
+    const { phone_number, post_code, ...userData } = createUserDto;
+
+    const phoneNumber = new PhoneNumber();
+    phoneNumber.phone_number = phone_number;
+    phoneNumber.post_code = post_code;
+
+    const newUser = this.userRepo.create(userData);
+    newUser.phoneNumber = phoneNumber;
+
     return this.userRepo.save(newUser);
   }
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
     const user = await this.findOneById(id);
     if (!user) throw new NotFoundException();
-    const newUser = this.userRepo.merge(user, updateUserDto);
-    return this.userRepo.save(newUser);
+
+    this.userRepo.merge(user, updateUserDto);
+
+    if (updateUserDto.phone_number || updateUserDto.post_code) {
+      let phoneNumber = user.phoneNumber;
+      if (!phoneNumber) {
+        phoneNumber = new PhoneNumber();
+        user.phoneNumber = phoneNumber;
+      }
+      if (updateUserDto.phone_number !== undefined) {
+        phoneNumber.phone_number = updateUserDto.phone_number;
+      }
+      if (updateUserDto.post_code !== undefined) {
+        phoneNumber.post_code = updateUserDto.post_code;
+      }
+    }
+
+    return this.userRepo.save(user);
   }
 
   async remove(id: string): Promise<void> {
-    const user = await this.findOneById(id);
-    if (!user) throw new NotFoundException();
-    await this.userRepo.remove(user);
+    const user = await this.userRepo.findOne({
+      where: { id },
+      relations: ['phoneNumber'],
+    });
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const phoneNumber = user.phoneNumber;
+
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      const userRepository = runner.manager.getRepository(User);
+      const phoneNumberRepository = runner.manager.getRepository(PhoneNumber);
+
+      await userRepository.remove(user);
+
+      if (phoneNumber) {
+        await phoneNumberRepository.remove(phoneNumber);
+      }
+    });
+
     return;
   }
 

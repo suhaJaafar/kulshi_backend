@@ -18,6 +18,8 @@ import { UnitsModule } from './units/units.module';
 import { ArchivesModule } from './archives/archives.module';
 import { BundlesModule } from './bundles/bundles.module';
 import { BannersModule } from './banners/banners.module';
+import { OpeningHoursModule } from './opening-hours/opening-hours.module';
+import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
 import { FavoritesModule } from './favorites/favorites.module';
 import { SeederModule } from './database/seeder/seeder.module';
 
@@ -54,6 +56,8 @@ import { SeederModule } from './database/seeder/seeder.module';
     ArchivesModule,
     BundlesModule,
     BannersModule,
+    PhoneNumbersModule,
+    OpeningHoursModule,
     FavoritesModule,
     SeederModule,
   ],

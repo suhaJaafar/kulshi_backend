@@ -1,6 +1,7 @@
 version: '3'
 
 services:
+  # Postgres DB
   db:
     image: ${POSTGRES_IMAGE:-postgres}
     restart: always
@@ -10,13 +11,13 @@ services:
       POSTGRES_USER: ${DATABASE_USER}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
       DATABASE_PORT: ${DATABASE_PORT}
-#  Redis with username and password
+  #  Redis with username and password
   redis:
-      image: ${REDIS_IMAGE:-redis}
-      restart: always
-      ports:
-        - '${REDIS_PORT:-6379}:6379'
-      command: redis-server --requirepass ${REDIS_PASSWORD:-default}
-      environment:
-        REDIS_PASSWORD: ${REDIS_PASSWORD}
-        REDIS_PORT: ${REDIS_PORT}
+    image: ${REDIS_IMAGE:-redis}
+    restart: always
+    ports:
+      - '${REDIS_PORT:-6379}:6379'
+    command: redis-server --requirepass ${REDIS_PASSWORD:-default}
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDIS_PORT: ${REDIS_PORT}

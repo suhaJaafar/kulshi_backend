@@ -1,16 +1,6 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Patch,
-  Param,
-  Delete,
-  Query,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
 import { FavoritesService } from './favorites.service';
 import { CreateFavoriteDto } from './dto/create-favorite.dto';
-import { UpdateFavoriteDto } from './dto/update-favorite.dto';
 import { Favorite } from './entities/favorite.entity';
 import {
   ApiCreatedResponse,
@@ -22,13 +12,6 @@ import { AuthType } from 'src/iam/enums';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from 'src/users/enums';
-import { Service } from 'src/services/entities/service.entity';
-import { Shop } from 'src/shops/entities/shop.entity';
-
-interface ShopServiceResponse {
-  shops: Shop[];
-  services: Service[];
-}
 
 @Controller('favorites')
 @ApiTags('Favorites')
