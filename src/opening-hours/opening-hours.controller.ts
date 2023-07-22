@@ -40,6 +40,7 @@ import {
 } from './dto/find-opening-hours-query.dto';
 
 @Controller('opening-hours')
+@ApiBearerAuth()
 @ApiTags('Opening Hours')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 export class OpeningHoursController {
@@ -47,7 +48,6 @@ export class OpeningHoursController {
 
   @Post()
   @Roles(UserRole.SHOP, UserRole.ADMIN)
-  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Create Opening Hour',
     operationId: 'createOpeningHour',
@@ -57,21 +57,19 @@ export class OpeningHoursController {
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   async create(
-    @Body() createOpeningHourDto: CreateOpeningHourDto,
+    @Body() dto: CreateOpeningHourDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<OpeningHour> {
-    const dto = { ...createOpeningHourDto };
     const isAdmin = user.roles.includes(UserRole.ADMIN);
     if (isAdmin) {
       return await this.openingHoursService.createOpeningHourAsAdmin(dto);
     }
     return await this.openingHoursService.createOpeningHourByUser(dto, user);
   }
-  // const isAdmin = await this.identityService.isAdmin(user.sub);
 
   @Get()
-  @Auth(AuthType.None)
-  @ApiBearerAuth()
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Get all Opening Hours',
     operationId: 'getOpeningHours',
@@ -83,10 +81,30 @@ export class OpeningHoursController {
     return this.openingHoursService.findAll(params);
   }
 
+  @Get('by-shop/:shopId')
+  @Auth(AuthType.None)
+  @ApiOperation({
+    summary: 'Get Opening Hours by shop id',
+    operationId: 'getOpeningHoursByShopId',
+  })
+  @ApiParam({
+    name: 'shopId',
+    type: String,
+    format: 'uuid',
+    example: 'ebf4068a-09b3-45ff-ab1a-bdf1c8de0e07',
+  })
+  @ApiOkResponse({ type: [OpeningHour] })
+  @ApiNotFoundResponse({ description: 'Shop not found' })
+  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  async getOpeningHoursByShopId(
+    @Param('shopId') shopId: string,
+  ): Promise<OpeningHour[]> {
+    return this.openingHoursService.findAllByShopId(shopId);
+  }
+
   @Get('by-id/:id')
   @Roles(UserRole.SHOP)
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Get Opening Hour by id',
     operationId: 'getOpeningHourById',
@@ -101,7 +119,6 @@ export class OpeningHoursController {
 
   @Patch('by-id/:id')
   @Roles(UserRole.SHOP, UserRole.ADMIN)
-  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Update a Opening Hour by ID',
     operationId: 'updateOpeningHourById',
@@ -119,12 +136,11 @@ export class OpeningHoursController {
     if (isAdmin) {
       return this.openingHoursService.updateById(id, dto);
     }
-    return this.openingHoursService.updateByShop(id, dto, user);
+    return this.openingHoursService.updateByShopOwner(id, dto, user);
   }
 
   @Delete('by-id/:id')
   @Roles(UserRole.SHOP, UserRole.ADMIN)
-  @ApiBearerAuth()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Remove Opening Hour by id',

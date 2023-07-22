@@ -100,7 +100,7 @@ export class OpeningHoursService {
       });
   }
 
-  async updateByShop(
+  async updateByShopOwner(
     id: number,
     updateOpeningHourDto: UpdateOpeningHourDto,
     user: ActiveUserData,
@@ -139,6 +139,22 @@ export class OpeningHoursService {
   ): Promise<OpeningHour> {
     const openingHour = await this.openingHourRepository.findOne({
       where: { id },
+      ...options,
+    });
+
+    if (!openingHour) {
+      throw new Error('Opening hour not found');
+    }
+
+    return openingHour;
+  }
+
+  async findAllByShopId(
+    shopId: string,
+    options: FindOneOptions<OpeningHour> = {},
+  ): Promise<OpeningHour[]> {
+    const openingHour = await this.openingHourRepository.find({
+      where: { shop: { id: shopId } },
       ...options,
     });
 
