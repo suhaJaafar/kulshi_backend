@@ -16,7 +16,10 @@ import { ShopsModule } from './shops/shops.module';
 import { ServicesModule } from './services/services.module';
 import { UnitsModule } from './units/units.module';
 import { ArchivesModule } from './archives/archives.module';
+import { BundlesModule } from './bundles/bundles.module';
 import { BannersModule } from './banners/banners.module';
+import { OpeningHoursModule } from './opening-hours/opening-hours.module';
+import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
 import { SeederModule } from './database/seeder/seeder.module';
 
 @Module({
@@ -50,7 +53,10 @@ import { SeederModule } from './database/seeder/seeder.module';
     ServicesModule,
     UnitsModule,
     ArchivesModule,
+    BundlesModule,
     BannersModule,
+    PhoneNumbersModule,
+    OpeningHoursModule,
     SeederModule,
   ],
   controllers: [AppController],

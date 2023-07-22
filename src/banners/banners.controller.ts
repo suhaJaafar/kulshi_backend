@@ -138,7 +138,7 @@ export class BannersController {
     operationId: 'updateBannerImageById',
   })
   @ApiParam({ name: 'id', type: Number })
-  @ApiFile({ name: 'cover', description: 'Banner image', required: true })
+  @ApiFile({ description: 'Banner image', required: true })
   @ApiOkResponse({ type: Banner })
   @ApiNotFoundResponse({ description: 'Banner not found' })
   @ApiBadRequestResponse({ description: 'Invalid request param or body' })
@@ -146,9 +146,9 @@ export class BannersController {
   @UseInterceptors(FileInterceptor('cover'))
   async updateBannerImageById(
     @Param('id') id: number,
-    @UploadedFile(ParseFilePipe) cover: Express.Multer.File,
+    @UploadedFile(ParseFilePipe) file: Express.Multer.File,
   ): Promise<Banner> {
-    return this.bannersService.updateBannerImage(id, cover);
+    return this.bannersService.updateBannerImage(id, file);
   }
 
   @Delete('image/by-id/:id')

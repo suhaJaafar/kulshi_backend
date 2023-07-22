@@ -5,7 +5,6 @@ import {
   Get,
   Inject,
   Param,
-  ParseIntPipe,
   ParseUUIDPipe,
   Patch,
   Post,
@@ -40,7 +39,6 @@ import {
 import { UpdateShopDto } from './dto/update-shop.dto';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
-import { findManyDto } from '../common/dto/find-many.dto';
 import { ApiFile } from 'src/common/decorators/api-file.decorator';
 import { ParseFilePipe } from 'src/common/pipes/parse-file-pipe/parse-file.pipe';
 import {
