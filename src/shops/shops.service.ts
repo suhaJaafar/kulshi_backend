@@ -12,7 +12,7 @@ import { UserRole } from '../users/enums';
 import { UsersService } from '../users/users.service';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
-import { Image } from '../images/entities/image.entity';
+import { KulImage } from '../images/entities/kul-image.entity';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { User } from '../users/entities/user.entity';
 import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
@@ -26,8 +26,8 @@ export class ShopsService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
-    @InjectRepository(Image)
-    private readonly imageRepository: Repository<Image>,
+    @InjectRepository(KulImage)
+    private readonly imageRepository: Repository<KulImage>,
     @InjectRepository(PhoneNumber)
     private readonly phoneNumberRepository: Repository<PhoneNumber>,
     @InjectRepository(OpeningHour)

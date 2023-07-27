@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
-import { Image } from '../../images/entities/image.entity';
+import { KulImage } from '../../images/entities/kul-image.entity';
 
 import {
   Column,
@@ -48,9 +48,9 @@ export class Shop {
   user?: User;
 
   @JoinColumn()
-  @OneToMany(() => Image, (image) => image.shop, { cascade: true })
-  @ApiProperty({ type: () => Image, nullable: true })
-  images?: Image[];
+  @OneToMany(() => KulImage, (image) => image.shop, { cascade: true })
+  @ApiProperty({ type: () => KulImage, nullable: true })
+  images?: KulImage[];
 
   @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop)
   openingHours: OpeningHour[];

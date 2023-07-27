@@ -11,7 +11,7 @@ import {
 } from 'typeorm';
 import { Gender, UserRole } from '../enums';
 import { ApiProperty } from '@nestjs/swagger';
-import { Image } from '../../images/entities/image.entity';
+import { KulImage } from '../../images/entities/kul-image.entity';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
 import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
 import { Shop } from '../../shops/entities/shop.entity';
@@ -63,9 +63,9 @@ export class User {
   phoneAccount?: PhoneAccount | null;
 
   @JoinColumn()
-  @OneToOne(() => Image, { cascade: true })
-  @ApiProperty({ type: () => Image })
-  image?: Image | null;
+  @OneToOne(() => KulImage, { cascade: true })
+  @ApiProperty({ type: () => KulImage })
+  image?: KulImage | null;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.user, { nullable: true, cascade: true })

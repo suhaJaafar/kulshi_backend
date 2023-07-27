@@ -6,7 +6,7 @@ import {
 import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CreateBannerDto } from './dto/create-banner.dto';
-import { Image } from '../images/entities/image.entity';
+import { KulImage } from '../images/entities/kul-image.entity';
 import { Banner } from './entities/banner.entity';
 import { FindOneOptions, Raw, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -53,7 +53,7 @@ export class BannersService {
         }
 
         // Create a new cover image
-        banner.cover = Image.create({
+        banner.cover = KulImage.create({
           url: uploadedImage.url,
           ownerType: ImageOwnerType.BANNER,
           publicId: uploadedImage.public_id,

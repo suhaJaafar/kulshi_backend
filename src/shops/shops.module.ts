@@ -5,7 +5,7 @@ import { Shop } from './entities/shop.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/entities/user.entity';
-import { Image } from '../images/entities/image.entity';
+import { KulImage } from '../images/entities/kul-image.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { Service } from '../services/entities/service.entity';
@@ -17,7 +17,7 @@ import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
     TypeOrmModule.forFeature([
       Shop,
       User,
-      Image,
+      KulImage,
       Service,
       PhoneNumber,
       OpeningHour,

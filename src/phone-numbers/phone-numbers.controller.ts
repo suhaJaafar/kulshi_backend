@@ -72,7 +72,7 @@ export class PhoneNumbersController {
     return this.phoneNumbersService.findAll(params);
   }
 
-  @Get(':by-id/:id')
+  @Get('by-id/:id')
   @ApiOperation({
     summary: 'Get a phone number by ID',
     operationId: 'getPhoneNumberById',

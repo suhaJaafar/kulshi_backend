@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { User } from '../users/entities/user.entity';
 import { GoogleAccount } from '../accounts/google-accounts/entities/google-account.entity';
 import { PhoneAccount } from '../accounts/phone-accounts/entities/phone-account.entity';
-import { Image } from '../images/entities/image.entity';
+import { KulImage } from '../images/entities/kul-image.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 import jwtConfig from './configs/jwt.config';
@@ -24,7 +24,7 @@ import { DbTransactionService } from '../common/services/db-transaction';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, GoogleAccount, PhoneAccount, Image]),
+    TypeOrmModule.forFeature([User, GoogleAccount, PhoneAccount, KulImage]),
     JwtModule.registerAsync(jwtConfig.asProvider()),
     ConfigModule.forFeature(jwtConfig),
   ],

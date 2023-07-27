@@ -6,7 +6,7 @@ import {
 import { DbTransactionService } from '../../common/services/db-transaction';
 import { User } from '../../users/entities/user.entity';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
-import { Image } from '../../images/entities/image.entity';
+import { KulImage } from '../../images/entities/kul-image.entity';
 import { ImageOwnerType } from '../../images/enums';
 import { Shop } from '../../shops/entities/shop.entity';
 import { Gender } from '../../users/enums';
@@ -42,7 +42,7 @@ export class SeederService {
     return await this.dbTransactionService.runInTransaction((runner) => {
       const googleAccountsRepo = runner.manager.getRepository(GoogleAccount);
       const usersRepo = runner.manager.getRepository(User);
-      const imageRepo = runner.manager.getRepository(Image);
+      const imageRepo = runner.manager.getRepository(KulImage);
       const phoneNumberRepo = runner.manager.getRepository(PhoneNumber);
 
       const users: User[] = [];
@@ -104,10 +104,10 @@ export class SeederService {
         });
 
         // Generate 3 images for each shop
-        const images: Image[] = [];
+        const images: KulImage[] = [];
         for (let i = 0; i < 3; i++) {
           images.push(
-            Image.create({
+            KulImage.create({
               url: await this.generateImageUrl(),
               ownerType: ImageOwnerType.SHOP,
             }),

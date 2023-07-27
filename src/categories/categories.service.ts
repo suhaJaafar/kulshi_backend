@@ -10,7 +10,7 @@ import { UpdateCategoryDto } from './dto/update-category.dto';
 import { Category } from './entities/category.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Image } from '../images/entities/image.entity';
+import { KulImage } from '../images/entities/kul-image.entity';
 import { FindCategoriesQueryDto } from './dto/find-categories-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 
@@ -19,8 +19,8 @@ export class CategoriesService {
   constructor(
     @InjectRepository(Category)
     private categoryRepository: Repository<Category>,
-    @InjectRepository(Image)
-    private imageRepository: Repository<Image>,
+    @InjectRepository(KulImage)
+    private imageRepository: Repository<KulImage>,
   ) {}
 
   async findAll(

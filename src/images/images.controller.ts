@@ -27,7 +27,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Image } from './entities/image.entity';
+import { KulImage } from './entities/kul-image.entity';
 import { Auth } from '../iam/decorators/auth.decorator';
 import { AuthType } from '../iam/enums';
 import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
@@ -55,7 +55,7 @@ export class ImagesController {
   @UseInterceptors(FileInterceptor('file'))
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiBody({ type: CreateCategoryImageDto })
-  @ApiCreatedResponse({ type: Image })
+  @ApiCreatedResponse({ type: KulImage })
   @ApiBadRequestResponse({ description: 'Bad request' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   addCategoryImage(
@@ -81,7 +81,7 @@ export class ImagesController {
   })
   @ApiParam({ name: 'id', type: 'number', required: true })
   @ApiBody({ type: UpdateImageDto })
-  @ApiOkResponse({ type: Image })
+  @ApiOkResponse({ type: KulImage })
   @ApiBadRequestResponse({ description: 'Bad request' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   updateImageById(
@@ -93,7 +93,7 @@ export class ImagesController {
 
   @Get()
   @ApiOperation({ summary: 'Get all images', operationId: 'getImages' })
-  @ApiOkResponse({ type: [Image] })
+  @ApiOkResponse({ type: [KulImage] })
   getImages(
     @Query('ownerType', new ParseEnumPipe(ImageOwnerType))
     ownerType: ImageOwnerType,
@@ -104,7 +104,7 @@ export class ImagesController {
   @Get('by-id/:id')
   @ApiOperation({ summary: 'Get image by id', operationId: 'getImageById' })
   @ApiParam({ name: 'id', type: 'number', required: true })
-  @ApiOkResponse({ type: Image })
+  @ApiOkResponse({ type: KulImage })
   @ApiBadRequestResponse({ description: 'Bad request' })
   getImageById(@Param('id', ParseIntPipe) id: number) {
     return this.imagesService.findOneById(id);
