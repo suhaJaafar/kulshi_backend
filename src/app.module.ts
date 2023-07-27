@@ -10,7 +10,6 @@ import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts
 import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.module';
 import { AppController } from './app.controller';
 import { DbTransactionService } from './common/services/db-transaction';
-import { CategoriesModule } from './categories/categories.module';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { ShopsModule } from './shops/shops.module';
 import { ServicesModule } from './services/services.module';
@@ -19,6 +18,7 @@ import { ArchivesModule } from './archives/archives.module';
 import { BundlesModule } from './bundles/bundles.module';
 import { BannersModule } from './banners/banners.module';
 import { SeederModule } from './database/seeder/seeder.module';
+import { CategoriesModule } from './categories/categories.module';
 
 @Module({
   imports: [
@@ -45,7 +45,6 @@ import { SeederModule } from './database/seeder/seeder.module';
     HealthModule,
     GoogleAccountsModule,
     PhoneAccountsModule,
-    CategoriesModule,
     CloudinaryModule,
     ShopsModule,
     ServicesModule,
@@ -54,6 +53,7 @@ import { SeederModule } from './database/seeder/seeder.module';
     BundlesModule,
     BannersModule,
     SeederModule,
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [DbTransactionService],

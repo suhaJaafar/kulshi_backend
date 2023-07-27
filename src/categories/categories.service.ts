@@ -13,6 +13,8 @@ import { Repository } from 'typeorm';
 import { Image } from '../images/entities/image.entity';
 import { FindCategoriesQueryDto } from './dto/find-categories-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
+// import { index as algoliaIndex, index } from '../algolia/algolia.provider';
+import * as dotenv from 'dotenv';
 
 @Injectable()
 export class CategoriesService {
@@ -86,4 +88,55 @@ export class CategoriesService {
     await this.categoryRepository.remove(category);
     return;
   }
+
+  // async indexCategoriesToAlgolia(categories: Category[]): Promise<void> {
+  //   try {
+  //     const objectsToSave = categories.map((category) => ({
+  //       objectID: category.id.toString(),
+  //       name: category.name,
+  //       description: category.description,
+  //     }));
+
+  //     const requestOptions = { apiKey: process.env.ADMIN_API_KEY };
+
+  //     const response = await index.saveObjects(objectsToSave, {
+  //       requestOptions,
+  //     });
+
+  //     console.log('Response:', JSON.stringify(response));
+  //   } catch (error) {
+  //     console.error('Error:', JSON.stringify(error));
+  //   }
+  // }
+
+  // async indexCategoriesToAlgolia(categories: Category[]): Promise<void> {
+  //   const objectsToSave = categories.map((category) => ({
+  //     objectID: category.id.toString(),
+  //     name: category.name,
+  //     description: category.description,
+  //   }));
+
+  //   // Use the Admin API Key to save objects (create/update/delete) to Algolia index
+  //   await index.saveObjects(objectsToSave, {
+  //     requestOptions: { apiKey: process.env.ADMIN_API_KEY },
+  //   });
+  // }
+
+  // async indexCategoriesToAlgolia(categories: Category[]): Promise<void> {
+  //   const objectsToSave = categories.map((category) => ({
+  //     objectID: category.id.toString(),
+  //     name: category.name,
+  //     description: category.description,
+  //   }));
+
+  //   dotenv.config();
+
+  //   // Read the environment variables
+  //   const adminApiKey = process.env.ADMIN_API_KEY;
+  //   const requestOptions = {
+  //     apiKey: adminApiKey,
+  //   };
+
+  //   await index.saveObjects(objectsToSave, requestOptions);
+  // }
 }
