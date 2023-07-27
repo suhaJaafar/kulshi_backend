@@ -96,7 +96,7 @@ export class ShopsService {
   ): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['images', 'phoneNumbers', 'openingHours'],
+      relations: ['images', 'phoneNumbers', 'openingHours', 'bundles'],
       ...options,
     });
     if (!shop) {
