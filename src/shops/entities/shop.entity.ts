@@ -40,7 +40,7 @@ export class Shop {
   active: boolean;
 
   @Column({ nullable: true })
-  @ApiProperty()
+  @ApiProperty({ type: Date, nullable: true })
   approved?: Date;
 
   @OneToOne(() => User, (user) => user.shop)
@@ -56,6 +56,7 @@ export class Shop {
   openingHours: OpeningHour[];
 
   @OneToMany(() => Bundle, (bundle) => bundle.shop, { cascade: ['remove'] })
+  @ApiProperty({ type: () => [Bundle], nullable: true })
   bundles?: Bundle[];
 
   @JoinColumn()
