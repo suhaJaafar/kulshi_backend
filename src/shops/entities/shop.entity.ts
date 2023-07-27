@@ -49,7 +49,7 @@ export class Shop {
 
   @JoinColumn()
   @OneToMany(() => KulImage, (image) => image.shop, { cascade: true })
-  @ApiProperty({ type: () => KulImage, nullable: true })
+  @ApiProperty({ type: () => [KulImage], nullable: true })
   images?: KulImage[];
 
   @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop)
