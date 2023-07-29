@@ -19,6 +19,8 @@ import { BundlesModule } from './bundles/bundles.module';
 import { BannersModule } from './banners/banners.module';
 import { SeederModule } from './database/seeder/seeder.module';
 import { CategoriesModule } from './categories/categories.module';
+import { AlgoliaController } from './algolia/algolia.controller';
+import { AlgoliaService } from './algolia/algolia.service';
 
 @Module({
   imports: [
@@ -55,7 +57,7 @@ import { CategoriesModule } from './categories/categories.module';
     SeederModule,
     CategoriesModule,
   ],
-  controllers: [AppController],
-  providers: [DbTransactionService],
+  controllers: [AppController, AlgoliaController],
+  providers: [DbTransactionService, AlgoliaService],
 })
 export class AppModule {}

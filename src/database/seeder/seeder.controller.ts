@@ -14,7 +14,7 @@ import { UserRole } from '../../users/enums';
 @Roles(UserRole.ADMIN)
 @Auth(AuthType.Bearer, AuthType.Cookie)
 @ApiTags('Seeder')
-@ApiExcludeController()
+// @ApiExcludeController()
 export class SeederController {
   constructor(private readonly seederService: SeederService) {}
 
