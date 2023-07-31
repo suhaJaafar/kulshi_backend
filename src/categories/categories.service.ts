@@ -13,9 +13,6 @@ import { Repository } from 'typeorm';
 import { Image } from '../images/entities/image.entity';
 import { FindCategoriesQueryDto } from './dto/find-categories-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
-// import { index as algoliaIndex, index } from '../algolia/algolia.provider';
-import * as dotenv from 'dotenv';
-import { AlgoliaService } from 'src/algolia/algolia.service';
 
 @Injectable()
 export class CategoriesService {
@@ -24,7 +21,6 @@ export class CategoriesService {
     private categoryRepository: Repository<Category>,
     @InjectRepository(Image)
     private imageRepository: Repository<Image>,
-    private readonly algoliaService: AlgoliaService,
   ) {}
 
   async findAll(
@@ -89,13 +85,5 @@ export class CategoriesService {
     if (!category) throw new NotFoundException();
     await this.categoryRepository.remove(category);
     return;
-  }
-
-  async indexCategoriesToAlgolia(categories: Category[]): Promise<void> {
-    try {
-      await this.algoliaService.indexCategories(categories);
-    } catch (error) {
-      console.error('Error:', JSON.stringify(error));
-    }
   }
 }

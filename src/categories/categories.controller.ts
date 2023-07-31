@@ -34,15 +34,11 @@ import {
   FindCategoriesQueryDto,
   FindManyCategoriesDto,
 } from './dto/find-categories-query.dto';
-import { AlgoliaService } from 'src/algolia/algolia.service';
 
 @Controller('categories')
 @ApiTags('Categories')
 export class CategoriesController {
-  constructor(
-    private readonly categoriesService: CategoriesService,
-    private readonly algoliaService: AlgoliaService,
-  ) {}
+  constructor(private readonly categoriesService: CategoriesService) {}
 
   @Get()
   @Auth(AuthType.None)
@@ -76,23 +72,10 @@ export class CategoriesController {
   @ApiCreatedResponse({ type: Category })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
-  async createCategory(
+  createCategory(
     @Body() createCategoryDto: CreateCategoryDto,
   ): Promise<Category> {
-    const savedCategory = await this.categoriesService.create(
-      createCategoryDto,
-    );
-
-    this.categoriesService.indexCategoriesToAlgolia([savedCategory]);
-
-    return savedCategory;
-  }
-
-  @Get('search')
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
-  async searchCategories(@Query('q') query: string) {
-    return this.algoliaService.searchCategories(query);
+    return this.categoriesService.create(createCategoryDto);
   }
 
   @Patch('by-id/:id')

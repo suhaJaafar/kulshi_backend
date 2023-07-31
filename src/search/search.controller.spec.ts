@@ -1,15 +1,15 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AlgoliaController } from './algolia.controller';
+import { SearchController } from './search.controller';
 
-describe('AlgoliaController', () => {
-  let controller: AlgoliaController;
+describe('SearchController', () => {
+  let controller: SearchController;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
-      controllers: [AlgoliaController],
+      controllers: [SearchController],
     }).compile();
 
-    controller = module.get<AlgoliaController>(AlgoliaController);
+    controller = module.get<SearchController>(SearchController);
   });
 
   it('should be defined', () => {
