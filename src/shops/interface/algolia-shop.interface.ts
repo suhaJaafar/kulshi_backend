@@ -3,7 +3,4 @@ export interface AlgoliaShop {
   name: string;
   description: string;
   bio: string;
-  active: boolean;
-  createdAt: Date;
-  updatedAt: Date;
 }

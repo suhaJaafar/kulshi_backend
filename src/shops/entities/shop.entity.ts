@@ -88,9 +88,6 @@ export class Shop {
       name: this.name,
       description: this.description,
       bio: this.bio,
-      active: this.active,
-      createdAt: this.createdAt,
-      updatedAt: this.updatedAt,
     };
 
     await this.searchService.indexShops([objectToSave]);

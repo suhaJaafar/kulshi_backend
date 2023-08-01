@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { SearchClient, SearchIndex } from 'algoliasearch';
-import { Shop } from 'src/shops/entities/shop.entity';
 import { AlgoliaShop } from 'src/shops/interface/algolia-shop.interface';
+import { SearchModule } from './search.module';
 
 @Injectable()
 export class SearchService {
@@ -14,16 +14,12 @@ export class SearchService {
   async searchShops(query: string): Promise<any> {
     return this.shopsIndex.search(query);
   }
-
-  async indexShops(shops: Shop[]): Promise<void> {
+  async indexShops(shops: AlgoliaShop[]): Promise<void> {
     const objectsToSave: AlgoliaShop[] = shops.map((shop) => ({
       id: shop.id.toString(),
       name: shop.name,
       description: shop.description,
       bio: shop.bio,
-      active: shop.active,
-      createdAt: shop.createdAt,
-      updatedAt: shop.updatedAt,
     }));
 
     await this.shopsIndex.saveObjects(objectsToSave);

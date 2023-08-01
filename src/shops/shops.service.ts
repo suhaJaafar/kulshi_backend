@@ -16,6 +16,7 @@ import { Image } from '../images/entities/image.entity';
 import { User } from 'src/users/entities/user.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
+import { SearchModule } from 'src/search/search.module';
 
 @Injectable()
 export class ShopsService {
