@@ -9,12 +9,12 @@ import { UpdateBundleDto } from './dto/update-bundle.dto';
 import { Bundle } from './entities/bundle.entity';
 import { FindOneOptions, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
-import { Service } from 'src/services/entities/service.entity';
-import { Unit } from 'src/units/entities/unit.entity';
-import { User } from 'src/users/entities/user.entity';
-import { DbTransactionService } from 'src/common/services/db-transaction';
-import { getPaginationOptions } from 'src/common/utils/pagination.util';
+import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
+import { Service } from '../services/entities/service.entity';
+import { Unit } from '../units/entities/unit.entity';
+import { User } from '../users/entities/user.entity';
+import { DbTransactionService } from '../common/services/db-transaction';
+import { getPaginationOptions } from '../common/utils/pagination.util';
 
 @Injectable()
 export class BundlesService {

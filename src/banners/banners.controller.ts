@@ -19,7 +19,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { BannersService } from './banners.service';
 import { Banner } from './entities/banner.entity';
-import { AuthType } from 'src/iam/enums';
+import { AuthType } from '../iam/enums';
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -34,10 +34,10 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Auth } from 'src/iam/decorators/auth.decorator';
+import { Auth } from '../iam/decorators/auth.decorator';
 import { UpdateBannerDto } from './dto/update-banner.dto';
-import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from 'src/users/enums';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../users/enums';
 import { FileValidatorInterceptor } from '../common/interceptors/file-validator/file-validator.interceptor';
 import { ApiFile } from '../common/decorators/api-file.decorator';
 import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';

@@ -15,10 +15,10 @@ import { BundlesService } from './bundles.service';
 import { CreateBundleDto } from './dto/create-bundle.dto';
 import { UpdateBundleDto } from './dto/update-bundle.dto';
 import { Bundle } from './entities/bundle.entity';
-import { AuthType } from 'src/iam/enums';
-import { Auth } from 'src/iam/decorators/auth.decorator';
-import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from 'src/users/enums';
+import { AuthType } from '../iam/enums';
+import { Auth } from '../iam/decorators/auth.decorator';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../users/enums';
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -32,8 +32,8 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
-import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
+import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
+import { ActiveUser } from '../iam/decorators/active-user.decorator';
 import {
   FindBundlesQueryDto,
   FindManyBundlesDto,

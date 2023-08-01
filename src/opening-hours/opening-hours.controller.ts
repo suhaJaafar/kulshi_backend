@@ -14,10 +14,10 @@ import {
 import { OpeningHoursService } from './opening-hours.service';
 import { CreateOpeningHourDto } from './dto/create-opening-hour.dto';
 import { UpdateOpeningHourDto } from './dto/update-opening-hour.dto';
-import { Auth } from 'src/iam/decorators/auth.decorator';
-import { AuthType } from 'src/iam/enums';
-import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from 'src/users/enums';
+import { Auth } from '../iam/decorators/auth.decorator';
+import { AuthType } from '../iam/enums';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../users/enums';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -32,8 +32,8 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { OpeningHour } from './entities/opening-hour.entity';
-import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
-import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
+import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
+import { ActiveUser } from '../iam/decorators/active-user.decorator';
 import {
   FindManyOpeningHoursDto,
   FindOpeningHoursQueryDto,

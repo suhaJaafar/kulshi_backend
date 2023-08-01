@@ -12,11 +12,11 @@ import { User } from './entities/user.entity';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { Express } from 'express';
-import { Image } from '../images/entities/image.entity';
+import { KulImage } from '../images/entities/kul-image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
-import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
-import { Service } from 'src/services/entities/service.entity';
+import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
+import { Service } from '../services/entities/service.entity';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 
@@ -24,7 +24,8 @@ import { getPaginationOptions } from '../common/utils/pagination.util';
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
-    @InjectRepository(Image) private readonly imageRepo: Repository<Image>,
+    @InjectRepository(KulImage)
+    private readonly imageRepo: Repository<KulImage>,
     @InjectRepository(PhoneNumber)
     private readonly phoneNumberRepository: Repository<PhoneNumber>,
     @InjectRepository(Service)
