@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
-import { Image } from '../../images/entities/image.entity';
+import { KulImage } from '../../images/entities/kul-image.entity';
 
 import {
   Column,
@@ -13,9 +13,9 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
-import { OpeningHour } from 'src/opening-hours/entities/opening-hour.entity';
 import { Favorite } from 'src/favorites/entities/favorite.entity';
+import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
+import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Service } from '../../services/entities/service.entity';
 
@@ -42,7 +42,7 @@ export class Shop {
   active: boolean;
 
   @Column({ nullable: true })
-  @ApiProperty()
+  @ApiProperty({ type: Date, nullable: true })
   approved?: Date;
 
   @OneToOne(() => User, (user) => user.shop)
@@ -50,14 +50,15 @@ export class Shop {
   user?: User;
 
   @JoinColumn()
-  @OneToMany(() => Image, (image) => image.shop, { cascade: true })
-  @ApiProperty({ type: () => Image, nullable: true })
-  images?: Image[];
+  @OneToMany(() => KulImage, (image) => image.shop, { cascade: true })
+  @ApiProperty({ type: () => [KulImage], nullable: true })
+  images?: KulImage[];
 
   @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop)
   openingHours: OpeningHour[];
 
   @OneToMany(() => Bundle, (bundle) => bundle.shop, { cascade: ['remove'] })
+  @ApiProperty({ type: () => [Bundle], nullable: true })
   bundles?: Bundle[];
 
   @JoinColumn()

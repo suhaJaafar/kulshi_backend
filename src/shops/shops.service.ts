@@ -8,14 +8,14 @@ import { CreateShopDto } from './dto/create-shop.dto';
 import { Shop } from './entities/shop.entity';
 import { FindOneOptions, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { UserRole } from 'src/users/enums';
-import { UsersService } from 'src/users/users.service';
+import { UserRole } from '../users/enums';
+import { UsersService } from '../users/users.service';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
-import { Image } from '../images/entities/image.entity';
-import { PhoneNumber } from 'src/phone-numbers/entities/phone-number.entity';
-import { User } from 'src/users/entities/user.entity';
-import { OpeningHour } from 'src/opening-hours/entities/opening-hour.entity';
+import { KulImage } from '../images/entities/kul-image.entity';
+import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
+import { User } from '../users/entities/user.entity';
+import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 
@@ -26,8 +26,8 @@ export class ShopsService {
     private readonly userRepository: Repository<User>,
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
-    @InjectRepository(Image)
-    private readonly imageRepository: Repository<Image>,
+    @InjectRepository(KulImage)
+    private readonly imageRepository: Repository<KulImage>,
     @InjectRepository(PhoneNumber)
     private readonly phoneNumberRepository: Repository<PhoneNumber>,
     @InjectRepository(OpeningHour)
@@ -96,7 +96,7 @@ export class ShopsService {
   ): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['images', 'phoneNumbers', 'openingHours'],
+      relations: ['images', 'phoneNumbers', 'openingHours', 'bundles'],
       ...options,
     });
     if (!shop) {

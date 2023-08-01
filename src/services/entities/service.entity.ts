@@ -11,12 +11,13 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Unit } from 'src/units/entities/unit.entity';
-import { Image } from '../../images/entities/image.entity';
 import { User } from 'src/users/entities/user.entity';
 import { Favorite } from 'src/favorites/entities/favorite.entity';
-import { Bundle } from 'src/bundles/entities/bundle.entity';
+import { Unit } from '../../units/entities/unit.entity';
+import { KulImage } from '../../images/entities/kul-image.entity';
+import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Shop } from '../../shops/entities/shop.entity';
+
 @Entity()
 export class Service {
   @PrimaryGeneratedColumn()
@@ -49,13 +50,13 @@ export class Service {
   unit?: Unit;
 
   @JoinColumn()
-  @OneToOne(() => Image, {
+  @OneToOne(() => KulImage, {
     nullable: true,
     cascade: true,
     orphanedRowAction: 'delete',
   })
-  @ApiProperty({ type: () => Image, nullable: true })
-  cover?: Image | null;
+  @ApiProperty({ type: () => KulImage, nullable: true })
+  cover?: KulImage | null;
 
   @ManyToOne(() => Shop, (shop) => shop.services)
   @ApiProperty({ type: () => Shop, nullable: true })

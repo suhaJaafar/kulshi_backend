@@ -8,7 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
-import { Image } from '../../images/entities/image.entity';
+import { KulImage } from '../../images/entities/kul-image.entity';
 
 @Entity()
 export class Category {
@@ -29,9 +29,9 @@ export class Category {
   keywords: string[];
 
   @JoinColumn()
-  @ManyToOne(() => Image, (image) => image.categories, { cascade: true })
-  @ApiProperty({ type: () => Image, nullable: true })
-  image?: Image;
+  @ManyToOne(() => KulImage, (image) => image.categories, { cascade: true })
+  @ApiProperty({ type: () => KulImage, nullable: true })
+  image?: KulImage;
 
   @CreateDateColumn()
   @ApiProperty()

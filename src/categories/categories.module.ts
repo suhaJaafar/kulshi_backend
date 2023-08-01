@@ -3,10 +3,10 @@ import { CategoriesService } from './categories.service';
 import { CategoriesController } from './categories.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Category } from './entities/category.entity';
-import { Image } from '../images/entities/image.entity';
+import { KulImage } from '../images/entities/kul-image.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Category, Image])],
+  imports: [TypeOrmModule.forFeature([Category, KulImage])],
   controllers: [CategoriesController],
   providers: [CategoriesService],
 })

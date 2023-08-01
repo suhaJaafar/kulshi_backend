@@ -8,7 +8,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
-import { Image } from '../../images/entities/image.entity';
+import { KulImage } from '../../images/entities/kul-image.entity';
 import { IsBoolean, IsDate, IsString } from 'class-validator';
 
 @Entity()
@@ -47,14 +47,14 @@ export class Banner {
   @ApiProperty({ type: Date })
   expireAt: Date;
 
-  @OneToOne(() => Image, {
+  @OneToOne(() => KulImage, {
     nullable: true,
     cascade: true,
     orphanedRowAction: 'delete',
   })
   @JoinColumn()
-  @ApiProperty({ type: () => Image, nullable: true })
-  cover?: Image | null;
+  @ApiProperty({ type: () => KulImage, nullable: true })
+  cover?: KulImage | null;
 
   @CreateDateColumn()
   @ApiProperty()

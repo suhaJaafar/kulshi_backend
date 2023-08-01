@@ -28,10 +28,10 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { PhoneNumber } from './entities/phone-number.entity';
-import { AuthType } from 'src/iam/enums';
-import { Auth } from 'src/iam/decorators/auth.decorator';
-import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from 'src/users/enums';
+import { AuthType } from '../iam/enums';
+import { Auth } from '../iam/decorators/auth.decorator';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../users/enums';
 import {
   FindManyPhoneNumbersDto,
   FindPhoneNumbersQueryDto,
@@ -72,7 +72,7 @@ export class PhoneNumbersController {
     return this.phoneNumbersService.findAll(params);
   }
 
-  @Get(':by-id/:id')
+  @Get('by-id/:id')
   @ApiOperation({
     summary: 'Get a phone number by ID',
     operationId: 'getPhoneNumberById',

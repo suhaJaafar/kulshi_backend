@@ -4,7 +4,7 @@ import { UpdatePhoneNumberDto } from './dto/update-phone-number.dto';
 import { PhoneNumber } from './entities/phone-number.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { getPaginationOptions } from 'src/common/utils/pagination.util';
+import { getPaginationOptions } from '../common/utils/pagination.util';
 import { FindPhoneNumbersQueryDto } from './dto/find-phone-numbers-query.dto';
 
 @Injectable()

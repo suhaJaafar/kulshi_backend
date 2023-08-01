@@ -7,15 +7,15 @@ import {
 import { CreateOpeningHourDto } from './dto/create-opening-hour.dto';
 import { UpdateOpeningHourDto } from './dto/update-opening-hour.dto';
 import { OpeningHour } from './entities/opening-hour.entity';
-import { Shop } from 'src/shops/entities/shop.entity';
+import { Shop } from '../shops/entities/shop.entity';
 import { FindOneOptions, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DbTransactionService } from 'src/common/services/db-transaction';
-import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
-import { UsersService } from 'src/users/users.service';
-import { ShopsService } from 'src/shops/shops.service';
+import { DbTransactionService } from '../common/services/db-transaction';
+import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
+import { UsersService } from '../users/users.service';
+import { ShopsService } from '../shops/shops.service';
 import { FindOpeningHoursQueryDto } from './dto/find-opening-hours-query.dto';
-import { getPaginationOptions } from 'src/common/utils/pagination.util';
+import { getPaginationOptions } from '../common/utils/pagination.util';
 
 @Injectable()
 export class OpeningHoursService {

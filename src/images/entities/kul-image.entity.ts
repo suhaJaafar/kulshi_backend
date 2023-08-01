@@ -12,14 +12,15 @@ import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { ImageOwnerType } from '../enums';
-import { Shop } from 'src/shops/entities/shop.entity';
-import { Service } from 'src/services/entities/service.entity';
+import { Shop } from '../../shops/entities/shop.entity';
+import { Service } from '../../services/entities/service.entity';
 import { Banner } from '../../banners/entities/banner.entity';
 import { CloudinaryService } from '../../cloudinary/cloudinary.service';
 import { ConfigService } from '@nestjs/config';
 
-@Entity()
-export class Image {
+// Keep the same name in the database
+@Entity({ name: 'image' })
+export class KulImage {
   @PrimaryGeneratedColumn()
   @ApiProperty({ type: Number })
   id: number;
@@ -68,9 +69,9 @@ export class Image {
 
   /** Creates an instance of an Image entity. */
   static create(
-    newImage: Omit<Image, ExcludedEntityFields | 'deleteCloudinaryImage'>,
-  ): Image {
-    const image = new Image();
+    newImage: Omit<KulImage, ExcludedEntityFields | 'deleteCloudinaryImage'>,
+  ): KulImage {
+    const image = new KulImage();
     Object.assign(image, newImage);
     return image;
   }
