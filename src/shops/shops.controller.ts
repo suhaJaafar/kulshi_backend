@@ -57,6 +57,7 @@ export class ShopsController {
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   @UseInterceptors(FilesInterceptor('imageFiles'))
+  @Post()
   async createShop(@Body() createShopDto: CreateShopDto) {
     return await this.shopsService.create(createShopDto);
   }

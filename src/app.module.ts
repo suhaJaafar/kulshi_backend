@@ -22,6 +22,9 @@ import { CategoriesModule } from './categories/categories.module';
 import { SearchProvider } from './search/search.provider';
 import { SearchController } from './search/search.controller';
 import { SearchModule } from './search/search.module';
+import { ShopSubscriber } from './shops/subscribers/shops.subscriber';
+import { ServiceSubscriber } from './services/subscribers/services.subscriber';
+import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
 
 @Module({
   imports: [
@@ -39,6 +42,8 @@ import { SearchModule } from './search/search.module';
           database: config.getOrThrow('DATABASE_NAME'),
           synchronize: process.env.NODE_ENV === 'development',
           autoLoadEntities: true,
+          // subscribers: [ShopSubscriber],
+          subscribers: [__dirname + '/subscribers/*.subscriber{.ts,.js}'],
         };
       },
     }),
@@ -60,6 +65,12 @@ import { SearchModule } from './search/search.module';
     SearchModule,
   ],
   controllers: [AppController, SearchController],
-  providers: [DbTransactionService, SearchProvider],
+  providers: [
+    DbTransactionService,
+    SearchProvider,
+    ShopSubscriber,
+    ServiceSubscriber,
+    BundleSubscriber,
+  ],
 })
 export class AppModule {}

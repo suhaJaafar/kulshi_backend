@@ -9,14 +9,11 @@ import { Image } from 'src/images/entities/image.entity';
 import { DbTransactionService } from 'src/common/services/db-transaction';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { Service } from 'src/services/entities/service.entity';
-import { SearchService } from 'src/search/search.service';
-import { SearchModule } from 'src/search/search.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Shop, User, Image, Service]),
     CloudinaryModule,
-    SearchModule,
   ],
   controllers: [ShopsController],
   providers: [ShopsService, UsersService, DbTransactionService],

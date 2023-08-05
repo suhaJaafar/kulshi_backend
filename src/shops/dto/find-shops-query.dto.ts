@@ -28,3 +28,17 @@ export class FindManyShopsDto implements FindManyResponse<Shop> {
   @ApiProperty()
   total: number;
 }
+
+export class SearchResultShop {
+  @ApiProperty({ type: [Shop] })
+  hits: Shop[];
+
+  @ApiProperty()
+  total: number;
+
+  @ApiProperty()
+  offset: number;
+
+  @ApiProperty()
+  limit: number;
+}
