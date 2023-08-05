@@ -3,7 +3,7 @@ import { BundlesService } from './bundles.service';
 import { BundlesController } from './bundles.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Bundle } from './entities/bundle.entity';
-import { DbTransactionService } from 'src/common/services/db-transaction';
+import { DbTransactionService } from '../common/services/db-transaction';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Bundle])],

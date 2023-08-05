@@ -8,15 +8,15 @@ import {
 } from '@nestjs/common';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { UpdateServiceDto } from './dto/update-service.dto';
-import { DbTransactionService } from 'src/common/services/db-transaction';
-import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
+import { DbTransactionService } from '../common/services/db-transaction';
+import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Service } from './entities/service.entity';
 import { FindOneOptions, Repository } from 'typeorm';
-import { ImageOwnerType } from 'src/images/enums';
-import { Image } from '../images/entities/image.entity';
-import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
-import { CloudinaryResponse } from 'src/cloudinary/interfaces/cloudinary-response';
+import { ImageOwnerType } from '../images/enums';
+import { KulImage } from '../images/entities/kul-image.entity';
+import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
+import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
 import { UnitsService } from '../units/units.service';
 import { UsersService } from '../users/users.service';
 import { ShopsService } from '../shops/shops.service';
@@ -65,7 +65,7 @@ export class ServicesService {
             );
 
             // Create cover image
-            const cover = new Image();
+            const cover = new KulImage();
             cover.url = uploadedCoverImage.url;
             cover.publicId = uploadedCoverImage.public_id;
             cover.ownerType = ImageOwnerType.SERVICE;
@@ -172,10 +172,10 @@ export class ServicesService {
             const oldCover = service.cover;
             service.cover = null;
             await queryRunner.manager.save(service);
-            await queryRunner.manager.getRepository(Image).remove(oldCover);
+            await queryRunner.manager.getRepository(KulImage).remove(oldCover);
           }
           uploadedImage = await this.cloudinaryService.uploadFile(cover);
-          updatedService.cover = Image.create({
+          updatedService.cover = KulImage.create({
             url: uploadedImage.url,
             ownerType: ImageOwnerType.SERVICE,
             publicId: uploadedImage.public_id,
@@ -213,7 +213,7 @@ export class ServicesService {
     });
 
     await this.dbTransactionService.runInTransaction(async (runner) => {
-      const imageRepository = runner.manager.getRepository(Image);
+      const imageRepository = runner.manager.getRepository(KulImage);
       const image = service.cover;
       await this.serviceRepository.remove(service);
       if (image) await imageRepository.remove(image);
@@ -242,7 +242,7 @@ export class ServicesService {
     if (!image) throw new NotFoundException('Cover not found');
 
     await this.dbTransactionService.runInTransaction(async (runner) => {
-      const imageRepository = runner.manager.getRepository(Image);
+      const imageRepository = runner.manager.getRepository(KulImage);
       service.cover = null;
       await runner.manager.save(service);
       await imageRepository.remove(image);

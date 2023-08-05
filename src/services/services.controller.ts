@@ -30,14 +30,14 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { AuthType } from 'src/iam/enums';
-import { Auth } from 'src/iam/decorators/auth.decorator';
+import { AuthType } from '../iam/enums';
+import { Auth } from '../iam/decorators/auth.decorator';
 import { Service } from './entities/service.entity';
-import { ApiFile } from 'src/common/decorators/api-file.decorator';
-import { UserRole } from 'src/users/enums';
-import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
-import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
-import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
+import { ApiFile } from '../common/decorators/api-file.decorator';
+import { UserRole } from '../users/enums';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
+import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
+import { ActiveUser } from '../iam/decorators/active-user.decorator';
 import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
 import {
   FindManyServicesDto,

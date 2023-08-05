@@ -25,6 +25,11 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Shops', 'Shops registered on the platform')
     .addTag('Banners', 'Banners displayed on the platform')
     .addTag('Archives', 'Archives of the platform (e.g. terms of service)')
+    .addTag('Opening Hours', 'Opening Hours for shops of the platform')
+    .addTag(
+      'Phone Numbers',
+      'Phone Numbers for users and shops of the platform',
+    )
     .addTag('Services', 'Services for shop of the platform')
     .addTag('Units', 'Units of the platform')
     .addTag('Bundles', 'Bundles of services of the platform')

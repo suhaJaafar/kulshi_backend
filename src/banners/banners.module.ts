@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Banner } from './entities/banner.entity';
-import { Image } from '../images/entities/image.entity';
+import { KulImage } from '../images/entities/kul-image.entity';
 import { BannersController } from './banners.controller';
 import { BannersService } from './banners.service';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module';
@@ -10,7 +10,7 @@ import { ImagesModule } from '../images/images.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Banner, Image]),
+    TypeOrmModule.forFeature([Banner, KulImage]),
     CloudinaryModule,
     ImagesModule,
   ],

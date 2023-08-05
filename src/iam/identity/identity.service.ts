@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { LoginTicket } from 'google-auth-library';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
 import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
-import { Image } from '../../images/entities/image.entity';
+import { KulImage } from '../../images/entities/kul-image.entity';
 import { DbTransactionService } from '../../common/services/db-transaction';
 import { ImageOwnerType } from '../../images/enums';
 import { ConfigService } from '@nestjs/config';
@@ -21,8 +21,8 @@ export class IdentityService {
     private readonly googleAccountRepo: Repository<GoogleAccount>,
     @InjectRepository(PhoneAccount)
     private readonly phoneAccountRepo: Repository<PhoneAccount>,
-    @InjectRepository(Image)
-    private readonly imageRepo: Repository<Image>,
+    @InjectRepository(KulImage)
+    private readonly imageRepo: Repository<KulImage>,
     private readonly configService: ConfigService,
   ) {}
 
@@ -103,7 +103,7 @@ export class IdentityService {
             });
             await queryRunner.manager.save(newGoogleAccount);
 
-            let newImage: Image | undefined = undefined;
+            let newImage: KulImage | undefined = undefined;
             if (picture) {
               newImage = this.imageRepo.create({
                 url: picture,

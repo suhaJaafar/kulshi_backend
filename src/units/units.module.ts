@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { UnitsService } from './units.service';
 import { UnitsController } from './units.controller';
 import { Unit } from './entities/unit.entity';
-import { Service } from 'src/services/entities/service.entity';
+import { Service } from '../services/entities/service.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 @Module({

@@ -6,7 +6,7 @@ import {
 import { DbTransactionService } from '../../common/services/db-transaction';
 import { User } from '../../users/entities/user.entity';
 import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
-import { Image } from '../../images/entities/image.entity';
+import { KulImage } from '../../images/entities/kul-image.entity';
 import { ImageOwnerType } from '../../images/enums';
 import { Shop } from '../../shops/entities/shop.entity';
 import { Gender } from '../../users/enums';
@@ -17,6 +17,7 @@ import { Unit } from '../../units/entities/unit.entity';
 import { randomImageApi, randomUserApi, unitsNames } from './contants';
 import { Category } from '../../categories/entities/category.entity';
 import { ImagesService } from '../../images/images.service';
+import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
 
 @Injectable()
 export class SeederService {
@@ -41,7 +42,8 @@ export class SeederService {
     return await this.dbTransactionService.runInTransaction((runner) => {
       const googleAccountsRepo = runner.manager.getRepository(GoogleAccount);
       const usersRepo = runner.manager.getRepository(User);
-      const imageRepo = runner.manager.getRepository(Image);
+      const imageRepo = runner.manager.getRepository(KulImage);
+      const phoneNumberRepo = runner.manager.getRepository(PhoneNumber);
 
       const users: User[] = [];
       for (let i = 0; i < randomUsers.length; i++) {
@@ -56,6 +58,12 @@ export class SeederService {
           url: randomUser.picture.large,
           ownerType: ImageOwnerType.USER,
         });
+
+        const phoneNumber = phoneNumberRepo.create({
+          post_code: randomUser.location.postcode,
+          phone_number: parseInt(randomUser.phone),
+        });
+
         const gender =
           randomUser.gender === 'male' ? Gender.MALE : Gender.FEMALE;
         const user = User.create({
@@ -65,7 +73,9 @@ export class SeederService {
           googleAccount,
           image,
           gender,
+          phoneNumber,
         });
+
         users.push(user);
       }
       return usersRepo.save(users);
@@ -89,13 +99,15 @@ export class SeederService {
           images: [],
           active: faker.datatype.boolean(),
           approved: faker.datatype.boolean() ? faker.date.past() : undefined,
+          openingHours: [],
+          phoneNumbers: [],
         });
 
         // Generate 3 images for each shop
-        const images: Image[] = [];
+        const images: KulImage[] = [];
         for (let i = 0; i < 3; i++) {
           images.push(
-            Image.create({
+            KulImage.create({
               url: await this.generateImageUrl(),
               ownerType: ImageOwnerType.SHOP,
             }),
