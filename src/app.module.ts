@@ -44,7 +44,6 @@ import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
           database: config.getOrThrow('DATABASE_NAME'),
           synchronize: process.env.NODE_ENV === 'development',
           autoLoadEntities: true,
-          // subscribers: [ShopSubscriber],
           subscribers: [__dirname + '/subscribers/*.subscriber{.ts,.js}'],
         };
       },
