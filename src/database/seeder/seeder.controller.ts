@@ -13,7 +13,7 @@ import { UserRole } from '../../users/enums';
 @Controller('seeder')
 @Roles(UserRole.ADMIN)
 @Auth(AuthType.Bearer, AuthType.Cookie)
-@ApiTags('Seeder')
+// @ApiTags('Seeder')
 // @ApiExcludeController()
 export class SeederController {
   constructor(private readonly seederService: SeederService) {}
