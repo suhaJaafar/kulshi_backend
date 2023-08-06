@@ -17,7 +17,7 @@ import { SearchResultService } from 'src/services/dto/find-services-query.dto';
 import { SearchResultBundle } from 'src/bundles/dto/find-bundles-query.dto';
 
 @Controller('search')
-@ApiTags('search')
+@ApiTags('Search')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiBearerAuth()
