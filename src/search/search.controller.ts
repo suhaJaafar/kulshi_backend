@@ -26,6 +26,7 @@ export class SearchController {
   constructor(private readonly searchService: SearchService) {}
 
   @Get('/shop-search')
+  @Roles(UserRole.USER)
   @ApiOperation({
     summary: 'Get all shops matching the provided query',
     operationId: 'searchShops',
@@ -63,6 +64,7 @@ export class SearchController {
 
   //service search endpoints
   @Get('/service-search')
+  @Roles(UserRole.USER)
   @ApiOperation({
     summary: 'Get all services matching the provided query',
     operationId: 'searchServices',
@@ -100,6 +102,7 @@ export class SearchController {
 
   //bundule search endpoints
   @Get('/bundle-search')
+  @Roles(UserRole.USER)
   @ApiOperation({
     summary: 'Get all bundle matching the provided query',
     operationId: 'searchBundles',
