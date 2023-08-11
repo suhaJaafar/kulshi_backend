@@ -17,16 +17,12 @@ import { SearchResultService } from 'src/services/dto/find-services-query.dto';
 import { SearchResultBundle } from 'src/bundles/dto/find-bundles-query.dto';
 
 @Controller('search')
-@ApiTags('Search')
-@Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
-@ApiBearerAuth()
-@ApiUnauthorizedResponse({ description: 'Unauthorized' })
+@ApiTags('search')
 export class SearchController {
   constructor(private readonly searchService: SearchService) {}
 
   @Get('/shop-search')
-  @Roles(UserRole.USER)
+  @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Get all shops matching the provided query',
     operationId: 'searchShops',
@@ -58,13 +54,17 @@ export class SearchController {
   }
 
   @Post('/index-all-shop')
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async indexAllShops(): Promise<void> {
     await this.searchService.indexAllShops();
   }
 
   //service search endpoints
   @Get('/service-search')
-  @Roles(UserRole.USER)
+  @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Get all services matching the provided query',
     operationId: 'searchServices',
@@ -96,13 +96,17 @@ export class SearchController {
   }
 
   @Post('/index-all-service')
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async indexAllServices(): Promise<void> {
     await this.searchService.indexAllServices();
   }
 
   //bundule search endpoints
   @Get('/bundle-search')
-  @Roles(UserRole.USER)
+  @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Get all bundle matching the provided query',
     operationId: 'searchBundles',
@@ -134,6 +138,8 @@ export class SearchController {
   }
 
   @Post('/index-all-bundle')
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.ADMIN)
   async indexAllBundles(): Promise<void> {
     await this.searchService.indexAllBundles();
   }
