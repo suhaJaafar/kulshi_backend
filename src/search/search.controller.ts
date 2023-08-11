@@ -18,8 +18,6 @@ import { SearchResultBundle } from 'src/bundles/dto/find-bundles-query.dto';
 
 @Controller('search')
 @ApiTags('search')
-@ApiBearerAuth()
-@ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class SearchController {
   constructor(private readonly searchService: SearchService) {}
 
@@ -58,6 +56,8 @@ export class SearchController {
   @Post('/index-all-shop')
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async indexAllShops(): Promise<void> {
     await this.searchService.indexAllShops();
   }
@@ -98,6 +98,8 @@ export class SearchController {
   @Post('/index-all-service')
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
+  @ApiBearerAuth()
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async indexAllServices(): Promise<void> {
     await this.searchService.indexAllServices();
   }

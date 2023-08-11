@@ -19,7 +19,7 @@ export class CreateShopDto {
   userId: string;
 
   @ApiProperty({ type: 'number' })
-  @IsString()
+  @IsNumber()
   post_code: number;
 
   @ApiProperty({ type: 'number' })
