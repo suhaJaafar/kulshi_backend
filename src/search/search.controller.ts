@@ -17,7 +17,7 @@ import { SearchResultService } from 'src/services/dto/find-services-query.dto';
 import { SearchResultBundle } from 'src/bundles/dto/find-bundles-query.dto';
 
 @Controller('search')
-@ApiTags('search')
+@ApiTags('Search')
 export class SearchController {
   constructor(private readonly searchService: SearchService) {}
 
@@ -57,6 +57,11 @@ export class SearchController {
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'Indexing all shops (fetch all shops from our database to algolia service to be able to search in it )',
+    operationId: 'indexShops',
+  })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async indexAllShops(): Promise<void> {
     await this.searchService.indexAllShops();
@@ -99,6 +104,11 @@ export class SearchController {
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'Indexing all services (fetch all services from our database to algolia service to be able to search in it )',
+    operationId: 'indexServices',
+  })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async indexAllServices(): Promise<void> {
     await this.searchService.indexAllServices();
@@ -138,8 +148,15 @@ export class SearchController {
   }
 
   @Post('/index-all-bundle')
+  @ApiBearerAuth()
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiOperation({
+    summary:
+      'Indexing all bundles (fetch all bundles from our database to algolia service to be able to search in it )',
+    operationId: 'indexBundles',
+  })
   async indexAllBundles(): Promise<void> {
     await this.searchService.indexAllBundles();
   }
