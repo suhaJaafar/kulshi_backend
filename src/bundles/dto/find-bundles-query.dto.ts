@@ -28,14 +28,6 @@ export class FindManyBundlesDto implements FindManyResponse<Bundle> {
 
   @ApiProperty()
   total: number;
-}
-
-export class SearchResultBundle {
-  @ApiProperty({ type: [Bundle] })
-  hits: Bundle[];
-
-  @ApiProperty()
-  total: number;
 
   @ApiProperty()
   offset: number;
