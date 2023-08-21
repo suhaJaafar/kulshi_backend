@@ -44,14 +44,6 @@ export class FindManyServicesDto implements FindManyResponse<Service> {
 
   @ApiProperty()
   total: number;
-}
-
-export class SearchResultService {
-  @ApiProperty({ type: [Service] })
-  hits: Service[];
-
-  @ApiProperty()
-  total: number;
 
   @ApiProperty()
   offset: number;

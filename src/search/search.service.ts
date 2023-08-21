@@ -1,11 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
-import algoliasearch, { SearchClient, SearchIndex } from 'algoliasearch';
+import { SearchClient, SearchIndex } from 'algoliasearch';
 import { Shop } from 'src/shops/entities/shop.entity';
 import { ALGOLIA_PROVIDER } from './search.provider';
-import { Repository } from 'typeorm';
+import { Repository, In } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Service } from 'src/services/entities/service.entity';
 import { Bundle } from 'src/bundles/entities/bundle.entity';
+import { FindManyBundlesDto } from 'src/bundles/dto/find-bundles-query.dto';
+import { FindManyShopsDto } from 'src/shops/dto/find-shops-query.dto';
+import { FindManyServicesDto } from 'src/services/dto/find-services-query.dto';
 
 @Injectable()
 export class SearchService {
@@ -40,19 +43,34 @@ export class SearchService {
     await this.shopsIndex.saveObject(objectToSave);
   }
 
-  async searchShops(query: string, page = 1, limit = 10): Promise<any> {
+  async searchShops(
+    query: string,
+    page = 1,
+    limit = 10,
+  ): Promise<FindManyShopsDto> {
     const options = {
       page: page - 1,
       hitsPerPage: limit,
     };
 
-    const result = await this.shopsIndex.search<SearchResultShopInterface>(
-      query,
-      options,
-    );
+    const result = await this.shopsIndex.search<Shop>(query, options);
 
+    const listOfIDs = result.hits.map((hit) => hit.objectID);
+
+    const data = await this.shopRepository.find({
+      where: { id: In(listOfIDs) },
+    });
+
+    if (!data.length) {
+      return {
+        data: [],
+        total: 0,
+        offset: 0,
+        limit: 0,
+      };
+    }
     return {
-      hits: result.hits,
+      data,
       total: result.nbHits,
       offset: (page - 1) * limit,
       limit: limit,
@@ -102,20 +120,34 @@ export class SearchService {
     await this.servicesIndex.saveObject(objectToSave);
   }
 
-  async searchServices(query: string, page = 1, limit = 10): Promise<any> {
+  async searchServices(
+    query: string,
+    page = 1,
+    limit = 10,
+  ): Promise<FindManyServicesDto> {
     const options = {
       page: page - 1,
       hitsPerPage: limit,
     };
 
-    const result =
-      await this.servicesIndex.search<SearchResultServiceInterface>(
-        query,
-        options,
-      );
+    const result = await this.servicesIndex.search<Service>(query, options);
 
+    const listOfIDs = result.hits.map((hit) => hit.objectID);
+
+    const data = await this.serviceRepository.find({
+      where: { id: In(listOfIDs) },
+    });
+
+    if (!data.length) {
+      return {
+        data: [],
+        total: 0,
+        offset: 0,
+        limit: 0,
+      };
+    }
     return {
-      hits: result.hits,
+      data,
       total: result.nbHits,
       offset: (page - 1) * limit,
       limit: limit,
@@ -165,19 +197,34 @@ export class SearchService {
     await this.bundlesIndex.saveObject(objectToSave);
   }
 
-  async searchBundles(query: string, page = 1, limit = 10): Promise<any> {
+  async searchBundles(
+    query: string,
+    page = 1,
+    limit = 10,
+  ): Promise<FindManyBundlesDto> {
     const options = {
       page: page - 1,
       hitsPerPage: limit,
     };
 
-    const result = await this.bundlesIndex.search<SearchResultBundleInterface>(
-      query,
-      options,
-    );
+    const result = await this.bundlesIndex.search<Bundle>(query, options);
 
+    const listOfIDs = result.hits.map((hit) => hit.objectID);
+
+    const data = await this.bundleRepository.find({
+      where: { id: In(listOfIDs) },
+    });
+
+    if (!data.length) {
+      return {
+        data: [],
+        total: 0,
+        offset: 0,
+        limit: 0,
+      };
+    }
     return {
-      hits: result.hits,
+      data,
       total: result.nbHits,
       offset: (page - 1) * limit,
       limit: limit,

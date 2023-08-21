@@ -12,22 +12,22 @@ import { Auth } from 'src/iam/decorators/auth.decorator';
 import { AuthType } from 'src/iam/enums';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from 'src/users/enums';
-import { SearchResultShop } from 'src/shops/dto/find-shops-query.dto';
-import { SearchResultService } from 'src/services/dto/find-services-query.dto';
-import { SearchResultBundle } from 'src/bundles/dto/find-bundles-query.dto';
+import { FindManyShopsDto } from 'src/shops/dto/find-shops-query.dto';
+import { FindManyServicesDto } from 'src/services/dto/find-services-query.dto';
+import { FindManyBundlesDto } from 'src/bundles/dto/find-bundles-query.dto';
 
 @Controller('search')
 @ApiTags('Search')
 export class SearchController {
   constructor(private readonly searchService: SearchService) {}
 
-  @Get('/shop-search')
+  @Get('/shop')
   @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Get all shops matching the provided query',
     operationId: 'searchShops',
   })
-  @ApiOkResponse({ type: SearchResultShop })
+  @ApiOkResponse({ type: FindManyShopsDto })
   @ApiQuery({ name: 'query', required: true, description: 'Search query' })
   @ApiQuery({
     name: 'page',
@@ -53,7 +53,7 @@ export class SearchController {
     return this.searchService.searchShops(query, parsedPage, parsedLimit);
   }
 
-  @Post('/index-all-shop')
+  @Post('/index/shop')
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
@@ -68,13 +68,13 @@ export class SearchController {
   }
 
   //service search endpoints
-  @Get('/service-search')
+  @Get('/service')
   @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Get all services matching the provided query',
     operationId: 'searchServices',
   })
-  @ApiOkResponse({ type: SearchResultService })
+  @ApiOkResponse({ type: FindManyServicesDto })
   @ApiQuery({ name: 'query', required: true, description: 'Search query' })
   @ApiQuery({
     name: 'page',
@@ -100,7 +100,7 @@ export class SearchController {
     return this.searchService.searchServices(query, parsedPage, parsedLimit);
   }
 
-  @Post('/index-all-service')
+  @Post('/index/service')
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
@@ -115,13 +115,13 @@ export class SearchController {
   }
 
   //bundule search endpoints
-  @Get('/bundle-search')
+  @Get('bundle')
   @Auth(AuthType.None)
   @ApiOperation({
     summary: 'Get all bundle matching the provided query',
     operationId: 'searchBundles',
   })
-  @ApiOkResponse({ type: SearchResultBundle })
+  @ApiOkResponse({ type: FindManyBundlesDto })
   @ApiQuery({ name: 'query', required: true, description: 'Search query' })
   @ApiQuery({
     name: 'page',
@@ -147,7 +147,7 @@ export class SearchController {
     return this.searchService.searchBundles(query, parsedPage, parsedLimit);
   }
 
-  @Post('/index-all-bundle')
+  @Post('/index/bundle')
   @ApiBearerAuth()
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
