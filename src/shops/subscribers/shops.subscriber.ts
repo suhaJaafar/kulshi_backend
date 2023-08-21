@@ -1,16 +1,13 @@
 import {
+  Connection,
   EntitySubscriberInterface,
   EventSubscriber,
   InsertEvent,
-  UpdateEvent,
   RemoveEvent,
-  Connection,
-  QueryFailedError,
-  EntityNotFoundError,
+  UpdateEvent,
 } from 'typeorm';
 import { Shop } from '../entities/shop.entity';
 import { SearchService } from '../../search/search.service';
-import { Catch } from '@nestjs/common';
 
 // @Catch(QueryFailedError, EntityNotFoundError)
 @EventSubscriber()

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import algoliasearch, { SearchClient, SearchIndex } from 'algoliasearch';
+import { SearchClient, SearchIndex } from 'algoliasearch';
 import { Shop } from 'src/shops/entities/shop.entity';
 import { ALGOLIA_PROVIDER } from './search.provider';
 import { Repository } from 'typeorm';
