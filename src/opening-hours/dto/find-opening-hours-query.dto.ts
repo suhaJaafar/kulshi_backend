@@ -26,4 +26,10 @@ export class FindManyOpeningHoursDto implements FindManyResponse<OpeningHour> {
 
   @ApiProperty()
   total: number;
+
+  @ApiProperty()
+  offset: number;
+
+  @ApiProperty()
+  limit: number;
 }

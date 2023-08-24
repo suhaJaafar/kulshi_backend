@@ -26,4 +26,10 @@ export class FindManyPhoneNumbersDto implements FindManyResponse<PhoneNumber> {
 
   @ApiProperty()
   total: number;
+
+  @ApiProperty()
+  offset: number;
+
+  @ApiProperty()
+  limit: number;
 }

@@ -109,6 +109,7 @@ export class ServicesService {
   async findAll(
     params: FindServicesQueryDto = {},
   ): Promise<FindManyResponse<Service>> {
+    const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<Service>(params);
     options.relations = ['cover', 'unit'];
     // Availability filter
@@ -116,8 +117,11 @@ export class ServicesService {
       options.where = { ...options.where, available: params.available };
     }
 
+    options.skip = offset;
+    options.take = limit;
+
     const [data, total] = await this.serviceRepository.findAndCount(options);
-    return { data, total };
+    return { data, total, offset, limit };
   }
 
   async findOneById(

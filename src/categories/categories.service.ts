@@ -26,10 +26,15 @@ export class CategoriesService {
   async findAll(
     params: FindCategoriesQueryDto = {},
   ): Promise<FindManyResponse<Category>> {
+    const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<Category>(params);
     options.relations = ['image'];
+
+    options.skip = offset;
+    options.take = limit;
+
     const [data, total] = await this.categoryRepository.findAndCount(options);
-    return { data, total };
+    return { data, total, offset, limit };
   }
 
   async findOneById(id: number): Promise<Category> {

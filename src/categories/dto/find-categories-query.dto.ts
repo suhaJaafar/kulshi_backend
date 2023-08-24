@@ -26,4 +26,10 @@ export class FindManyCategoriesDto implements FindManyResponse<Category> {
 
   @ApiProperty()
   total: number;
+
+  @ApiProperty()
+  offset: number;
+
+  @ApiProperty()
+  limit: number;
 }

@@ -37,6 +37,7 @@ export class UsersService {
   async findAll(
     params: FindUsersQueryDto = {},
   ): Promise<FindManyResponse<User>> {
+    const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<User>(params);
     options.relations = ['image'];
 
@@ -65,8 +66,11 @@ export class UsersService {
       };
     }
 
+    options.skip = offset;
+    options.take = limit;
+
     const [data, total] = await this.userRepo.findAndCount(options);
-    return { data, total };
+    return { data, total, offset, limit };
   }
 
   async findOneById(

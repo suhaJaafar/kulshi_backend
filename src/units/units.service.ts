@@ -35,9 +35,14 @@ export class UnitsService {
   async findAll(
     params: FindUnitsQueryDto = {},
   ): Promise<FindManyResponse<Unit>> {
+    const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<Unit>(params);
     const [data, total] = await this.unitRepository.findAndCount(options);
-    return { data, total };
+
+    options.skip = offset;
+    options.take = limit;
+
+    return { data, total, offset, limit };
   }
 
   async findOneById(id: number): Promise<Unit> {

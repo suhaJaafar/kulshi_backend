@@ -28,4 +28,10 @@ export class FindManyGoogleAccountsDto
 
   @ApiProperty()
   total: number;
+
+  @ApiProperty()
+  offset: number;
+
+  @ApiProperty()
+  limit: number;
 }
