@@ -18,8 +18,12 @@ export class GoogleAccountsService {
     params: FindGoogleAccountsQueryDto = {},
   ): Promise<FindManyResponse<GoogleAccount>> {
     const options = getPaginationOptions(params);
+    const { offset = 0, limit = 10 } = params;
     const [data, total] = await this.googleAccountRepo.findAndCount(options);
-    return { data, total };
+    options.skip = offset;
+    options.take = limit;
+
+    return { data, total, offset, limit };
   }
 
   async findOneById(id: string): Promise<GoogleAccount | null> {
