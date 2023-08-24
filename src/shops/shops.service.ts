@@ -80,14 +80,21 @@ export class ShopsService {
   async findAll(
     params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
+    const { offset = 0, limit = 10 } = params;
+
     const options = getPaginationOptions<Shop>(params);
     options.relations = {
       images: true,
       services: { unit: true },
       bundles: { unit: true },
     };
+
+    options.skip = offset || 0;
+    options.take = limit || 10;
+
     const [data, total] = await this.shopRepository.findAndCount(options);
-    return { data, total };
+
+    return { data, total, offset, limit };
   }
 
   async findOneById(

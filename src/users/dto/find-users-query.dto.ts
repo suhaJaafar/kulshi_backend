@@ -56,4 +56,10 @@ export class FindManyUsersDto implements FindManyResponse<User> {
 
   @ApiProperty()
   total: number;
+
+  @ApiProperty()
+  offset: number;
+
+  @ApiProperty()
+  limit: number;
 }

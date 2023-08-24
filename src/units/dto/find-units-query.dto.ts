@@ -19,4 +19,10 @@ export class FindManyUnitsDto implements FindManyResponse<Unit> {
 
   @ApiProperty()
   total: number;
+
+  @ApiProperty()
+  offset: number;
+
+  @ApiProperty()
+  limit: number;
 }

@@ -125,12 +125,17 @@ export class OpeningHoursService {
   async findAll(
     params: FindOpeningHoursQueryDto = {},
   ): Promise<FindManyResponse<OpeningHour>> {
+    const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<OpeningHour>(params);
     options.relations = ['image'];
     const [data, total] = await this.openingHourRepository.findAndCount(
       options,
     );
-    return { data, total };
+
+    options.skip = offset;
+    options.take = limit;
+
+    return { data, total, offset, limit };
   }
 
   async findOne(

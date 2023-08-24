@@ -27,11 +27,16 @@ export class PhoneNumbersService {
   async findAll(
     params: FindPhoneNumbersQueryDto = {},
   ): Promise<FindManyResponse<PhoneNumber>> {
+    const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<PhoneNumber>(params);
     const [data, total] = await this.phoneNumberRepository.findAndCount(
       options,
     );
-    return { data, total };
+
+    options.skip = offset;
+    options.take = limit;
+
+    return { data, total, offset, limit };
   }
 
   async findOneById(id: number): Promise<PhoneNumber> {

@@ -29,8 +29,8 @@ export class FindManyShopsDto implements FindManyResponse<Shop> {
   total: number;
 
   @ApiProperty()
-  offset: number;
+  offset?: number;
 
   @ApiProperty()
-  limit: number;
+  limit?: number;
 }
