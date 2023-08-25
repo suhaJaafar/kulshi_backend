@@ -57,8 +57,20 @@ export class BundlesController {
     @Body() createBundleDto: CreateBundleDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Bundle> {
-    return this.bundlesService.create(createBundleDto, user);
+    const dto = { ...createBundleDto };
+    const isAdmin = user.roles.includes(UserRole.ADMIN);
+    if (isAdmin) {
+      return await this.bundlesService.createBundleAsAdmin(dto);
+    }
+    return await this.bundlesService.create(dto, user);
   }
+
+  // async createBundle(
+  //   @Body() createBundleDto: CreateBundleDto,
+  //   @ActiveUser() user: ActiveUserData,
+  // ): Promise<Bundle> {
+  //   return this.bundlesService.create(createBundleDto, user);
+  // }
 
   @Patch('by-id/:id')
   @Roles(UserRole.SHOP)

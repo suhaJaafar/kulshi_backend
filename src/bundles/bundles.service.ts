@@ -15,12 +15,16 @@ import { Unit } from '../units/entities/unit.entity';
 import { User } from '../users/entities/user.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { getPaginationOptions } from '../common/utils/pagination.util';
+import { ShopsService } from 'src/shops/shops.service';
+import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class BundlesService {
   constructor(
     @InjectRepository(Bundle)
     private readonly bundleRepository: Repository<Bundle>,
+    private readonly shopsService: ShopsService,
+    private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
@@ -79,6 +83,11 @@ export class BundlesService {
         return await queryRunner.manager.save(newBundle);
       },
     );
+  }
+
+  async createBundleAsAdmin(createBundleDto: CreateBundleDto): Promise<Bundle> {
+    const shop = await this.shopsService.findOneById(createBundleDto.shopId);
+    return this.create(createBundleDto, shop);
   }
 
   async update(

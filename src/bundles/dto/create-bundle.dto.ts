@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 
 export class CreateBundleDto {
   @IsString()
@@ -26,4 +32,12 @@ export class CreateBundleDto {
   @IsNotEmpty()
   @ApiProperty({ type: [Number], example: [1] })
   servicesIds: number[];
+
+  @IsUUID()
+  @IsNotEmpty()
+  @ApiProperty({
+    example: 'ebf4068a-09b3-45ff-ab1a-bdf1c8de0e07',
+    format: 'uuid',
+  })
+  shopId: string;
 }
