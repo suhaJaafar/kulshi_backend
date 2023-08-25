@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { SearchClient, SearchIndex } from 'algoliasearch';
 import { Shop } from 'src/shops/entities/shop.entity';
 import { ALGOLIA_PROVIDER } from './search.provider';
-import { Repository, In } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Service } from 'src/services/entities/service.entity';
 import { Bundle } from 'src/bundles/entities/bundle.entity';
@@ -136,6 +136,7 @@ export class SearchService {
 
     const data = await this.serviceRepository.find({
       where: { id: In(listOfIDs) },
+      relations: ['unit'],
     });
 
     if (!data.length) {
