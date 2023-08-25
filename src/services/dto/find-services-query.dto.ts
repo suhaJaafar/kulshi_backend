@@ -3,6 +3,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagina
 import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
+import { findManyDto } from 'src/common/dto/find-many.dto';
 
 const ServiceProps: Array<keyof Service> = [
   'name',
@@ -38,16 +39,4 @@ export class FindServicesQueryDto extends PaginationQueryDto {
   available?: boolean;
 }
 
-export class FindManyServicesDto implements FindManyResponse<Service> {
-  @ApiProperty({ type: [Service] })
-  data: Service[];
-
-  @ApiProperty()
-  total: number;
-
-  @ApiProperty()
-  offset: number;
-
-  @ApiProperty()
-  limit: number;
-}
+export class FindManyServicesDto extends findManyDto<Service>(Service) {}

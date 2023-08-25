@@ -2,6 +2,7 @@ import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto/pag
 import { IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { GoogleAccount } from '../entities/google-account.entity';
+import { findManyDto } from 'src/common/dto/find-many.dto';
 
 const GoogleAccountProps: Array<keyof GoogleAccount> = [
   'email',
@@ -19,19 +20,6 @@ export class FindGoogleAccountsQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, type: String })
   orderBy?: keyof GoogleAccount;
 }
-
-export class FindManyGoogleAccountsDto
-  implements FindManyResponse<GoogleAccount>
-{
-  @ApiProperty({ type: [GoogleAccount] })
-  data: GoogleAccount[];
-
-  @ApiProperty()
-  total: number;
-
-  @ApiProperty()
-  offset: number;
-
-  @ApiProperty()
-  limit: number;
-}
+export class FindManyGoogleAccountsDto extends findManyDto<GoogleAccount>(
+  GoogleAccount,
+) {}

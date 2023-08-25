@@ -6,13 +6,13 @@ export function findManyDto<T>(classRef: Type<T>) {
     @ApiProperty({ type: [classRef] })
     data: T[];
 
-    @ApiProperty()
+    @ApiProperty({ type: Number })
     total: number;
 
-    @ApiProperty()
+    @ApiProperty({ type: Number })
     limit: number;
 
-    @ApiProperty()
+    @ApiProperty({ type: Number })
     offset: number;
   }
 
