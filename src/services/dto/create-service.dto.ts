@@ -44,7 +44,6 @@ export class CreateServiceDto {
 
   @Transform(({ value }): number => parseInt(value))
   @IsNumber()
-  @IsNotEmpty()
   @ApiProperty({ type: Number, example: 1 })
   unitId: number;
 

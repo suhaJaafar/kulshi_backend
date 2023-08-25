@@ -44,7 +44,7 @@ export class Service {
   @JoinColumn()
   @ApiProperty({ title: 'Unit' })
   @ManyToOne(() => Unit, (unit) => unit.services)
-  unit?: Unit;
+  unit: Unit;
 
   @JoinColumn()
   @OneToOne(() => KulImage, {
