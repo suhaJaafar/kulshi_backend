@@ -31,7 +31,7 @@ export class SearchController {
   @ApiOkResponse({ type: FindManyShopsDto })
   @ApiQuery({ name: 'query', required: true, description: 'Search query' })
   @ApiQuery({
-    name: 'page',
+    name: 'offset',
     required: false,
     type: Number,
     description: 'Page number',
@@ -44,17 +44,19 @@ export class SearchController {
   })
   async searchShop(
     @Query('query') query: string,
-    @Query('page') page?: number,
+    @Query('offset') offset?: number,
     @Query('limit') limit?: number,
   ) {
-    const parsedPage = page && !isNaN(page) && page >= 1 ? Math.floor(page) : 1;
+    const parsedOffset =
+      offset && !isNaN(offset) && offset >= 1 ? Math.floor(offset) : 1;
     const parsedLimit =
       limit && !isNaN(limit) && limit >= 1 ? Math.floor(limit) : 10;
 
-    return this.searchService.searchShops(query, parsedPage, parsedLimit);
+    return this.searchService.searchShops(query, parsedOffset, parsedLimit);
   }
 
   @Post('/index/shop')
+  @ApiExcludeEndpoint(true)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
@@ -77,7 +79,7 @@ export class SearchController {
   @ApiOkResponse({ type: FindManyServicesDto })
   @ApiQuery({ name: 'query', required: true, description: 'Search query' })
   @ApiQuery({
-    name: 'page',
+    name: 'offset',
     required: false,
     type: Number,
     description: 'Page number',
@@ -90,14 +92,15 @@ export class SearchController {
   })
   async searchServive(
     @Query('query') query: string,
-    @Query('page') page?: number,
+    @Query('offset') offset?: number,
     @Query('limit') limit?: number,
   ) {
-    const parsedPage = page && !isNaN(page) && page >= 1 ? Math.floor(page) : 1;
+    const parsedOffset =
+      offset && !isNaN(offset) && offset >= 1 ? Math.floor(offset) : 1;
     const parsedLimit =
       limit && !isNaN(limit) && limit >= 1 ? Math.floor(limit) : 10;
 
-    return this.searchService.searchServices(query, parsedPage, parsedLimit);
+    return this.searchService.searchServices(query, parsedOffset, parsedLimit);
   }
 
   @Post('/index/service')
@@ -124,10 +127,10 @@ export class SearchController {
   @ApiOkResponse({ type: FindManyBundlesDto })
   @ApiQuery({ name: 'query', required: true, description: 'Search query' })
   @ApiQuery({
-    name: 'page',
+    name: 'offset',
     required: false,
     type: Number,
-    description: 'Page number',
+    description: 'offset number',
   })
   @ApiQuery({
     name: 'limit',
@@ -137,18 +140,19 @@ export class SearchController {
   })
   async searchBundle(
     @Query('query') query: string,
-    @Query('page') page?: number,
+    @Query('offset') offset?: number,
     @Query('limit') limit?: number,
   ) {
-    const parsedPage = page && !isNaN(page) && page >= 1 ? Math.floor(page) : 1;
+    const parsedOffset =
+      offset && !isNaN(offset) && offset >= 1 ? Math.floor(offset) : 1;
     const parsedLimit =
       limit && !isNaN(limit) && limit >= 1 ? Math.floor(limit) : 10;
 
-    return this.searchService.searchBundles(query, parsedPage, parsedLimit);
+    return this.searchService.searchBundles(query, parsedOffset, parsedLimit);
   }
 
   @Post('/index/bundle')
-  @ApiExcludeEndpoint()
+  // @ApiExcludeEndpoint()
   @ApiBearerAuth()
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
