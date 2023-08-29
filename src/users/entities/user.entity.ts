@@ -4,7 +4,6 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -12,10 +11,11 @@ import {
 import { Gender, UserRole } from '../enums';
 import { ApiProperty } from '@nestjs/swagger';
 import { KulImage } from '../../images/entities/kul-image.entity';
-import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
-import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
+import { GoogleAccount } from '../../iam/accounts/google-accounts/entities/google-account.entity';
+import { PhoneAccount } from '../../iam/accounts/phone-accounts/entities/phone-account.entity';
 import { Shop } from '../../shops/entities/shop.entity';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
+import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
 export class User {
@@ -52,32 +52,48 @@ export class User {
   @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.USER] })
   roles: UserRole[];
 
-  @JoinColumn()
-  @OneToOne(() => GoogleAccount, { cascade: true })
+  @OneToOne(() => GoogleAccount, (googleAccount) => googleAccount.user, {
+    cascade: true,
+    nullable: true,
+  })
   @ApiProperty({ type: () => GoogleAccount, nullable: true })
   googleAccount?: GoogleAccount | null;
 
-  @JoinColumn()
-  @OneToOne(() => PhoneAccount, { cascade: true })
+  @OneToOne(() => PhoneAccount, (phoneAccount) => phoneAccount.user, {
+    cascade: true,
+    nullable: true,
+  })
   @ApiProperty({ type: () => PhoneAccount, nullable: true })
   phoneAccount?: PhoneAccount | null;
 
-  @JoinColumn()
-  @OneToOne(() => KulImage, { cascade: true })
-  @ApiProperty({ type: () => KulImage })
+  @OneToOne(() => KulImage, (image) => image.user, {
+    cascade: true,
+    nullable: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => KulImage, nullable: true })
   image?: KulImage | null;
 
-  @JoinColumn()
-  @OneToOne(() => Shop, (shop) => shop.user, { nullable: true, cascade: true })
+  @OneToOne(() => Shop, (shop) => shop.user, {
+    cascade: true,
+    nullable: true,
+  })
   @ApiProperty({ type: () => Shop, nullable: true })
   shop?: Shop | null;
 
   @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.user, {
     cascade: true,
+    nullable: true,
     eager: true,
   })
-  @JoinColumn()
-  phoneNumber: PhoneNumber;
+  @ApiProperty({ type: () => PhoneNumber, nullable: true })
+  phoneNumber?: PhoneNumber;
+
+  @OneToOne(() => Seed, (seed) => seed.user, {
+    cascade: true,
+    nullable: true,
+  })
+  seed?: Seed;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

@@ -57,7 +57,7 @@ export class OpeningHoursService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (!shopOwner.shop) throw new NotFoundException('Shop not found');
+    if (!shopOwner?.shop) throw new NotFoundException('Shop not found');
     return this.createOpeningHour(createOpeningHourDto, shopOwner.shop);
   }
 
@@ -114,7 +114,7 @@ export class OpeningHoursService {
       relations: ['shop'],
     });
 
-    if (openingHour.shop.id !== shopOwner.shop?.id)
+    if (openingHour.shop.id !== shopOwner?.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     if (!shopOwner.shop) throw new NotFoundException('Shop not found');
@@ -192,7 +192,7 @@ export class OpeningHoursService {
     const openingHourOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (openingHour.shop.id !== openingHourOwner.shop?.id)
+    if (openingHour.shop.id !== openingHourOwner?.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.removeOpeningHourById(id);

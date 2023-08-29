@@ -3,6 +3,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -17,6 +18,7 @@ import { Service } from '../../services/entities/service.entity';
 import { Banner } from '../../banners/entities/banner.entity';
 import { CloudinaryService } from '../../cloudinary/cloudinary.service';
 import { ConfigService } from '@nestjs/config';
+import { Seed } from '../../database/seeder/entities/seed.entity';
 
 // Keep the same name in the database
 @Entity({ name: 'image' })
@@ -45,7 +47,11 @@ export class KulImage {
   @ApiProperty({ type: () => [String], nullable: true })
   keywords?: string[];
 
-  @OneToOne(() => User, (user) => user.image)
+  @JoinColumn()
+  @OneToOne(() => User, (user) => user.image, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   user?: User;
 
   @OneToMany(() => Category, (category) => category.image)
@@ -55,13 +61,15 @@ export class KulImage {
   shop?: Shop;
 
   @OneToOne(() => Banner, (banner) => banner.cover, {
-    onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
   banner?: Banner;
 
   @OneToOne(() => Service, (service) => service.cover)
   service?: Service;
+
+  @OneToOne(() => Seed, (seed) => seed.image)
+  seed?: Seed;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

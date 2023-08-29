@@ -47,6 +47,12 @@ export class CreateServiceDto {
   @ApiProperty({ type: Number, example: 1 })
   unitId: number;
 
+  @Transform(({ value }): number => parseInt(value))
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ type: Number, example: 1 })
+  categoryId: number;
+
   @ApiProperty({
     type: 'string',
     format: 'binary',

@@ -1,4 +1,4 @@
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto/pagination-query.dto';
+import { PaginationQueryDto } from '../../../../common/dto/pagination-query.dto/pagination-query.dto';
 import { IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { GoogleAccount } from '../entities/google-account.entity';

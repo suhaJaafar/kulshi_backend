@@ -7,6 +7,7 @@ import {
   HttpCode,
   HttpStatus,
   MaxFileSizeValidator,
+  NotFoundException,
   Param,
   ParseFilePipe,
   ParseUUIDPipe,
@@ -71,9 +72,11 @@ export class UsersController {
     operationId: 'getProfile',
   })
   @ApiOkResponse({ type: User, description: 'The current user' })
-  getProfile(@ActiveUser() user: ActiveUserData): Promise<User> {
-    const { sub: userId } = user;
-    return this.usersService.findOneById(userId);
+  async getProfile(@ActiveUser() activeUser: ActiveUserData): Promise<User> {
+    const { sub: userId } = activeUser;
+    const user = await this.usersService.findOneById(userId);
+    if (!user) throw new NotFoundException();
+    return user;
   }
 
   @Patch('profile')
@@ -124,8 +127,10 @@ export class UsersController {
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ type: User, description: 'The requested user' })
   @ApiNotFoundResponse({ description: 'User not found' })
-  getUserById(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
-    return this.usersService.findOneById(id);
+  async getUserById(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
+    const user = await this.usersService.findOneById(id);
+    if (!user) throw new NotFoundException();
+    return user;
   }
 
   @Post()

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -18,6 +19,7 @@ import { User } from '../users/entities/user.entity';
 import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
+import { CategoriesService } from '../categories/categories.service';
 
 @Injectable()
 export class ShopsService {
@@ -35,10 +37,12 @@ export class ShopsService {
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
+    private readonly categoriesService: CategoriesService,
   ) {}
 
   async create(createShopDto: CreateShopDto) {
-    const { userId, phone_number, post_code, ...shopData } = createShopDto;
+    const { userId, phone_number, post_code, categoriesIds, ...shopData } =
+      createShopDto;
     const user = await this.usersService.findOneById(userId);
 
     if (!user) {
@@ -49,6 +53,16 @@ export class ShopsService {
       throw new ConflictException('User is already a shop');
     }
 
+    if (!categoriesIds.length) {
+      throw new BadRequestException('Categories are required');
+    }
+
+    const categories = await this.categoriesService.findAllByIds(categoriesIds);
+
+    if (categories.length !== categoriesIds.length) {
+      throw new BadRequestException('Some categories were not found');
+    }
+
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
@@ -57,6 +71,7 @@ export class ShopsService {
 
           const newShop = this.shopRepository.create({
             ...shopData,
+            categories,
           });
 
           // Create a new PhoneNumber entity and associate it with the shop
@@ -87,6 +102,7 @@ export class ShopsService {
       images: true,
       services: { unit: true },
       bundles: { unit: true },
+      categories: true,
     };
 
     options.skip = offset || 0;

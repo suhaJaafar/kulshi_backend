@@ -24,6 +24,7 @@ import { Shop } from '../shops/entities/shop.entity';
 import { Unit } from '../units/entities/unit.entity';
 import { FindServicesQueryDto } from './dto/find-services-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
+import { Category } from '../categories/entities/category.entity';
 
 @Injectable()
 export class ServicesService {
@@ -48,14 +49,21 @@ export class ServicesService {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
+          const categoryRepo =
+            queryRunner.manager.getRepository<Category>('Category');
           const unit = await this.unitsService.findOneById(
             createServiceDto.unitId,
           );
+          const category = await categoryRepo.findOne({
+            where: { id: createServiceDto.categoryId },
+          });
+          if (!category) throw new NotFoundException('Category not found');
 
           const newService = Service.create({
             ...rest,
             unit,
             shop,
+            category,
           });
 
           // Upload cover image to Cloudinary
@@ -95,7 +103,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (!shopOwner.shop) throw new NotFoundException('Shop not found');
+    if (!shopOwner?.shop) throw new NotFoundException('Shop not found');
     return this.createService(createServiceDto, shopOwner.shop);
   }
 
@@ -205,7 +213,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop?.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner?.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.updateServiceById(id, updateServiceDto);
@@ -234,7 +242,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop?.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner?.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.removeServiceById(id);
@@ -262,7 +270,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop?.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner?.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.removeCoverById(id);

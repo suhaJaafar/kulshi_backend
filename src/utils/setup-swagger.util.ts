@@ -34,11 +34,13 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Units', 'Units of the platform')
     .addTag('Bundles', 'Bundles of services of the platform')
     .addTag('Search', 'Search of the platform')
+    .addBearerAuth();
 
-    .addBearerAuth()
-    .build();
+  if (process.env.NODE_ENV === 'development') {
+    config.addTag('Seeder', 'Database seeder of the platform');
+  }
 
-  const document = SwaggerModule.createDocument(app, config);
+  const document = SwaggerModule.createDocument(app, config.build());
 
   SwaggerModule.setup('/swagger', app, document, {
     explorer: false,

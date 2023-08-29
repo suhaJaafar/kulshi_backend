@@ -39,7 +39,6 @@ export class UsersService {
   ): Promise<FindManyResponse<User>> {
     const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<User>(params);
-    options.relations = ['image'];
 
     // Filter by roles
     if (params.roles) {
@@ -76,14 +75,18 @@ export class UsersService {
   async findOneById(
     id: string,
     options: FindOneOptions<User> = {},
-  ): Promise<User> {
-    const user = await this.userRepo.findOne({
+  ): Promise<User | null> {
+    return await this.userRepo.findOne({
       where: { id },
       relations: ['image'],
       ...options,
     });
-    if (!user) throw new NotFoundException();
-    return user;
+  }
+
+  async findOneByEmail(email: string): Promise<User | null> {
+    return await this.userRepo.findOne({
+      where: { email },
+    });
   }
 
   async create(createUserDto: CreateUserDto): Promise<User> {
@@ -125,7 +128,6 @@ export class UsersService {
   async remove(id: string): Promise<void> {
     const user = await this.userRepo.findOne({
       where: { id },
-      relations: ['phoneNumber'],
     });
     if (!user) {
       throw new NotFoundException('User not found');

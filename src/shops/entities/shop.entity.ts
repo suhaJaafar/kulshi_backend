@@ -7,6 +7,7 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  ManyToMany,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -16,6 +17,8 @@ import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
 import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Service } from '../../services/entities/service.entity';
+import { Category } from '../../categories/entities/category.entity';
+import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
 export class Shop {
@@ -43,7 +46,11 @@ export class Shop {
   @ApiProperty({ type: Date, nullable: true })
   approved?: Date;
 
-  @OneToOne(() => User, (user) => user.shop)
+  @JoinColumn()
+  @OneToOne(() => User, (user) => user.shop, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   @ApiProperty({ type: () => User, nullable: true })
   user?: User;
 
@@ -59,6 +66,10 @@ export class Shop {
   @ApiProperty({ type: () => [Bundle], nullable: true })
   bundles?: Bundle[];
 
+  @ManyToMany(() => Category, (category) => category.shops)
+  @ApiProperty({ type: () => [Category] })
+  categories: Category[];
+
   @JoinColumn()
   @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
     cascade: true,
@@ -71,6 +82,9 @@ export class Shop {
   })
   @ApiProperty({ type: () => [Service], nullable: true })
   services?: Service[];
+
+  @OneToOne(() => Seed, (seed) => seed.shop)
+  seed?: Seed;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

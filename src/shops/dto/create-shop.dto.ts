@@ -1,4 +1,4 @@
-import { IsNumber, IsString, IsUUID } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsString, IsUUID } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateShopDto {
@@ -17,6 +17,11 @@ export class CreateShopDto {
   @IsUUID('all')
   @ApiProperty({ format: 'uuid' })
   userId: string;
+
+  @IsNotEmpty()
+  @IsNumber(undefined, { each: true })
+  @ApiProperty({ type: 'number', isArray: true })
+  categoriesIds: number[];
 
   @ApiProperty({ type: 'number' })
   @IsNumber()

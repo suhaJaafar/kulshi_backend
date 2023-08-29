@@ -4,11 +4,13 @@ import {
   CreateDateColumn,
   Entity,
   OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Service } from '../../services/entities/service.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
+import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
 export class Unit {
@@ -26,6 +28,9 @@ export class Unit {
 
   @OneToMany(() => Bundle, (bundle) => bundle.unit)
   bundles?: Bundle[];
+
+  @OneToOne(() => Seed, (seed) => seed.unit)
+  seed?: Seed;
 
   @CreateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })

@@ -1,9 +1,4 @@
 import { Module } from '@nestjs/common';
-import { User } from '../users/entities/user.entity';
-import { GoogleAccount } from '../accounts/google-accounts/entities/google-account.entity';
-import { PhoneAccount } from '../accounts/phone-accounts/entities/phone-account.entity';
-import { KulImage } from '../images/entities/kul-image.entity';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { JwtModule } from '@nestjs/jwt';
 import jwtConfig from './configs/jwt.config';
 import { AuthenticationService } from './authentication/authentication.service';
@@ -21,12 +16,15 @@ import { CookieAuthGuard } from './guards/cookie-auth/cookie-auth.guard';
 import { AuthenticationController } from './authentication/authentication.controller';
 import { RolesGuard } from './authorization/guards/roles/roles.guard';
 import { DbTransactionService } from '../common/services/db-transaction';
+import { UsersModule } from '../users/users.module';
+import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([User, GoogleAccount, PhoneAccount, KulImage]),
     JwtModule.registerAsync(jwtConfig.asProvider()),
     ConfigModule.forFeature(jwtConfig),
+    UsersModule,
+    GoogleAccountsModule,
   ],
   providers: [
     AuthenticationService,

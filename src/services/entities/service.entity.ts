@@ -14,6 +14,7 @@ import { Unit } from '../../units/entities/unit.entity';
 import { KulImage } from '../../images/entities/kul-image.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Shop } from '../../shops/entities/shop.entity';
+import { Category } from '../../categories/entities/category.entity';
 
 @Entity()
 export class Service {
@@ -61,6 +62,10 @@ export class Service {
 
   @ManyToMany(() => Bundle, (bundle) => bundle.services)
   bundles?: Bundle[];
+
+  @ManyToOne(() => Category, (category) => category.services)
+  @ApiProperty({ type: () => Category })
+  category: Category;
 
   @CreateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })

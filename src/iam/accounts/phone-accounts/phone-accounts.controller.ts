@@ -23,11 +23,11 @@ import {
 } from '@nestjs/swagger';
 import { PhoneAccountsService } from './phone-accounts.service';
 import { UpdatePhoneAccountDto } from './dto/update-phone-account.dto';
-import { Auth } from '../../iam/decorators/auth.decorator';
-import { AuthType } from '../../iam/enums';
+import { Auth } from '../../decorators/auth.decorator';
+import { AuthType } from '../../enums';
 import { PhoneAccount } from './entities/phone-account.entity';
-import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../../users/enums';
+import { Roles } from '../../authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../../../users/enums';
 
 @Controller('accounts/phone')
 @ApiTags('Phone Accounts')

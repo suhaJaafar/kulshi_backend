@@ -5,6 +5,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -25,17 +26,17 @@ export class PhoneNumber {
   @ApiProperty({ type: 'number' })
   phone_number: number;
 
+  @JoinColumn()
   @OneToOne(() => User, (user) => user.phoneNumber, {
-    nullable: true,
     onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
   })
-  user: User;
+  user?: User;
 
   @ManyToOne(() => Shop, (shop) => shop.phoneNumbers, {
     nullable: true,
-    onDelete: 'CASCADE',
   })
-  shop: Shop;
+  shop?: Shop;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

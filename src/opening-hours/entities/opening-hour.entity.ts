@@ -32,7 +32,7 @@ export class OpeningHour {
   @ApiProperty({ enum: Weekday })
   day: Weekday;
 
-  @ManyToOne(() => Shop, (shop) => shop.openingHours, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Shop, (shop) => shop.openingHours)
   @JoinColumn({ name: 'shopId' })
   shop: Shop;
 

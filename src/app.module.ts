@@ -6,8 +6,8 @@ import { UsersModule } from './users/users.module';
 import { ImagesModule } from './images/images.module';
 import { IamModule } from './iam/iam.module';
 import { HealthModule } from './health/health.module';
-import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts.module';
-import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.module';
+import { GoogleAccountsModule } from './iam/accounts/google-accounts/google-accounts.module';
+import { PhoneAccountsModule } from './iam/accounts/phone-accounts/phone-accounts.module';
 import { AppController } from './app.controller';
 import { DbTransactionService } from './common/services/db-transaction';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
@@ -42,7 +42,7 @@ import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
           username: config.getOrThrow('DATABASE_USER'),
           password: config.getOrThrow('DATABASE_PASSWORD'),
           database: config.getOrThrow('DATABASE_NAME'),
-          synchronize: process.env.NODE_ENV === 'development',
+          synchronize: config.get('NODE_ENV') === 'development',
           autoLoadEntities: true,
           subscribers: [__dirname + '/subscribers/*.subscriber{.ts,.js}'],
         };

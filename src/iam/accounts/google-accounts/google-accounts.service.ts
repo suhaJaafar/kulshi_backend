@@ -5,7 +5,7 @@ import { Repository } from 'typeorm';
 import { CreateGoogleAccountDto } from './dto/create-google-account.dto';
 import { UpdateGoogleAccountDto } from './dto/update-google-account.dto';
 import { FindGoogleAccountsQueryDto } from './dto/find-google-accounts-query.dto';
-import { getPaginationOptions } from '../../common/utils/pagination.util';
+import { getPaginationOptions } from '../../../common/utils/pagination.util';
 
 @Injectable()
 export class GoogleAccountsService {
@@ -26,16 +26,28 @@ export class GoogleAccountsService {
     return { data, total, offset, limit };
   }
 
-  async findOneById(id: string): Promise<GoogleAccount | null> {
-    return await this.googleAccountRepo.findOneBy({ id });
+  async findOneById(
+    id: string,
+    relations?: string[],
+  ): Promise<GoogleAccount | null> {
+    return await this.googleAccountRepo.findOne({ where: { id }, relations });
   }
 
-  async findOneByEmail(email: string): Promise<GoogleAccount | null> {
-    return this.googleAccountRepo.findOneBy({ email });
+  async findOneByEmail(
+    email: string,
+    relations?: string[],
+  ): Promise<GoogleAccount | null> {
+    return this.googleAccountRepo.findOne({ where: { email }, relations });
   }
 
-  async findOneByGoogleId(googleId: string): Promise<GoogleAccount | null> {
-    return await this.googleAccountRepo.findOneBy({ googleId });
+  async findOneByGoogleId(
+    googleId: string,
+    relations?: string[],
+  ): Promise<GoogleAccount | null> {
+    return await this.googleAccountRepo.findOne({
+      where: { googleId },
+      relations,
+    });
   }
 
   create(

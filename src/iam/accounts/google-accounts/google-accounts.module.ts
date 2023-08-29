@@ -8,5 +8,6 @@ import { GoogleAccount } from './entities/google-account.entity';
   imports: [TypeOrmModule.forFeature([GoogleAccount])],
   providers: [GoogleAccountsService],
   controllers: [GoogleAccountsController],
+  exports: [GoogleAccountsService],
 })
 export class GoogleAccountsModule {}
