@@ -29,4 +29,34 @@ export class CreateUserDto {
   @ApiProperty({ type: 'number' })
   @IsNumber()
   phone_number: number;
+
+  @ApiProperty({ type: 'number' })
+  @IsNumber()
+  @IsOptional()
+  post_code_country?: number;
+
+  @ApiProperty({ type: 'string' })
+  @IsString()
+  @IsOptional()
+  state?: string;
+
+  @ApiProperty({ type: 'string' })
+  @IsString()
+  @IsOptional()
+  street?: string;
+
+  @ApiProperty({ type: 'number' })
+  @IsNumber()
+  @IsOptional()
+  home_number?: number;
+
+  @ApiProperty({ type: 'number' })
+  @IsNumber()
+  @IsOptional()
+  lat?: number;
+
+  @ApiProperty({ type: 'number' })
+  @IsNumber()
+  @IsOptional()
+  lng?: number;
 }

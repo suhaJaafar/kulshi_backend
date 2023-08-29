@@ -16,6 +16,7 @@ import { GoogleAccount } from '../../accounts/google-accounts/entities/google-ac
 import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
 import { Shop } from '../../shops/entities/shop.entity';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 
 @Entity()
 export class User {
@@ -78,6 +79,11 @@ export class User {
   })
   @JoinColumn()
   phoneNumber: PhoneNumber;
+
+  @JoinColumn()
+  @OneToOne(() => KulGeolocation, (location) => location.user)
+  @ApiProperty({ type: () => KulGeolocation, nullable: true })
+  location: KulGeolocation;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

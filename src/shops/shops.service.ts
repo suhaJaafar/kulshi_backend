@@ -18,6 +18,7 @@ import { User } from '../users/entities/user.entity';
 import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 
 @Injectable()
 export class ShopsService {
@@ -28,17 +29,30 @@ export class ShopsService {
     private readonly shopRepository: Repository<Shop>,
     @InjectRepository(KulImage)
     private readonly imageRepository: Repository<KulImage>,
-    @InjectRepository(PhoneNumber)
-    private readonly phoneNumberRepository: Repository<PhoneNumber>,
+    @InjectRepository(KulGeolocation)
+    private readonly kulGeolocationRepository: Repository<KulGeolocation>,
     @InjectRepository(OpeningHour)
     private readonly openingHourRepository: Repository<OpeningHour>,
+    @InjectRepository(PhoneNumber)
+    private readonly phoneNumberRepository: Repository<PhoneNumber>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
   ) {}
 
   async create(createShopDto: CreateShopDto) {
-    const { userId, phone_number, post_code, ...shopData } = createShopDto;
+    const {
+      userId,
+      phone_number,
+      post_code,
+      lat,
+      lng,
+      home_number,
+      post_code_country,
+      state,
+      street,
+      ...shopData
+    } = createShopDto;
     const user = await this.usersService.findOneById(userId);
 
     if (!user) {
@@ -58,6 +72,22 @@ export class ShopsService {
           const newShop = this.shopRepository.create({
             ...shopData,
           });
+
+          // Create a new Geolocation entity
+          if (lat && lng) {
+            const geolocation = new KulGeolocation();
+            geolocation.home_number = home_number;
+            geolocation.post_code_country = post_code_country;
+            geolocation.state = state;
+            geolocation.street = street;
+            geolocation.lat = lat;
+            geolocation.lng = lng;
+            const savedGeolocation = await queryRunner.manager.save(
+              geolocation,
+            );
+
+            newShop.location = savedGeolocation;
+          }
 
           // Create a new PhoneNumber entity and associate it with the shop
           const phoneNumber = new PhoneNumber();
@@ -103,7 +133,13 @@ export class ShopsService {
   ): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['images', 'phoneNumbers', 'openingHours', 'bundles'],
+      relations: [
+        'images',
+        'phoneNumbers',
+        'openingHours',
+        'bundles',
+        'location',
+      ],
       ...options,
     });
     if (!shop) {
