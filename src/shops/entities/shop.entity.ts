@@ -16,6 +16,7 @@ import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
 import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Service } from '../../services/entities/service.entity';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 
 @Entity()
 export class Shop {
@@ -71,6 +72,10 @@ export class Shop {
   })
   @ApiProperty({ type: () => [Service], nullable: true })
   services?: Service[];
+
+  @OneToOne(() => KulGeolocation, (location) => location.shop)
+  @ApiProperty({ type: () => KulGeolocation, nullable: true })
+  location?: KulGeolocation;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

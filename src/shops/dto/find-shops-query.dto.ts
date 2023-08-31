@@ -20,6 +20,16 @@ export class FindShopsQueryDto extends PaginationQueryDto {
   @IsIn(ShopProps)
   @ApiProperty({ required: false, type: String })
   orderBy?: keyof Shop;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ required: false, type: String })
+  state?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ required: false, type: String })
+  country?: string;
 }
 
 export class FindManyShopsDto extends findManyDto<Shop>(Shop) {}

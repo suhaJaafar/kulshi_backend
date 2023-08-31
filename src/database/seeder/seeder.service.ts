@@ -18,6 +18,7 @@ import { randomImageApi, randomUserApi, unitsNames } from './contants';
 import { Category } from '../../categories/entities/category.entity';
 import { ImagesService } from '../../images/images.service';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 
 @Injectable()
 export class SeederService {
@@ -44,6 +45,8 @@ export class SeederService {
       const usersRepo = runner.manager.getRepository(User);
       const imageRepo = runner.manager.getRepository(KulImage);
       const phoneNumberRepo = runner.manager.getRepository(PhoneNumber);
+      const kulGeolocationRepository =
+        runner.manager.getRepository(KulGeolocation);
 
       const users: User[] = [];
       for (let i = 0; i < randomUsers.length; i++) {
@@ -64,6 +67,14 @@ export class SeederService {
           phone_number: parseInt(randomUser.phone),
         });
 
+        const kulGeolocation = kulGeolocationRepository.create({
+          post_code_country: randomUser.location.postcode,
+          state: randomUser.location.state,
+          street: randomUser.location.street.name,
+          lat: parseFloat(randomUser.location.coordinates.latitude),
+          lng: parseFloat(randomUser.location.coordinates.longitude),
+        });
+
         const gender =
           randomUser.gender === 'male' ? Gender.MALE : Gender.FEMALE;
         const user = User.create({
@@ -74,6 +85,7 @@ export class SeederService {
           image,
           gender,
           phoneNumber,
+          location: kulGeolocation,
         });
 
         users.push(user);

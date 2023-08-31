@@ -19,6 +19,7 @@ import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { Service } from '../services/entities/service.entity';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 
 @Injectable()
 export class UsersService {
@@ -28,6 +29,8 @@ export class UsersService {
     private readonly imageRepo: Repository<KulImage>,
     @InjectRepository(PhoneNumber)
     private readonly phoneNumberRepository: Repository<PhoneNumber>,
+    @InjectRepository(KulGeolocation)
+    private readonly kulGeolocationRepository: Repository<KulGeolocation>,
     @InjectRepository(Service)
     private readonly serviceRepository: Repository<Service>,
     private readonly cloudinaryService: CloudinaryService,
@@ -79,7 +82,7 @@ export class UsersService {
   ): Promise<User> {
     const user = await this.userRepo.findOne({
       where: { id },
-      relations: ['image'],
+      relations: ['image', 'location'],
       ...options,
     });
     if (!user) throw new NotFoundException();
@@ -104,6 +107,26 @@ export class UsersService {
     if (!user) throw new NotFoundException();
 
     this.userRepo.merge(user, updateUserDto);
+
+    // Check if latitude and longitude are provided in the updateUserDto
+    if (updateUserDto.lat !== undefined && updateUserDto.lng !== undefined) {
+      let geolocation = user.location;
+
+      // If the user doesn't have a geolocation, create a new one
+      if (!geolocation) {
+        geolocation = new KulGeolocation();
+        user.location = geolocation;
+      }
+
+      // Update the location fields
+      geolocation.post_code_country = updateUserDto.post_code_country;
+      geolocation.country = updateUserDto.country;
+      geolocation.state = updateUserDto.state;
+      geolocation.street = updateUserDto.street;
+      geolocation.home_number = updateUserDto.home_number;
+      geolocation.lat = updateUserDto.lat;
+      geolocation.lng = updateUserDto.lng;
+    }
 
     if (updateUserDto.phone_number || updateUserDto.post_code) {
       let phoneNumber = user.phoneNumber;

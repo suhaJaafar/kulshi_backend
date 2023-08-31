@@ -67,7 +67,7 @@ export class ShopsController {
   @ApiOperation({ summary: 'Get all shops', operationId: 'getShops' })
   @ApiOkResponse({ type: FindManyShopsDto })
   getShops(
-    @Query() params?: FindShopsQueryDto,
+    @Query() params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
     return this.shopsService.findAll(params);
   }
