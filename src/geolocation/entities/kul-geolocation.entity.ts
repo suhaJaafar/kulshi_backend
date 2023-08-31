@@ -56,7 +56,7 @@ export class KulGeolocation {
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {
     nullable: true,
-    cascade: true,
+    cascade: ['insert', 'update', 'recover'],
   })
   @ApiProperty({ type: () => Shop, nullable: true })
   shop?: Shop | null;
@@ -64,7 +64,7 @@ export class KulGeolocation {
   @JoinColumn()
   @OneToOne(() => User, (user) => user.location, {
     nullable: true,
-    cascade: true,
+    cascade: ['insert', 'update', 'recover'],
   })
   @ApiProperty({ type: () => User, nullable: true })
   user?: User | null;

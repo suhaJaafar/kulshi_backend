@@ -9,17 +9,10 @@ import { KulImage } from '../images/entities/kul-image.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { Service } from '../services/entities/service.entity';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
-import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      User,
-      KulImage,
-      Service,
-      PhoneNumber,
-      KulGeolocation,
-    ]),
+    TypeOrmModule.forFeature([User, KulImage, Service, PhoneNumber]),
     CloudinaryModule,
   ],
   controllers: [UsersController],
