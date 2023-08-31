@@ -19,6 +19,11 @@ export class KulGeolocation {
   id: number;
 
   @Column()
+  @ApiProperty({ example: 'Country Name' })
+  @IsOptional()
+  country?: string;
+
+  @Column()
   @ApiProperty({ example: 'Post Code' })
   @IsOptional()
   post_code_country?: number;

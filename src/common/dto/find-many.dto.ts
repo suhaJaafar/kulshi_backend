@@ -15,8 +15,11 @@ export function findManyDto<T>(classRef: Type<T>) {
     @ApiProperty({ type: Number })
     offset: number;
 
-    @ApiProperty({ type: Boolean, required: false })
-    popular?: boolean;
+    @ApiProperty({ type: String, required: false })
+    state?: string;
+
+    @ApiProperty({ type: String, required: false })
+    country?: string;
   }
 
   return FindManyDto;

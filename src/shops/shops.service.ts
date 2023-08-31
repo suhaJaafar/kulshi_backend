@@ -44,6 +44,7 @@ export class ShopsService {
     const {
       userId,
       phone_number,
+      country,
       post_code,
       lat,
       lng,
@@ -77,6 +78,7 @@ export class ShopsService {
           if (lat && lng) {
             const geolocation = new KulGeolocation();
             geolocation.home_number = home_number;
+            geolocation.country = country;
             geolocation.post_code_country = post_code_country;
             geolocation.state = state;
             geolocation.street = street;
@@ -107,10 +109,11 @@ export class ShopsService {
     }
   }
 
-  async findAll(
-    params: FindShopsQueryDto = {},
-  ): Promise<FindManyResponse<Shop>> {
-    const { offset = 0, limit = 10 } = params;
+  async findAll(params: FindShopsQueryDto): Promise<FindManyResponse<Shop>> {
+    const { offset = 0, limit = 10, state, country } = params;
+
+    const query = this.shopRepository.createQueryBuilder('shop');
+    query.leftJoin('shop.location', 'kul_geolocation');
 
     const options = getPaginationOptions<Shop>(params);
     options.relations = {
@@ -119,10 +122,17 @@ export class ShopsService {
       bundles: { unit: true },
     };
 
-    options.skip = offset || 0;
-    options.take = limit || 10;
+    if (state) {
+      query.andWhere('kul_geolocation.state = :state', { state });
+    }
 
-    const [data, total] = await this.shopRepository.findAndCount(options);
+    if (country) {
+      query.andWhere('kul_geolocation.country = :country', { country });
+    }
+
+    query.skip(offset).take(limit);
+
+    const [data, total] = await query.getManyAndCount();
 
     return { data, total, offset, limit };
   }

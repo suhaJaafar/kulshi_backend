@@ -120,6 +120,7 @@ export class UsersService {
 
       // Update the location fields
       geolocation.post_code_country = updateUserDto.post_code_country;
+      geolocation.country = updateUserDto.country;
       geolocation.state = updateUserDto.state;
       geolocation.street = updateUserDto.street;
       geolocation.home_number = updateUserDto.home_number;

@@ -1,5 +1,5 @@
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagination-query.dto';
-import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Shop } from '../entities/shop.entity';
 import { findManyDto } from 'src/common/dto/find-many.dto';
@@ -22,9 +22,14 @@ export class FindShopsQueryDto extends PaginationQueryDto {
   orderBy?: keyof Shop;
 
   @IsOptional()
-  @IsBoolean()
-  @ApiProperty({ required: false, type: Boolean })
-  popular?: boolean;
+  @IsString()
+  @ApiProperty({ required: false, type: String })
+  state?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ required: false, type: String })
+  country?: string;
 }
 
 export class FindManyShopsDto extends findManyDto<Shop>(Shop) {}

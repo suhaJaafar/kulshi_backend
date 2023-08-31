@@ -26,6 +26,11 @@ export class CreateShopDto {
   @IsNumber()
   phone_number: number;
 
+  @ApiProperty({ type: 'string' })
+  @IsString()
+  @IsOptional()
+  country?: string;
+
   @ApiProperty({ type: 'number' })
   @IsNumber()
   @IsOptional()
