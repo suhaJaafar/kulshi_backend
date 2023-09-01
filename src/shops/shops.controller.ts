@@ -39,7 +39,7 @@ import {
 import { UpdateShopDto } from './dto/update-shop.dto';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
-import { ApiFile } from 'src/common/decorators/api-file.decorator';
+import { ApiFile, ApiFiles } from 'src/common/decorators/api-file.decorator';
 import { ParseFilePipe } from 'src/common/pipes/parse-file-pipe/parse-file.pipe';
 import {
   FindManyShopsDto,
@@ -97,6 +97,7 @@ export class ShopsController {
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @UseInterceptors(FileInterceptor('cover'), FilesInterceptor('images'))
   @ApiFile({ description: 'Cover image to upload', required: false })
+  @ApiFiles({ description: 'images to upload', required: false })
   @ApiOperation({ summary: 'Update shop', operationId: 'updateShopById' })
   @ApiParam({ name: 'id', type: String })
   @ApiBody({ type: UpdateShopDto })

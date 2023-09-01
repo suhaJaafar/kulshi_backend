@@ -50,12 +50,12 @@ export class Shop {
   user?: User;
 
   @JoinColumn()
-  @OneToOne(() => Image, {
+  @OneToOne(() => KulImage, {
     nullable: true,
     cascade: true,
     orphanedRowAction: 'delete',
   })
-  @ApiProperty({ type: () => Image, nullable: true })
+  @ApiProperty({ type: () => KulImage, nullable: true })
   cover?: KulImage | null;
 
   @JoinColumn()
