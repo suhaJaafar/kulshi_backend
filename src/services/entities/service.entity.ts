@@ -4,7 +4,6 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
-  ManyToMany,
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -12,9 +11,9 @@ import {
 } from 'typeorm';
 import { Unit } from '../../units/entities/unit.entity';
 import { KulImage } from '../../images/entities/kul-image.entity';
-import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Shop } from '../../shops/entities/shop.entity';
 import { Category } from '../../categories/entities/category.entity';
+import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
 export class Service {
@@ -43,7 +42,7 @@ export class Service {
   available: boolean;
 
   @JoinColumn()
-  @ApiProperty({ title: 'Unit' })
+  @ApiProperty()
   @ManyToOne(() => Unit, (unit) => unit.services)
   unit: Unit;
 
@@ -56,16 +55,22 @@ export class Service {
   @ApiProperty({ type: () => KulImage, nullable: true })
   cover?: KulImage | null;
 
-  @ManyToOne(() => Shop, (shop) => shop.services)
-  @ApiProperty({ type: () => Shop, nullable: true })
-  shop?: Shop;
-
-  @ManyToMany(() => Bundle, (bundle) => bundle.services)
-  bundles?: Bundle[];
+  @ManyToOne(() => Shop, (shop) => shop.services, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  @ApiProperty({ type: () => Shop })
+  shop: Shop;
 
   @ManyToOne(() => Category, (category) => category.services)
   @ApiProperty({ type: () => Category })
   category: Category;
+
+  @OneToOne(() => Seed, (seed) => seed.service, {
+    cascade: true,
+    nullable: true,
+  })
+  seed?: Seed;
 
   @CreateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })
@@ -75,7 +80,10 @@ export class Service {
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })
   updatedAt: Date;
 
-  static create(data: Omit<Service, ExcludedEntityFields>): Service {
+  static create(
+    data: Omit<Service, ExcludedEntityFields | 'shop'> &
+      Partial<Pick<Service, 'shop'>>,
+  ): Service {
     const entity = new Service();
     Object.assign(entity, data);
     return entity;

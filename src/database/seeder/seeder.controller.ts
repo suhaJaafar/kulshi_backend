@@ -1,5 +1,18 @@
-import { Controller, Delete, Param, ParseIntPipe, Post } from '@nestjs/common';
-import { ApiExcludeController, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+} from '@nestjs/common';
+import {
+  ApiExcludeController,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
 import { SeederService } from './seeder.service';
 import { Shop } from '../../shops/entities/shop.entity';
@@ -10,6 +23,7 @@ import { Auth } from '../../iam/decorators/auth.decorator';
 import { AuthType } from '../../iam/enums';
 import { UserRole } from '../../users/enums';
 import { config } from 'dotenv';
+import { GetSeedDto } from './get-seed.dto';
 
 config();
 
@@ -20,6 +34,14 @@ config();
 @ApiExcludeController(process.env.NODE_ENV !== 'development')
 export class SeederController {
   constructor(private readonly seederService: SeederService) {}
+
+  @Get('seeds')
+  @ApiOperation({ summary: 'Get all seeds', operationId: 'getSeeds' })
+  @ApiOkResponse({ type: [GetSeedDto] })
+  @ApiUnauthorizedResponse()
+  async getSeeds(): Promise<GetSeedDto[]> {
+    return this.seederService.getSeeds();
+  }
 
   @Post('users/:count')
   @ApiOperation({ summary: 'Seed users', operationId: 'seedUsers' })
@@ -46,10 +68,28 @@ export class SeederController {
     return this.seederService.seedShops(count);
   }
 
+  @Delete('shops')
+  @ApiOperation({
+    summary: 'Delete seeded shops',
+    operationId: 'deleteSeededShops',
+  })
+  async deleteSeededShops(): Promise<any> {
+    return this.seederService.deleteSeededShops();
+  }
+
   @Post('units')
   @ApiOperation({ summary: 'Seed units', operationId: 'seedUnits' })
   async seedUnits(): Promise<Unit[]> {
     return this.seederService.seedUnits();
+  }
+
+  @Delete('units')
+  @ApiOperation({
+    summary: 'Delete seeded units',
+    operationId: 'deleteSeededUnits',
+  })
+  async deleteSeededUnits(): Promise<any> {
+    return this.seederService.deleteSeededUnits();
   }
 
   @Post('categories/:count')

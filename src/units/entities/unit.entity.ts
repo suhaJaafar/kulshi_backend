@@ -29,7 +29,7 @@ export class Unit {
   @OneToMany(() => Bundle, (bundle) => bundle.unit)
   bundles?: Bundle[];
 
-  @OneToOne(() => Seed, (seed) => seed.unit)
+  @OneToOne(() => Seed, (seed) => seed.unit, { cascade: true, nullable: true })
   seed?: Seed;
 
   @CreateDateColumn()

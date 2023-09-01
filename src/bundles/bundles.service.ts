@@ -71,12 +71,17 @@ export class BundlesService {
         const newBundle = Bundle.create({
           ...rest,
           unit,
-          shop,
           services,
         });
+        if (shop.bundles?.length) {
+          shop.bundles.push(newBundle);
+        } else {
+          shop.bundles = [newBundle];
+        }
 
         // Save everything
-        return await queryRunner.manager.save(newBundle);
+        await queryRunner.manager.save(shop);
+        return newBundle;
       },
     );
   }

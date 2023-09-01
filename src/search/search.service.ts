@@ -31,6 +31,7 @@ export class SearchService {
   }
 
   async indexShop(shop: Shop): Promise<void> {
+    if (!shop) return;
     const objectToSave: any = {
       objectID: shop.id,
       name: shop.name,
@@ -92,6 +93,7 @@ export class SearchService {
   }
 
   async insertOrUpdateShopIndex(shop: Shop): Promise<void> {
+    if (!shop) return;
     const objectToSave: any = {
       objectID: shop.id,
       name: shop.name,
@@ -102,6 +104,7 @@ export class SearchService {
   }
 
   async removeShopIndex(shop: Shop): Promise<void> {
+    if (!shop) return;
     await this.shopsIndex.deleteObject(shop.id);
   }
 

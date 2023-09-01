@@ -54,36 +54,47 @@ export class Shop {
   @ApiProperty({ type: () => User, nullable: true })
   user?: User;
 
-  @JoinColumn()
-  @OneToMany(() => KulImage, (image) => image.shop, { cascade: true })
+  @OneToMany(() => KulImage, (image) => image.shop, {
+    cascade: true,
+    eager: true,
+  })
   @ApiProperty({ type: () => [KulImage], nullable: true })
   images?: KulImage[];
 
-  @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop)
-  openingHours: OpeningHour[];
+  @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop, {
+    nullable: true,
+    cascade: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => [OpeningHour], nullable: true })
+  openingHours?: OpeningHour[];
 
-  @OneToMany(() => Bundle, (bundle) => bundle.shop, { cascade: ['remove'] })
+  @OneToMany(() => Service, (service) => service.shop, {
+    cascade: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => [Service], nullable: true })
+  services?: Service[];
+
+  @OneToMany(() => Bundle, (bundle) => bundle.shop, {
+    cascade: true,
+    nullable: true,
+    eager: true,
+  })
   @ApiProperty({ type: () => [Bundle], nullable: true })
   bundles?: Bundle[];
 
-  @ManyToMany(() => Category, (category) => category.shops)
+  @ManyToMany(() => Category, (category) => category.shops, { eager: true })
   @ApiProperty({ type: () => [Category] })
   categories: Category[];
 
-  @JoinColumn()
   @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
     cascade: true,
     eager: true,
   })
   phoneNumbers: PhoneNumber[];
 
-  @OneToMany(() => Service, (service) => service.shop, {
-    cascade: ['insert', 'update', 'recover'],
-  })
-  @ApiProperty({ type: () => [Service], nullable: true })
-  services?: Service[];
-
-  @OneToOne(() => Seed, (seed) => seed.shop)
+  @OneToOne(() => Seed, (seed) => seed.shop, { cascade: true, nullable: true })
   seed?: Seed;
 
   @CreateDateColumn()

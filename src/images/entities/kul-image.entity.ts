@@ -57,7 +57,11 @@ export class KulImage {
   @OneToMany(() => Category, (category) => category.image)
   categories?: Category[];
 
-  @ManyToOne(() => Shop, (shop) => shop.images)
+  @ManyToOne(() => Shop, (shop) => shop.images, {
+    nullable: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   shop?: Shop;
 
   @OneToOne(() => Banner, (banner) => banner.cover, {
@@ -68,7 +72,7 @@ export class KulImage {
   @OneToOne(() => Service, (service) => service.cover)
   service?: Service;
 
-  @OneToOne(() => Seed, (seed) => seed.image)
+  @OneToOne(() => Seed, (seed) => seed.image, { cascade: true, nullable: true })
   seed?: Seed;
 
   @CreateDateColumn()

@@ -45,7 +45,10 @@ export class Category {
   @OneToMany(() => Service, (service) => service.category)
   services?: Service[];
 
-  @OneToOne(() => Seed, (seed) => seed.category, { cascade: true })
+  @OneToOne(() => Seed, (seed) => seed.category, {
+    cascade: true,
+    nullable: true,
+  })
   seed?: Seed;
 
   @CreateDateColumn()

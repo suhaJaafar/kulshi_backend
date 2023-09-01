@@ -11,6 +11,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
 export class PhoneNumber {
@@ -35,8 +36,16 @@ export class PhoneNumber {
 
   @ManyToOne(() => Shop, (shop) => shop.phoneNumbers, {
     nullable: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
   })
   shop?: Shop;
+
+  @OneToOne(() => Seed, (seed) => seed.phoneNumber, {
+    cascade: true,
+    nullable: true,
+  })
+  seed?: Seed;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

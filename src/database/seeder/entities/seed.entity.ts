@@ -8,8 +8,12 @@ import {
 import { Category } from '../../../categories/entities/category.entity';
 import { User } from '../../../users/entities/user.entity';
 import { Shop } from '../../../shops/entities/shop.entity';
-import { Unit } from '../../../units/entities/unit.entity';
 import { KulImage } from '../../../images/entities/kul-image.entity';
+import { Service } from '../../../services/entities/service.entity';
+import { Bundle } from '../../../bundles/entities/bundle.entity';
+import { OpeningHour } from '../../../opening-hours/entities/opening-hour.entity';
+import { PhoneNumber } from '../../../phone-numbers/entities/phone-number.entity';
+import { Unit } from '../../../units/entities/unit.entity';
 
 @Entity()
 export class Seed {
@@ -17,7 +21,7 @@ export class Seed {
   id: number;
 
   @JoinColumn()
-  @OneToOne(() => Category, (category) => category.id, {
+  @OneToOne(() => Category, (category) => category.seed, {
     nullable: true,
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
@@ -25,7 +29,7 @@ export class Seed {
   category: Category;
 
   @JoinColumn()
-  @OneToOne(() => User, (user) => user.id, {
+  @OneToOne(() => User, (user) => user.seed, {
     nullable: true,
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
@@ -33,7 +37,7 @@ export class Seed {
   user: User | null;
 
   @JoinColumn()
-  @OneToOne(() => Shop, (shop) => shop.id, {
+  @OneToOne(() => Shop, (shop) => shop.seed, {
     nullable: true,
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
@@ -41,7 +45,15 @@ export class Seed {
   shop: Shop | null;
 
   @JoinColumn()
-  @OneToOne(() => Unit, (unit) => unit.id, {
+  @OneToOne(() => Service, (service) => service.seed, {
+    nullable: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  service: Service | null;
+
+  @JoinColumn()
+  @OneToOne(() => Unit, (unit) => unit.seed, {
     nullable: true,
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
@@ -49,12 +61,38 @@ export class Seed {
   unit: Unit | null;
 
   @JoinColumn()
-  @OneToOne(() => KulImage, (image) => image.id, {
+  @OneToOne(() => Bundle, (bundle) => bundle.seed, {
+    nullable: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  bundle: Bundle | null;
+
+  @JoinColumn()
+  @OneToOne(() => KulImage, (image) => image.seed, {
     nullable: true,
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
   image: KulImage | null;
+
+  // OpeningHour
+  @JoinColumn()
+  @OneToOne(() => OpeningHour, (openingHour) => openingHour.seed, {
+    nullable: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  openingHour: OpeningHour | null;
+
+  // PhoneNumber
+  @JoinColumn()
+  @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.seed, {
+    nullable: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  phoneNumber: PhoneNumber | null;
 
   @CreateDateColumn()
   createdAt: Date;

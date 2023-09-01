@@ -98,12 +98,6 @@ export class ShopsService {
     const { offset = 0, limit = 10 } = params;
 
     const options = getPaginationOptions<Shop>(params);
-    options.relations = {
-      images: true,
-      services: { unit: true },
-      bundles: { unit: true },
-      categories: true,
-    };
 
     options.skip = offset || 0;
     options.take = limit || 10;

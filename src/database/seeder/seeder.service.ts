@@ -7,29 +7,32 @@ import { ImageOwnerType } from '../../images/enums';
 import { Shop } from '../../shops/entities/shop.entity';
 import { Gender } from '../../users/enums';
 import * as faker from 'faker';
-import { Service } from '../../services/entities/service.entity';
 import { UnitsService } from '../../units/units.service';
 import { Unit } from '../../units/entities/unit.entity';
 import { randomImageApi, randomUserApi, unitsNames } from './contants';
 import { Category } from '../../categories/entities/category.entity';
 import { ImagesService } from '../../images/images.service';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
-import { Bundle } from '../../bundles/entities/bundle.entity';
 import { v2 as cloudinary } from 'cloudinary';
 import { CategoriesService } from '../../categories/categories.service';
 import { In, Repository } from 'typeorm';
 import { CloudinarySearchResponse } from '../../cloudinary/interfaces/cloudinary-response';
 import { Seed } from './entities/seed.entity';
 import { InjectRepository } from '@nestjs/typeorm';
+import { GetSeedDto } from './get-seed.dto';
+import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
+import { Weekday } from '../../opening-hours/enums';
+import { Service } from '../../services/entities/service.entity';
+import { Bundle } from '../../bundles/entities/bundle.entity';
 
 @Injectable()
 export class SeederService {
   constructor(
+    @InjectRepository(Seed) private readonly seedRepository: Repository<Seed>,
     private readonly dbTransactionService: DbTransactionService,
     private readonly unitsService: UnitsService,
     private readonly imagesService: ImagesService,
     private readonly categoryService: CategoriesService,
-    @InjectRepository(Seed) private readonly seedRepository: Repository<Seed>,
   ) {}
 
   async seedUsers(count: number): Promise<User[]> {
@@ -99,34 +102,59 @@ export class SeederService {
 
   async seedShops(count: number): Promise<Shop[]> {
     const users = await this.seedUsers(count);
-    const categories = await this.categoryService
+
+    // Get categories or seed if none was found
+    let categories = await this.categoryService
       .findAll({ limit: count })
       .then((res) => res.data);
-    const { data: units } = await this.unitsService.findAll();
+    if (!categories.length) {
+      categories = await this.seedCategories(10);
+    }
+
+    // Get units or seed if none was found
+    let { data: units } = await this.unitsService.findAll();
+    if (!units.length) {
+      units = await this.seedUnits();
+    }
+
     return await this.dbTransactionService.runInTransaction(async (runner) => {
       const shops: Shop[] = [];
 
       for (let i = 0; i < users.length; i++) {
         const user = users[i];
         // Randomly pick 2 categories for each shop
-        const shopCategories: Category[] = [];
-        for (let j = 0; j < 2; j++) {
-          const randomIndex = faker.datatype.number(categories.length - 1);
-          shopCategories.push(categories[randomIndex]);
-        }
+        const randomIndex = faker.random.number(categories.length - 2);
+        const shopCategories: Category[] = categories.slice(
+          randomIndex,
+          randomIndex + 2,
+        );
 
         const shop = Shop.create({
           name: faker.company.companyName(),
           bio: faker.random.words(10),
           description: faker.random.words(20),
-          services: [],
           user,
-          images: [],
           active: faker.datatype.boolean(),
           approved: faker.datatype.boolean() ? faker.date.past() : undefined,
-          openingHours: [],
-          phoneNumbers: [],
+          openingHours: Object.values(Weekday).map((day) =>
+            OpeningHour.create({
+              day,
+              openFrom: faker.date.future(),
+              openTo: faker.date.future(),
+            }),
+          ),
+          phoneNumbers: [
+            PhoneNumber.create({
+              phone_number: +faker.phone.phoneNumber('0#########'),
+              post_code: faker.datatype.number({ min: 1000, max: 9999 }),
+            }),
+          ],
           categories: shopCategories,
+          seed: Seed.create({}),
+          // To be added below
+          services: [],
+          bundles: [],
+          images: [],
         });
 
         // Generate 3 images for each shop
@@ -136,67 +164,85 @@ export class SeederService {
             KulImage.create({
               url: await this.generateImageUrl(),
               ownerType: ImageOwnerType.SHOP,
+              seed: Seed.create({}),
             }),
           );
         }
         shop.images = images;
 
-        // Generate 3 services for each shop
-        const services: Service[] = [];
-        for (let i = 0; i < 3; i++) {
-          services.push(
+        // // Generate 3 services for each shop
+        shop.services = Array(3)
+          .fill(1)
+          .map(() =>
             Service.create({
               name: faker.random.words(3),
               summary: faker.random.words(10),
-              description: faker.random.words(10),
-              cost: faker.datatype.number(100),
-              cover: null,
+              description: faker.random.words(20),
+              category: shopCategories[faker.datatype.number(1)],
+              cost: faker.datatype.number({ min: 1000, max: 10000 }),
               available: faker.datatype.boolean(),
               unit: units[faker.datatype.number(units.length - 1)],
-              category:
-                shopCategories[
-                  faker.datatype.number(shopCategories.length - 1)
-                ],
-              shop,
+              seed: Seed.create({}),
             }),
           );
-        }
-        shops.push(await runner.manager.save(shop));
-        await runner.manager.save(services);
 
-        // Generate a bundle for each shop
-        const bundle: Bundle = Bundle.create({
-          shop,
-          name: faker.random.words(3),
-          services,
-          description: faker.random.words(10),
-          price: faker.datatype.number(100),
-          unit: units[0],
-        });
-        await runner.manager.save(bundle);
+        // // Generate a bundle for each shop
+        shop.bundles = [
+          Bundle.create({
+            name: faker.random.words(3),
+            services: shop.services!,
+            description: faker.random.words(10),
+            price: faker.datatype.number(100),
+            unit: units[0],
+          }),
+        ];
+
+        shops.push(await runner.manager.save(shop));
       }
       return shops;
+    });
+  }
+
+  async deleteSeededShops() {
+    return this.dbTransactionService.runInTransaction(async (runner) => {
+      const seeds = await runner.manager
+        .createQueryBuilder(Seed, 'seed')
+        .where('"shopId" IS NOT NULL')
+        .leftJoinAndSelect('seed.shop', 'shop')
+        .getMany();
+      const shops = seeds.map((seed) => seed.shop);
+      await runner.manager.remove(shops);
+      return;
     });
   }
 
   async seedUnits(): Promise<Unit[]> {
     return await this.dbTransactionService.runInTransaction(async (runner) => {
       const unitsRepo = runner.manager.getRepository(Unit);
-      const seedRepo = runner.manager.getRepository(Seed);
       const preSeededUnits = await unitsRepo.find({
         where: { name: In(unitsNames) },
       });
-      const unitsToAdd = unitsNames.reduce((acc, name) => {
+      const unitsToSeed = unitsNames.reduce((acc, name) => {
         if (!preSeededUnits.find((u) => u.name === name)) {
-          acc.push(Unit.create({ name }));
+          acc.push(Unit.create({ name, seed: Seed.create({}) }));
         }
         return acc;
       }, [] as Unit[]);
-      if (unitsToAdd.length === 0) return [];
-      const seeds = unitsToAdd.map((u) => Seed.create({ unit: u }));
-      const result = await unitsRepo.save(unitsToAdd);
-      await seedRepo.save(seeds);
-      return result;
+      if (unitsToSeed.length === 0) return [];
+      return await unitsRepo.save(unitsToSeed);
+    });
+  }
+
+  async deleteSeededUnits() {
+    return this.dbTransactionService.runInTransaction(async (runner) => {
+      const seeds = await runner.manager
+        .createQueryBuilder(Seed, 'seed')
+        .where('"unitId" IS NOT NULL')
+        .leftJoinAndSelect('seed.unit', 'unit')
+        .getMany();
+      const units = seeds.map((seed) => seed.unit);
+      await runner.manager.remove(units);
+      return;
     });
   }
 
@@ -271,6 +317,12 @@ export class SeederService {
       await runner.manager.remove(categories);
       return;
     });
+  }
+
+  getSeeds(): Promise<GetSeedDto[]> {
+    return this.seedRepository.find({
+      loadRelationIds: true,
+    }) as Promise<any[]>;
   }
 
   private async generateImageUrl(): Promise<string> {
