@@ -141,12 +141,14 @@ export class SeederService {
               day,
               openFrom: faker.date.future(),
               openTo: faker.date.future(),
+              seed: Seed.create({}),
             }),
           ),
           phoneNumbers: [
             PhoneNumber.create({
               phone_number: +faker.phone.phoneNumber('0#########'),
               post_code: faker.datatype.number({ min: 1000, max: 9999 }),
+              seed: Seed.create({}),
             }),
           ],
           categories: shopCategories,
@@ -194,6 +196,7 @@ export class SeederService {
             description: faker.random.words(10),
             price: faker.datatype.number(100),
             unit: units[0],
+            seed: Seed.create({}),
           }),
         ];
 
