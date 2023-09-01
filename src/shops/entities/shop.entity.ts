@@ -19,6 +19,7 @@ import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Service } from '../../services/entities/service.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 
 @Entity()
 export class Shop {
@@ -96,6 +97,10 @@ export class Shop {
 
   @OneToOne(() => Seed, (seed) => seed.shop, { cascade: true, nullable: true })
   seed?: Seed;
+
+  @OneToOne(() => KulGeolocation, (location) => location.shop)
+  @ApiProperty({ type: () => KulGeolocation, nullable: true })
+  location?: KulGeolocation;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

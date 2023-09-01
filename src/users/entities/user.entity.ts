@@ -4,6 +4,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -15,6 +16,7 @@ import { GoogleAccount } from '../../iam/accounts/google-accounts/entities/googl
 import { PhoneAccount } from '../../iam/accounts/phone-accounts/entities/phone-account.entity';
 import { Shop } from '../../shops/entities/shop.entity';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
@@ -95,6 +97,11 @@ export class User {
   })
   seed?: Seed;
 
+  @JoinColumn()
+  @OneToOne(() => KulGeolocation, (location) => location.user)
+  @ApiProperty({ type: () => KulGeolocation, nullable: true })
+  location: KulGeolocation;
+
   @CreateDateColumn()
   @ApiProperty({ type: Date })
   createdAt: Date;
@@ -114,8 +121,13 @@ export class User {
   static create(
     data: Omit<
       User,
-      ExcludedEntityFields | 'roles' | 'displayName' | 'updateDisplayName'
-    >,
+      | ExcludedEntityFields
+      | 'roles'
+      | 'displayName'
+      | 'updateDisplayName'
+      | 'location'
+    > &
+      Partial<Pick<User, 'location'>>,
   ): User {
     const user = new User();
     Object.assign(user, data);

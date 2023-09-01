@@ -1,4 +1,10 @@
-import { IsNotEmpty, IsNumber, IsString, IsUUID } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+  IsUUID,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateShopDto {
@@ -30,4 +36,39 @@ export class CreateShopDto {
   @ApiProperty({ type: 'number' })
   @IsNumber()
   phone_number: number;
+
+  @ApiProperty({ type: 'string' })
+  @IsString()
+  @IsOptional()
+  country?: string;
+
+  @ApiProperty({ type: 'number' })
+  @IsNumber()
+  @IsOptional()
+  post_code_country?: number;
+
+  @ApiProperty({ type: 'string' })
+  @IsString()
+  @IsOptional()
+  state?: string;
+
+  @ApiProperty({ type: 'string' })
+  @IsString()
+  @IsOptional()
+  street?: string;
+
+  @ApiProperty({ type: 'number' })
+  @IsNumber()
+  @IsOptional()
+  home_number?: number;
+
+  @ApiProperty({ type: 'number' })
+  @IsNumber()
+  @IsOptional()
+  lat?: number;
+
+  @ApiProperty({ type: 'number' })
+  @IsNumber()
+  @IsOptional()
+  lng?: number;
 }

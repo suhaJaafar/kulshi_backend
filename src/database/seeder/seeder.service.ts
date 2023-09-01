@@ -24,6 +24,7 @@ import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
 import { Weekday } from '../../opening-hours/enums';
 import { Service } from '../../services/entities/service.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 
 @Injectable()
 export class SeederService {
@@ -48,6 +49,8 @@ export class SeederService {
       );
     }
     return await this.dbTransactionService.runInTransaction(async (runner) => {
+      const kulGeolocationRepository =
+        runner.manager.getRepository(KulGeolocation);
       const users: User[] = [];
       for (let i = 0; i < randomUsers.length; i++) {
         const randomUser = randomUsers[i];
@@ -68,6 +71,14 @@ export class SeederService {
           picture: randomUser.picture.large,
         });
 
+        const kulGeolocation = kulGeolocationRepository.create({
+          post_code_country: randomUser.location.postcode,
+          state: randomUser.location.state,
+          street: randomUser.location.street.name,
+          lat: parseFloat(randomUser.location.coordinates.latitude),
+          lng: parseFloat(randomUser.location.coordinates.longitude),
+        });
+
         const gender =
           randomUser.gender === 'male' ? Gender.MALE : Gender.FEMALE;
         const user = User.create({
@@ -79,6 +90,7 @@ export class SeederService {
           gender,
           phoneNumber,
           seed: Seed.create({}),
+          location: kulGeolocation,
         });
 
         users.push(user);

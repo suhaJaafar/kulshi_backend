@@ -27,6 +27,7 @@ import { SearchModule } from './search/search.module';
 import { ShopSubscriber } from './shops/subscribers/shops.subscriber';
 import { ServiceSubscriber } from './services/subscribers/services.subscriber';
 import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
+import { GeolocationModule } from './geolocation/geolocation.module';
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
     SeederModule,
     CategoriesModule,
     SearchModule,
+    GeolocationModule,
   ],
   controllers: [AppController, SearchController],
   providers: [

@@ -30,10 +30,11 @@ export function setupSwagger(app: INestApplication) {
       'Phone Numbers',
       'Phone Numbers for users and shops of the platform',
     )
-    .addTag('Services', 'Services for shop of the platform')
+    .addTag('Services', 'Services for shop')
     .addTag('Units', 'Units of the platform')
-    .addTag('Bundles', 'Bundles of services of the platform')
-    .addTag('Search', 'Search of the platform')
+    .addTag('Bundles', 'Bundles of services')
+    .addTag('Search', 'Platform search engine')
+    .addTag('Geolocation', 'Geolocation of users and shops')
     .addBearerAuth();
 
   if (process.env.NODE_ENV === 'development') {
