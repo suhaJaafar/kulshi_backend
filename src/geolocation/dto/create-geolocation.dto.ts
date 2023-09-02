@@ -1,37 +1,35 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString } from 'class-validator';
+import { IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class CreateGeolocationDto {
   @IsString()
-  @ApiProperty({ example: 'Country Name' })
+  @ApiProperty({ example: 'Iraq' })
   country: string;
 
   @IsString()
-  @IsOptional()
-  @ApiProperty({ example: 'Post Code' })
-  post_code_country?: number;
-
-  @IsString()
-  @ApiProperty({ example: 'State Name' })
+  @ApiProperty({ example: 'Baghdad' })
   state: string;
 
+  @IsNumber()
+  @IsOptional()
+  @ApiProperty({ example: 12345 })
+  post_code?: number;
+
   @IsString()
   @IsOptional()
-  @ApiProperty({ example: 'Street Name' })
+  @ApiProperty({ example: 'Haifa street', nullable: true })
   street?: string;
 
-  @IsString()
+  @IsNumber()
   @IsOptional()
-  @ApiProperty({ example: 'Home Number', nullable: true })
+  @ApiProperty({ example: 100, nullable: true })
   home_number?: number;
 
-  @IsString()
-  @IsOptional()
-  @ApiProperty({ type: 'decimal', nullable: true })
-  lat?: number;
+  @IsNumber()
+  @ApiProperty({ type: Number, example: 0.1344323 })
+  lat: number;
 
-  @IsString()
-  @IsOptional()
-  @ApiProperty({ type: 'decimal', nullable: true })
-  lng?: number;
+  @IsNumber()
+  @ApiProperty({ type: Number, example: 1.2343454 })
+  lng: number;
 }

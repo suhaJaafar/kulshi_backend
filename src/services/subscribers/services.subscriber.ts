@@ -1,10 +1,10 @@
 import {
+  Connection,
   EntitySubscriberInterface,
   EventSubscriber,
   InsertEvent,
-  UpdateEvent,
   RemoveEvent,
-  Connection,
+  UpdateEvent,
 } from 'typeorm';
 import { SearchService } from '../../search/search.service';
 import { Service } from '../entities/service.entity';
@@ -24,7 +24,6 @@ export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
   }
 
   async afterInsert(event: InsertEvent<Service>): Promise<void> {
-    console.log('Service inserted:', event.entity);
     this.searchService.insertOrUpdateServiceIndex(event.entity);
   }
 
@@ -33,7 +32,6 @@ export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
   }
 
   async afterRemove(event: RemoveEvent<Service>): Promise<void> {
-    console.log('Service removed:', event.databaseEntity);
     this.searchService.removeServiceIndex(event.databaseEntity);
   }
 }

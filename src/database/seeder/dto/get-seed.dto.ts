@@ -33,4 +33,7 @@ export class GetSeedDto {
 
   @ApiProperty({ type: Number })
   phoneNumber: number | null;
+
+  @ApiProperty({ type: Number })
+  location: number | null;
 }

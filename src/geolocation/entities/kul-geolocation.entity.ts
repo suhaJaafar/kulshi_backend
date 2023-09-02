@@ -1,5 +1,4 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional } from 'class-validator';
 import { Shop } from 'src/shops/entities/shop.entity';
 import { User } from 'src/users/entities/user.entity';
 import {
@@ -11,6 +10,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity('geolocation')
 export class KulGeolocation {
@@ -19,53 +19,52 @@ export class KulGeolocation {
   id: number;
 
   @Column()
-  @ApiProperty({ example: 'Country Name' })
-  @IsOptional()
-  country?: string;
+  @ApiProperty({ example: 'Iraq' })
+  country: string;
 
   @Column()
-  @ApiProperty({ example: 'Post Code' })
-  @IsOptional()
-  post_code_country?: number;
+  @ApiProperty({ example: 12456 })
+  post_code?: number;
 
   @Column()
-  @ApiProperty({ example: 'State Name' })
-  @IsOptional()
+  @ApiProperty({ example: 'Baghdad' })
   state?: string;
 
   @Column()
-  @ApiProperty({ example: 'Street Name' })
-  @IsOptional()
+  @ApiProperty({ example: 'Haifa street' })
   street?: string;
 
   @Column()
-  @ApiProperty({ example: 'Home Number', nullable: true })
-  @IsOptional()
+  @ApiProperty({ example: '100', nullable: true })
   home_number?: number;
 
   @Column('decimal', { precision: 10, scale: 6 })
-  @ApiProperty({ type: 'decimal', nullable: true })
-  @IsOptional()
-  lat?: number;
+  @ApiProperty({ type: Number })
+  lat: number;
 
   @Column('decimal', { precision: 10, scale: 6 })
-  @ApiProperty({ type: 'decimal', nullable: true })
-  @IsOptional()
-  lng?: number;
+  @ApiProperty({ type: Number })
+  lng: number;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {
-    nullable: true,
-    cascade: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
   })
   shop?: Shop | null;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.location, {
-    nullable: true,
-    cascade: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
   })
   user?: User | null;
+
+  @OneToOne(() => Seed, (seed) => seed.location, {
+    cascade: true,
+    nullable: true,
+  })
+  seed?: Seed | null;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

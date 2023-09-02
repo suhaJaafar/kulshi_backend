@@ -7,6 +7,7 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  JoinTable,
   ManyToMany,
   OneToMany,
   OneToOne,
@@ -85,7 +86,8 @@ export class Shop {
   @ApiProperty({ type: () => [Bundle], nullable: true })
   bundles?: Bundle[];
 
-  @ManyToMany(() => Category, (category) => category.shops, { eager: true })
+  @JoinTable()
+  @ManyToMany(() => Category, { eager: true, onDelete: 'CASCADE' })
   @ApiProperty({ type: () => [Category] })
   categories: Category[];
 
@@ -98,7 +100,11 @@ export class Shop {
   @OneToOne(() => Seed, (seed) => seed.shop, { cascade: true, nullable: true })
   seed?: Seed;
 
-  @OneToOne(() => KulGeolocation, (location) => location.shop)
+  @OneToOne(() => KulGeolocation, (location) => location.shop, {
+    cascade: true,
+    nullable: true,
+    eager: true,
+  })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
 

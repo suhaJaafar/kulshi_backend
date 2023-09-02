@@ -2,8 +2,6 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinTable,
-  ManyToMany,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -12,7 +10,6 @@ import {
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { KulImage } from '../../images/entities/kul-image.entity';
-import { Shop } from '../../shops/entities/shop.entity';
 import { Service } from '../../services/entities/service.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 
@@ -37,10 +34,6 @@ export class Category {
   @ManyToOne(() => KulImage, (image) => image.categories)
   @ApiProperty({ type: () => KulImage, nullable: true })
   image?: KulImage;
-
-  @JoinTable()
-  @ManyToMany(() => Shop, (shop) => shop.categories)
-  shops?: Shop[];
 
   @OneToMany(() => Service, (service) => service.category)
   services?: Service[];

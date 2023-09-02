@@ -6,10 +6,10 @@ import { KulImage } from '../../images/entities/kul-image.entity';
 import { ImageOwnerType } from '../../images/enums';
 import { Shop } from '../../shops/entities/shop.entity';
 import { Gender } from '../../users/enums';
-import * as faker from 'faker';
+import { fakerAR as faker } from '@faker-js/faker';
 import { UnitsService } from '../../units/units.service';
 import { Unit } from '../../units/entities/unit.entity';
-import { randomImageApi, randomUserApi, unitsNames } from './contants';
+import { unitsNames } from './contants';
 import { Category } from '../../categories/entities/category.entity';
 import { ImagesService } from '../../images/images.service';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
@@ -19,12 +19,13 @@ import { In, Repository } from 'typeorm';
 import { CloudinarySearchResponse } from '../../cloudinary/interfaces/cloudinary-response';
 import { Seed } from './entities/seed.entity';
 import { InjectRepository } from '@nestjs/typeorm';
-import { GetSeedDto } from './get-seed.dto';
+import { GetSeedDto } from './dto/get-seed.dto';
 import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
 import { Weekday } from '../../opening-hours/enums';
 import { Service } from '../../services/entities/service.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
+import { ArabicLorem } from './utils/arabic-lorem-generator';
 
 @Injectable()
 export class SeederService {
@@ -37,64 +38,48 @@ export class SeederService {
   ) {}
 
   async seedUsers(count: number): Promise<User[]> {
-    const randomUsers: RandomUser[] = [];
-    try {
-      await fetch(`${randomUserApi}/?results=${count}`)
-        .then((res) => res.json() as Promise<RandomUsersResponse>)
-        .then((res) => randomUsers.push(...res.results));
-    } catch (err) {
-      console.error(err);
-      throw new InternalServerErrorException(
-        'Failed to fetch images for users',
-      );
-    }
     return await this.dbTransactionService.runInTransaction(async (runner) => {
-      const kulGeolocationRepository =
-        runner.manager.getRepository(KulGeolocation);
       const users: User[] = [];
-      for (let i = 0; i < randomUsers.length; i++) {
-        const randomUser = randomUsers[i];
-
-        const image = KulImage.create({
-          url: randomUser.picture.large,
-          ownerType: ImageOwnerType.USER,
-        });
-
-        const phoneNumber = PhoneNumber.create({
-          post_code: +faker.phone.phoneNumber('###'),
-          phone_number: +faker.phone.phoneNumber('0#########'),
-        });
-        const googleAccount = GoogleAccount.create({
-          googleId: randomUser.login.md5,
-          email: randomUser.email,
-          emailVerified: new Date(randomUser.registered.date),
-          picture: randomUser.picture.large,
-        });
-
-        const kulGeolocation = kulGeolocationRepository.create({
-          post_code_country: randomUser.location.postcode,
-          state: randomUser.location.state,
-          street: randomUser.location.street.name,
-          lat: parseFloat(randomUser.location.coordinates.latitude),
-          lng: parseFloat(randomUser.location.coordinates.longitude),
-        });
-
+      for (let i = 0; i < count; i++) {
         const gender =
-          randomUser.gender === 'male' ? Gender.MALE : Gender.FEMALE;
+          faker.person.gender() === 'male' ? Gender.MALE : Gender.FEMALE;
+        const picture = faker.image.urlLoremFlickr({ category: 'people' });
+        const email = faker.internet.email();
         const user = User.create({
-          givenName: randomUser.name.first,
-          familyName: randomUser.name.last,
-          email: randomUser.email,
-          googleAccount,
-          image,
+          givenName: faker.person.firstName(),
+          familyName: faker.person.lastName(),
+          email,
+          googleAccount: GoogleAccount.create({
+            googleId: faker.string.uuid(),
+            email,
+            emailVerified: new Date(),
+            picture,
+          }),
+          image: KulImage.create({
+            url: picture,
+            ownerType: ImageOwnerType.USER,
+          }),
           gender,
-          phoneNumber,
-          seed: Seed.create({}),
-          location: kulGeolocation,
+          phoneNumber: PhoneNumber.create({
+            post_code: +faker.phone.number('###'),
+            phone_number: +faker.phone.number('0#########'),
+          }),
+          seed: Seed.create(),
+          location: KulGeolocation.create({
+            country: faker.location.country(),
+            state: faker.location.state(),
+            post_code: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            street: faker.location.street(),
+            home_number: faker.number.int({ min: 1, max: 100 }),
+            lng: +faker.location.longitude(),
+            lat: +faker.location.latitude(),
+            seed: Seed.create(),
+          }),
         });
 
         users.push(user);
       }
+      console.log(users);
       return await runner.manager.save(users);
     });
   }
@@ -117,7 +102,7 @@ export class SeederService {
 
     // Get categories or seed if none was found
     let categories = await this.categoryService
-      .findAll({ limit: count })
+      .findAll()
       .then((res) => res.data);
     if (!categories.length) {
       categories = await this.seedCategories(10);
@@ -134,17 +119,21 @@ export class SeederService {
 
       for (let i = 0; i < users.length; i++) {
         const user = users[i];
+
         // Randomly pick 2 categories for each shop
-        const randomIndex = faker.random.number(categories.length - 2);
+        const randomIndex = faker.number.int({
+          min: 0,
+          max: categories.length - 2,
+        });
         const shopCategories: Category[] = categories.slice(
           randomIndex,
           randomIndex + 2,
         );
 
         const shop = Shop.create({
-          name: faker.company.companyName(),
-          bio: faker.random.words(10),
-          description: faker.random.words(20),
+          name: faker.company.name(),
+          bio: ArabicLorem.words(10),
+          description: ArabicLorem.words(20),
           user,
           active: faker.datatype.boolean(),
           approved: faker.datatype.boolean() ? faker.date.past() : undefined,
@@ -153,18 +142,28 @@ export class SeederService {
               day,
               openFrom: faker.date.future(),
               openTo: faker.date.future(),
-              seed: Seed.create({}),
+              seed: Seed.create(),
             }),
           ),
           phoneNumbers: [
             PhoneNumber.create({
-              phone_number: +faker.phone.phoneNumber('0#########'),
-              post_code: faker.datatype.number({ min: 1000, max: 9999 }),
-              seed: Seed.create({}),
+              phone_number: +faker.phone.number('0#########'),
+              post_code: faker.number.int({ min: 1000, max: 9999 }),
+              seed: Seed.create(),
             }),
           ],
+          location: KulGeolocation.create({
+            country: faker.location.country(),
+            state: faker.location.state(),
+            post_code: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            street: faker.location.street(),
+            home_number: faker.number.int({ min: 1, max: 100 }),
+            lng: +faker.location.longitude(),
+            lat: +faker.location.latitude(),
+            seed: Seed.create(),
+          }),
           categories: shopCategories,
-          seed: Seed.create({}),
+          seed: Seed.create(),
           // To be added below
           services: [],
           bundles: [],
@@ -176,9 +175,13 @@ export class SeederService {
         for (let i = 0; i < 3; i++) {
           images.push(
             KulImage.create({
-              url: await this.generateImageUrl(),
+              url: faker.image.urlLoremFlickr({
+                width: 300,
+                height: 200,
+                category: 'business',
+              }),
               ownerType: ImageOwnerType.SHOP,
-              seed: Seed.create({}),
+              seed: Seed.create(),
             }),
           );
         }
@@ -189,29 +192,30 @@ export class SeederService {
           .fill(1)
           .map(() =>
             Service.create({
-              name: faker.random.words(3),
-              summary: faker.random.words(10),
-              description: faker.random.words(20),
-              category: shopCategories[faker.datatype.number(1)],
-              cost: faker.datatype.number({ min: 1000, max: 10000 }),
+              name: ArabicLorem.words(3),
+              summary: ArabicLorem.words(10),
+              description: ArabicLorem.words(20),
+              category: shopCategories[faker.number.int(1)],
+              cost: faker.number.int({ min: 1e4, max: 1e6 }),
               available: faker.datatype.boolean(),
-              unit: units[faker.datatype.number(units.length - 1)],
-              seed: Seed.create({}),
+              unit: units[faker.number.int(units.length - 1)],
+              seed: Seed.create(),
             }),
           );
 
         // // Generate a bundle for each shop
         shop.bundles = [
           Bundle.create({
-            name: faker.random.words(3),
+            name: ArabicLorem.words(3),
             services: shop.services!,
-            description: faker.random.words(10),
-            price: faker.datatype.number(100),
+            description: ArabicLorem.words(10),
+            price: faker.number.int({ min: 1e4, max: 1e6 }),
             unit: units[0],
-            seed: Seed.create({}),
+            seed: Seed.create(),
           }),
         ];
 
+        console.log(shop);
         shops.push(await runner.manager.save(shop));
       }
       return shops;
@@ -239,7 +243,7 @@ export class SeederService {
       });
       const unitsToSeed = unitsNames.reduce((acc, name) => {
         if (!preSeededUnits.find((u) => u.name === name)) {
-          acc.push(Unit.create({ name, seed: Seed.create({}) }));
+          acc.push(Unit.create({ name, seed: Seed.create() }));
         }
         return acc;
       }, [] as Unit[]);
@@ -306,13 +310,13 @@ export class SeederService {
       .fill(1)
       .map(() =>
         Category.create({
-          name: faker.random.words(2),
-          description: faker.random.words(10),
+          name: ArabicLorem.words(2),
+          description: ArabicLorem.words(10),
           keywords: Array(3)
             .fill(1)
-            .map(() => faker.random.word()),
-          image: images[faker.datatype.number(images.length - 1)],
-          seed: Seed.create({}),
+            .map(() => ArabicLorem.word()),
+          image: images[faker.number.int(images.length - 1)],
+          seed: Seed.create(),
         }),
       );
     return await this.dbTransactionService.runInTransaction((runner) => {
@@ -338,12 +342,5 @@ export class SeederService {
     return this.seedRepository.find({
       loadRelationIds: true,
     }) as Promise<any[]>;
-  }
-
-  private async generateImageUrl(): Promise<string> {
-    return await fetch(`${randomImageApi}/600/400`).then((response) => {
-      if (response.ok) return response.url;
-      return faker.image.imageUrl(600, 400);
-    });
   }
 }

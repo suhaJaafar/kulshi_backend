@@ -14,6 +14,7 @@ import { Bundle } from '../../../bundles/entities/bundle.entity';
 import { OpeningHour } from '../../../opening-hours/entities/opening-hour.entity';
 import { PhoneNumber } from '../../../phone-numbers/entities/phone-number.entity';
 import { Unit } from '../../../units/entities/unit.entity';
+import { KulGeolocation } from '../../../geolocation/entities/kul-geolocation.entity';
 
 @Entity()
 export class Seed {
@@ -76,7 +77,6 @@ export class Seed {
   })
   image: KulImage | null;
 
-  // OpeningHour
   @JoinColumn()
   @OneToOne(() => OpeningHour, (openingHour) => openingHour.seed, {
     nullable: true,
@@ -85,7 +85,6 @@ export class Seed {
   })
   openingHour: OpeningHour | null;
 
-  // PhoneNumber
   @JoinColumn()
   @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.seed, {
     nullable: true,
@@ -94,12 +93,20 @@ export class Seed {
   })
   phoneNumber: PhoneNumber | null;
 
+  @JoinColumn()
+  @OneToOne(() => KulGeolocation, (location) => location.seed, {
+    nullable: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  location: KulGeolocation | null;
+
   @CreateDateColumn()
   createdAt: Date;
 
-  static create(data: Partial<Omit<Seed, 'id' | 'createdAt'>>) {
+  static create(data?: Partial<Omit<Seed, 'id' | 'createdAt'>>) {
     const seed = new Seed();
-    Object.assign(seed, data);
+    Object.assign(seed, data ?? {});
     return seed;
   }
 }

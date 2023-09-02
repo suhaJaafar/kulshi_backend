@@ -16,10 +16,8 @@ import { KulImage } from '../images/entities/kul-image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
-import { Service } from '../services/entities/service.entity';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
-import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 
 @Injectable()
 export class UsersService {
@@ -27,12 +25,6 @@ export class UsersService {
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectRepository(KulImage)
     private readonly imageRepo: Repository<KulImage>,
-    @InjectRepository(PhoneNumber)
-    private readonly phoneNumberRepository: Repository<PhoneNumber>,
-    @InjectRepository(KulGeolocation)
-    private readonly kulGeolocationRepository: Repository<KulGeolocation>,
-    @InjectRepository(Service)
-    private readonly serviceRepository: Repository<Service>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -93,14 +85,9 @@ export class UsersService {
   }
 
   async create(createUserDto: CreateUserDto): Promise<User> {
-    const { phone_number, post_code, ...userData } = createUserDto;
-
-    const phoneNumber = new PhoneNumber();
-    phoneNumber.phone_number = phone_number;
-    phoneNumber.post_code = post_code;
+    const { ...userData } = createUserDto;
 
     const newUser = this.userRepo.create(userData);
-    newUser.phoneNumber = phoneNumber;
 
     return this.userRepo.save(newUser);
   }
@@ -110,40 +97,6 @@ export class UsersService {
     if (!user) throw new NotFoundException();
 
     this.userRepo.merge(user, updateUserDto);
-
-    // Check if latitude and longitude are provided in the updateUserDto
-    if (updateUserDto.lat !== undefined && updateUserDto.lng !== undefined) {
-      let geolocation = user.location;
-
-      // If the user doesn't have a geolocation, create a new one
-      if (!geolocation) {
-        geolocation = new KulGeolocation();
-        user.location = geolocation;
-      }
-
-      // Update the location fields
-      geolocation.post_code_country = updateUserDto.post_code_country;
-      geolocation.country = updateUserDto.country;
-      geolocation.state = updateUserDto.state;
-      geolocation.street = updateUserDto.street;
-      geolocation.home_number = updateUserDto.home_number;
-      geolocation.lat = updateUserDto.lat;
-      geolocation.lng = updateUserDto.lng;
-    }
-
-    if (updateUserDto.phone_number || updateUserDto.post_code) {
-      let phoneNumber = user.phoneNumber;
-      if (!phoneNumber) {
-        phoneNumber = new PhoneNumber();
-        user.phoneNumber = phoneNumber;
-      }
-      if (updateUserDto.phone_number !== undefined) {
-        phoneNumber.phone_number = updateUserDto.phone_number;
-      }
-      if (updateUserDto.post_code !== undefined) {
-        phoneNumber.post_code = updateUserDto.post_code;
-      }
-    }
 
     return this.userRepo.save(user);
   }

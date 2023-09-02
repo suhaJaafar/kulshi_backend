@@ -4,7 +4,6 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -97,10 +96,13 @@ export class User {
   })
   seed?: Seed;
 
-  @JoinColumn()
-  @OneToOne(() => KulGeolocation, (location) => location.user)
+  @OneToOne(() => KulGeolocation, (location) => location.user, {
+    cascade: true,
+    nullable: true,
+    eager: true,
+  })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
-  location: KulGeolocation;
+  location?: KulGeolocation;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

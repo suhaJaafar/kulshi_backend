@@ -23,7 +23,7 @@ import { Auth } from '../../iam/decorators/auth.decorator';
 import { AuthType } from '../../iam/enums';
 import { UserRole } from '../../users/enums';
 import { config } from 'dotenv';
-import { GetSeedDto } from './get-seed.dto';
+import { GetSeedDto } from './dto/get-seed.dto';
 
 config();
 
