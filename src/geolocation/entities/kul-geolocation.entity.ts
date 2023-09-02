@@ -12,7 +12,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-@Entity()
+@Entity('geolocation')
 export class KulGeolocation {
   @PrimaryGeneratedColumn()
   @ApiProperty({ type: Number })
