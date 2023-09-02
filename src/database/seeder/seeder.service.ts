@@ -5,7 +5,7 @@ import { GoogleAccount } from '../../iam/accounts/google-accounts/entities/googl
 import { KulImage } from '../../images/entities/kul-image.entity';
 import { ImageOwnerType } from '../../images/enums';
 import { Shop } from '../../shops/entities/shop.entity';
-import { Gender } from '../../users/enums';
+import { Gender, UserRole } from '../../users/enums';
 import { fakerAR as faker } from '@faker-js/faker';
 import { UnitsService } from '../../units/units.service';
 import { Unit } from '../../units/entities/unit.entity';
@@ -37,7 +37,7 @@ export class SeederService {
     private readonly categoryService: CategoriesService,
   ) {}
 
-  async seedUsers(count: number): Promise<User[]> {
+  async seedUsers(count: number, roles: UserRole[] = []): Promise<User[]> {
     return await this.dbTransactionService.runInTransaction(async (runner) => {
       const users: User[] = [];
       for (let i = 0; i < count; i++) {
@@ -76,10 +76,16 @@ export class SeederService {
             seed: Seed.create(),
           }),
         });
+        if (roles.length) {
+          if (user.roles) {
+            user.roles = Array.from(new Set([...user.roles, ...roles]));
+          } else {
+            user.roles = Array.from(new Set([UserRole.USER, ...roles]));
+          }
+        }
 
         users.push(user);
       }
-      console.log(users);
       return await runner.manager.save(users);
     });
   }
@@ -98,7 +104,7 @@ export class SeederService {
   }
 
   async seedShops(count: number): Promise<Shop[]> {
-    const users = await this.seedUsers(count);
+    const users = await this.seedUsers(count, [UserRole.SHOP]);
 
     // Get categories or seed if none was found
     let categories = await this.categoryService
@@ -215,7 +221,6 @@ export class SeederService {
           }),
         ];
 
-        console.log(shop);
         shops.push(await runner.manager.save(shop));
       }
       return shops;
