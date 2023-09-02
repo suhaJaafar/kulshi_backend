@@ -2,7 +2,7 @@ import { Controller, Get, Post, Query } from '@nestjs/common';
 import { SearchService } from './search.service';
 import {
   ApiBearerAuth,
-  ApiExcludeEndpoint,
+  ApiCookieAuth,
   ApiOkResponse,
   ApiOperation,
   ApiQuery,
@@ -56,8 +56,8 @@ export class SearchController {
   }
 
   @Post('/index/shop')
-  @ApiExcludeEndpoint(true)
   @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiCookieAuth()
   @Roles(UserRole.ADMIN)
   @ApiBearerAuth()
   @ApiOperation({
@@ -104,9 +104,9 @@ export class SearchController {
   }
 
   @Post('/index/service')
-  @ApiExcludeEndpoint(true)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
+  @ApiCookieAuth()
   @ApiBearerAuth()
   @ApiOperation({
     summary:
@@ -152,9 +152,9 @@ export class SearchController {
   }
 
   @Post('/index/bundle')
-  // @ApiExcludeEndpoint()
   @ApiBearerAuth()
   @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiCookieAuth()
   @Roles(UserRole.ADMIN)
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({

@@ -19,6 +19,7 @@ import { UserRole } from '../users/enums';
 import {
   ApiBadRequestResponse,
   ApiBody,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiHeader,
   ApiNoContentResponse,
@@ -35,13 +36,14 @@ import { Request } from 'express';
 import { isEnum } from 'class-validator';
 
 @Controller('archives')
+@Auth(AuthType.Bearer, AuthType.Cookie)
 @ApiTags('Archives')
 export class ArchivesController {
   constructor(private readonly archivesService: ArchivesService) {}
 
   @Post()
+  @ApiCookieAuth()
   @Roles(UserRole.ADMIN)
-  @Auth(AuthType.Bearer, AuthType.Cookie)
   @ApiOperation({ summary: 'Create an archive', operationId: 'createArchive' })
   @ApiBody({ type: CreateArchiveDto })
   @ApiCreatedResponse({ type: Archive })
@@ -89,7 +91,8 @@ export class ArchivesController {
   }
 
   @Patch('by-id/:id')
-  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiCookieAuth()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Update an archive',
     operationId: 'updateArchiveById',
@@ -107,7 +110,8 @@ export class ArchivesController {
   }
 
   @Delete('by-id/:id')
-  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiCookieAuth()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Delete an archive',
     operationId: 'deleteArchiveById',

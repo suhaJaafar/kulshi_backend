@@ -107,13 +107,6 @@ export class ServicesService {
     return this.createService(createServiceDto, shopOwner.shop);
   }
 
-  async createServiceAsAdmin(
-    createServiceDto: CreateServiceDto,
-  ): Promise<Service> {
-    const shop = await this.shopsService.findOneById(createServiceDto.shopId);
-    return this.createService(createServiceDto, shop);
-  }
-
   async findAll(
     params: FindServicesQueryDto = {},
   ): Promise<FindManyResponse<Service>> {

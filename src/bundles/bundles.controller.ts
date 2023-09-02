@@ -40,13 +40,13 @@ import {
 } from './dto/find-bundles-query.dto';
 
 @Controller('bundles')
-@ApiCookieAuth()
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiTags('Bundles')
 export class BundlesController {
   constructor(private readonly bundlesService: BundlesService) {}
 
   @Post()
+  @ApiCookieAuth()
   @Roles(UserRole.SHOP)
   @ApiOperation({ summary: 'Create bundles', operationId: 'createBundle' })
   @ApiBody({ type: CreateBundleDto })
@@ -61,6 +61,7 @@ export class BundlesController {
   }
 
   @Patch('by-id/:id')
+  @ApiCookieAuth()
   @Roles(UserRole.SHOP)
   @ApiOperation({ summary: 'Update a bundle', operationId: 'updateBundle' })
   @ApiParam({ name: 'id', description: 'Bundle ID' })
@@ -102,6 +103,7 @@ export class BundlesController {
   }
 
   @Delete('by-id/:id')
+  @ApiCookieAuth()
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
   @ApiOperation({

@@ -115,6 +115,20 @@ export class ShopsService {
     return shop;
   }
 
+  async findOneByUserId(
+    userId: string,
+    options: FindOneOptions<Shop> = {},
+  ): Promise<Shop> {
+    const shop = await this.shopRepository.findOne({
+      where: { user: { id: userId } },
+      ...options,
+    });
+    if (!shop) {
+      throw new NotFoundException('Shop not found');
+    }
+    return shop;
+  }
+
   async removeById(id: string): Promise<void> {
     const shop = await this.shopRepository.findOne({
       where: { id },

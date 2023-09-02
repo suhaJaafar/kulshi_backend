@@ -167,10 +167,21 @@ export class UsersService {
     return updatedUser;
   }
 
-  async updateUserRole(userId: string, newRoles: UserRole[]): Promise<User> {
+  async promoteToAdmin(userId: string): Promise<User> {
     const user = await this.findOneById(userId);
     if (!user) throw new NotFoundException();
-    user.roles = newRoles;
+    if (user.roles.includes(UserRole.ADMIN))
+      throw new NotAcceptableException('User is already an admin');
+    user.roles.push(UserRole.ADMIN);
+    return this.userRepo.save(user);
+  }
+
+  async demoteUser(userId: string): Promise<User> {
+    const user = await this.findOneById(userId);
+    if (!user) throw new NotFoundException();
+    if (!user.roles.includes(UserRole.ADMIN))
+      throw new NotAcceptableException('User is already not an admin');
+    user.roles = user.roles.filter((role) => role !== UserRole.ADMIN);
     return this.userRepo.save(user);
   }
 }

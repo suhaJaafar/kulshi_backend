@@ -45,11 +45,11 @@ import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
 @Controller('banners')
 @ApiTags('Banners')
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiCookieAuth()
 export class BannersController {
   constructor(private readonly bannersService: BannersService) {}
 
   @Post()
+  @ApiCookieAuth()
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create a banner', operationId: 'createBanner' })
   @ApiBody({ type: CreateBannerDto })
@@ -109,6 +109,7 @@ export class BannersController {
   }
 
   @Patch('by-id/:id')
+  @ApiCookieAuth()
   @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Update Banner by id',
@@ -132,6 +133,7 @@ export class BannersController {
   }
 
   @Patch('image/by-id/:id')
+  @ApiCookieAuth()
   @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Update Banner image by id',
@@ -152,6 +154,7 @@ export class BannersController {
   }
 
   @Delete('image/by-id/:id')
+  @ApiCookieAuth()
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.ADMIN)
   @ApiOperation({
@@ -175,6 +178,7 @@ export class BannersController {
   }
 
   @Delete('by-id/:id')
+  @ApiCookieAuth()
   @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Remove Banner by id',

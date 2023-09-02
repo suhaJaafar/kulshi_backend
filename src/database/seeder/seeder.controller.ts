@@ -7,7 +7,7 @@ import {
   Post,
 } from '@nestjs/common';
 import {
-  ApiExcludeController,
+  ApiCookieAuth,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -22,16 +22,13 @@ import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator'
 import { Auth } from '../../iam/decorators/auth.decorator';
 import { AuthType } from '../../iam/enums';
 import { UserRole } from '../../users/enums';
-import { config } from 'dotenv';
 import { GetSeedDto } from './dto/get-seed.dto';
-
-config();
 
 @Controller('seeder')
 @Roles(UserRole.ADMIN)
 @Auth(AuthType.Bearer, AuthType.Cookie)
+@ApiCookieAuth()
 @ApiTags('Seeder')
-@ApiExcludeController(process.env.NODE_ENV !== 'development')
 export class SeederController {
   constructor(private readonly seederService: SeederService) {}
 
