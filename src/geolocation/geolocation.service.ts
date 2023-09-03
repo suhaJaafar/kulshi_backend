@@ -97,7 +97,7 @@ export class GeolocationService {
     userId: UUID,
     updateGeolocationDto: UpdateGeolocationDto,
   ): Promise<User> {
-    const user = await this.userRepo.findOneById(userId);
+    const user = await this.userRepo.findOneBy({ id: userId });
     if (!user) {
       throw new NotFoundException('User not found');
     }

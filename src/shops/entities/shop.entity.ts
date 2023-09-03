@@ -73,6 +73,7 @@ export class Shop {
   @ApiProperty({ type: () => [Service], nullable: true })
   services?: Service[];
 
+  @JoinColumn()
   @OneToOne(() => KulGeolocation, (location) => location.shop)
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
