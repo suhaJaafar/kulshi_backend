@@ -23,21 +23,14 @@ import { getPaginationOptions } from '../common/utils/pagination.util';
 import { ImageOwnerType } from 'src/images/enums';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { CategoriesService } from '../categories/categories.service';
-import { OpeningHour } from 'src/opening-hours/entities/opening-hour.entity';
 
 @Injectable()
 export class ShopsService {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
     @InjectRepository(KulImage)
     private readonly imageRepository: Repository<KulImage>,
-    @InjectRepository(PhoneNumber)
-    private readonly phoneNumberRepository: Repository<PhoneNumber>,
-    @InjectRepository(OpeningHour)
-    private readonly openingHourRepository: Repository<OpeningHour>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
@@ -160,15 +153,14 @@ export class ShopsService {
       throw new BadRequestException('Owner Shop not found');
     }
 
-    // Check if coverId is provided and it's a valid number
     if (typeof coverId === 'number') {
       const cover = await this.imageRepository.findOne({
-        where: { id: coverId, ownerType: ImageOwnerType.SHOP }, // Check if the image belongs to the shop
+        where: { id: coverId, ownerType: ImageOwnerType.SHOP },
       });
       if (!cover) {
         throw new BadRequestException('Cover image not found');
       }
-      shop.coverId = cover.id; // Set the coverId in the shop entity
+      shop.coverId = cover.id;
     }
 
     const uploadedImages: KulImage[] = [];
@@ -177,7 +169,6 @@ export class ShopsService {
       throw new BadRequestException('Maximum 5 images are allowed per shop');
     }
 
-    // Handle images upload
     if (images && images.length > 0) {
       if (shop.images && shop.images.length > 0) {
         const oldImages = shop.images;
@@ -200,7 +191,6 @@ export class ShopsService {
       shop.images = uploadedImages;
     }
 
-    // Update the remaining fields in the shop entity based on the provided DTO
     if (Object.values(updateShopDto).length > 0) {
       Object.assign(shop, updateShopDto);
     }
