@@ -24,6 +24,7 @@ import { Shop } from '../shops/entities/shop.entity';
 import { Unit } from '../units/entities/unit.entity';
 import { FindServicesQueryDto } from './dto/find-services-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
+import { Category } from '../categories/entities/category.entity';
 
 @Injectable()
 export class ServicesService {
@@ -48,14 +49,21 @@ export class ServicesService {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
+          const categoryRepo =
+            queryRunner.manager.getRepository<Category>('Category');
           const unit = await this.unitsService.findOneById(
             createServiceDto.unitId,
           );
+          const category = await categoryRepo.findOne({
+            where: { id: createServiceDto.categoryId },
+          });
+          if (!category) throw new NotFoundException('Category not found');
 
           const newService = Service.create({
             ...rest,
             unit,
             shop,
+            category,
           });
 
           // Upload cover image to Cloudinary
@@ -95,20 +103,14 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (!shopOwner.shop) throw new NotFoundException('Shop not found');
+    if (!shopOwner?.shop) throw new NotFoundException('Shop not found');
     return this.createService(createServiceDto, shopOwner.shop);
-  }
-
-  async createServiceAsAdmin(
-    createServiceDto: CreateServiceDto,
-  ): Promise<Service> {
-    const shop = await this.shopsService.findOneById(createServiceDto.shopId);
-    return this.createService(createServiceDto, shop);
   }
 
   async findAll(
     params: FindServicesQueryDto = {},
   ): Promise<FindManyResponse<Service>> {
+    const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<Service>(params);
     options.relations = ['cover', 'unit'];
     // Availability filter
@@ -116,8 +118,11 @@ export class ServicesService {
       options.where = { ...options.where, available: params.available };
     }
 
+    options.skip = offset;
+    options.take = limit;
+
     const [data, total] = await this.serviceRepository.findAndCount(options);
-    return { data, total };
+    return { data, total, offset, limit };
   }
 
   async findOneById(
@@ -201,7 +206,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop?.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner?.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.updateServiceById(id, updateServiceDto);
@@ -230,7 +235,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop?.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner?.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.removeServiceById(id);
@@ -258,7 +263,7 @@ export class ServicesService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (service.shop?.id !== shopOwner.shop?.id)
+    if (service.shop?.id !== shopOwner?.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.removeCoverById(id);

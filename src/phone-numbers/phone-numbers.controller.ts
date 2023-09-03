@@ -9,17 +9,14 @@ import {
   Param,
   ParseIntPipe,
   Patch,
-  Post,
   Query,
 } from '@nestjs/common';
 import { PhoneNumbersService } from './phone-numbers.service';
-import { CreatePhoneNumberDto } from './dto/create-phone-number.dto';
 import { UpdatePhoneNumberDto } from './dto/update-phone-number.dto';
 import {
   ApiBadRequestResponse,
   ApiBody,
   ApiCookieAuth,
-  ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -40,24 +37,12 @@ import {
 @Controller('phone-numbers')
 @ApiCookieAuth()
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
 @ApiTags('Phone Numbers')
 export class PhoneNumbersController {
   constructor(private readonly phoneNumbersService: PhoneNumbersService) {}
 
-  @Post()
-  @ApiOperation({
-    summary: 'Create Phone number',
-    operationId: 'createPhoneNumbers',
-  })
-  @ApiBody({ type: CreatePhoneNumberDto })
-  @ApiCreatedResponse({ type: PhoneNumber })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  create(@Body() createPhoneNumberDto: CreatePhoneNumberDto) {
-    return this.phoneNumbersService.create(createPhoneNumberDto);
-  }
-
   @Get()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Get phone numbers',
     operationId: 'getPhoneNumbers',
@@ -73,6 +58,7 @@ export class PhoneNumbersController {
   }
 
   @Get('by-id/:id')
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Get a phone number by ID',
     operationId: 'getPhoneNumberById',
@@ -89,6 +75,7 @@ export class PhoneNumbersController {
   }
 
   @Patch('by-id/:id')
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Update Phone number by id',
     operationId: 'updatePhoneNumber',
@@ -106,6 +93,7 @@ export class PhoneNumbersController {
   }
 
   @Delete('by-id/:id')
+  @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Remove Phone Number by id',

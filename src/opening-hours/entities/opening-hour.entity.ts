@@ -4,13 +4,14 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
   ManyToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Weekday } from '../enums';
 import { IsDate } from 'class-validator';
+import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
 export class OpeningHour {
@@ -32,9 +33,17 @@ export class OpeningHour {
   @ApiProperty({ enum: Weekday })
   day: Weekday;
 
-  @ManyToOne(() => Shop, (shop) => shop.openingHours, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'shopId' })
+  @ManyToOne(() => Shop, (shop) => shop.openingHours, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   shop: Shop;
+
+  @OneToOne(() => Seed, (seed) => seed.openingHour, {
+    cascade: true,
+    nullable: true,
+  })
+  seed?: Seed;
 
   @CreateDateColumn()
   createdAt: Date;
@@ -42,7 +51,10 @@ export class OpeningHour {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  static create(data: Omit<OpeningHour, ExcludedEntityFields>): OpeningHour {
+  static create(
+    data: Omit<OpeningHour, ExcludedEntityFields | 'shop'> &
+      Partial<Pick<OpeningHour, 'shop'>>,
+  ): OpeningHour {
     const entity = new OpeningHour();
     Object.assign(entity, data);
     return entity;

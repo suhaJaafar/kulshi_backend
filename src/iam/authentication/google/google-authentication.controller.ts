@@ -8,7 +8,10 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
-import { GoogleAuthenticationService } from './google-authentication.service';
+import {
+  AuthTokens,
+  GoogleAuthenticationService,
+} from './google-authentication.service';
 import { GoogleTokenDto } from './dto/google-token.dto';
 import {
   ApiBadRequestResponse,
@@ -39,6 +42,36 @@ export class GoogleAuthenticationController {
     private readonly configService: ConfigService,
   ) {}
 
+  @Post('create')
+  @ApiOperation({
+    summary: 'Create an account with Google',
+    operationId: 'createAccountWithGoogle',
+  })
+  @ApiOkResponse({ description: 'User created with Google successfully' })
+  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiConflictResponse({ description: 'User already exists' })
+  @ApiUnauthorizedResponse({ description: 'Invalid Google token' })
+  @ApiBody({ type: GoogleTokenDto })
+  @ApiHeader({
+    name: 'accept',
+    required: false,
+    example: 'application/json',
+    description: 'Using `application/json` will return the tokens in the body',
+  })
+  async createAccountWithGoogle(
+    @Body() tokenDto: GoogleTokenDto,
+    @Headers('accept') accept: string,
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<AuthTokens | void> {
+    const tokens = await this.googleAuthService.createAccount(
+      tokenDto.token,
+      this.getRestrictedRoles(request),
+    );
+
+    this.returnTokensInPreferredFormat(accept, tokens, response);
+  }
+
   @HttpCode(HttpStatus.OK)
   @Post()
   @ApiOperation({
@@ -58,22 +91,32 @@ export class GoogleAuthenticationController {
   })
   async authenticateWithGoogle(
     @Body() tokenDto: GoogleTokenDto,
-    @Res() response: Response,
-    @Req() request: Request,
     @Headers('accept') accept: string,
-  ) {
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<AuthTokens | void> {
+    const tokens = await this.googleAuthService.authenticateWithGoogle(
+      tokenDto.token,
+      this.getRestrictedRoles(request),
+    );
+    this.returnTokensInPreferredFormat(accept, tokens, response);
+  }
+
+  private getRestrictedRoles(request: Request): UserRole[] | undefined {
     const isAdminPanel =
       request.headers['origin'] ===
       this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
 
-    const tokens = await this.googleAuthService.authenticate(
-      tokenDto.token,
-      isAdminPanel ? UserRole.ADMIN : undefined,
-    );
-    if (accept === 'application/json') {
-      return response.json(tokens).end();
-    }
+    if (isAdminPanel) return [UserRole.ADMIN];
+    return undefined;
+  }
 
+  private returnTokensInPreferredFormat(
+    accept: string,
+    tokens: AuthTokens,
+    response: Response,
+  ) {
+    if (accept === 'application/json') return response.json(tokens).end();
     const backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
 
     const cookieOptions: CookieOptions = {
@@ -82,7 +125,6 @@ export class GoogleAuthenticationController {
       secure: backendURL.startsWith('https://'),
       sameSite: false,
     };
-
     response.cookie(
       ACCESS_TOKEN_COOKIE_NAME,
       tokens.accessToken,

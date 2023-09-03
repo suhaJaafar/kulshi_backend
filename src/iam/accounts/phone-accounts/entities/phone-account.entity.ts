@@ -3,12 +3,13 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   OneToOne,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
-import { User } from '../../../users/entities/user.entity';
+import { User } from '../../../../users/entities/user.entity';
 
 @Entity()
 @ApiTags('Accounts')
@@ -30,7 +31,11 @@ export class PhoneAccount {
   @ApiProperty({ type: Date, nullable: true })
   phoneVerified?: Date;
 
-  @OneToOne(() => User, (user) => user.phoneAccount)
+  @JoinColumn()
+  @OneToOne(() => User, (user) => user.phoneAccount, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   user: User;
 
   @CreateDateColumn()

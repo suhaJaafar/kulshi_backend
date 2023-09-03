@@ -2,6 +2,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagina
 import { IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { OpeningHour } from '../entities/opening-hour.entity';
+import { findManyDto } from 'src/common/dto/find-many.dto';
 
 const OpeningHourProps: Array<keyof OpeningHour> = [
   'openFrom',
@@ -19,11 +20,6 @@ export class FindOpeningHoursQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, type: String })
   orderBy?: keyof OpeningHour;
 }
-
-export class FindManyOpeningHoursDto implements FindManyResponse<OpeningHour> {
-  @ApiProperty({ type: [OpeningHour] })
-  data: OpeningHour[];
-
-  @ApiProperty()
-  total: number;
-}
+export class FindManyOpeningHoursDto extends findManyDto<OpeningHour>(
+  OpeningHour,
+) {}

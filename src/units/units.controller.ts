@@ -58,6 +58,7 @@ export class UnitsController {
   }
 
   @Get()
+  @Roles(UserRole.SHOP, UserRole.ADMIN)
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Get units', operationId: 'getUnits' })
   @ApiOkResponse({
@@ -71,6 +72,7 @@ export class UnitsController {
   }
 
   @Get('by-id/:id')
+  @Roles(UserRole.SHOP, UserRole.ADMIN)
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Get a unit by ID', operationId: 'getUnitById' })
   @ApiParam({ name: 'id', type: Number })

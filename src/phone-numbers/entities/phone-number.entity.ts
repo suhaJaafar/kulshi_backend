@@ -5,11 +5,13 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
+import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
 export class PhoneNumber {
@@ -25,17 +27,25 @@ export class PhoneNumber {
   @ApiProperty({ type: 'number' })
   phone_number: number;
 
+  @JoinColumn()
   @OneToOne(() => User, (user) => user.phoneNumber, {
-    nullable: true,
     onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
   })
-  user: User;
+  user?: User;
 
   @ManyToOne(() => Shop, (shop) => shop.phoneNumbers, {
     nullable: true,
     onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
   })
-  shop: Shop;
+  shop?: Shop;
+
+  @OneToOne(() => Seed, (seed) => seed.phoneNumber, {
+    cascade: true,
+    nullable: true,
+  })
+  seed?: Seed;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

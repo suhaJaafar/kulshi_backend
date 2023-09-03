@@ -16,7 +16,10 @@ export class ImagesService {
   ) {}
 
   findAll(ownerType: ImageOwnerType): Promise<KulImage[]> {
-    return this.imageRepository.find({ where: { ownerType } });
+    return this.imageRepository.find({
+      where: { ownerType },
+      loadEagerRelations: false,
+    });
   }
 
   findOneById(id: number): Promise<KulImage | null> {

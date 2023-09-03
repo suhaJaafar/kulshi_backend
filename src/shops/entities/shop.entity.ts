@@ -6,6 +6,8 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
+  JoinTable,
+  ManyToMany,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -16,6 +18,9 @@ import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Service } from '../../services/entities/service.entity';
 import { IsDate } from 'class-validator';
+import { Category } from '../../categories/entities/category.entity';
+import { Seed } from '../../database/seeder/entities/seed.entity';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 
 @Entity()
 export class Shop {
@@ -44,7 +49,11 @@ export class Shop {
   @ApiProperty({ type: Date, nullable: true })
   approved?: Date;
 
-  @OneToOne(() => User, (user) => user.shop)
+  @JoinColumn()
+  @OneToOne(() => User, (user) => user.shop, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   @ApiProperty({ type: () => User, nullable: true })
   user?: User;
 
@@ -55,29 +64,58 @@ export class Shop {
     nullable: true,
     cascade: true,
     orphanedRowAction: 'delete',
+
+    @OneToMany(() => KulImage, (image) => image.shop, {
+    cascade: true,
+    eager: true,
   })
   @ApiProperty({ type: () => [KulImage], nullable: true })
   images?: KulImage[] | null;
 
-  @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop)
-  openingHours: OpeningHour[];
+  @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop, {
+    nullable: true,
+    cascade: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => [OpeningHour], nullable: true })
+  openingHours?: OpeningHour[];
 
-  @OneToMany(() => Bundle, (bundle) => bundle.shop, { cascade: ['remove'] })
+  @OneToMany(() => Service, (service) => service.shop, {
+    cascade: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => [Service], nullable: true })
+  services?: Service[];
+
+  @OneToMany(() => Bundle, (bundle) => bundle.shop, {
+    cascade: true,
+    nullable: true,
+    eager: true,
+  })
   @ApiProperty({ type: () => [Bundle], nullable: true })
   bundles?: Bundle[];
 
-  @JoinColumn()
+  @JoinTable()
+  @ManyToMany(() => Category, { eager: true, onDelete: 'CASCADE' })
+  @ApiProperty({ type: () => [Category] })
+  categories: Category[];
+
   @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
     cascade: true,
     eager: true,
   })
   phoneNumbers: PhoneNumber[];
 
-  @OneToMany(() => Service, (service) => service.shop, {
-    cascade: ['insert', 'update', 'recover'],
+  @OneToOne(() => Seed, (seed) => seed.shop, { cascade: true, nullable: true })
+  seed?: Seed;
+
+  @OneToOne(() => KulGeolocation, (location) => location.shop, {
+    cascade: true,
+    nullable: true,
+    eager: true,
   })
-  @ApiProperty({ type: () => [Service], nullable: true })
-  services?: Service[];
+  @ApiProperty({ type: () => KulGeolocation, nullable: true })
+  location?: KulGeolocation;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

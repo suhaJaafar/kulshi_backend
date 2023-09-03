@@ -1,0 +1,37 @@
+import {
+  Connection,
+  EntitySubscriberInterface,
+  EventSubscriber,
+  InsertEvent,
+  RemoveEvent,
+  UpdateEvent,
+} from 'typeorm';
+import { Shop } from '../entities/shop.entity';
+import { SearchService } from '../../search/search.service';
+
+// @Catch(QueryFailedError, EntityNotFoundError)
+@EventSubscriber()
+export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
+  constructor(
+    connection: Connection,
+    private readonly searchService: SearchService,
+  ) {
+    connection.subscribers.push(this);
+  }
+
+  listenTo(): typeof Shop {
+    return Shop;
+  }
+
+  async afterInsert(event: InsertEvent<Shop>): Promise<void> {
+    this.searchService.insertOrUpdateShopIndex(event.entity);
+  }
+
+  async afterUpdate(event: UpdateEvent<Shop>): Promise<void> {
+    this.searchService.insertOrUpdateShopIndex(event.databaseEntity);
+  }
+
+  async afterRemove(event: RemoveEvent<Shop>): Promise<void> {
+    this.searchService.removeShopIndex(event.databaseEntity);
+  }
+}

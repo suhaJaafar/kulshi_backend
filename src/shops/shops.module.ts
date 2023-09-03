@@ -11,6 +11,8 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { Service } from '../services/entities/service.entity';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
+import { CategoriesModule } from '../categories/categories.module';
 
 @Module({
   imports: [
@@ -21,8 +23,10 @@ import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
       Service,
       PhoneNumber,
       OpeningHour,
+      KulGeolocation,
     ]),
     CloudinaryModule,
+    CategoriesModule,
   ],
   controllers: [ShopsController],
   providers: [ShopsService, UsersService, DbTransactionService],

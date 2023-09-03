@@ -71,12 +71,17 @@ export class BundlesService {
         const newBundle = Bundle.create({
           ...rest,
           unit,
-          shop,
           services,
         });
+        if (shop.bundles?.length) {
+          shop.bundles.push(newBundle);
+        } else {
+          shop.bundles = [newBundle];
+        }
 
         // Save everything
-        return await queryRunner.manager.save(newBundle);
+        await queryRunner.manager.save(shop);
+        return newBundle;
       },
     );
   }
@@ -151,10 +156,16 @@ export class BundlesService {
   }
 
   async findAll(params: any): Promise<FindManyResponse<Bundle>> {
+    const { offset = 0, limit = 10 } = params;
+
     const options = getPaginationOptions(params);
     options.relations = ['services', 'unit'];
+
+    options.skip = offset;
+    options.take = limit;
+
     const [data, total] = await this.bundleRepository.findAndCount(options);
-    return { data, total };
+    return { data, total, offset, limit };
   }
 
   async findOneById(id: number): Promise<Bundle> {

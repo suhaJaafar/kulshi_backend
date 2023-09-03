@@ -7,6 +7,7 @@ import {
   HttpCode,
   HttpStatus,
   MaxFileSizeValidator,
+  NotFoundException,
   Param,
   ParseFilePipe,
   ParseUUIDPipe,
@@ -49,13 +50,13 @@ import {
 @Controller('users')
 @ApiTags('Users')
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
 @ApiCookieAuth()
 @ApiUnauthorizedResponse({ description: 'Unauthorized' })
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get all users', operationId: 'getUsers' })
   @ApiOkResponse({ type: FindManyUsersDto, description: 'The list of users' })
   getUsers(
@@ -65,19 +66,19 @@ export class UsersController {
   }
 
   @Get('profile')
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.SHOP)
   @ApiOperation({
     summary: 'Get current user profile',
     operationId: 'getProfile',
   })
   @ApiOkResponse({ type: User, description: 'The current user' })
-  getProfile(@ActiveUser() user: ActiveUserData): Promise<User> {
-    const { sub: userId } = user;
-    return this.usersService.findOneById(userId);
+  async getProfile(@ActiveUser() activeUser: ActiveUserData): Promise<User> {
+    const { sub: userId } = activeUser;
+    const user = await this.usersService.findOneById(userId);
+    if (!user) throw new NotFoundException();
+    return user;
   }
 
   @Patch('profile')
-  @Roles(UserRole.USER)
   @ApiOperation({
     summary: 'Update current user profile',
     operationId: 'updateProfile',
@@ -94,7 +95,6 @@ export class UsersController {
 
   @Post('profile/image')
   @HttpCode(HttpStatus.OK)
-  @Roles(UserRole.ADMIN, UserRole.USER, UserRole.SHOP)
   @UseInterceptors(FileInterceptor('file'))
   @ApiFile({ description: 'The profile image', required: true })
   @ApiOperation({
@@ -120,12 +120,15 @@ export class UsersController {
   }
 
   @Get('by-id/:id')
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get a user by ID', operationId: 'getUserById' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiOkResponse({ type: User, description: 'The requested user' })
   @ApiNotFoundResponse({ description: 'User not found' })
-  getUserById(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
-    return this.usersService.findOneById(id);
+  async getUserById(@Param('id', ParseUUIDPipe) id: string): Promise<User> {
+    const user = await this.usersService.findOneById(id);
+    if (!user) throw new NotFoundException();
+    return user;
   }
 
   @Post()
@@ -139,6 +142,7 @@ export class UsersController {
   }
 
   @Patch('by-id/:id')
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Update a user by ID',
     operationId: 'updateUserById',
@@ -157,6 +161,7 @@ export class UsersController {
   }
 
   @Delete('by-id/:id')
+  @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Delete a user by ID',
@@ -167,5 +172,33 @@ export class UsersController {
   @ApiNotFoundResponse({ description: 'User not found' })
   removeUserById(@Param('id', ParseUUIDPipe) id: string) {
     return this.usersService.remove(id);
+  }
+
+  @Post('promote/:id')
+  @HttpCode(HttpStatus.OK)
+  @Roles(UserRole.SUPER)
+  @ApiOperation({
+    summary: 'Promote a user by ID',
+    operationId: 'promoteUserById',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiOkResponse({ type: User })
+  @ApiNotFoundResponse({ description: 'User not found' })
+  promoteUserById(@Param('id', ParseUUIDPipe) id: string) {
+    return this.usersService.promoteToAdmin(id);
+  }
+
+  @Post('demote/:id')
+  @HttpCode(HttpStatus.OK)
+  @Roles(UserRole.SUPER)
+  @ApiOperation({
+    summary: 'Demote a user by ID',
+    operationId: 'demoteUserById',
+  })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiOkResponse({ type: User })
+  @ApiNotFoundResponse({ description: 'User not found' })
+  demoteUserById(@Param('id', ParseUUIDPipe) id: string) {
+    return this.usersService.demoteUser(id);
   }
 }

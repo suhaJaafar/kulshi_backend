@@ -16,7 +16,6 @@ import { KulImage } from '../images/entities/kul-image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
-import { Service } from '../services/entities/service.entity';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 
@@ -26,10 +25,6 @@ export class UsersService {
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     @InjectRepository(KulImage)
     private readonly imageRepo: Repository<KulImage>,
-    @InjectRepository(PhoneNumber)
-    private readonly phoneNumberRepository: Repository<PhoneNumber>,
-    @InjectRepository(Service)
-    private readonly serviceRepository: Repository<Service>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -37,8 +32,8 @@ export class UsersService {
   async findAll(
     params: FindUsersQueryDto = {},
   ): Promise<FindManyResponse<User>> {
+    const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<User>(params);
-    options.relations = ['image'];
 
     // Filter by roles
     if (params.roles) {
@@ -65,32 +60,34 @@ export class UsersService {
       };
     }
 
+    options.skip = offset;
+    options.take = limit;
+
     const [data, total] = await this.userRepo.findAndCount(options);
-    return { data, total };
+    return { data, total, offset, limit };
   }
 
   async findOneById(
     id: string,
     options: FindOneOptions<User> = {},
-  ): Promise<User> {
-    const user = await this.userRepo.findOne({
+  ): Promise<User | null> {
+    return await this.userRepo.findOne({
       where: { id },
-      relations: ['image'],
+      relations: ['image', 'location'],
       ...options,
     });
-    if (!user) throw new NotFoundException();
-    return user;
+  }
+
+  async findOneByEmail(email: string): Promise<User | null> {
+    return await this.userRepo.findOne({
+      where: { email },
+    });
   }
 
   async create(createUserDto: CreateUserDto): Promise<User> {
-    const { phone_number, post_code, ...userData } = createUserDto;
-
-    const phoneNumber = new PhoneNumber();
-    phoneNumber.phone_number = phone_number;
-    phoneNumber.post_code = post_code;
+    const { ...userData } = createUserDto;
 
     const newUser = this.userRepo.create(userData);
-    newUser.phoneNumber = phoneNumber;
 
     return this.userRepo.save(newUser);
   }
@@ -101,27 +98,12 @@ export class UsersService {
 
     this.userRepo.merge(user, updateUserDto);
 
-    if (updateUserDto.phone_number || updateUserDto.post_code) {
-      let phoneNumber = user.phoneNumber;
-      if (!phoneNumber) {
-        phoneNumber = new PhoneNumber();
-        user.phoneNumber = phoneNumber;
-      }
-      if (updateUserDto.phone_number !== undefined) {
-        phoneNumber.phone_number = updateUserDto.phone_number;
-      }
-      if (updateUserDto.post_code !== undefined) {
-        phoneNumber.post_code = updateUserDto.post_code;
-      }
-    }
-
     return this.userRepo.save(user);
   }
 
   async remove(id: string): Promise<void> {
     const user = await this.userRepo.findOne({
       where: { id },
-      relations: ['phoneNumber'],
     });
     if (!user) {
       throw new NotFoundException('User not found');
@@ -185,10 +167,21 @@ export class UsersService {
     return updatedUser;
   }
 
-  async updateUserRole(userId: string, newRoles: UserRole[]): Promise<User> {
+  async promoteToAdmin(userId: string): Promise<User> {
     const user = await this.findOneById(userId);
     if (!user) throw new NotFoundException();
-    user.roles = newRoles;
+    if (user.roles.includes(UserRole.ADMIN))
+      throw new NotAcceptableException('User is already an admin');
+    user.roles.push(UserRole.ADMIN);
+    return this.userRepo.save(user);
+  }
+
+  async demoteUser(userId: string): Promise<User> {
+    const user = await this.findOneById(userId);
+    if (!user) throw new NotFoundException();
+    if (!user.roles.includes(UserRole.ADMIN))
+      throw new NotAcceptableException('User is already not an admin');
+    user.roles = user.roles.filter((role) => role !== UserRole.ADMIN);
     return this.userRepo.save(user);
   }
 }

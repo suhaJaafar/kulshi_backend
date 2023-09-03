@@ -20,11 +20,11 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Auth } from '../../iam/decorators/auth.decorator';
-import { AuthType } from '../../iam/enums';
+import { Auth } from '../../decorators/auth.decorator';
+import { AuthType } from '../../enums';
 import { GoogleAccount } from './entities/google-account.entity';
-import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../../users/enums';
+import { Roles } from '../../authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../../../users/enums';
 import {
   FindGoogleAccountsQueryDto,
   FindManyGoogleAccountsDto,

@@ -12,7 +12,6 @@ import { FindOneOptions, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { UsersService } from '../users/users.service';
 import { ShopsService } from '../shops/shops.service';
 import { FindOpeningHoursQueryDto } from './dto/find-opening-hours-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
@@ -22,7 +21,6 @@ export class OpeningHoursService {
   constructor(
     @InjectRepository(OpeningHour)
     private readonly openingHourRepository: Repository<OpeningHour>,
-    private readonly usersService: UsersService,
     private readonly shopsService: ShopsService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -50,23 +48,12 @@ export class OpeningHoursService {
     }
   }
 
-  async createOpeningHourByUser(
+  async createOpeningHourAsUser(
     createOpeningHourDto: CreateOpeningHourDto,
     user: ActiveUserData,
   ): Promise<OpeningHour> {
-    const shopOwner = await this.usersService.findOneById(user.sub, {
-      relations: ['shop'],
-    });
-    if (!shopOwner.shop) throw new NotFoundException('Shop not found');
-    return this.createOpeningHour(createOpeningHourDto, shopOwner.shop);
-  }
-
-  async createOpeningHourAsAdmin(
-    createOpeningHourDto: CreateOpeningHourDto,
-  ): Promise<OpeningHour> {
-    const shop = await this.shopsService.findOneById(
-      createOpeningHourDto.shopId,
-    );
+    const shop = await this.shopsService.findOneByUserId(user.sub);
+    if (!shop) throw new NotFoundException('Shop not found');
     return this.createOpeningHour(createOpeningHourDto, shop);
   }
 
@@ -110,14 +97,12 @@ export class OpeningHoursService {
       throw new NotFoundException('Opening hour not found');
     }
 
-    const shopOwner = await this.usersService.findOneById(user.sub, {
-      relations: ['shop'],
-    });
+    const shop = await this.shopsService.findOneByUserId(user.sub);
 
-    if (openingHour.shop.id !== shopOwner.shop?.id)
+    if (openingHour.shop.id !== shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
-    if (!shopOwner.shop) throw new NotFoundException('Shop not found');
+    if (!shop) throw new NotFoundException('Shop not found');
 
     return this.updateById(id, updateOpeningHourDto);
   }
@@ -125,12 +110,17 @@ export class OpeningHoursService {
   async findAll(
     params: FindOpeningHoursQueryDto = {},
   ): Promise<FindManyResponse<OpeningHour>> {
+    const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<OpeningHour>(params);
     options.relations = ['image'];
     const [data, total] = await this.openingHourRepository.findAndCount(
       options,
     );
-    return { data, total };
+
+    options.skip = offset;
+    options.take = limit;
+
+    return { data, total, offset, limit };
   }
 
   async findOne(
@@ -184,10 +174,8 @@ export class OpeningHoursService {
       relations: ['shop'],
     });
 
-    const openingHourOwner = await this.usersService.findOneById(user.sub, {
-      relations: ['shop'],
-    });
-    if (openingHour.shop.id !== openingHourOwner.shop?.id)
+    const shop = await this.shopsService.findOneByUserId(user.sub);
+    if (openingHour.shop.id !== shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
     return this.removeOpeningHourById(id);

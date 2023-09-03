@@ -6,11 +6,10 @@ import { UsersModule } from './users/users.module';
 import { ImagesModule } from './images/images.module';
 import { IamModule } from './iam/iam.module';
 import { HealthModule } from './health/health.module';
-import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts.module';
-import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.module';
+import { GoogleAccountsModule } from './iam/accounts/google-accounts/google-accounts.module';
+import { PhoneAccountsModule } from './iam/accounts/phone-accounts/phone-accounts.module';
 import { AppController } from './app.controller';
 import { DbTransactionService } from './common/services/db-transaction';
-import { CategoriesModule } from './categories/categories.module';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { ShopsModule } from './shops/shops.module';
 import { ServicesModule } from './services/services.module';
@@ -21,6 +20,14 @@ import { BannersModule } from './banners/banners.module';
 import { OpeningHoursModule } from './opening-hours/opening-hours.module';
 import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
 import { SeederModule } from './database/seeder/seeder.module';
+import { CategoriesModule } from './categories/categories.module';
+import { SearchProvider } from './search/search.provider';
+import { SearchController } from './search/search.controller';
+import { SearchModule } from './search/search.module';
+import { ShopSubscriber } from './shops/subscribers/shops.subscriber';
+import { ServiceSubscriber } from './services/subscribers/services.subscriber';
+import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
+import { GeolocationModule } from './geolocation/geolocation.module';
 
 @Module({
   imports: [
@@ -36,8 +43,9 @@ import { SeederModule } from './database/seeder/seeder.module';
           username: config.getOrThrow('DATABASE_USER'),
           password: config.getOrThrow('DATABASE_PASSWORD'),
           database: config.getOrThrow('DATABASE_NAME'),
-          synchronize: process.env.NODE_ENV === 'development',
+          synchronize: config.get('NODE_ENV') === 'development',
           autoLoadEntities: true,
+          subscribers: [__dirname + '/subscribers/*.subscriber{.ts,.js}'],
         };
       },
     }),
@@ -47,7 +55,6 @@ import { SeederModule } from './database/seeder/seeder.module';
     HealthModule,
     GoogleAccountsModule,
     PhoneAccountsModule,
-    CategoriesModule,
     CloudinaryModule,
     ShopsModule,
     ServicesModule,
@@ -58,8 +65,17 @@ import { SeederModule } from './database/seeder/seeder.module';
     PhoneNumbersModule,
     OpeningHoursModule,
     SeederModule,
+    CategoriesModule,
+    SearchModule,
+    GeolocationModule,
   ],
-  controllers: [AppController],
-  providers: [DbTransactionService],
+  controllers: [AppController, SearchController],
+  providers: [
+    DbTransactionService,
+    SearchProvider,
+    ShopSubscriber,
+    ServiceSubscriber,
+    BundleSubscriber,
+  ],
 })
 export class AppModule {}

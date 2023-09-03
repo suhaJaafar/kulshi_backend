@@ -1,6 +1,6 @@
 import { Gender } from '../enums';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsEmail, IsOptional, IsString } from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty({ example: 'John' })
@@ -21,12 +21,4 @@ export class CreateUserDto {
   @IsEmail()
   @IsOptional()
   email?: string;
-
-  @ApiProperty({ type: 'number' })
-  @IsString()
-  post_code: number;
-
-  @ApiProperty({ type: 'number' })
-  @IsNumber()
-  phone_number: number;
 }

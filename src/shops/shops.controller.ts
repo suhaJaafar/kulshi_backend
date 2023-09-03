@@ -66,6 +66,7 @@ export class ShopsController {
   @ApiCreatedResponse({ type: Shop })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @UseInterceptors(FilesInterceptor('imageFiles'))
   async createShop(@Body() createShopDto: CreateShopDto) {
     return await this.shopsService.create(createShopDto);
   }
@@ -75,7 +76,7 @@ export class ShopsController {
   @ApiOperation({ summary: 'Get all shops', operationId: 'getShops' })
   @ApiOkResponse({ type: FindManyShopsDto })
   getShops(
-    @Query() params?: FindShopsQueryDto,
+    @Query() params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
     return this.shopsService.findAll(params);
   }

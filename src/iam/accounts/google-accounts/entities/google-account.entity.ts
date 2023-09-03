@@ -2,13 +2,14 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   OneToOne,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
 } from 'typeorm';
 import { ApiProperty, ApiTags } from '@nestjs/swagger';
-import { User } from '../../../users/entities/user.entity';
+import { User } from '../../../../users/entities/user.entity';
 
 @Entity()
 @ApiTags('Google Accounts')
@@ -38,14 +39,18 @@ export class GoogleAccount {
   })
   picture?: string;
 
-  @OneToOne(() => User, (user) => user.googleAccount)
+  @JoinColumn()
+  @OneToOne(() => User, (user) => user.googleAccount, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   @ApiProperty({
     name: 'userId',
     type: 'string',
     format: 'uuid',
     nullable: true,
   })
-  user: User;
+  user?: User;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

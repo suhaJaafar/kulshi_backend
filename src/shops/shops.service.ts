@@ -18,32 +18,25 @@ import { UpdateShopDto } from './dto/update-shop.dto';
 import { KulImage } from '../images/entities/kul-image.entity';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { User } from '../users/entities/user.entity';
-import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 import { ImageOwnerType } from 'src/images/enums';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
+import { CategoriesService } from '../categories/categories.service';
 
 @Injectable()
 export class ShopsService {
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
-    @InjectRepository(KulImage)
-    private readonly imageRepository: Repository<KulImage>,
-    @InjectRepository(PhoneNumber)
-    private readonly phoneNumberRepository: Repository<PhoneNumber>,
-    @InjectRepository(OpeningHour)
-    private readonly openingHourRepository: Repository<OpeningHour>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
+    private readonly categoriesService: CategoriesService,
   ) {}
 
   async create(createShopDto: CreateShopDto) {
-    const { userId, phone_number, post_code, ...shopData } = createShopDto;
+    const { userId, categoriesIds, ...shopData } = createShopDto;
     const user = await this.usersService.findOneById(userId);
 
     if (!user) {
@@ -54,6 +47,16 @@ export class ShopsService {
       throw new ConflictException('User is already a shop');
     }
 
+    if (!categoriesIds.length) {
+      throw new BadRequestException('Categories are required');
+    }
+
+    const categories = await this.categoriesService.findAllByIds(categoriesIds);
+
+    if (categories.length !== categoriesIds.length) {
+      throw new BadRequestException('Some categories were not found');
+    }
+
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
@@ -62,12 +65,11 @@ export class ShopsService {
 
           const newShop = this.shopRepository.create({
             ...shopData,
+            categories,
           });
 
           // Create a new PhoneNumber entity and associate it with the shop
           const phoneNumber = new PhoneNumber();
-          phoneNumber.phone_number = phone_number;
-          phoneNumber.post_code = post_code;
           const savedPhoneNumber = await queryRunner.manager.save(phoneNumber);
 
           newShop.phoneNumbers = [savedPhoneNumber];
@@ -85,14 +87,16 @@ export class ShopsService {
   async findAll(
     params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
+    const { offset = 0, limit = 10 } = params;
+
     const options = getPaginationOptions<Shop>(params);
-    options.relations = {
-      images: true,
-      services: { unit: true },
-      bundles: { unit: true },
-    };
+
+    options.skip = offset || 0;
+    options.take = limit || 10;
+
     const [data, total] = await this.shopRepository.findAndCount(options);
-    return { data, total };
+
+    return { data, total, offset, limit };
   }
 
   async findOneById(
@@ -101,7 +105,27 @@ export class ShopsService {
   ): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['images', 'phoneNumbers', 'openingHours', 'bundles'],
+      relations: [
+        'images',
+        'phoneNumbers',
+        'openingHours',
+        'bundles',
+        'location',
+      ],
+      ...options,
+    });
+    if (!shop) {
+      throw new NotFoundException('Shop not found');
+    }
+    return shop;
+  }
+
+  async findOneByUserId(
+    userId: string,
+    options: FindOneOptions<Shop> = {},
+  ): Promise<Shop> {
+    const shop = await this.shopRepository.findOne({
+      where: { user: { id: userId } },
       ...options,
     });
     if (!shop) {

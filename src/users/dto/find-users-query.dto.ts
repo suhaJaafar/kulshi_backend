@@ -4,6 +4,7 @@ import { IsEnum, IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { User } from '../entities/user.entity';
+import { findManyDto } from 'src/common/dto/find-many.dto';
 
 const UserProps: Array<keyof User> = [
   'givenName',
@@ -49,11 +50,4 @@ export class FindUsersQueryDto extends PaginationQueryDto {
   @ApiProperty({ enum: Gender, required: false })
   gender?: Gender;
 }
-
-export class FindManyUsersDto implements FindManyResponse<User> {
-  @ApiProperty({ type: [User] })
-  data: User[];
-
-  @ApiProperty()
-  total: number;
-}
+export class FindManyUsersDto extends findManyDto<User>(User) {}

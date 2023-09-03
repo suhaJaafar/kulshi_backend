@@ -46,13 +46,13 @@ import {
 
 @Controller('services')
 @ApiTags('Services')
-@Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiCookieAuth()
 export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
   @Post()
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiCookieAuth()
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: false })
   @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
@@ -67,10 +67,6 @@ export class ServicesController {
     @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
     const dto = { ...createServiceDto, cover: file };
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
-    if (isAdmin) {
-      return await this.servicesService.createServiceAsAdmin(dto);
-    }
     return await this.servicesService.createServiceByUser(dto, user);
   }
 
@@ -102,10 +98,15 @@ export class ServicesController {
   }
 
   @Patch('by-id/:id')
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiCookieAuth()
   @UseInterceptors(FileInterceptor('cover'))
   @ApiFile({ description: 'Image to upload', required: true })
-  @ApiOperation({ summary: 'Update service', operationId: 'updateServiceById' })
+  @ApiOperation({
+    summary: 'Update service',
+    operationId: 'updateServiceById',
+  })
   @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateServiceDto })
   @ApiOkResponse({ description: 'Service updated successfully', type: Service })
@@ -119,17 +120,15 @@ export class ServicesController {
     cover: Express.Multer.File,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
     const dto = { ...updateServiceDto, cover };
-    if (isAdmin) {
-      return this.servicesService.updateServiceById(id, dto);
-    }
     return this.servicesService.updateServiceByIdAndOwner(id, dto, user);
   }
 
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiCookieAuth()
   @ApiOperation({
     summary: 'Delete Service by ID',
     operationId: 'deleteServiceById',
@@ -144,16 +143,14 @@ export class ServicesController {
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
-    if (isAdmin) {
-      return this.servicesService.removeServiceById(id);
-    }
     await this.servicesService.removeServiceByIdAndOwner(id, user);
   }
 
   @Delete('cover/by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiCookieAuth()
   @ApiOperation({
     summary: 'Delete Service Cover by ID',
     operationId: 'deleteServiceCoverById',
@@ -168,10 +165,6 @@ export class ServicesController {
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
-    if (isAdmin) {
-      return this.servicesService.removeCoverById(id);
-    }
     await this.servicesService.removeServiceCoverByIdAndOwner(id, user);
   }
 }

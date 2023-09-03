@@ -2,13 +2,16 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
   ManyToOne,
+  OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { KulImage } from '../../images/entities/kul-image.entity';
+import { Service } from '../../services/entities/service.entity';
+import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
 export class Category {
@@ -28,10 +31,18 @@ export class Category {
   @ApiProperty({ type: () => [String], nullable: true })
   keywords: string[];
 
-  @JoinColumn()
-  @ManyToOne(() => KulImage, (image) => image.categories, { cascade: true })
+  @ManyToOne(() => KulImage, (image) => image.categories)
   @ApiProperty({ type: () => KulImage, nullable: true })
   image?: KulImage;
+
+  @OneToMany(() => Service, (service) => service.category)
+  services?: Service[];
+
+  @OneToOne(() => Seed, (seed) => seed.category, {
+    cascade: true,
+    nullable: true,
+  })
+  seed?: Seed;
 
   @CreateDateColumn()
   @ApiProperty()

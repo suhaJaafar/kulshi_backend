@@ -2,6 +2,7 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagina
 import { IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Bundle } from '../entities/bundle.entity';
+import { findManyDto } from 'src/common/dto/find-many.dto';
 
 const BundleProps: Array<keyof Bundle> = [
   'name',
@@ -22,10 +23,4 @@ export class FindBundlesQueryDto extends PaginationQueryDto {
   orderBy?: keyof Bundle;
 }
 
-export class FindManyBundlesDto implements FindManyResponse<Bundle> {
-  @ApiProperty({ type: [Bundle] })
-  data: Bundle[];
-
-  @ApiProperty()
-  total: number;
-}
+export class FindManyBundlesDto extends findManyDto<Bundle>(Bundle) {}
