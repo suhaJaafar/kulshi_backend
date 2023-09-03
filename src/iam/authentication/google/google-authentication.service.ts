@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -152,11 +151,16 @@ export class GoogleAuthenticationService implements OnModuleInit {
    * @returns TokenPayload
    */
   private async extractPayloadFromTicket(token: string): Promise<TokenPayload> {
-    const loginTicket = await this.oauthClient.verifyIdToken({
-      idToken: token,
-    });
-    const payload = loginTicket.getPayload();
-    if (!payload) throw new BadRequestException();
-    return payload;
+    try {
+      const loginTicket = await this.oauthClient.verifyIdToken({
+        idToken: token,
+      });
+      const payload = loginTicket.getPayload();
+      if (!payload) throw new Error();
+      return payload;
+    } catch (error) {
+      console.error(error);
+      throw new UnauthorizedException('Invalid Google token');
+    }
   }
 }

@@ -1,6 +1,8 @@
 import {
   BadRequestException,
+  Body,
   Controller,
+  Headers,
   HttpCode,
   HttpStatus,
   Post,
@@ -12,9 +14,13 @@ import { AuthType } from '../enums';
 import { CookieOptions, Request, Response } from 'express';
 import {
   ApiBadRequestResponse,
+  ApiBody,
+  ApiConsumes,
   ApiCookieAuth,
+  ApiHeaders,
   ApiOkResponse,
   ApiOperation,
+  ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
 import { RefreshTokenIdsStorage } from './refresh-token-ids.storage/refresh-token-ids.storage';
@@ -24,6 +30,7 @@ import {
 } from '../iam.constants';
 import { AuthenticationService } from './authentication.service';
 import { JwtService } from '@nestjs/jwt';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
 
 @Controller('authentication')
 @ApiCookieAuth()
@@ -69,12 +76,53 @@ export class AuthenticationController {
   @Post('refresh')
   @Auth(AuthType.None)
   @HttpCode(HttpStatus.OK)
+  @ApiBody({
+    type: RefreshTokenDto,
+    required: false,
+    description: 'Refresh token',
+  })
+  @ApiHeaders([
+    {
+      name: 'content-type',
+      required: false,
+      description:
+        "Use `application/json` if you're sending the refresh token in the request body",
+    },
+    {
+      name: 'accept',
+      required: false,
+      description:
+        "Use `application/json` if you're expecting the tokens in the response body",
+    },
+  ])
+  @ApiConsumes('*/*', 'application/json')
+  @ApiProduces('*/*', 'application/json')
   @ApiOperation({ summary: 'Renew access tokens', operationId: 'renewTokens' })
   @ApiBadRequestResponse({ description: 'User not found in the cookie' })
   @ApiOkResponse({ description: 'Tokens renewed successfully' })
-  async renewTokens(@Req() request: Request, @Res() response: Response) {
-    const refreshToken = request.signedCookies[REFRESH_TOKEN_COOKIE_NAME];
+  async renewTokens(
+    @Req() request: Request,
+    @Res() response: Response,
+    @Body() refreshTokenDto?: RefreshTokenDto,
+    @Headers('content-type') contentType?: string,
+    @Headers('accept') accept?: string,
+  ) {
+    let refreshToken: string | undefined;
+    if (contentType === 'application/json') {
+      refreshToken = refreshTokenDto?.refreshToken;
+    } else {
+      refreshToken = request.signedCookies[REFRESH_TOKEN_COOKIE_NAME];
+    }
+    if (!refreshToken) {
+      throw new BadRequestException("Refresh token wasn't provided");
+    }
+
     const tokens = await this.authService.refreshToken({ refreshToken });
+
+    if (accept === 'application/json') {
+      return response.json(tokens);
+    }
+
     const cookieOptions: CookieOptions = {
       httpOnly: true,
       signed: true,
