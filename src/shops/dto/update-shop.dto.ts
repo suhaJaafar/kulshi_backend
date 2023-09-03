@@ -1,25 +1,34 @@
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import {
+  IsBoolean,
+  IsDateString,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import { ApiProperty, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 
 export class UpdateShopDto {
   @IsString()
-  @ApiProperty()
   @IsOptional()
-  name: string;
+  @ApiProperty({ nullable: true, required: false })
+  name?: string;
 
   @IsString()
   @ApiProperty()
   @IsOptional()
-  bio: string;
+  @ApiProperty({ nullable: true, required: false })
+  bio?: string;
 
   @IsString()
   @ApiProperty()
   @IsOptional()
-  description: string;
+  @ApiProperty({ nullable: true, required: false })
+  description?: string;
 
+  @IsOptional()
   @IsBoolean()
-  @ApiProperty()
+  @ApiProperty({ nullable: true, required: false })
   @Transform(({ value }): boolean | undefined => {
     try {
       const parsed = JSON.parse(value);
@@ -29,22 +38,27 @@ export class UpdateShopDto {
   })
   active?: boolean;
 
-  @IsOptional()
-  @ApiProperty({ required: false })
-  approved?: Date;
-
-  @ApiProperty({
-    type: 'string',
-    format: 'binary',
-    nullable: true,
-    required: false,
+  @Transform(({ value }): number => {
+    if (typeof value === 'string') return parseInt(value);
+    return value;
   })
-  cover?: Express.Multer.File;
+  @IsOptional()
+  @IsNumber()
+  @ApiProperty({ nullable: true, required: false })
+  coverId?: number;
 
   @ApiProperty({
     type: 'array',
     items: { type: 'string', format: 'binary' },
     required: false,
+    nullable: true,
   })
   images?: Express.Multer.File[];
+}
+
+export class UpdateShopDtoAsAdmin extends PartialType(UpdateShopDto) {
+  @IsOptional()
+  @IsDateString()
+  @ApiProperty({ nullable: true, required: false })
+  approved?: Date;
 }

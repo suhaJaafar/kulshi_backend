@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
 import { KulImage } from '../../images/entities/kul-image.entity';
-
 import {
   Column,
   CreateDateColumn,
@@ -49,16 +48,9 @@ export class Shop {
   @ApiProperty({ type: () => User, nullable: true })
   user?: User;
 
-  @JoinColumn()
-  @OneToOne(() => KulImage, {
-    nullable: true,
-    cascade: true,
-    orphanedRowAction: 'delete',
-  })
-  @ApiProperty({ type: () => KulImage, nullable: true })
-  cover?: KulImage | null;
+  @ApiProperty({ type: Number })
+  coverId?: number;
 
-  @JoinColumn()
   @OneToMany(() => KulImage, (image) => image.shop, {
     nullable: true,
     cascade: true,

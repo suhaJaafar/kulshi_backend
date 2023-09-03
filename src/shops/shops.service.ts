@@ -21,7 +21,6 @@ import { User } from '../users/entities/user.entity';
 import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
-import { CloudinaryResponse } from 'src/cloudinary/interfaces/cloudinary-response';
 import { ImageOwnerType } from 'src/images/enums';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 
@@ -111,16 +110,16 @@ export class ShopsService {
     return shop;
   }
 
-  async updateShopById(
+  async updateShopByIdAsAdmin(
     id: string,
-    { cover: coverImage, images, ...updateShopDto }: UpdateShopDto,
+    { images, coverId, ...updateShopDto }: UpdateShopDto, // Include coverId in the DTO
   ): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['cover', 'images'],
+      relations: ['images'],
     });
 
-    if (!Object.values(updateShopDto).length && !coverImage && !images) {
+    if (!Object.values(updateShopDto).length && !images && !coverId) {
       throw new BadRequestException('No data provided');
     }
 
@@ -128,18 +127,21 @@ export class ShopsService {
       throw new BadRequestException('Owner Shop not found');
     }
 
-    let uploadedCover: CloudinaryResponse | undefined;
+    // Check if coverId is provided and it's a valid number
+    if (typeof coverId === 'number') {
+      const cover = await this.imageRepository.findOne({
+        where: { id: coverId, ownerType: ImageOwnerType.SHOP }, // Check if the image belongs to the shop
+      });
+      if (!cover) {
+        throw new BadRequestException('Cover image not found');
+      }
+      shop.coverId = cover.id; // Set the coverId in the shop entity
+    }
+
     const uploadedImages: KulImage[] = [];
 
-    if (coverImage) {
-      uploadedCover = await this.cloudinaryService.uploadFile(coverImage);
-
-      // Create cover image
-      const cover = new KulImage();
-      cover.url = uploadedCover.url;
-      cover.publicId = uploadedCover.public_id;
-      cover.ownerType = ImageOwnerType.SHOP;
-      shop.cover = cover;
+    if (images && images.length > 5) {
+      throw new BadRequestException('Maximum 5 images are allowed per shop');
     }
 
     // Handle images upload
@@ -173,7 +175,7 @@ export class ShopsService {
     return this.shopRepository.save(shop);
   }
 
-  async updateShopByIdAndOwner(
+  async updateShopById(
     id: string,
     updateShopDto: UpdateShopDto,
     user: ActiveUserData,
@@ -185,7 +187,7 @@ export class ShopsService {
     if (shop.id !== shopOwner.shop?.id)
       throw new UnauthorizedException('Unauthorized');
 
-    return this.updateShopById(id, updateShopDto);
+    return this.updateShopByIdAsAdmin(id, updateShopDto);
   }
 
   async removeById(id: string): Promise<void> {
@@ -204,7 +206,6 @@ export class ShopsService {
       const userRepository = runner.manager.getRepository(User);
       const shopRepository = runner.manager.getRepository(Shop);
       const phoneNumberRepository = runner.manager.getRepository(PhoneNumber);
-
       const user = shop.user;
       if (!user) throw new NotFoundException();
       user.roles = user.roles.filter((role) => role !== UserRole.SHOP);
@@ -226,5 +227,30 @@ export class ShopsService {
     }
 
     return;
+  }
+
+  async removeImageById(id: number, user: ActiveUserData): Promise<void> {
+    const shop = await this.shopRepository.findOne({
+      where: { user: { id: user.sub } },
+      relations: ['images'],
+      loadEagerRelations: false,
+    });
+
+    if (!shop) {
+      throw new NotFoundException('Shop not found');
+    }
+
+    const imageToRemove = shop.images?.find((image) => image.id === id);
+
+    if (!imageToRemove) {
+      throw new NotFoundException('Image not found');
+    }
+
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      const imageRepository = runner.manager.getRepository(KulImage);
+      shop.images = shop.images?.filter((image) => image.id !== id);
+      await runner.manager.save(shop);
+      await imageRepository.remove(imageToRemove);
+    });
   }
 }

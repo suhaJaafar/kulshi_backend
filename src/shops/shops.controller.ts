@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Inject,
   Param,
   ParseUUIDPipe,
@@ -17,7 +19,7 @@ import { ShopsService } from './shops.service';
 import { CreateShopDto } from './dto/create-shop.dto';
 import { Auth } from '../iam/decorators/auth.decorator';
 import { AuthType } from '../iam/enums';
-import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CLOUDINARY_PROVIDER } from '../cloudinary/cloudinary.provider';
 import { Shop } from './entities/shop.entity';
@@ -39,7 +41,7 @@ import {
 import { UpdateShopDto } from './dto/update-shop.dto';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
-import { ApiFile, ApiFiles } from 'src/common/decorators/api-file.decorator';
+import { ApiFiles } from 'src/common/decorators/api-file.decorator';
 import { ParseFilePipe } from 'src/common/pipes/parse-file-pipe/parse-file.pipe';
 import {
   FindManyShopsDto,
@@ -95,8 +97,7 @@ export class ShopsController {
   @Patch('by-id/:id')
   @Roles(UserRole.SHOP, UserRole.ADMIN)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @UseInterceptors(FileInterceptor('cover'), FilesInterceptor('images'))
-  @ApiFile({ description: 'Cover image to upload', required: false })
+  @UseInterceptors(FilesInterceptor('images', 5))
   @ApiFiles({ description: 'images to upload', required: false })
   @ApiOperation({ summary: 'Update shop', operationId: 'updateShopById' })
   @ApiParam({ name: 'id', type: String })
@@ -117,9 +118,9 @@ export class ShopsController {
     const isAdmin = user.roles.includes(UserRole.ADMIN);
     const dto = { ...updateServiceDto, cover, images };
     if (isAdmin) {
-      return this.shopsService.updateShopById(id, dto);
+      return this.shopsService.updateShopByIdAsAdmin(id, dto);
     }
-    return this.shopsService.updateShopByIdAndOwner(id, dto, user);
+    return this.shopsService.updateShopById(id, dto, user);
   }
 
   @Delete('by-id/:id')
@@ -137,5 +138,26 @@ export class ShopsController {
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   removeShop(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.shopsService.removeById(id);
+  }
+
+  @Delete('image/by-id/:id')
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @ApiOperation({
+    summary: 'Delete Shop Image by ID',
+    operationId: 'deleteShopImageById',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'Shop Image removed successfully' })
+  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiNotFoundResponse({ description: 'Shop Image not found' })
+  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  async removeServiceCoverById(
+    @Param('id') id: number,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<void> {
+    await this.shopsService.removeImageById(id, user);
   }
 }
