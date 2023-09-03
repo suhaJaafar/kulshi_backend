@@ -60,12 +60,12 @@ export class Shop {
   @ApiProperty({ type: Number })
   coverId?: number;
 
-  @OneToMany(() => KulImage, (image) => image.shop, {
-    nullable: true,
-    cascade: true,
-    orphanedRowAction: 'delete',
+  // @OneToMany(() => KulImage, (image) => image.shop, {
+  //   nullable: true,
+  //   cascade: true,
+  //   orphanedRowAction: 'delete',
 
-    @OneToMany(() => KulImage, (image) => image.shop, {
+  @OneToMany(() => KulImage, (image) => image.shop, {
     cascade: true,
     eager: true,
   })

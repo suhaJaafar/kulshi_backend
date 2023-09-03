@@ -23,12 +23,21 @@ import { getPaginationOptions } from '../common/utils/pagination.util';
 import { ImageOwnerType } from 'src/images/enums';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { CategoriesService } from '../categories/categories.service';
+import { OpeningHour } from 'src/opening-hours/entities/opening-hour.entity';
 
 @Injectable()
 export class ShopsService {
   constructor(
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
+    @InjectRepository(KulImage)
+    private readonly imageRepository: Repository<KulImage>,
+    @InjectRepository(PhoneNumber)
+    private readonly phoneNumberRepository: Repository<PhoneNumber>,
+    @InjectRepository(OpeningHour)
+    private readonly openingHourRepository: Repository<OpeningHour>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
@@ -136,7 +145,7 @@ export class ShopsService {
 
   async updateShopByIdAsAdmin(
     id: string,
-    { images, coverId, ...updateShopDto }: UpdateShopDto, // Include coverId in the DTO
+    { images, coverId, ...updateShopDto }: UpdateShopDto,
   ): Promise<Shop> {
     const shop = await this.shopRepository.findOne({
       where: { id },
@@ -208,8 +217,10 @@ export class ShopsService {
     const shopOwner = await this.usersService.findOneById(user.sub, {
       relations: ['shop'],
     });
-    if (shop.id !== shopOwner.shop?.id)
+
+    if (!shopOwner || shop.id !== shopOwner.shop?.id) {
       throw new UnauthorizedException('Unauthorized');
+    }
 
     return this.updateShopByIdAsAdmin(id, updateShopDto);
   }
