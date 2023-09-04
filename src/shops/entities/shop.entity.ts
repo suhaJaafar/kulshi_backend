@@ -17,6 +17,7 @@ import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
 import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Service } from '../../services/entities/service.entity';
+import { IsDate } from 'class-validator';
 import { Category } from '../../categories/entities/category.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
@@ -44,6 +45,7 @@ export class Shop {
   active: boolean;
 
   @Column({ nullable: true })
+  @IsDate()
   @ApiProperty({ type: Date, nullable: true })
   approved?: Date;
 
@@ -55,12 +57,15 @@ export class Shop {
   @ApiProperty({ type: () => User, nullable: true })
   user?: User;
 
+  @ApiProperty({ type: Number })
+  coverId?: number;
+
   @OneToMany(() => KulImage, (image) => image.shop, {
     cascade: true,
     eager: true,
   })
   @ApiProperty({ type: () => [KulImage], nullable: true })
-  images?: KulImage[];
+  images?: KulImage[] | null;
 
   @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop, {
     nullable: true,
