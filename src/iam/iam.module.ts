@@ -18,6 +18,14 @@ import { RolesGuard } from './authorization/guards/roles/roles.guard';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { UsersModule } from '../users/users.module';
 import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts.module';
+import { PhoneAuthenticationController } from './authentication/phone/phone-authentication.controller';
+import { PhoneAuthenticationService } from './authentication/phone/phone-authentication.service';
+import { PhoneNumbersModule } from '../phone-numbers/phone-numbers.module';
+import { OtpService } from './identity/otp.service';
+import {
+  TwilioMessagingProvider,
+  TwilioVerifyProvider,
+} from './providers/twilio/twilio.provider';
 
 @Module({
   imports: [
@@ -25,6 +33,7 @@ import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts
     ConfigModule.forFeature(jwtConfig),
     UsersModule,
     GoogleAccountsModule,
+    PhoneNumbersModule,
   ],
   providers: [
     AuthenticationService,
@@ -38,8 +47,16 @@ import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts
     AccessTokenGuard,
     CookieAuthGuard,
     DbTransactionService,
+    PhoneAuthenticationService,
+    TwilioVerifyProvider,
+    TwilioMessagingProvider,
+    OtpService,
   ],
-  controllers: [GoogleAuthenticationController, AuthenticationController],
+  controllers: [
+    GoogleAuthenticationController,
+    AuthenticationController,
+    PhoneAuthenticationController,
+  ],
   exports: [IdentityService],
 })
 export class IamModule {}

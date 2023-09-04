@@ -5,8 +5,8 @@ import { PhoneNumber } from '../entities/phone-number.entity';
 import { findManyDto } from 'src/common/dto/find-many.dto';
 
 const PhoneNumberProps: Array<keyof PhoneNumber> = [
-  'post_code',
-  'phone_number',
+  'countryCode',
+  'phoneNumber',
   'user',
   'shop',
   'createdAt',

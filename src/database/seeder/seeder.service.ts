@@ -61,8 +61,8 @@ export class SeederService {
           }),
           gender,
           phoneNumber: PhoneNumber.create({
-            post_code: +faker.phone.number('###'),
-            phone_number: +faker.phone.number('0#########'),
+            countryCode: +faker.phone.number('###'),
+            phoneNumber: faker.phone.number('0#########'),
           }),
           seed: Seed.create(),
           location: KulGeolocation.create({
@@ -153,8 +153,8 @@ export class SeederService {
           ),
           phoneNumbers: [
             PhoneNumber.create({
-              phone_number: +faker.phone.number('0#########'),
-              post_code: faker.number.int({ min: 1000, max: 9999 }),
+              phoneNumber: faker.phone.number('0#########'),
+              countryCode: faker.number.int({ min: 1000, max: 9999 }),
               seed: Seed.create(),
             }),
           ],

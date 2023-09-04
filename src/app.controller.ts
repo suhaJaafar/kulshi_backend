@@ -5,7 +5,7 @@ import { ArchivesService } from './archives/archives.service';
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 import { mangle } from 'marked-mangle';
-import { SupportedLanguages } from './common/enum';
+import { SupportedLanguages } from './common/enums';
 import { ApiExcludeController } from '@nestjs/swagger';
 
 marked.use(gfmHeadingId());

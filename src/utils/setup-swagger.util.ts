@@ -35,7 +35,6 @@ export function setupSwagger(app: INestApplication) {
 
   if (isDev) {
     config.addTag('Google Accounts', 'Google accounts used to authenticate');
-    config.addTag('Phone Accounts', 'Google accounts used to authenticate');
     config.addTag(
       'Phone Numbers',
       'Phone Numbers for users and shops of the platform',

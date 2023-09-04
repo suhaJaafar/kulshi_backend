@@ -4,7 +4,7 @@ import { UpdateArchiveDto } from './dto/update-archive.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Archive } from './entities/archive.entity';
 import { Repository } from 'typeorm';
-import { SupportedLanguages } from '../common/enum';
+import { SupportedLanguages } from '../common/enums';
 
 @Injectable()
 export class ArchivesService {

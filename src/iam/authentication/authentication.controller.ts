@@ -31,6 +31,7 @@ import {
 import { AuthenticationService } from './authentication.service';
 import { JwtService } from '@nestjs/jwt';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { HeaderAcceptOptions } from '../../common/enums';
 
 @Controller('authentication')
 @ApiCookieAuth()
@@ -84,19 +85,21 @@ export class AuthenticationController {
   @ApiHeaders([
     {
       name: 'content-type',
+      enum: HeaderAcceptOptions,
       required: false,
       description:
         "Use `application/json` if you're sending the refresh token in the request body",
     },
     {
       name: 'accept',
+      enum: HeaderAcceptOptions,
       required: false,
       description:
         "Use `application/json` if you're expecting the tokens in the response body",
     },
   ])
-  @ApiConsumes('*/*', 'application/json')
-  @ApiProduces('*/*', 'application/json')
+  @ApiConsumes('*/*', HeaderAcceptOptions.JSON)
+  @ApiProduces('*/*', HeaderAcceptOptions.JSON)
   @ApiOperation({ summary: 'Renew access tokens', operationId: 'renewTokens' })
   @ApiBadRequestResponse({ description: 'User not found in the cookie' })
   @ApiOkResponse({ description: 'Tokens renewed successfully' })
@@ -104,11 +107,11 @@ export class AuthenticationController {
     @Req() request: Request,
     @Res() response: Response,
     @Body() refreshTokenDto?: RefreshTokenDto,
-    @Headers('content-type') contentType?: string,
-    @Headers('accept') accept?: string,
+    @Headers('content-type') contentType?: HeaderAcceptOptions,
+    @Headers('accept') accept?: HeaderAcceptOptions,
   ) {
     let refreshToken: string | undefined;
-    if (contentType === 'application/json') {
+    if (contentType === HeaderAcceptOptions.JSON) {
       refreshToken = refreshTokenDto?.refreshToken;
     } else {
       refreshToken = request.signedCookies[REFRESH_TOKEN_COOKIE_NAME];
@@ -119,7 +122,7 @@ export class AuthenticationController {
 
     const tokens = await this.authService.refreshToken({ refreshToken });
 
-    if (accept === 'application/json') {
+    if (accept === HeaderAcceptOptions.JSON) {
       return response.json(tokens);
     }
 

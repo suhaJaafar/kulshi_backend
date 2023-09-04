@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
 import { KulImage } from '../../images/entities/kul-image.entity';
-
 import {
   Column,
   CreateDateColumn,

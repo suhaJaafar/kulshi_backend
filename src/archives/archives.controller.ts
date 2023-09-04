@@ -31,7 +31,7 @@ import {
   OmitType,
 } from '@nestjs/swagger';
 import { Archive } from './entities/archive.entity';
-import { SupportedLanguages } from '../common/enum';
+import { SupportedLanguages } from '../common/enums';
 import { Request } from 'express';
 import { isEnum } from 'class-validator';
 

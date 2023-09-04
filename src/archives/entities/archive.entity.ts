@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
-import { SupportedLanguages } from '../../common/enum';
+import { SupportedLanguages } from '../../common/enums';
 
 @Entity()
 @Unique(['slug', 'lang'])

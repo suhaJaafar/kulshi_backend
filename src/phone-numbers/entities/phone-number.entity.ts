@@ -9,23 +9,29 @@ import {
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
+  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
+@Unique(['countryCode', 'phoneNumber'])
 export class PhoneNumber {
   @PrimaryGeneratedColumn()
   @ApiProperty({ type: Number })
   id: number;
 
   @Column()
-  @ApiProperty({ type: 'number' })
-  post_code: number;
+  @ApiProperty({ type: Number, example: 964 })
+  countryCode: number;
 
   @Column()
-  @ApiProperty({ type: 'number' })
-  phone_number: number;
+  @ApiProperty({ type: String, example: '770123456' })
+  phoneNumber: string;
+
+  @Column()
+  @ApiProperty({ type: Date, nullable: true })
+  phoneVerified?: Date;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.phoneNumber, {

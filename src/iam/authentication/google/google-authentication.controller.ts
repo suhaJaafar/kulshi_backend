@@ -8,10 +8,7 @@ import {
   Req,
   Res,
 } from '@nestjs/common';
-import {
-  AuthTokens,
-  GoogleAuthenticationService,
-} from './google-authentication.service';
+import { GoogleAuthenticationService } from './google-authentication.service';
 import { GoogleTokenDto } from './dto/google-token.dto';
 import {
   ApiBadRequestResponse,
@@ -25,13 +22,13 @@ import {
 } from '@nestjs/swagger';
 import { Auth } from '../../decorators/auth.decorator';
 import { AuthType } from '../../enums';
-import { CookieOptions, Request, Response } from 'express';
-import {
-  ACCESS_TOKEN_COOKIE_NAME,
-  REFRESH_TOKEN_COOKIE_NAME,
-} from '../../iam.constants';
+import { Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
-import { UserRole } from '../../../users/enums';
+import { HeaderAcceptOptions } from '../../../common/enums';
+import {
+  getRestrictedRoles,
+  returnTokensInPreferredFormat,
+} from '../../utils/tokens';
 
 @Auth(AuthType.None)
 @Controller('authentication/google')
@@ -42,10 +39,10 @@ export class GoogleAuthenticationController {
     private readonly configService: ConfigService,
   ) {}
 
-  @Post('create')
+  @Post('signup')
   @ApiOperation({
-    summary: 'Create an account with Google',
-    operationId: 'createAccountWithGoogle',
+    summary: 'Signup with Google',
+    operationId: 'signupWithGoogle',
   })
   @ApiOkResponse({ description: 'User created with Google successfully' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
@@ -54,22 +51,23 @@ export class GoogleAuthenticationController {
   @ApiBody({ type: GoogleTokenDto })
   @ApiHeader({
     name: 'accept',
+    enum: HeaderAcceptOptions,
     required: false,
-    example: 'application/json',
     description: 'Using `application/json` will return the tokens in the body',
   })
-  async createAccountWithGoogle(
+  async signupWithGoogle(
     @Body() tokenDto: GoogleTokenDto,
-    @Headers('accept') accept: string,
+    @Headers('accept') accept: HeaderAcceptOptions,
     @Req() request: Request,
     @Res() response: Response,
-  ): Promise<AuthTokens | void> {
+  ): Promise<Response> {
+    const adminPanelURL = this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
     const tokens = await this.googleAuthService.createAccount(
       tokenDto.token,
-      this.getRestrictedRoles(request),
+      getRestrictedRoles(request, adminPanelURL),
     );
-
-    this.returnTokensInPreferredFormat(accept, tokens, response);
+    const backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
+    return returnTokensInPreferredFormat(accept, tokens, response, backendURL);
   }
 
   @HttpCode(HttpStatus.OK)
@@ -85,56 +83,22 @@ export class GoogleAuthenticationController {
   @ApiBody({ type: GoogleTokenDto })
   @ApiHeader({
     name: 'accept',
+    enum: HeaderAcceptOptions,
     required: false,
-    example: 'application/json',
     description: 'Using `application/json` will return the tokens in the body',
   })
   async authenticateWithGoogle(
     @Body() tokenDto: GoogleTokenDto,
-    @Headers('accept') accept: string,
+    @Headers('accept') accept: HeaderAcceptOptions,
     @Req() request: Request,
     @Res() response: Response,
-  ): Promise<AuthTokens | void> {
+  ): Promise<Response> {
+    const adminPanelURL = this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
     const tokens = await this.googleAuthService.authenticateWithGoogle(
       tokenDto.token,
-      this.getRestrictedRoles(request),
+      getRestrictedRoles(request, adminPanelURL),
     );
-    this.returnTokensInPreferredFormat(accept, tokens, response);
-  }
-
-  private getRestrictedRoles(request: Request): UserRole[] | undefined {
-    const isAdminPanel =
-      request.headers['origin'] ===
-      this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
-
-    if (isAdminPanel) return [UserRole.ADMIN];
-    return undefined;
-  }
-
-  private returnTokensInPreferredFormat(
-    accept: string,
-    tokens: AuthTokens,
-    response: Response,
-  ) {
-    if (accept === 'application/json') return response.json(tokens).end();
     const backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
-
-    const cookieOptions: CookieOptions = {
-      httpOnly: true,
-      signed: true,
-      secure: backendURL.startsWith('https://'),
-      sameSite: false,
-    };
-    response.cookie(
-      ACCESS_TOKEN_COOKIE_NAME,
-      tokens.accessToken,
-      cookieOptions,
-    );
-    response.cookie(
-      REFRESH_TOKEN_COOKIE_NAME,
-      tokens.refreshToken,
-      cookieOptions,
-    );
-    return response.end();
+    return returnTokensInPreferredFormat(accept, tokens, response, backendURL);
   }
 }

@@ -12,7 +12,6 @@ import { Gender, UserRole } from '../enums';
 import { ApiProperty } from '@nestjs/swagger';
 import { KulImage } from '../../images/entities/kul-image.entity';
 import { GoogleAccount } from '../../iam/accounts/google-accounts/entities/google-account.entity';
-import { PhoneAccount } from '../../iam/accounts/phone-accounts/entities/phone-account.entity';
 import { Shop } from '../../shops/entities/shop.entity';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
@@ -59,13 +58,6 @@ export class User {
   })
   @ApiProperty({ type: () => GoogleAccount, nullable: true })
   googleAccount?: GoogleAccount | null;
-
-  @OneToOne(() => PhoneAccount, (phoneAccount) => phoneAccount.user, {
-    cascade: true,
-    nullable: true,
-  })
-  @ApiProperty({ type: () => PhoneAccount, nullable: true })
-  phoneAccount?: PhoneAccount | null;
 
   @OneToOne(() => KulImage, (image) => image.user, {
     cascade: true,

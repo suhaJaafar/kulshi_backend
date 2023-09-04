@@ -6,7 +6,7 @@ import {
   IsString,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { SortOrder } from '../../enum';
+import { SortOrder } from '../../enums';
 import { Transform } from 'class-transformer';
 
 export class PaginationQueryDto {

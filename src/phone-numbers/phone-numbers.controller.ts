@@ -71,7 +71,11 @@ export class PhoneNumbersController {
   async findOneById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<PhoneNumber> {
-    return this.phoneNumbersService.findOneById(id);
+    const phoneNumber = await this.phoneNumbersService.findOneById(id);
+    if (!phoneNumber) {
+      throw new NotFoundException('Phone number not found');
+    }
+    return phoneNumber;
   }
 
   @Patch('by-id/:id')
