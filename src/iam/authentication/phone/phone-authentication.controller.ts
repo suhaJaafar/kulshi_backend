@@ -28,7 +28,7 @@ import { VerifyOtpDto } from './dto/verifyOtpDto';
 import { OtpService } from '../../identity/otp.service';
 import { VerificationInstance } from 'twilio/lib/rest/verify/v2/service/verification';
 import { VerificationCheckInstance } from 'twilio/lib/rest/verify/v2/service/verificationCheck';
-import { Enums, PhoneVerificationPurpose } from './enums';
+import { ChannelEnum, PhoneVerificationPurpose } from './channelEnum';
 import { PhoneAuthenticationService } from './phone-authentication.service';
 import { AuthTokens } from '../google/google-authentication.service';
 import { Request, Response } from 'express';
@@ -52,13 +52,13 @@ export class PhoneAuthenticationController {
   @Post('signup')
   @HttpCode(202)
   @ApiOperation({ summary: 'Create account with phone number' })
-  @ApiQuery({ name: 'channel', enum: Enums, required: false })
+  @ApiQuery({ name: 'channel', enum: ChannelEnum, required: false })
   @ApiBody({ type: PhoneDto })
   @ApiAcceptedResponse()
   @ApiBadRequestResponse({ description: 'Invalid phone number' })
   async signupWithPhoneNumber(
     @Body() phoneDto: PhoneDto,
-    @Query('channel') channel: Enums,
+    @Query('channel') channel: ChannelEnum,
     @Session() session: Record<string, PhoneVerificationPurpose>,
   ) {
     // Check if phone is already registered
@@ -87,13 +87,13 @@ export class PhoneAuthenticationController {
   @Post('login')
   @HttpCode(202)
   @ApiOperation({ summary: 'Login with phone number' })
-  @ApiQuery({ name: 'channel', enum: Enums, required: false })
+  @ApiQuery({ name: 'channel', enum: ChannelEnum, required: false })
   @ApiBody({ type: PhoneDto })
   @ApiAcceptedResponse()
   @ApiBadRequestResponse({ description: 'Invalid phone number' })
   async loginWithPhoneNumber(
     @Body() phoneDto: PhoneDto,
-    @Query('channel') channel: Enums,
+    @Query('channel') channel: ChannelEnum,
     @Session() session: Record<string, PhoneVerificationPurpose>,
   ) {
     // Check if phone is already registered

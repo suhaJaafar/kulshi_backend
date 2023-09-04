@@ -5,7 +5,7 @@ import { VerifyOtpDto } from '../authentication/phone/dto/verifyOtpDto';
 import { ServiceContext as VerifyingService } from 'twilio/lib/rest/verify/v2/service';
 import { VerificationInstance } from 'twilio/lib/rest/verify/v2/service/verification';
 import { VerificationCheckInstance } from 'twilio/lib/rest/verify/v2/service/verificationCheck';
-import { Enums } from '../authentication/phone/enums';
+import { ChannelEnum } from '../authentication/phone/channelEnum';
 
 @Injectable()
 export class OtpService {
@@ -15,7 +15,7 @@ export class OtpService {
 
   sendVerifyOtp(
     phoneDto: PhoneDto,
-    channel: Enums = Enums.Sms,
+    channel: ChannelEnum = ChannelEnum.Sms,
   ): Promise<VerificationInstance> {
     const phone = `+${phoneDto.countryCode}${phoneDto.phoneNumber}`;
     return this.otpClient.verifications.create({

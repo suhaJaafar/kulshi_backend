@@ -1,4 +1,4 @@
-export enum Enums {
+export enum ChannelEnum {
   Sms = 'sms',
   WhatsApp = 'whatsapp',
 }
