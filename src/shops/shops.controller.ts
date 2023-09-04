@@ -83,7 +83,7 @@ export class ShopsController {
   @ApiNotFoundResponse({ description: 'Shop not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   getShopById(@Param('id', ParseUUIDPipe) id: string): Promise<Shop> {
-    return this.shopsService.findOneById(id);
+    return this.shopsService.findShopById(id);
   }
 
   @Delete('by-id/:id')

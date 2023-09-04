@@ -13,6 +13,8 @@ import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 import { CategoriesModule } from '../categories/categories.module';
+import { ShopPopularityService } from 'src/shop-popularity/shop-popularity.service';
+import { ShopPopularity } from 'src/shop-popularity/entities/shop-popularity.entity';
 
 @Module({
   imports: [
@@ -24,12 +26,18 @@ import { CategoriesModule } from '../categories/categories.module';
       PhoneNumber,
       OpeningHour,
       KulGeolocation,
+      ShopPopularity,
     ]),
     CloudinaryModule,
     CategoriesModule,
   ],
   controllers: [ShopsController],
-  providers: [ShopsService, UsersService, DbTransactionService],
+  providers: [
+    ShopsService,
+    UsersService,
+    ShopPopularityService,
+    DbTransactionService,
+  ],
   exports: [ShopsService],
 })
 export class ShopsModule {}
