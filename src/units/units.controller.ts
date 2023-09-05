@@ -28,7 +28,7 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Unit } from './entities/unit.entity';
+import { KulUnit } from './entities/unit.entity';
 import { AuthType } from '../iam/enums';
 import { Auth } from '../iam/decorators/auth.decorator';
 import { UserRole } from '../users/enums';
@@ -51,7 +51,7 @@ export class UnitsController {
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Create units', operationId: 'createUnit' })
   @ApiBody({ type: CreateUnitDto })
-  @ApiCreatedResponse({ type: Unit })
+  @ApiCreatedResponse({ type: KulUnit })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   create(@Body() createUnitDto: CreateUnitDto) {
     return this.unitsService.create(createUnitDto);
@@ -67,7 +67,7 @@ export class UnitsController {
   })
   async findAll(
     @Query() params?: FindUnitsQueryDto,
-  ): Promise<FindManyResponse<Unit>> {
+  ): Promise<FindManyResponse<KulUnit>> {
     return this.unitsService.findAll(params);
   }
 
@@ -76,9 +76,9 @@ export class UnitsController {
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Get a unit by ID', operationId: 'getUnitById' })
   @ApiParam({ name: 'id', type: Number })
-  @ApiOkResponse({ description: 'unit fetched successfully', type: Unit })
+  @ApiOkResponse({ description: 'unit fetched successfully', type: KulUnit })
   @ApiNotFoundResponse({ description: 'unit not found' })
-  async findOneById(@Param('id', ParseIntPipe) id: number): Promise<Unit> {
+  async findOneById(@Param('id', ParseIntPipe) id: number): Promise<KulUnit> {
     return this.unitsService.findOneById(id);
   }
 
@@ -91,13 +91,13 @@ export class UnitsController {
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateUnitDto })
-  @ApiOkResponse({ type: Unit })
+  @ApiOkResponse({ type: KulUnit })
   @ApiNotFoundResponse({ description: 'Unit not found' })
   @ApiBadRequestResponse({ description: 'Invalid request param or body' })
   updateUnit(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUnitDto: UpdateUnitDto,
-  ): Promise<Unit> {
+  ): Promise<KulUnit> {
     return this.unitsService.updateById(id, updateUnitDto);
   }
 

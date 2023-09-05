@@ -9,7 +9,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Unit } from '../../units/entities/unit.entity';
+import { KulUnit } from '../../units/entities/unit.entity';
 import { KulImage } from '../../images/entities/kul-image.entity';
 import { Shop } from '../../shops/entities/shop.entity';
 import { Category } from '../../categories/entities/category.entity';
@@ -43,8 +43,8 @@ export class Service {
 
   @JoinColumn()
   @ApiProperty()
-  @ManyToOne(() => Unit, (unit) => unit.services)
-  unit: Unit;
+  @ManyToOne(() => KulUnit, (unit) => unit.services)
+  unit: KulUnit;
 
   @JoinColumn()
   @OneToOne(() => KulImage, {

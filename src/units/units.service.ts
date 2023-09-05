@@ -6,7 +6,7 @@ import {
 } from '@nestjs/common';
 import { CreateUnitDto } from './dto/create-unit.dto';
 import { UpdateUnitDto } from './dto/update-unit.dto';
-import { Unit } from './entities/unit.entity';
+import { KulUnit } from './entities/unit.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { getPaginationOptions } from '../common/utils/pagination.util';
@@ -15,12 +15,12 @@ import { FindUnitsQueryDto } from './dto/find-units-query.dto';
 @Injectable()
 export class UnitsService {
   constructor(
-    @InjectRepository(Unit)
-    private readonly unitRepository: Repository<Unit>,
+    @InjectRepository(KulUnit)
+    private readonly unitRepository: Repository<KulUnit>,
   ) {}
 
-  async create(createUnitDto: CreateUnitDto): Promise<Unit> {
-    const unit = Unit.create({ name: createUnitDto.name });
+  async create(createUnitDto: CreateUnitDto): Promise<KulUnit> {
+    const unit = KulUnit.create({ name: createUnitDto.name });
     try {
       return await this.unitRepository.save(unit);
     } catch (err) {
@@ -34,9 +34,9 @@ export class UnitsService {
 
   async findAll(
     params: FindUnitsQueryDto = {},
-  ): Promise<FindManyResponse<Unit>> {
+  ): Promise<FindManyResponse<KulUnit>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<Unit>(params);
+    const options = getPaginationOptions<KulUnit>(params);
     const [data, total] = await this.unitRepository.findAndCount(options);
 
     options.skip = offset;
@@ -45,7 +45,7 @@ export class UnitsService {
     return { data, total, offset, limit };
   }
 
-  async findOneById(id: number): Promise<Unit> {
+  async findOneById(id: number): Promise<KulUnit> {
     const unit = await this.unitRepository.findOne({
       where: { id },
     });
@@ -57,7 +57,7 @@ export class UnitsService {
     return unit;
   }
 
-  async updateById(id: number, updateUnitDto: UpdateUnitDto): Promise<Unit> {
+  async updateById(id: number, updateUnitDto: UpdateUnitDto): Promise<KulUnit> {
     const unit = await this.findOneById(id);
     if (!unit) throw new NotFoundException();
     const updatedUnit = this.unitRepository.merge(unit, updateUnitDto);

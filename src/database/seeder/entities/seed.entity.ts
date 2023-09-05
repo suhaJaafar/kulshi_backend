@@ -13,7 +13,7 @@ import { Service } from '../../../services/entities/service.entity';
 import { Bundle } from '../../../bundles/entities/bundle.entity';
 import { OpeningHour } from '../../../opening-hours/entities/opening-hour.entity';
 import { PhoneNumber } from '../../../phone-numbers/entities/phone-number.entity';
-import { Unit } from '../../../units/entities/unit.entity';
+import { KulUnit } from '../../../units/entities/unit.entity';
 import { KulGeolocation } from '../../../geolocation/entities/kul-geolocation.entity';
 
 @Entity()
@@ -54,12 +54,12 @@ export class Seed {
   service: Service | null;
 
   @JoinColumn()
-  @OneToOne(() => Unit, (unit) => unit.seed, {
+  @OneToOne(() => KulUnit, (unit) => unit.seed, {
     nullable: true,
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  unit: Unit | null;
+  unit: KulUnit | null;
 
   @JoinColumn()
   @OneToOne(() => Bundle, (bundle) => bundle.seed, {

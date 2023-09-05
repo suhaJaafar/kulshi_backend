@@ -8,7 +8,7 @@ import { Shop } from '../../shops/entities/shop.entity';
 import { Gender, UserRole } from '../../users/enums';
 import { fakerAR as faker } from '@faker-js/faker';
 import { UnitsService } from '../../units/units.service';
-import { Unit } from '../../units/entities/unit.entity';
+import { KulUnit } from '../../units/entities/unit.entity';
 import { unitsNames } from './contants';
 import { Category } from '../../categories/entities/category.entity';
 import { ImagesService } from '../../images/images.service';
@@ -240,18 +240,18 @@ export class SeederService {
     });
   }
 
-  async seedUnits(): Promise<Unit[]> {
+  async seedUnits(): Promise<KulUnit[]> {
     return await this.dbTransactionService.runInTransaction(async (runner) => {
-      const unitsRepo = runner.manager.getRepository(Unit);
+      const unitsRepo = runner.manager.getRepository(KulUnit);
       const preSeededUnits = await unitsRepo.find({
         where: { name: In(unitsNames) },
       });
       const unitsToSeed = unitsNames.reduce((acc, name) => {
         if (!preSeededUnits.find((u) => u.name === name)) {
-          acc.push(Unit.create({ name, seed: Seed.create() }));
+          acc.push(KulUnit.create({ name, seed: Seed.create() }));
         }
         return acc;
-      }, [] as Unit[]);
+      }, [] as KulUnit[]);
       if (unitsToSeed.length === 0) return [];
       return await unitsRepo.save(unitsToSeed);
     });

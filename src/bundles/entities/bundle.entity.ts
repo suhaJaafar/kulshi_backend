@@ -12,7 +12,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Shop } from '../../shops/entities/shop.entity';
-import { Unit } from '../../units/entities/unit.entity';
+import { KulUnit } from '../../units/entities/unit.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 
 @Entity()
@@ -33,8 +33,8 @@ export class Bundle {
   @ApiProperty({ example: 199 })
   price: number;
 
-  @ManyToOne(() => Unit, (unit) => unit.bundles, { cascade: true })
-  unit: Unit;
+  @ManyToOne(() => KulUnit, (unit) => unit.bundles, { cascade: true })
+  unit: KulUnit;
 
   @ManyToOne(() => Shop, (shop) => shop.bundles, {
     onDelete: 'CASCADE',

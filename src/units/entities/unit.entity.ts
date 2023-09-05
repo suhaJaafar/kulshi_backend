@@ -12,8 +12,8 @@ import { Service } from '../../services/entities/service.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 
-@Entity()
-export class Unit {
+@Entity('unit')
+export class KulUnit {
   @PrimaryGeneratedColumn()
   @ApiProperty({ type: Number })
   id: number;
@@ -40,8 +40,8 @@ export class Unit {
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })
   updatedAt: Date;
 
-  static create(data: Omit<Unit, ExcludedEntityFields | 'services'>) {
-    const entity = new Unit();
+  static create(data: Omit<KulUnit, ExcludedEntityFields | 'services'>) {
+    const entity = new KulUnit();
     Object.assign(entity, data);
     return entity;
   }

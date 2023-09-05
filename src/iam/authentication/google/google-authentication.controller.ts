@@ -71,10 +71,10 @@ export class GoogleAuthenticationController {
   }
 
   @HttpCode(HttpStatus.OK)
-  @Post()
+  @Post('login')
   @ApiOperation({
-    summary: 'Authenticate with Google',
-    operationId: 'authenticateWithGoogle',
+    summary: 'Login with Google',
+    operationId: 'loginWithGoogle',
   })
   @ApiOkResponse({ description: 'User logged in with Google successfully' })
   @ApiBadRequestResponse({ description: 'Invalid request body' })
@@ -87,7 +87,7 @@ export class GoogleAuthenticationController {
     required: false,
     description: 'Using `application/json` will return the tokens in the body',
   })
-  async authenticateWithGoogle(
+  async loginWithGoogle(
     @Body() tokenDto: GoogleTokenDto,
     @Headers('accept') accept: HeaderAcceptOptions,
     @Req() request: Request,

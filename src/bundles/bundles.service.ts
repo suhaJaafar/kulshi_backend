@@ -11,7 +11,7 @@ import { FindOneOptions, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { Service } from '../services/entities/service.entity';
-import { Unit } from '../units/entities/unit.entity';
+import { KulUnit } from '../units/entities/unit.entity';
 import { User } from '../users/entities/user.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { getPaginationOptions } from '../common/utils/pagination.util';
@@ -32,7 +32,7 @@ export class BundlesService {
 
     return await this.dbTransactionService.runInTransaction(
       async (queryRunner) => {
-        const unitRepo = queryRunner.manager.getRepository(Unit);
+        const unitRepo = queryRunner.manager.getRepository(KulUnit);
         const userRepo = queryRunner.manager.getRepository(User);
         const serviceRepo = queryRunner.manager.getRepository(Service);
         // Get unit
@@ -93,7 +93,7 @@ export class BundlesService {
   ): Promise<Bundle> {
     return await this.dbTransactionService.runInTransaction(
       async (queryRunner) => {
-        const unitRepo = queryRunner.manager.getRepository(Unit);
+        const unitRepo = queryRunner.manager.getRepository(KulUnit);
         const userRepo = queryRunner.manager.getRepository(User);
         const serviceRepo = queryRunner.manager.getRepository(Service);
         // Get bundle by ID

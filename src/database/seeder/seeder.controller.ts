@@ -16,7 +16,7 @@ import {
 import { User } from '../../users/entities/user.entity';
 import { SeederService } from './seeder.service';
 import { Shop } from '../../shops/entities/shop.entity';
-import { Unit } from '../../units/entities/unit.entity';
+import { KulUnit } from '../../units/entities/unit.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
 import { Auth } from '../../iam/decorators/auth.decorator';
@@ -76,7 +76,7 @@ export class SeederController {
 
   @Post('units')
   @ApiOperation({ summary: 'Seed units', operationId: 'seedUnits' })
-  async seedUnits(): Promise<Unit[]> {
+  async seedUnits(): Promise<KulUnit[]> {
     return this.seederService.seedUnits();
   }
 

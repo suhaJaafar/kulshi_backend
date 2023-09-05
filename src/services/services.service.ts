@@ -21,7 +21,7 @@ import { UnitsService } from '../units/units.service';
 import { UsersService } from '../users/users.service';
 import { ShopsService } from '../shops/shops.service';
 import { Shop } from '../shops/entities/shop.entity';
-import { Unit } from '../units/entities/unit.entity';
+import { KulUnit } from '../units/entities/unit.entity';
 import { FindServicesQueryDto } from './dto/find-services-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 import { Category } from '../categories/entities/category.entity';
@@ -153,7 +153,7 @@ export class ServicesService {
 
     if (!service) throw new BadRequestException('Owner Service not found');
 
-    let unit: Unit | undefined;
+    let unit: KulUnit | undefined;
     if (unitId) {
       try {
         unit = await this.unitsService.findOneById(unitId);
