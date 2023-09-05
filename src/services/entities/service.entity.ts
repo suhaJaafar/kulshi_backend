@@ -42,7 +42,7 @@ export class Service {
   available: boolean;
 
   @JoinColumn()
-  @ApiProperty()
+  @ApiProperty({ type: () => KulUnit })
   @ManyToOne(() => KulUnit, (unit) => unit.services)
   unit: KulUnit;
 
@@ -59,7 +59,6 @@ export class Service {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  @ApiProperty({ type: () => Shop })
   shop: Shop;
 
   @ManyToOne(() => Category, (category) => category.services)
