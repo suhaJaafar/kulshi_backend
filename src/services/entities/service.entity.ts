@@ -77,10 +77,8 @@ export class Service {
   @OneToMany(() => Popularity, (popularity) => popularity.service, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
-  @ApiProperty({ type: () => [Popularity], nullable: true })
-  views?: Popularity[] | null;
+  popularity?: Popularity[];
 
   @CreateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })

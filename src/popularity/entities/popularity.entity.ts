@@ -12,29 +12,27 @@ import {
 @Entity()
 export class Popularity {
   @PrimaryGeneratedColumn()
-  @ApiProperty({ type: Number })
+  @ApiProperty()
   id: number;
 
   @Column()
-  @ApiProperty({ type: Number, example: 'Views Total', nullable: true })
+  @ApiProperty({ nullable: true })
   totalViews?: number;
 
   @Column()
-  @ApiProperty({ type: Number, example: 'Views Weekly', nullable: true })
+  @ApiProperty({ nullable: true })
   viewsWeekly?: number;
 
-  @ManyToOne(() => Shop, (shop) => shop.views, {
+  @ManyToOne(() => Shop, (shop) => shop.popularity, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  @ApiProperty({ type: () => Shop })
   shop: Shop;
 
-  @ManyToOne(() => Service, (service) => service.views, {
+  @ManyToOne(() => Service, (service) => service.popularity, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  @ApiProperty({ type: () => Service })
   service: Service;
 
   @CreateDateColumn()

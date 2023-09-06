@@ -16,6 +16,16 @@ export class PopularityService {
     // private readonly serviceRepository: Repository<Service>,
   ) {}
 
+  async getShopViews(
+    id: string,
+    frequency: PopularityFrequency,
+  ): Promise<GetShopPopularityDto> {
+    console.log(id, frequency);
+    return {
+      total: 10,
+    };
+  }
+
   async increaseTotalViews(
     target: Shop | Service,
     query: { viewsTotal: number; viewsWeekly: number },

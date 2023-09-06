@@ -18,7 +18,7 @@ export class FindShopsQueryDto extends PaginationQueryDto {
   @IsString()
   @IsIn(ShopProps)
   @ApiProperty({ required: false, type: String })
-  orderBy?: keyof Shop;
+  orderBy?: keyof Shop | 'popularity';
 }
 
 export class FindManyShopsDto implements FindManyResponse<Shop> {

@@ -19,6 +19,8 @@ import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 import { CategoriesService } from '../categories/categories.service';
 import { PopularityService } from 'src/popularity/popularity.service';
+import { GetShopPopularityDto } from 'src/popularity/dto/get-shop-popularity.dto';
+import { PopularityFrequency } from 'src/popularity/popularity.controller';
 
 @Injectable()
 export class ShopsService {
@@ -31,6 +33,8 @@ export class ShopsService {
     private readonly cloudinaryService: CloudinaryService,
     private readonly categoriesService: CategoriesService,
   ) {}
+
+  
 
   async create(createShopDto: CreateShopDto) {
     const { userId, categoriesIds, ...shopData } = createShopDto;
@@ -85,8 +89,12 @@ export class ShopsService {
     params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
     const { offset = 0, limit = 10 } = params;
-
+    
     const options = getPaginationOptions<Shop>(params);
+    
+    if (params.orderBy === 'popularity') {
+      options.order = 'something';
+    }
 
     options.skip = offset || 0;
     options.take = limit || 10;

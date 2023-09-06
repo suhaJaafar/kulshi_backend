@@ -112,10 +112,8 @@ export class Shop {
   @OneToMany(() => Popularity, (popularity) => popularity.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
-  @ApiProperty({ type: () => [Popularity], nullable: true })
-  views?: Popularity[] | null;
+  popularity?: Popularity[];
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

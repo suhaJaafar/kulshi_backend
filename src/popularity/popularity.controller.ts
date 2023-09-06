@@ -1,20 +1,54 @@
-import { Controller, Get, Param, ParseIntPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Param,
+  ParseEnumPipe,
+  ParseIntPipe,
+  ParseUUIDPipe,
+  Query,
+} from '@nestjs/common';
 import { ShopsService } from 'src/shops/shops.service';
 import { PopularityService } from './popularity.service';
-import { ServicesService } from 'src/services/services.service';
-import { ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiOkResponse, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Popularity } from './entities/popularity.entity';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 import { AuthType } from 'src/iam/enums';
+import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from 'src/users/enums';
+import { GetShopPopularityDto } from './dto/get-shop-popularity.dto';
+
+export enum PopularityFrequency {
+  Day = 'Day',
+  Week = 'Week',
+  Month = 'Month',
+  Year = 'Year',
+  Total = 'Total',
+}
 
 @Controller('popularity')
 @ApiTags('Popularity')
+@Auth(AuthType.Cookie, AuthType.Bearer)
+@Roles(UserRole.ADMIN)
 export class PopularityController {
   constructor(
     private readonly popularityService: PopularityService,
-    private readonly shopService: ShopsService,
-    // private readonly serviceService: ServicesService,
+    private readonly shopService: ShopsService, // private readonly serviceService: ServicesService,
   ) {}
+
+  @Get('shop/:id')
+  @ApiOkResponse({ type: GetShopPopularityDto })
+  @ApiParam({ name: 'id', type: String, format: 'uuid' })
+  @ApiQuery({ enum: PopularityFrequency, required: false })
+  getShopPopularity(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query(
+      'frequency',
+      new ParseEnumPipe(PopularityFrequency, { optional: true }),
+    )
+    frequency: PopularityFrequency = PopularityFrequency.Total,
+  ): Promise<GetShopPopularityDto> {
+    return this.popularityService.getShopViews(id, frequency);
+  }
 
   @Get(':type/:id/total-views')
   @Auth(AuthType.None)
