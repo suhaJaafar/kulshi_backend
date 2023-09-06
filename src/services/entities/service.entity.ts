@@ -5,6 +5,7 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -14,6 +15,7 @@ import { KulImage } from '../../images/entities/kul-image.entity';
 import { Shop } from '../../shops/entities/shop.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
+import { Popularity } from 'src/popularity/entities/popularity.entity';
 
 @Entity()
 export class Service {
@@ -71,6 +73,14 @@ export class Service {
     nullable: true,
   })
   seed?: Seed;
+
+  @OneToMany(() => Popularity, (popularity) => popularity.service, {
+    cascade: true,
+    nullable: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => [Popularity], nullable: true })
+  views?: Popularity[] | null;
 
   @CreateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })

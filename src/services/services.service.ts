@@ -25,6 +25,7 @@ import { Unit } from '../units/entities/unit.entity';
 import { FindServicesQueryDto } from './dto/find-services-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 import { Category } from '../categories/entities/category.entity';
+import { PopularityService } from 'src/popularity/popularity.service';
 
 @Injectable()
 export class ServicesService {
@@ -34,6 +35,7 @@ export class ServicesService {
     private readonly unitsService: UnitsService,
     private readonly usersService: UsersService,
     private readonly shopsService: ShopsService,
+    // private readonly popularityService: PopularityService,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -135,6 +137,26 @@ export class ServicesService {
       ...options,
     });
     if (!service) throw new NotFoundException('Service not found');
+    return service;
+  }
+
+  async findServiceById(
+    id: number,
+    options: FindOneOptions<Service> = {},
+  ): Promise<Service> {
+    const service = await this.serviceRepository.findOne({
+      where: { id },
+      relations: ['cover', 'unit'],
+      ...options,
+    });
+    if (!service) throw new NotFoundException('Service not found');
+
+    // if (service) {
+    //   await this.popularityService.increaseTotalViews(service, {
+    //     viewsTotal: 1,
+    //     viewsWeekly: 1,
+    //   });
+    // }
     return service;
   }
 

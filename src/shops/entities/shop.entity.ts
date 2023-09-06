@@ -21,7 +21,7 @@ import { Service } from '../../services/entities/service.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
-import { ShopPopularity } from 'src/shop-popularity/entities/shop-popularity.entity';
+import { Popularity } from 'src/popularity/entities/popularity.entity';
 
 @Entity()
 export class Shop {
@@ -109,13 +109,13 @@ export class Shop {
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
 
-  @OneToMany(() => ShopPopularity, (shopPopularity) => shopPopularity.shop, {
+  @OneToMany(() => Popularity, (popularity) => popularity.shop, {
     cascade: true,
     nullable: true,
     eager: true,
   })
-  @ApiProperty({ type: () => [ShopPopularity], nullable: true })
-  views?: ShopPopularity[] | null;
+  @ApiProperty({ type: () => [Popularity], nullable: true })
+  views?: Popularity[] | null;
 
   @CreateDateColumn()
   @ApiProperty({ type: Date })

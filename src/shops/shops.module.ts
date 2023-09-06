@@ -11,10 +11,11 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { Service } from '../services/entities/service.entity';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { OpeningHour } from '../opening-hours/entities/opening-hour.entity';
-import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
+import { KulGeolocation } from '../geolocation/entities/kul-geolocation.entity';
 import { CategoriesModule } from '../categories/categories.module';
-import { ShopPopularityService } from 'src/shop-popularity/shop-popularity.service';
-import { ShopPopularity } from 'src/shop-popularity/entities/shop-popularity.entity';
+import { Popularity } from '../popularity/entities/popularity.entity';
+import { PopularityService } from 'src/popularity/popularity.service';
+// import { PopularityModule } from 'src/popularity/popularity.module';
 
 @Module({
   imports: [
@@ -26,17 +27,18 @@ import { ShopPopularity } from 'src/shop-popularity/entities/shop-popularity.ent
       PhoneNumber,
       OpeningHour,
       KulGeolocation,
-      ShopPopularity,
+      Popularity,
     ]),
     CloudinaryModule,
     CategoriesModule,
+    // PopularityModule,
   ],
   controllers: [ShopsController],
   providers: [
     ShopsService,
     UsersService,
-    ShopPopularityService,
     DbTransactionService,
+    PopularityService,
   ],
   exports: [ShopsService],
 })

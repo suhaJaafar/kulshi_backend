@@ -18,15 +18,15 @@ import { User } from '../users/entities/user.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 import { CategoriesService } from '../categories/categories.service';
-import { ShopPopularityService } from 'src/shop-popularity/shop-popularity.service';
+import { PopularityService } from 'src/popularity/popularity.service';
 
 @Injectable()
 export class ShopsService {
   constructor(
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
-    private readonly shopPopularityService: ShopPopularityService,
     private readonly usersService: UsersService,
+    private readonly popularityService: PopularityService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
     private readonly categoriesService: CategoriesService,
@@ -114,8 +114,13 @@ export class ShopsService {
     if (!shop) {
       throw new NotFoundException('Shop not found');
     }
-    await this.shopPopularityService.increaseShopPopularity(id);
-
+    // await this.shopPopularityService.increaseShopPopularity(id);
+    if (shop) {
+      await this.popularityService.increaseTotalViews(shop, {
+        viewsTotal: 1,
+        viewsWeekly: 1,
+      });
+    }
     return shop;
   }
 

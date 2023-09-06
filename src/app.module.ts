@@ -28,7 +28,7 @@ import { ShopSubscriber } from './shops/subscribers/shops.subscriber';
 import { ServiceSubscriber } from './services/subscribers/services.subscriber';
 import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
 import { GeolocationModule } from './geolocation/geolocation.module';
-import { ShopPopularityModule } from './shop-popularity/shop-popularity.module';
+import { PopularityModule } from './popularity/popularity.module';
 
 @Module({
   imports: [
@@ -69,7 +69,7 @@ import { ShopPopularityModule } from './shop-popularity/shop-popularity.module';
     CategoriesModule,
     SearchModule,
     GeolocationModule,
-    ShopPopularityModule,
+    PopularityModule,
   ],
   controllers: [AppController, SearchController],
   providers: [

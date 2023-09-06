@@ -94,7 +94,7 @@ export class ServicesController {
   async getServiceById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<Service> {
-    return this.servicesService.findOneById(id);
+    return this.servicesService.findServiceById(id);
   }
 
   @Patch('by-id/:id')
