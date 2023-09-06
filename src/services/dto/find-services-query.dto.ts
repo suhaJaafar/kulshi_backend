@@ -4,13 +4,15 @@ import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { findManyDto } from 'src/common/dto/find-many.dto';
+import { parseStringBoolean } from '../../common/utils/parsers.util';
 
-const ServiceProps: Array<keyof Service> = [
+const OrderProps: Array<keyof Service> = [
+  'id',
   'name',
   'summary',
   'description',
   'available',
-  'cost',
+  'price',
   'createdAt',
   'updatedAt',
 ];
@@ -18,19 +20,13 @@ const ServiceProps: Array<keyof Service> = [
 export class FindServicesQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(ServiceProps)
-  @ApiProperty({ required: false, type: String })
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof Service;
 
   @IsOptional()
   @IsBoolean()
-  @Transform(({ value }): boolean | undefined => {
-    try {
-      const parsed = JSON.parse(value);
-      if (typeof parsed === 'boolean') return parsed;
-    } catch (_) {}
-    return undefined;
-  })
+  @Transform(parseStringBoolean)
   @ApiProperty({
     required: false,
     type: Boolean,

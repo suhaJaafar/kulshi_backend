@@ -1,7 +1,11 @@
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { INestApplication } from '@nestjs/common';
+import { config } from 'dotenv';
+
+config();
 
 const backendUrl = process.env.PLATFORM_BACKEND ?? 'https://api.kulshiapp.com';
+const isDev = process.env.NODE_ENV === 'development';
 
 export function setupSwagger(app: INestApplication) {
   const config = new DocumentBuilder()
@@ -15,30 +19,33 @@ export function setupSwagger(app: INestApplication) {
       'info@kulshiapp.com',
     )
     .addServer(backendUrl, 'development')
-    .addTag('Authentication', 'Authentication APIs')
-    .addTag('Google Accounts', 'Google accounts used to authenticate')
-    .addTag('Phone Accounts', 'Google accounts used to authenticate')
-    .addTag('Categories', 'Categories for grouping services and shops')
-    .addTag('Health', 'Health check endpoint')
-    .addTag('Images', 'Images uploaded to the platform')
-    .addTag('Users', 'Users of the platform')
-    .addTag('Shops', 'Shops registered on the platform')
-    .addTag('Banners', 'Banners displayed on the platform')
     .addTag('Archives', 'Archives of the platform (e.g. terms of service)')
+    .addTag('Authentication', 'Authentication APIs')
+    .addTag('Banners', 'Banners displayed on the platform')
+    .addTag('Bundles', 'Bundles of services')
+    .addTag('Categories', 'Categories for grouping services and shops')
     .addTag('Opening Hours', 'Opening Hours for shops of the platform')
-    .addTag(
-      'Phone Numbers',
-      'Phone Numbers for users and shops of the platform',
-    )
-    .addTag('Services', 'Services for shop of the platform')
+    .addTag('Search', 'Platform search engine')
+    .addTag('Services', 'Services for shop')
+    .addTag('Shops', 'Shops registered on the platform')
     .addTag('Units', 'Units of the platform')
-    .addTag('Bundles', 'Bundles of services of the platform')
-    .addTag('Search', 'Search of the platform')
+    .addTag('Users', 'Users of the platform')
+    .addBearerAuth();
 
-    .addBearerAuth()
-    .build();
+  if (isDev) {
+    config
+      .addTag('Geolocation', 'Geolocation of users and shops')
+      .addTag('Google Accounts', 'Google accounts used to authenticate')
+      .addTag('Health', 'Health check endpoint')
+      .addTag('Images', 'Images uploaded to the platform')
+      .addTag(
+        'Phone Numbers',
+        'Phone Numbers for users and shops of the platform',
+      )
+      .addTag('Seeder', 'Database seeder of the platform');
+  }
 
-  const document = SwaggerModule.createDocument(app, config);
+  const document = SwaggerModule.createDocument(app, config.build());
 
   SwaggerModule.setup('/swagger', app, document, {
     explorer: false,

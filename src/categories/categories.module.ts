@@ -9,5 +9,6 @@ import { KulImage } from '../images/entities/kul-image.entity';
   imports: [TypeOrmModule.forFeature([Category, KulImage])],
   controllers: [CategoriesController],
   providers: [CategoriesService],
+  exports: [CategoriesService],
 })
 export class CategoriesModule {}

@@ -52,8 +52,8 @@ export const ApiFiles =
         items: {
           type: 'string',
           format: 'binary',
-          description: description ?? 'Files to upload',
         },
+        description: description ?? 'Files to upload',
       })
       files: Express.Multer.File[];
     }
@@ -69,7 +69,9 @@ export const ApiFiles =
             type: 'array',
             items: {
               type: 'string',
+              format: 'binary',
             },
+            description,
           },
         },
         required: [required ? 'files' : ''].filter(Boolean),

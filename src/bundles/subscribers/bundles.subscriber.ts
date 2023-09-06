@@ -1,10 +1,10 @@
 import {
+  Connection,
   EntitySubscriberInterface,
   EventSubscriber,
   InsertEvent,
-  UpdateEvent,
   RemoveEvent,
-  Connection,
+  UpdateEvent,
 } from 'typeorm';
 import { SearchService } from '../../search/search.service';
 import { Bundle } from '../entities/bundle.entity';
@@ -24,7 +24,6 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   }
 
   async afterInsert(event: InsertEvent<Bundle>): Promise<void> {
-    console.log('Bundle inserted:', event.entity);
     this.searchService.insertOrUpdateBundleIndex(event.entity);
   }
 
@@ -33,7 +32,6 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   }
 
   async afterRemove(event: RemoveEvent<Bundle>): Promise<void> {
-    console.log('Bundle removed:', event.databaseEntity);
     this.searchService.removeBundleIndex(event.databaseEntity);
   }
 }

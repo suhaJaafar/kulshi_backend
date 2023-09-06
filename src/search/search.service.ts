@@ -9,6 +9,7 @@ import { Bundle } from 'src/bundles/entities/bundle.entity';
 import { FindManyBundlesDto } from 'src/bundles/dto/find-bundles-query.dto';
 import { FindManyShopsDto } from 'src/shops/dto/find-shops-query.dto';
 import { FindManyServicesDto } from 'src/services/dto/find-services-query.dto';
+import { SearchQueryDto } from './dto/search-query.dto';
 
 @Injectable()
 export class SearchService {
@@ -31,6 +32,7 @@ export class SearchService {
   }
 
   async indexShop(shop: Shop): Promise<void> {
+    if (!shop) return;
     const objectToSave: any = {
       objectID: shop.id,
       name: shop.name,
@@ -43,13 +45,13 @@ export class SearchService {
     await this.shopsIndex.saveObject(objectToSave);
   }
 
-  async searchShops(
-    query: string,
-    page = 1,
+  async searchShops({
+    query,
+    offset = 0,
     limit = 10,
-  ): Promise<FindManyShopsDto> {
+  }: SearchQueryDto): Promise<FindManyShopsDto> {
     const options = {
-      page: page - 1,
+      page: offset,
       hitsPerPage: limit,
     };
 
@@ -65,14 +67,14 @@ export class SearchService {
       return {
         data: [],
         total: 0,
-        offset: 0,
-        limit: 0,
+        offset,
+        limit,
       };
     }
     return {
       data,
       total: result.nbHits,
-      offset: (page - 1) * limit,
+      offset: offset * limit,
       limit: limit,
     };
   }
@@ -92,6 +94,7 @@ export class SearchService {
   }
 
   async insertOrUpdateShopIndex(shop: Shop): Promise<void> {
+    if (!shop) return;
     const objectToSave: any = {
       objectID: shop.id,
       name: shop.name,
@@ -102,6 +105,7 @@ export class SearchService {
   }
 
   async removeShopIndex(shop: Shop): Promise<void> {
+    if (!shop) return;
     await this.shopsIndex.deleteObject(shop.id);
   }
 
@@ -120,13 +124,13 @@ export class SearchService {
     await this.servicesIndex.saveObject(objectToSave);
   }
 
-  async searchServices(
-    query: string,
-    page = 1,
+  async searchServices({
+    query,
+    offset = 0,
     limit = 10,
-  ): Promise<FindManyServicesDto> {
+  }: SearchQueryDto): Promise<FindManyServicesDto> {
     const options = {
-      page: page - 1,
+      page: offset,
       hitsPerPage: limit,
     };
 
@@ -143,14 +147,14 @@ export class SearchService {
       return {
         data: [],
         total: 0,
-        offset: 0,
-        limit: 0,
+        offset,
+        limit,
       };
     }
     return {
       data,
       total: result.nbHits,
-      offset: (page - 1) * limit,
+      offset: offset * limit,
       limit: limit,
     };
   }
@@ -198,13 +202,13 @@ export class SearchService {
     await this.bundlesIndex.saveObject(objectToSave);
   }
 
-  async searchBundles(
-    query: string,
-    page = 1,
+  async searchBundles({
+    query,
+    offset = 0,
     limit = 10,
-  ): Promise<FindManyBundlesDto> {
+  }: SearchQueryDto): Promise<FindManyBundlesDto> {
     const options = {
-      page: page - 1,
+      page: offset,
       hitsPerPage: limit,
     };
 
@@ -220,14 +224,14 @@ export class SearchService {
       return {
         data: [],
         total: 0,
-        offset: 0,
-        limit: 0,
+        offset,
+        limit,
       };
     }
     return {
       data,
       total: result.nbHits,
-      offset: (page - 1) * limit,
+      offset: offset * limit,
       limit: limit,
     };
   }

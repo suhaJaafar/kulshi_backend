@@ -1,6 +1,8 @@
-import { IsNotEmpty } from 'class-validator';
+import { IsJWT } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class RefreshTokenDto {
-  @IsNotEmpty()
+  @IsJWT()
+  @ApiProperty()
   refreshToken: string;
 }

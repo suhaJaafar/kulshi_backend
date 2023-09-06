@@ -1,12 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber } from 'class-validator';
+import { PickType } from '@nestjs/swagger';
+import { PhoneNumber } from '../entities/phone-number.entity';
 
-export class CreatePhoneNumberDto {
-  @ApiProperty()
-  @IsNumber()
-  post_code: number;
-
-  @ApiProperty()
-  @IsNumber()
-  phone_number: number;
-}
+export class CreatePhoneNumberDto extends PickType(PhoneNumber, [
+  'countryCode',
+  'phoneNumber',
+]) {}

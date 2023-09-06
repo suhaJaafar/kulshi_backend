@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
   ParseIntPipe,
   Patch,
@@ -38,40 +39,34 @@ import { UserRole } from '../users/enums';
 import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { ActiveUser } from '../iam/decorators/active-user.decorator';
-import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
 import {
   FindManyServicesDto,
   FindServicesQueryDto,
 } from './dto/find-services-query.dto';
+import { FileValidatorInterceptor } from '../common/interceptors/file-validator/file-validator.interceptor';
 
 @Controller('services')
 @ApiTags('Services')
-@Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiCookieAuth()
 export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
   @Post()
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
-  @UseInterceptors(FileInterceptor('cover'))
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @UseInterceptors(FileInterceptor('file'), FileValidatorInterceptor)
   @ApiFile({ description: 'Image to upload', required: false })
-  @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
   @ApiBody({ type: CreateServiceDto })
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
   @ApiCreatedResponse({ type: Service })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiUnauthorizedResponse()
+  @ApiBadRequestResponse()
   async create(
-    @UploadedFile(new ParseFilePipe({ fileIsRequired: false }))
-    file: Express.Multer.File,
-    @Body() createServiceDto: CreateServiceDto,
+    @UploadedFile() file: Express.Multer.File,
+    @Body() { file: _, ...dto }: CreateServiceDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
-    const dto = { ...createServiceDto, cover: file };
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
-    if (isAdmin) {
-      return await this.servicesService.createServiceAsAdmin(dto);
-    }
-    return await this.servicesService.createServiceByUser(dto, user);
+    return await this.servicesService.createAsShopOwner({ ...dto, file }, user);
   }
 
   @Get()
@@ -93,85 +88,87 @@ export class ServicesController {
     operationId: 'getServiceById',
   })
   @ApiParam({ name: 'id', type: Number })
-  @ApiOkResponse({ description: 'Service fetched successfully', type: Service })
-  @ApiNotFoundResponse({ description: 'Service not found' })
+  @ApiOkResponse({ type: Service })
+  @ApiNotFoundResponse()
   async getServiceById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<Service> {
-    return this.servicesService.findOneById(id);
+    const service = await this.servicesService.findOneById(id);
+    if (!service) throw new NotFoundException();
+    return service;
   }
 
   @Patch('by-id/:id')
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
-  @UseInterceptors(FileInterceptor('cover'))
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiCookieAuth()
+  @UseInterceptors(
+    FileInterceptor('file'),
+    new FileValidatorInterceptor().configure({ required: false }),
+  )
   @ApiFile({ description: 'Image to upload', required: true })
-  @ApiOperation({ summary: 'Update service', operationId: 'updateServiceById' })
-  @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateServiceDto })
-  @ApiOkResponse({ description: 'Service updated successfully', type: Service })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiNotFoundResponse({ description: 'Service not found' })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiOperation({
+    summary: 'Update service',
+    operationId: 'updateServiceById',
+  })
+  @ApiParam({ name: 'id', type: Number })
+  @ApiOkResponse({ type: Service })
+  @ApiUnauthorizedResponse()
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
   async update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() updateServiceDto: UpdateServiceDto,
-    @UploadedFile(new ParseFilePipe({ fileIsRequired: false }))
-    cover: Express.Multer.File,
+    @Body() { file: _, ...dto }: UpdateServiceDto,
+    @UploadedFile() file: Express.Multer.File,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
-    const dto = { ...updateServiceDto, cover };
-    if (isAdmin) {
-      return this.servicesService.updateServiceById(id, dto);
-    }
-    return this.servicesService.updateServiceByIdAndOwner(id, dto, user);
+    return this.servicesService.updateAsShopOwner(id, { ...dto, file }, user);
   }
 
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiCookieAuth()
   @ApiOperation({
     summary: 'Delete Service by ID',
     operationId: 'deleteServiceById',
   })
   @ApiParam({ name: 'id', type: Number })
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiNoContentResponse({ description: 'Service removed successfully' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiNotFoundResponse({ description: 'Service not found' })
-  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse()
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
   async removeServiceById(
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
-    if (isAdmin) {
-      return this.servicesService.removeServiceById(id);
-    }
-    await this.servicesService.removeServiceByIdAndOwner(id, user);
+    await this.servicesService.removeAsShopOwner(id, user);
+    return;
   }
 
   @Delete('cover/by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiCookieAuth()
   @ApiOperation({
     summary: 'Delete Service Cover by ID',
     operationId: 'deleteServiceCoverById',
   })
   @ApiParam({ name: 'id', type: Number })
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiNoContentResponse({ description: 'Service Cover removed successfully' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiNotFoundResponse({ description: 'Service Cover not found' })
-  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse()
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
   async removeServiceCoverById(
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
-    if (isAdmin) {
-      return this.servicesService.removeCoverById(id);
-    }
-    await this.servicesService.removeServiceCoverByIdAndOwner(id, user);
+    await this.servicesService.removeCoverAsShopOwner(id, user);
+    return;
   }
 }

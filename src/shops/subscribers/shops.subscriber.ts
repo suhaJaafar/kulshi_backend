@@ -24,7 +24,6 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   }
 
   async afterInsert(event: InsertEvent<Shop>): Promise<void> {
-    console.log('Shop inserted:', event.entity);
     this.searchService.insertOrUpdateShopIndex(event.entity);
   }
 
@@ -33,7 +32,6 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   }
 
   async afterRemove(event: RemoveEvent<Shop>): Promise<void> {
-    console.log('Shop removed:', event.databaseEntity);
     this.searchService.removeShopIndex(event.databaseEntity);
   }
 }

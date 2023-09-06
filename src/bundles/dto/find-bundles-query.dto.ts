@@ -4,13 +4,11 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Bundle } from '../entities/bundle.entity';
 import { findManyDto } from 'src/common/dto/find-many.dto';
 
-const BundleProps: Array<keyof Bundle> = [
+const OrderProps: Array<keyof Bundle> = [
+  'id',
   'name',
   'description',
   'price',
-  'unit',
-  'shop',
-  'services',
   'createdAt',
   'updatedAt',
 ];
@@ -18,8 +16,8 @@ const BundleProps: Array<keyof Bundle> = [
 export class FindBundlesQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(BundleProps)
-  @ApiProperty({ required: false, type: String })
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof Bundle;
 }
 

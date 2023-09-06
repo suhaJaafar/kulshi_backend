@@ -1,39 +1,11 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { OmitType } from '@nestjs/swagger';
+import { KulGeolocation } from '../entities/kul-geolocation.entity';
 
-export class CreateGeolocationDto {
-  @ApiProperty({ type: 'string' })
-  @IsString()
-  @IsOptional()
-  country?: string;
-
-  @ApiProperty({ type: 'number' })
-  @IsNumber()
-  @IsOptional()
-  post_code_country?: number;
-
-  @ApiProperty({ type: 'string' })
-  @IsString()
-  @IsOptional()
-  state?: string;
-
-  @ApiProperty({ type: 'string' })
-  @IsString()
-  @IsOptional()
-  street?: string;
-
-  @ApiProperty({ type: 'number' })
-  @IsNumber()
-  @IsOptional()
-  home_number?: number;
-
-  @ApiProperty({ type: 'number' })
-  @IsNumber()
-  @IsOptional()
-  lat?: number;
-
-  @ApiProperty({ type: 'number' })
-  @IsNumber()
-  @IsOptional()
-  lng?: number;
-}
+export class CreateGeolocationDto extends OmitType(KulGeolocation, [
+  'id',
+  'createdAt',
+  'updatedAt',
+  'user',
+  'shop',
+  'seed',
+]) {}
