@@ -42,11 +42,11 @@ import {
 @ApiTags('Units')
 @ApiCookieAuth()
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
 export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
   @Post()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create units', operationId: 'createUnit' })
   @ApiBody({ type: CreateUnitDto })
   @ApiCreatedResponse({ type: KulUnit })
@@ -68,6 +68,7 @@ export class UnitsController {
   }
 
   @Get('by-id/:id')
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Get a unit by ID', operationId: 'getUnitById' })
   @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ type: KulUnit })
@@ -80,6 +81,7 @@ export class UnitsController {
   }
 
   @Patch('by-id/:id')
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Update Unit by ID',
     operationId: 'updateUnit',
@@ -98,6 +100,7 @@ export class UnitsController {
   }
 
   @Delete('by-id/:id')
+  @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Remove Unit by ID',

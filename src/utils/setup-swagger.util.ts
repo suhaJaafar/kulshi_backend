@@ -24,7 +24,6 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Banners', 'Banners displayed on the platform')
     .addTag('Bundles', 'Bundles of services')
     .addTag('Categories', 'Categories for grouping services and shops')
-    .addTag('Geolocation', 'Geolocation of users and shops')
     .addTag('Opening Hours', 'Opening Hours for shops of the platform')
     .addTag('Search', 'Platform search engine')
     .addTag('Services', 'Services for shop')
@@ -34,14 +33,16 @@ export function setupSwagger(app: INestApplication) {
     .addBearerAuth();
 
   if (isDev) {
-    config.addTag('Google Accounts', 'Google accounts used to authenticate');
-    config.addTag(
-      'Phone Numbers',
-      'Phone Numbers for users and shops of the platform',
-    );
-    config.addTag('Images', 'Images uploaded to the platform');
-    config.addTag('Health', 'Health check endpoint');
-    config.addTag('Seeder', 'Database seeder of the platform');
+    config
+      .addTag('Geolocation', 'Geolocation of users and shops')
+      .addTag('Google Accounts', 'Google accounts used to authenticate')
+      .addTag('Health', 'Health check endpoint')
+      .addTag('Images', 'Images uploaded to the platform')
+      .addTag(
+        'Phone Numbers',
+        'Phone Numbers for users and shops of the platform',
+      )
+      .addTag('Seeder', 'Database seeder of the platform');
   }
 
   const document = SwaggerModule.createDocument(app, config.build());
