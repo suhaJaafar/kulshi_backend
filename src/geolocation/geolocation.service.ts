@@ -1,123 +1,80 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import {
+  Injectable,
+  NotAcceptableException,
+  NotFoundException,
+} from '@nestjs/common';
 import { KulGeolocation } from './entities/kul-geolocation.entity';
 import { CreateGeolocationDto } from './dto/create-geolocation.dto';
-import { Shop } from 'src/shops/entities/shop.entity';
-import { User } from 'src/users/entities/user.entity';
-import { UpdateGeolocationDto } from './dto/update-geolocation.dto';
-import { UUID } from 'crypto';
+import { ShopsService } from '../shops/shops.service';
+import { UsersService } from '../users/users.service';
+import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
+import { DbTransactionService } from '../common/services/db-transaction';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class GeolocationService {
   constructor(
     @InjectRepository(KulGeolocation)
-    private readonly kulGeolocationRepository: Repository<KulGeolocation>,
-    @InjectRepository(Shop)
-    private readonly shopRepository: Repository<Shop>,
-    @InjectRepository(User)
-    private readonly userRepo: Repository<User>,
+    private readonly locationRepo: Repository<KulGeolocation>,
+    private readonly shopsService: ShopsService,
+    private readonly usersService: UsersService,
+    private readonly dbTransactionService: DbTransactionService,
   ) {}
 
-  async addLocationToShop(
-    shopId: UUID,
-    createGeolocationDto: CreateGeolocationDto,
-  ): Promise<Shop> {
-    const shop = await this.shopRepository.findOneById(shopId);
-    if (!shop) {
-      throw new NotFoundException('Shop not found');
-    }
+  async updateLocationToShop(
+    activeUser: ActiveUserData,
+    dto: CreateGeolocationDto,
+  ): Promise<KulGeolocation> {
+    const shop = await this.shopsService.findOneByUserId(activeUser.sub);
+    if (!shop) throw new NotFoundException();
 
-    // Create and save the Geolocation entity
-    const geolocation =
-      this.kulGeolocationRepository.create(createGeolocationDto);
-    const savedGeolocation = await this.kulGeolocationRepository.save(
-      geolocation,
-    );
-
-    // Associate the Geolocation with the shop
-    shop.location = savedGeolocation;
-
-    // Save the updated shop
-    return this.shopRepository.save(shop);
-  }
-
-  async addLocationToUser(
-    userId: UUID,
-    createGeolocationDto: CreateGeolocationDto,
-  ): Promise<User> {
-    const user = await this.userRepo.findOneById(userId);
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
-
-    // Create and save the Geolocation entity
-    const geolocation =
-      this.kulGeolocationRepository.create(createGeolocationDto);
-    const savedGeolocation = await this.kulGeolocationRepository.save(
-      geolocation,
-    );
-
-    // Associate the Geolocation with the user
-    user.location = savedGeolocation;
-
-    // Save the updated user
-    return this.userRepo.save(user);
-  }
-
-  async updateGeolocationForShop(
-    shopId: UUID,
-    updateGeolocationDto: UpdateGeolocationDto,
-  ): Promise<Shop> {
-    const shop = await this.shopRepository.findOneById(shopId);
-    if (!shop) {
-      throw new NotFoundException('Shop not found');
-    }
-
-    // Check if a Geolocation entity exists for the shop
     if (shop.location) {
-      // Update the existing Geolocation entity
-      Object.assign(shop.location, updateGeolocationDto);
-      await this.kulGeolocationRepository.save(shop.location);
+      shop.location = this.locationRepo.merge(shop.location, dto);
     } else {
-      // Create a new Geolocation entity if it doesn't exist
-      const geolocation =
-        this.kulGeolocationRepository.create(updateGeolocationDto);
-      const savedGeolocation = await this.kulGeolocationRepository.save(
-        geolocation,
-      );
-      shop.location = savedGeolocation;
+      shop.location = KulGeolocation.create(dto);
     }
 
-    // Save the updated shop
-    return this.shopRepository.save(shop);
+    return this.dbTransactionService.runInTransaction(async (runner) => {
+      await runner.manager.save(shop);
+      return shop.location!;
+    });
   }
 
-  async updateGeolocationForUser(
-    userId: UUID,
-    updateGeolocationDto: UpdateGeolocationDto,
-  ): Promise<User> {
-    const user = await this.userRepo.findOneBy({ id: userId });
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
+  async updateLocationToUser(
+    activeUser: ActiveUserData,
+    dto: CreateGeolocationDto,
+  ): Promise<KulGeolocation> {
+    const user = await this.usersService.findOneById(activeUser.sub);
+    if (!user) throw new NotFoundException();
 
-    // Check if a Geolocation entity exists for the user
     if (user.location) {
-      // Update the existing Geolocation entity
-      this.kulGeolocationRepository.merge(user.location, updateGeolocationDto);
-      await this.kulGeolocationRepository.save(user.location);
+      user.location = this.locationRepo.merge(user.location, dto);
     } else {
-      // Create a new Geolocation entity if it doesn't exist
-      const geolocation =
-        this.kulGeolocationRepository.create(updateGeolocationDto);
-      const savedGeolocation = await this.kulGeolocationRepository.save(
-        geolocation,
-      );
-      user.location = savedGeolocation;
+      user.location = KulGeolocation.create(dto);
     }
 
-    // Save the updated user
-    return this.userRepo.save(user);
+    return this.dbTransactionService.runInTransaction(async (runner) => {
+      await runner.manager.save(user);
+      return user.location!;
+    });
+  }
+
+  async deleteShopGeolocation(activeUser: ActiveUserData): Promise<void> {
+    const shop = await this.shopsService.findOneByUserId(activeUser.sub);
+    if (!shop) throw new NotAcceptableException();
+    if (!shop.location) throw new NotFoundException();
+
+    await this.locationRepo.remove(shop.location);
+    return;
+  }
+
+  async deleteUserGeolocation(activeUser: ActiveUserData): Promise<void> {
+    const user = await this.usersService.findOneById(activeUser.sub);
+    if (!user) throw new NotAcceptableException();
+    if (!user.location) throw new NotFoundException();
+
+    await this.locationRepo.remove(user.location);
+    return;
   }
 }

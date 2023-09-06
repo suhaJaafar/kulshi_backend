@@ -11,7 +11,14 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Seed } from '../../database/seeder/entities/seed.entity';
-import { IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import {
+  IsInt,
+  IsLatitude,
+  IsLongitude,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 type Relations = keyof Pick<KulGeolocation, 'user' | 'shop' | 'seed'>;
 type PartialRelations = Partial<Pick<KulGeolocation, Relations>>;
@@ -53,12 +60,12 @@ export class KulGeolocation {
   houseNumber?: number;
 
   @Column('decimal', { precision: 10, scale: 6 })
-  @IsInt()
+  @IsLatitude()
   @ApiProperty({ example: 0.237848734 })
   lat: number;
 
   @Column('decimal', { precision: 10, scale: 6 })
-  @IsInt()
+  @IsLongitude()
   @ApiProperty({ example: 12.37287323 })
   lng: number;
 
