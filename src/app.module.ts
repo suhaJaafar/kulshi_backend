@@ -7,7 +7,6 @@ import { ImagesModule } from './images/images.module';
 import { IamModule } from './iam/iam.module';
 import { HealthModule } from './health/health.module';
 import { GoogleAccountsModule } from './iam/accounts/google-accounts/google-accounts.module';
-import { PhoneAccountsModule } from './iam/accounts/phone-accounts/phone-accounts.module';
 import { AppController } from './app.controller';
 import { DbTransactionService } from './common/services/db-transaction';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
@@ -55,7 +54,6 @@ import { PopularityModule } from './popularity/popularity.module';
     ImagesModule,
     HealthModule,
     GoogleAccountsModule,
-    PhoneAccountsModule,
     CloudinaryModule,
     ShopsModule,
     ServicesModule,

@@ -2,8 +2,10 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagina
 import { IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Shop } from '../entities/shop.entity';
+import { findManyDto } from '../../common/dto/find-many.dto';
 
-const ShopProps: Array<keyof Shop> = [
+const OrderProps: Array<keyof Shop> = [
+  'id',
   'name',
   'bio',
   'description',
@@ -16,21 +18,9 @@ const ShopProps: Array<keyof Shop> = [
 export class FindShopsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(ShopProps)
-  @ApiProperty({ required: false, type: String })
-  orderBy?: keyof Shop | 'popularity';
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
+  orderBy?: keyof Shop;
 }
 
-export class FindManyShopsDto implements FindManyResponse<Shop> {
-  @ApiProperty({ type: [Shop] })
-  data: Shop[];
-
-  @ApiProperty()
-  total: number;
-
-  @ApiProperty()
-  offset: number;
-
-  @ApiProperty()
-  limit: number;
-}
+export class FindManyShopsDto extends findManyDto<Shop>(Shop) {}

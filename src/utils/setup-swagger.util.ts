@@ -19,30 +19,30 @@ export function setupSwagger(app: INestApplication) {
       'info@kulshiapp.com',
     )
     .addServer(backendUrl, 'development')
-    .addTag('Authentication', 'Authentication APIs')
-    .addTag('Categories', 'Categories for grouping services and shops')
-    .addTag('Users', 'Users of the platform')
-    .addTag('Shops', 'Shops registered on the platform')
-    .addTag('Banners', 'Banners displayed on the platform')
     .addTag('Archives', 'Archives of the platform (e.g. terms of service)')
-    .addTag('Opening Hours', 'Opening Hours for shops of the platform')
-    .addTag('Services', 'Services for shop')
-    .addTag('Units', 'Units of the platform')
+    .addTag('Authentication', 'Authentication APIs')
+    .addTag('Banners', 'Banners displayed on the platform')
     .addTag('Bundles', 'Bundles of services')
+    .addTag('Categories', 'Categories for grouping services and shops')
+    .addTag('Opening Hours', 'Opening Hours for shops of the platform')
     .addTag('Search', 'Platform search engine')
-    .addTag('Geolocation', 'Geolocation of users and shops')
+    .addTag('Services', 'Services for shop')
+    .addTag('Shops', 'Shops registered on the platform')
+    .addTag('Units', 'Units of the platform')
+    .addTag('Users', 'Users of the platform')
     .addBearerAuth();
 
   if (isDev) {
-    config.addTag('Google Accounts', 'Google accounts used to authenticate');
-    config.addTag('Phone Accounts', 'Google accounts used to authenticate');
-    config.addTag(
-      'Phone Numbers',
-      'Phone Numbers for users and shops of the platform',
-    );
-    config.addTag('Images', 'Images uploaded to the platform');
-    config.addTag('Health', 'Health check endpoint');
-    config.addTag('Seeder', 'Database seeder of the platform');
+    config
+      .addTag('Geolocation', 'Geolocation of users and shops')
+      .addTag('Google Accounts', 'Google accounts used to authenticate')
+      .addTag('Health', 'Health check endpoint')
+      .addTag('Images', 'Images uploaded to the platform')
+      .addTag(
+        'Phone Numbers',
+        'Phone Numbers for users and shops of the platform',
+      )
+      .addTag('Seeder', 'Database seeder of the platform');
   }
 
   const document = SwaggerModule.createDocument(app, config.build());

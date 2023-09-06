@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { GoogleAccount } from '../entities/google-account.entity';
 import { findManyDto } from 'src/common/dto/find-many.dto';
 
-const GoogleAccountProps: Array<keyof GoogleAccount> = [
+const OrderProps: Array<keyof GoogleAccount> = [
   'email',
   'googleId',
   'emailVerified',
@@ -16,8 +16,8 @@ const GoogleAccountProps: Array<keyof GoogleAccount> = [
 export class FindGoogleAccountsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(GoogleAccountProps)
-  @ApiProperty({ required: false, type: String })
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof GoogleAccount;
 }
 export class FindManyGoogleAccountsDto extends findManyDto<GoogleAccount>(

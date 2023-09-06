@@ -1,42 +1,40 @@
 import {
-  ConflictException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateUnitDto } from './dto/create-unit.dto';
 import { UpdateUnitDto } from './dto/update-unit.dto';
-import { Unit } from './entities/unit.entity';
+import { KulUnit } from './entities/unit.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 import { FindUnitsQueryDto } from './dto/find-units-query.dto';
+import { conflictBoundary } from '../common/utils/error-boundaries.util';
 
 @Injectable()
 export class UnitsService {
   constructor(
-    @InjectRepository(Unit)
-    private readonly unitRepository: Repository<Unit>,
+    @InjectRepository(KulUnit)
+    private readonly unitRepository: Repository<KulUnit>,
   ) {}
 
-  async create(createUnitDto: CreateUnitDto): Promise<Unit> {
-    const unit = Unit.create({ name: createUnitDto.name });
+  async create({ name }: CreateUnitDto): Promise<KulUnit> {
+    const unit = KulUnit.create({ name: name });
+
     try {
       return await this.unitRepository.save(unit);
     } catch (err) {
-      const pgUniqueViolationCode = '23505';
-      if (err.code === pgUniqueViolationCode) {
-        throw new ConflictException();
-      }
+      conflictBoundary(err);
       throw new InternalServerErrorException(err);
     }
   }
 
   async findAll(
     params: FindUnitsQueryDto = {},
-  ): Promise<FindManyResponse<Unit>> {
+  ): Promise<FindManyResponse<KulUnit>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<Unit>(params);
+    const options = getPaginationOptions<KulUnit>(params);
     const [data, total] = await this.unitRepository.findAndCount(options);
 
     options.skip = offset;
@@ -45,29 +43,19 @@ export class UnitsService {
     return { data, total, offset, limit };
   }
 
-  async findOneById(id: number): Promise<Unit> {
-    const unit = await this.unitRepository.findOne({
-      where: { id },
-    });
-
-    if (!unit) {
-      throw new NotFoundException('Unit not found');
-    }
-
-    return unit;
+  findOneById(id: number): Promise<KulUnit | null> {
+    return this.unitRepository.findOneBy({ id });
   }
 
-  async updateById(id: number, updateUnitDto: UpdateUnitDto): Promise<Unit> {
+  async updateById(id: number, updateUnitDto: UpdateUnitDto): Promise<KulUnit> {
     const unit = await this.findOneById(id);
     if (!unit) throw new NotFoundException();
+
     const updatedUnit = this.unitRepository.merge(unit, updateUnitDto);
     try {
       return await this.unitRepository.save(updatedUnit);
     } catch (err) {
-      const pgUniqueViolationCode = '23505';
-      if (err.code === pgUniqueViolationCode) {
-        throw new ConflictException();
-      }
+      conflictBoundary(err);
       throw new InternalServerErrorException(err);
     }
   }
@@ -75,6 +63,7 @@ export class UnitsService {
   async deleteUnit(id: number): Promise<void> {
     const unit = await this.findOneById(id);
     if (!unit) throw new NotFoundException();
+
     await this.unitRepository.remove(unit);
     return;
   }

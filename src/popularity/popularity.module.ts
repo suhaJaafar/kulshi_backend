@@ -4,9 +4,7 @@ import { PopularityController } from './popularity.controller';
 import { Popularity } from './entities/popularity.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ShopsModule } from 'src/shops/shops.module';
-import { ServicesModule } from 'src/services/services.module';
 import { Shop } from 'src/shops/entities/shop.entity';
-import { Service } from 'src/services/entities/service.entity';
 
 @Module({
   imports: [

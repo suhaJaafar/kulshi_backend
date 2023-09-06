@@ -4,11 +4,10 @@ import { IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { findManyDto } from 'src/common/dto/find-many.dto';
 
-const CategoryProps: Array<keyof Category> = [
+const OrderProps: Array<keyof Category> = [
+  'id',
   'name',
   'description',
-  'keywords',
-  'image',
   'createdAt',
   'updatedAt',
 ];
@@ -16,8 +15,8 @@ const CategoryProps: Array<keyof Category> = [
 export class FindCategoriesQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(CategoryProps)
-  @ApiProperty({ required: false, type: String })
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof Category;
 }
 

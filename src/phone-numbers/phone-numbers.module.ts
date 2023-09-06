@@ -8,5 +8,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
   imports: [TypeOrmModule.forFeature([PhoneNumber])],
   controllers: [PhoneNumbersController],
   providers: [PhoneNumbersService],
+  exports: [PhoneNumbersService],
 })
 export class PhoneNumbersModule {}

@@ -53,7 +53,7 @@ export class GoogleAccountsController {
 
   @Get('by-id/:id')
   @ApiOperation({
-    summary: 'Get a Google account by id',
+    summary: 'Get a Google account by ID',
     operationId: 'getGoogleAccountById',
   })
   @ApiOkResponse({ type: GoogleAccount })
@@ -70,7 +70,7 @@ export class GoogleAccountsController {
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary: 'Remove a Google account by id',
+    summary: 'Remove a Google account by ID',
     operationId: 'removeGoogleAccount',
   })
   @ApiNoContentResponse()

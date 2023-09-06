@@ -4,16 +4,14 @@ import { Repository } from 'typeorm';
 import { Popularity } from './entities/popularity.entity';
 import { Service } from 'src/services/entities/service.entity';
 import { Shop } from 'src/shops/entities/shop.entity';
+import { PopularityFrequency } from './popularity.controller';
+import { GetShopPopularityDto } from './dto/get-shop-popularity.dto';
 
 @Injectable()
 export class PopularityService {
   constructor(
     @InjectRepository(Popularity)
     private readonly popularityRepository: Repository<Popularity>,
-    @InjectRepository(Shop)
-    private readonly shopRepository: Repository<Shop>,
-    // @InjectRepository(Service)
-    // private readonly serviceRepository: Repository<Service>,
   ) {}
 
   async getShopViews(

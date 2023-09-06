@@ -10,8 +10,11 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Weekday } from '../enums';
-import { IsDate } from 'class-validator';
+import { IsDate, IsEnum } from 'class-validator';
 import { Seed } from '../../database/seeder/entities/seed.entity';
+
+type Relations = keyof Pick<OpeningHour, 'shop' | 'seed'>;
+type PartialRelations = Partial<Pick<OpeningHour, Relations>>;
 
 @Entity()
 export class OpeningHour {
@@ -21,15 +24,16 @@ export class OpeningHour {
 
   @Column()
   @IsDate()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   openFrom: Date;
 
   @Column()
   @IsDate()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   openTo: Date;
 
   @Column({ type: 'enum', enum: Weekday })
+  @IsEnum(Weekday)
   @ApiProperty({ enum: Weekday })
   day: Weekday;
 
@@ -53,7 +57,7 @@ export class OpeningHour {
 
   static create(
     data: Omit<OpeningHour, ExcludedEntityFields | 'shop'> &
-      Partial<Pick<OpeningHour, 'shop'>>,
+      Partial<Pick<OpeningHour, Relations> & PartialRelations>,
   ): OpeningHour {
     const entity = new OpeningHour();
     Object.assign(entity, data);

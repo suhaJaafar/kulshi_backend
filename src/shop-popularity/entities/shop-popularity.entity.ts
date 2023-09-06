@@ -22,7 +22,7 @@ export class ShopPopularity {
   @ApiProperty({ type: Number, example: 'Views Weekly', nullable: true })
   viewsWeekly?: number | null;
 
-  @ManyToOne(() => Shop, (shop) => shop.views, {
+  @ManyToOne(() => Shop, (shop) => shop.popularity, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
