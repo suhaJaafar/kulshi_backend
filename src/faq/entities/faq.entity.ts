@@ -9,9 +9,6 @@ import {
 } from 'typeorm';
 import { Category } from '../enum';
 
-// type Relations = keyof Pick<Faq, 'bundles' | 'services' | 'seed'>;
-// type PartialRelations = Partial<Pick<Faq>>;
-
 @Entity()
 export class Faq {
   @PrimaryGeneratedColumn()
@@ -30,11 +27,11 @@ export class Faq {
   @ApiProperty({ example: 'Answer' })
   answer: string;
 
-  @Column({ nullable: true, type: 'enum', enum: Category })
+  @Column({ type: 'enum', enum: Category })
   @IsOptional()
   @IsEnum(Category)
-  @ApiProperty({ enum: Category, nullable: true })
-  category?: Category;
+  @ApiProperty({ enum: Category })
+  category: Category;
 
   @CreateDateColumn()
   @ApiProperty()
@@ -43,11 +40,9 @@ export class Faq {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
-    
-  static create(
-    data: Omit<KulUnit, ExcludedEntityFields >,
-  ) {
-    const entity = new KulUnit();
+
+  static create(data: Omit<Faq, ExcludedEntityFields>) {
+    const entity = new Faq();
     Object.assign(entity, data);
     return entity;
   }
