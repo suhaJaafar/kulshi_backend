@@ -37,14 +37,13 @@ import { FindFaqsQueryDto, FindManyFaqsDto } from './dto/find-faqs-query.dto';
 
 @Controller('faq')
 @ApiTags('Faq')
-// @ApiCookieAuth()
-// @Auth(AuthType.Cookie, AuthType.Bearer)
-// @Roles(UserRole.ADMIN)
-@Auth(AuthType.None)
 export class FaqController {
   constructor(private readonly faqService: FaqService) {}
 
   @Post()
+  @ApiCookieAuth()
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: 'Create faq', operationId: 'createFaq' })
   @ApiBody({ type: CreateFaqDto })
   @ApiCreatedResponse({ type: Faq })
@@ -55,6 +54,7 @@ export class FaqController {
   }
 
   @Get()
+  @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get faqs', operationId: 'getFaqs' })
   @ApiOkResponse({ type: FindManyFaqsDto })
   @ApiUnauthorizedResponse()
@@ -77,6 +77,10 @@ export class FaqController {
   }
 
   @Patch('by-id/:id')
+  @Auth(AuthType.None)
+  @ApiCookieAuth()
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Update Faq by ID',
     operationId: 'updateFaq',
@@ -95,6 +99,9 @@ export class FaqController {
   }
 
   @Delete('by-id/:id')
+  @ApiCookieAuth()
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Remove Faq by ID',

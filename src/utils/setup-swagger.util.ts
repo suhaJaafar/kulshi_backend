@@ -30,6 +30,8 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Shops', 'Shops registered on the platform')
     .addTag('Units', 'Units of the platform')
     .addTag('Users', 'Users of the platform')
+    .addTag('Faq', 'FAQ of the platform')
+
     .addBearerAuth();
 
   if (isDev) {
