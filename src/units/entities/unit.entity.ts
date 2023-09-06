@@ -14,7 +14,7 @@ import { Seed } from '../../database/seeder/entities/seed.entity';
 import { IsNotEmpty, IsString } from 'class-validator';
 
 type Relations = keyof Pick<KulUnit, 'bundles' | 'services' | 'seed'>;
-type PartialUnits = Partial<Pick<KulUnit, Relations>>;
+type PartialRelations = Partial<Pick<KulUnit, Relations>>;
 
 @Entity('unit')
 export class KulUnit {
@@ -46,7 +46,7 @@ export class KulUnit {
   updatedAt: Date;
 
   static create(
-    data: Omit<KulUnit, ExcludedEntityFields | Relations> & PartialUnits,
+    data: Omit<KulUnit, ExcludedEntityFields | Relations> & PartialRelations,
   ) {
     const entity = new KulUnit();
     Object.assign(entity, data);
