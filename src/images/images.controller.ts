@@ -39,7 +39,10 @@ import { Auth } from '../iam/decorators/auth.decorator';
 import { AuthType } from '../iam/enums';
 import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from '../users/enums';
-import { FindImagesQueryDto } from './dto/find-images-query.dto';
+import {
+  FindImagesQueryDto,
+  FindManyImagesDto,
+} from './dto/find-images-query.dto';
 
 @Controller('images')
 @ApiTags('Images')
@@ -90,7 +93,7 @@ export class ImagesController {
 
   @Get()
   @ApiOperation({ summary: 'Get all images', operationId: 'getImages' })
-  @ApiOkResponse({ type: [KulImage] })
+  @ApiOkResponse({ type: FindManyImagesDto })
   getImages(@Query() params: FindImagesQueryDto) {
     return this.imagesService.findAll(params);
   }

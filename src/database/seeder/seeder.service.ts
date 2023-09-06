@@ -63,6 +63,7 @@ export class SeederService {
           phoneNumber: PhoneNumber.create({
             countryCode: +faker.phone.number('###'),
             phoneNumber: faker.phone.number('0#########'),
+            phoneVerified: new Date(),
           }),
           seed: Seed.create(),
           location: KulGeolocation.create({
@@ -155,6 +156,7 @@ export class SeederService {
             PhoneNumber.create({
               phoneNumber: faker.phone.number('0#########'),
               countryCode: faker.number.int({ min: 1000, max: 9999 }),
+              phoneVerified: faker.date.past(),
               seed: Seed.create(),
             }),
           ],

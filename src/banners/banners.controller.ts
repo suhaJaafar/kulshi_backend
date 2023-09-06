@@ -69,7 +69,7 @@ export class BannersController {
   @Get()
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get banners', operationId: 'getBanners' })
-  @ApiOkResponse({ type: [Banner] })
+  @ApiOkResponse({ type: FindManyBannersDto })
   async getBanners(
     @Query() params: FindBannersQueryDto,
   ): Promise<FindManyBannersDto> {

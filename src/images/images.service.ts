@@ -22,6 +22,11 @@ export class ImagesService {
   async findAll(params: FindImagesQueryDto): Promise<FindManyImagesDto> {
     const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<KulImage>(params);
+
+    if (params.ownerType) {
+      options.where = { ...options.where, ownerType: params.ownerType };
+    }
+
     const [data, total] = await this.imageRepository.findAndCount(options);
 
     options.skip = offset;
