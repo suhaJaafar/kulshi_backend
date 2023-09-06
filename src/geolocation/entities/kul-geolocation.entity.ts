@@ -67,7 +67,6 @@ export class KulGeolocation {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
     nullable: true,
-    cascade: true,
   })
   shop?: Shop;
 
