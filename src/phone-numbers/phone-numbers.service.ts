@@ -65,6 +65,7 @@ export class PhoneNumbersService {
   ): Promise<PhoneNumber> {
     const phoneNumber = await this.findOneById(id);
     if (!phoneNumber) throw new NotFoundException();
+
     const updatePhoneNumber = this.phoneNumberRepository.merge(
       phoneNumber,
       updatePhoneNumberDto,
@@ -75,6 +76,7 @@ export class PhoneNumbersService {
   async delete(id: number): Promise<void> {
     const phoneNumber = await this.findOneById(id);
     if (!phoneNumber) throw new NotFoundException();
+
     await this.phoneNumberRepository.remove(phoneNumber);
     return;
   }

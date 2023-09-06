@@ -5,8 +5,8 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
-  ParseEnumPipe,
   ParseIntPipe,
   Patch,
   Post,
@@ -28,16 +28,18 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { KulImage } from './entities/kul-image.entity';
-import { Auth } from '../iam/decorators/auth.decorator';
-import { AuthType } from '../iam/enums';
-import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../users/enums';
 import { ImageOwnerType } from './enums';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiFile } from '../common/decorators/api-file.decorator';
 import { CreateCategoryImageDto } from './dto/create-category-image.dto';
 import { UpdateImageDto } from './dto/update-image.dto';
 import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
+import { FileValidatorInterceptor } from '../common/interceptors/file-validator/file-validator.interceptor';
+import { Auth } from '../iam/decorators/auth.decorator';
+import { AuthType } from '../iam/enums';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../users/enums';
+import { FindImagesQueryDto } from './dto/find-images-query.dto';
 
 @Controller('images')
 @ApiTags('Images')
@@ -48,27 +50,22 @@ export class ImagesController {
   constructor(private readonly imagesService: ImagesService) {}
 
   @Post('category')
-  @ApiOperation({
-    summary: 'Upload image for category',
-    operationId: 'addCategoryImage',
-  })
-  @UseInterceptors(FileInterceptor('file'))
+  @UseInterceptors(FileInterceptor('file'), FileValidatorInterceptor)
   @ApiFile({ description: 'Image to upload', required: true })
   @ApiBody({ type: CreateCategoryImageDto })
+  @ApiOperation({
+    summary: 'Create category image',
+    operationId: 'createCategoryImage',
+  })
   @ApiCreatedResponse({ type: KulImage })
-  @ApiBadRequestResponse({ description: 'Bad request' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  addCategoryImage(
+  @ApiBadRequestResponse()
+  @ApiUnauthorizedResponse()
+  createCategoryImage(
     @UploadedFile(ParseFilePipe) file: Express.Multer.File,
-    @Body() createImageDto: CreateCategoryImageDto,
+    @Body() { file: _, ...createImageDto }: CreateCategoryImageDto,
   ) {
-    let keywords: string[] = [];
-    if (createImageDto.keywords) {
-      keywords = (createImageDto.keywords as any as string).split(',');
-    }
     return this.imagesService.create({
-      alt: createImageDto.alt,
-      keywords,
+      ...createImageDto,
       file,
       ownerType: ImageOwnerType.CATEGORY,
     });
@@ -76,14 +73,14 @@ export class ImagesController {
 
   @Patch('by-id/:id')
   @ApiOperation({
-    summary: 'Update image by id',
+    summary: 'Update image by ID',
     operationId: 'updateImageById',
   })
-  @ApiParam({ name: 'id', type: 'number', required: true })
+  @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateImageDto })
   @ApiOkResponse({ type: KulImage })
-  @ApiBadRequestResponse({ description: 'Bad request' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiBadRequestResponse()
+  @ApiUnauthorizedResponse()
   updateImageById(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateImageDto: UpdateImageDto,
@@ -94,32 +91,32 @@ export class ImagesController {
   @Get()
   @ApiOperation({ summary: 'Get all images', operationId: 'getImages' })
   @ApiOkResponse({ type: [KulImage] })
-  getImages(
-    @Query('ownerType', new ParseEnumPipe(ImageOwnerType))
-    ownerType: ImageOwnerType,
-  ) {
-    return this.imagesService.findAll(ownerType);
+  getImages(@Query() params: FindImagesQueryDto) {
+    return this.imagesService.findAll(params);
   }
 
   @Get('by-id/:id')
-  @ApiOperation({ summary: 'Get image by id', operationId: 'getImageById' })
-  @ApiParam({ name: 'id', type: 'number', required: true })
+  @ApiOperation({ summary: 'Get image by ID', operationId: 'getImageById' })
+  @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ type: KulImage })
-  @ApiBadRequestResponse({ description: 'Bad request' })
-  getImageById(@Param('id', ParseIntPipe) id: number) {
-    return this.imagesService.findOneById(id);
+  @ApiBadRequestResponse()
+  async getImageById(@Param('id', ParseIntPipe) id: number) {
+    const image = await this.imagesService.findOneById(id);
+    if (!image) throw new NotFoundException();
+    return image;
   }
 
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary: 'Delete image by id',
+    summary: 'Delete image by ID',
     operationId: 'removeImageById',
   })
-  @ApiParam({ name: 'id', type: 'number', required: true })
+  @ApiParam({ name: 'id', type: Number })
   @ApiNoContentResponse()
-  @ApiBadRequestResponse({ description: 'Bad request' })
+  @ApiBadRequestResponse()
   async removeImageById(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.imagesService.remove(id);
+    await this.imagesService.remove(id);
+    return;
   }
 }

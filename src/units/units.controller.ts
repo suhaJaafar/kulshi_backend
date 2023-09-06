@@ -42,29 +42,25 @@ import {
 @ApiTags('Units')
 @ApiCookieAuth()
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.SHOP, UserRole.ADMIN)
+@Roles(UserRole.ADMIN)
 export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN)
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Create units', operationId: 'createUnit' })
   @ApiBody({ type: CreateUnitDto })
   @ApiCreatedResponse({ type: KulUnit })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiBadRequestResponse()
+  @ApiUnauthorizedResponse()
   create(@Body() createUnitDto: CreateUnitDto) {
     return this.unitsService.create(createUnitDto);
   }
 
   @Get()
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @Roles(UserRole.ADMIN, UserRole.SHOP)
   @ApiOperation({ summary: 'Get units', operationId: 'getUnits' })
-  @ApiOkResponse({
-    description: 'Units fetched successfully',
-    type: FindManyUnitsDto,
-  })
+  @ApiOkResponse({ type: FindManyUnitsDto })
+  @ApiUnauthorizedResponse()
   async findAll(
     @Query() params?: FindUnitsQueryDto,
   ): Promise<FindManyResponse<KulUnit>> {
@@ -72,28 +68,28 @@ export class UnitsController {
   }
 
   @Get('by-id/:id')
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({ summary: 'Get a unit by ID', operationId: 'getUnitById' })
   @ApiParam({ name: 'id', type: Number })
-  @ApiOkResponse({ description: 'unit fetched successfully', type: KulUnit })
-  @ApiNotFoundResponse({ description: 'unit not found' })
+  @ApiOkResponse({ type: KulUnit })
+  @ApiNotFoundResponse()
+  @ApiUnauthorizedResponse()
   async findOneById(@Param('id', ParseIntPipe) id: number): Promise<KulUnit> {
-    return this.unitsService.findOneById(id);
+    const unit = await this.unitsService.findOneById(id);
+    if (!unit) throw new NotFoundException();
+    return unit;
   }
 
   @Patch('by-id/:id')
-  @Roles(UserRole.ADMIN)
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({
-    summary: 'Update Unit by id',
+    summary: 'Update Unit by ID',
     operationId: 'updateUnit',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateUnitDto })
   @ApiOkResponse({ type: KulUnit })
-  @ApiNotFoundResponse({ description: 'Unit not found' })
-  @ApiBadRequestResponse({ description: 'Invalid request param or body' })
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  @ApiUnauthorizedResponse()
   updateUnit(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateUnitDto: UpdateUnitDto,
@@ -103,21 +99,17 @@ export class UnitsController {
 
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.ADMIN)
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   @ApiOperation({
-    summary: 'Remove Unit by id',
+    summary: 'Remove Unit by ID',
     operationId: 'removeUnit',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiNoContentResponse()
-  @ApiNotFoundResponse({ description: 'Unit not found' })
-  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  async deleteUnit(@Param('id') id: number): Promise<void> {
-    try {
-      await this.unitsService.deleteUnit(id);
-    } catch (err) {
-      throw new NotFoundException('Unit not found');
-    }
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  @ApiUnauthorizedResponse()
+  async deleteUnit(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.unitsService.deleteUnit(id);
+    return;
   }
 }

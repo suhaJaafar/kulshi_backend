@@ -4,7 +4,6 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
 import { Shop } from './entities/shop.entity';
@@ -20,17 +19,19 @@ import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { User } from '../users/entities/user.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
-import { ImageOwnerType } from 'src/images/enums';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { CategoriesService } from '../categories/categories.service';
+import { AddShopImagesDto } from './dto/add-shop-images.dto';
+import { ImagesService } from '../images/images.service';
+import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
+import { ImageOwnerType } from '../images/enums';
 
 @Injectable()
 export class ShopsService {
   constructor(
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
-    @InjectRepository(KulImage)
-    private readonly imageRepository: Repository<KulImage>,
+    private readonly imagesService: ImagesService,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
@@ -101,118 +102,62 @@ export class ShopsService {
     return { data, total, offset, limit };
   }
 
-  async findOneById(
+  findOneById(
     id: string,
     options: FindOneOptions<Shop> = {},
-  ): Promise<Shop> {
-    const shop = await this.shopRepository.findOne({
+  ): Promise<Shop | null> {
+    return this.shopRepository.findOne({
       where: { id },
-      relations: [
-        'images',
-        'phoneNumbers',
-        'openingHours',
-        'bundles',
-        'location',
-      ],
       ...options,
     });
-    if (!shop) {
-      throw new NotFoundException('Shop not found');
-    }
-    return shop;
   }
 
-  async findOneByUserId(
+  findOneByUserId(
     userId: string,
     options: FindOneOptions<Shop> = {},
-  ): Promise<Shop> {
-    const shop = await this.shopRepository.findOne({
+  ): Promise<Shop | null> {
+    return this.shopRepository.findOne({
       where: { user: { id: userId } },
       ...options,
     });
-    if (!shop) {
-      throw new NotFoundException('Shop not found');
-    }
-    return shop;
-  }
-
-  async updateShopByIdAsAdmin(
-    id: string,
-    { images, coverId, ...updateShopDto }: UpdateShopDto,
-  ): Promise<Shop> {
-    const shop = await this.shopRepository.findOne({
-      where: { id },
-      relations: ['images'],
-    });
-
-    if (!Object.values(updateShopDto).length && !images && !coverId) {
-      throw new BadRequestException('No data provided');
-    }
-
-    if (!shop) {
-      throw new BadRequestException('Owner Shop not found');
-    }
-
-    if (typeof coverId === 'number') {
-      const cover = await this.imageRepository.findOne({
-        where: { id: coverId, ownerType: ImageOwnerType.SHOP },
-      });
-      if (!cover) {
-        throw new BadRequestException('Cover image not found');
-      }
-      shop.coverId = cover.id;
-    }
-
-    const uploadedImages: KulImage[] = [];
-
-    if (images && images.length > 5) {
-      throw new BadRequestException('Maximum 5 images are allowed per shop');
-    }
-
-    if (images && images.length > 0) {
-      if (shop.images && shop.images.length > 0) {
-        const oldImages = shop.images;
-        shop.images = [];
-        await this.shopRepository.save(shop);
-        await this.imageRepository.remove(oldImages);
-      }
-
-      for (const image of images) {
-        const uploadedImage = await this.cloudinaryService.uploadFile(image);
-        const img = KulImage.create({
-          url: uploadedImage.url,
-          ownerType: ImageOwnerType.SHOP,
-          publicId: uploadedImage.public_id,
-        });
-
-        uploadedImages.push(img);
-      }
-
-      shop.images = uploadedImages;
-    }
-
-    if (Object.values(updateShopDto).length > 0) {
-      Object.assign(shop, updateShopDto);
-    }
-
-    return this.shopRepository.save(shop);
   }
 
   async updateShopById(
     id: string,
-    updateShopDto: UpdateShopDto,
-    user: ActiveUserData,
+    { coverId, categoriesIds, ...dto }: UpdateShopDto,
   ): Promise<Shop> {
-    const shop = await this.findOneById(id, { relations: ['user'] });
-    const shopOwner = await this.usersService.findOneById(user.sub, {
-      relations: ['shop'],
-    });
+    const shop = await this.findOneById(id);
+    if (!shop) throw new NotFoundException();
 
-    if (!shopOwner || shop.id !== shopOwner.shop?.id) {
-      throw new UnauthorizedException('Unauthorized');
+    const updatedShop = this.shopRepository.merge(shop, dto);
+
+    if (typeof coverId === 'number') {
+      const cover = await this.imagesService.findOneByShopId(coverId, shop.id);
+      if (!cover) throw new BadRequestException('Cover image not found');
+      updatedShop.coverId = cover.id;
     }
 
-    return this.updateShopByIdAsAdmin(id, updateShopDto);
+    if (categoriesIds?.length) {
+      const categories = await this.categoriesService.findAllByIds(
+        categoriesIds,
+      );
+      if (categories.length !== categoriesIds.length) {
+        throw new BadRequestException('Some categories were not found');
+      }
+      updatedShop.categories = categories;
+    }
+
+    return this.shopRepository.save(updatedShop);
+  }
+
+  async updateShopAsAdmin(
+    dto: UpdateShopDto,
+    user: ActiveUserData,
+  ): Promise<Shop> {
+    const shop = await this.findOneByUserId(user.sub);
+    if (!shop) throw new NotFoundException();
+
+    return this.updateShopById(shop.id, dto);
   }
 
   async removeById(id: string): Promise<void> {
@@ -234,13 +179,15 @@ export class ShopsService {
       const user = shop.user;
       if (!user) throw new NotFoundException();
       user.roles = user.roles.filter((role) => role !== UserRole.SHOP);
-      user.shop = null;
+      user.shop = null as any;
 
       await userRepository.save(user);
       await shopRepository.remove(shop);
 
       const phoneNumbers = shop.phoneNumbers;
-      await phoneNumberRepository.remove(phoneNumbers);
+      if (phoneNumbers) {
+        await phoneNumberRepository.remove(phoneNumbers);
+      }
     });
 
     if (publicIds.length > 0) {
@@ -252,6 +199,43 @@ export class ShopsService {
     }
 
     return;
+  }
+
+  async addImagesAsAdmin(
+    { images }: AddShopImagesDto,
+    user: ActiveUserData,
+  ): Promise<Shop> {
+    const shop = await this.findOneByUserId(user.sub);
+    if (!shop) throw new NotFoundException();
+
+    const uploadedImages: CloudinaryResponse[] = [];
+    for (const image of images) {
+      const uploadedImage = await this.cloudinaryService.uploadFile(image);
+      uploadedImages.push(uploadedImage);
+    }
+
+    const newImages: KulImage[] = [];
+    if (shop.images) newImages.push(...shop.images);
+    uploadedImages.forEach((image) => {
+      newImages.push(
+        KulImage.create({
+          publicId: image.public_id,
+          url: image.url,
+          ownerType: ImageOwnerType.SHOP,
+        }),
+      );
+    });
+
+    const updatedShop = this.shopRepository.merge(shop, { images: newImages });
+    try {
+      return this.shopRepository.save(updatedShop);
+    } catch (error) {
+      console.error(error);
+      for (const image of uploadedImages) {
+        await this.cloudinaryService.deleteFile(image.public_id);
+      }
+      throw new InternalServerErrorException('Failed to add images');
+    }
   }
 
   async removeImageById(id: number, user: ActiveUserData): Promise<void> {

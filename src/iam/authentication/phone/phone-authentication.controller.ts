@@ -52,7 +52,12 @@ export class PhoneAuthenticationController {
   @Post('signup')
   @HttpCode(202)
   @ApiOperation({ summary: 'Create account with phone number' })
-  @ApiQuery({ name: 'channel', enum: ChannelEnum, required: false })
+  @ApiQuery({
+    name: 'channel',
+    type: 'enum',
+    enum: ChannelEnum,
+    required: false,
+  })
   @ApiBody({ type: PhoneDto })
   @ApiAcceptedResponse()
   @ApiBadRequestResponse({ description: 'Invalid phone number' })
@@ -87,7 +92,12 @@ export class PhoneAuthenticationController {
   @Post('login')
   @HttpCode(202)
   @ApiOperation({ summary: 'Login with phone number' })
-  @ApiQuery({ name: 'channel', enum: ChannelEnum, required: false })
+  @ApiQuery({
+    name: 'channel',
+    type: 'enum',
+    enum: ChannelEnum,
+    required: false,
+  })
   @ApiBody({ type: PhoneDto })
   @ApiAcceptedResponse()
   @ApiBadRequestResponse({ description: 'Invalid phone number' })

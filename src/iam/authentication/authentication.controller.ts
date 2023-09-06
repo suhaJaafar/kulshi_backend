@@ -59,8 +59,8 @@ export class AuthenticationController {
   @Auth(AuthType.None)
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Logout', operationId: 'logout' })
-  @ApiBadRequestResponse({ description: 'User not found in the cookie' })
-  @ApiOkResponse({ description: 'User logged out successfully' })
+  @ApiBadRequestResponse()
+  @ApiOkResponse()
   async logout(@Req() request: Request, @Res() response: Response) {
     const accessToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
     const userTicket = this.jwtService.decode(accessToken);
@@ -101,8 +101,8 @@ export class AuthenticationController {
   @ApiConsumes('*/*', HeaderAcceptOptions.JSON)
   @ApiProduces('*/*', HeaderAcceptOptions.JSON)
   @ApiOperation({ summary: 'Renew access tokens', operationId: 'renewTokens' })
-  @ApiBadRequestResponse({ description: 'User not found in the cookie' })
-  @ApiOkResponse({ description: 'Tokens renewed successfully' })
+  @ApiBadRequestResponse()
+  @ApiOkResponse()
   async renewTokens(
     @Req() request: Request,
     @Res() response: Response,

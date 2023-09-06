@@ -19,18 +19,18 @@ export function setupSwagger(app: INestApplication) {
       'info@kulshiapp.com',
     )
     .addServer(backendUrl, 'development')
-    .addTag('Authentication', 'Authentication APIs')
-    .addTag('Categories', 'Categories for grouping services and shops')
-    .addTag('Users', 'Users of the platform')
-    .addTag('Shops', 'Shops registered on the platform')
-    .addTag('Banners', 'Banners displayed on the platform')
     .addTag('Archives', 'Archives of the platform (e.g. terms of service)')
-    .addTag('Opening Hours', 'Opening Hours for shops of the platform')
-    .addTag('Services', 'Services for shop')
-    .addTag('Units', 'Units of the platform')
+    .addTag('Authentication', 'Authentication APIs')
+    .addTag('Banners', 'Banners displayed on the platform')
     .addTag('Bundles', 'Bundles of services')
-    .addTag('Search', 'Platform search engine')
+    .addTag('Categories', 'Categories for grouping services and shops')
     .addTag('Geolocation', 'Geolocation of users and shops')
+    .addTag('Opening Hours', 'Opening Hours for shops of the platform')
+    .addTag('Search', 'Platform search engine')
+    .addTag('Services', 'Services for shop')
+    .addTag('Shops', 'Shops registered on the platform')
+    .addTag('Units', 'Units of the platform')
+    .addTag('Users', 'Users of the platform')
     .addBearerAuth();
 
   if (isDev) {

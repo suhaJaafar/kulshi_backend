@@ -5,6 +5,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Archive } from './entities/archive.entity';
 import { Repository } from 'typeorm';
 import { SupportedLanguages } from '../common/enums';
+import { FindArchivesQueryDto } from './dto/find-archives-query.dto';
+import { getPaginationOptions } from '../common/utils/pagination.util';
 
 @Injectable()
 export class ArchivesService {
@@ -13,44 +15,45 @@ export class ArchivesService {
     private readonly archiveRepository: Repository<Archive>,
   ) {}
 
+  /** Create a new archive */
   create(createArchiveDto: CreateArchiveDto): Promise<Archive> {
-    const newArchive = this.archiveRepository.create(createArchiveDto);
+    const newArchive = Archive.create(createArchiveDto);
     return this.archiveRepository.save(newArchive);
   }
 
-  findAll(): Promise<Archive[]> {
-    return this.archiveRepository.find({
-      order: { id: 'ASC' },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        lang: true,
-        updatedAt: true,
-        createdAt: true,
-      },
-    });
+  /** Find all archives */
+  async findAll(
+    params: FindArchivesQueryDto = {},
+  ): Promise<FindManyResponse<Archive>> {
+    const { offset = 0, limit = 10 } = params;
+    const options = getPaginationOptions<Archive>(params);
+    const [data, total] = await this.archiveRepository.findAndCount(options);
+
+    options.skip = offset;
+    options.take = limit;
+
+    return { data, total, offset, limit };
   }
 
-  async findOne(id: number): Promise<Archive> {
-    const archive = await this.archiveRepository.findOneBy({ id });
-    if (!archive) throw new NotFoundException();
-    return archive;
+  /** Find one archive by ID */
+  findOneById(id: number): Promise<Archive | null> {
+    return this.archiveRepository.findOneBy({ id });
   }
-  async findOneBySlug(
+
+  /** Find one archive by slug */
+  findOneBySlug(
     slug: string,
     lang: SupportedLanguages,
-  ): Promise<Archive> {
-    const archive = await this.archiveRepository.findOneBy({ slug, lang });
-    if (!archive) throw new NotFoundException();
-    return archive;
+  ): Promise<Archive | null> {
+    return this.archiveRepository.findOneBy({ slug, lang });
   }
 
+  /** Update an archive */
   async update(
     id: number,
     updateArchiveDto: UpdateArchiveDto,
   ): Promise<Archive> {
-    const archive = await this.findOne(id);
+    const archive = await this.findOneById(id);
     if (!archive) throw new NotFoundException();
     const updatedArchive = this.archiveRepository.merge(
       archive,
@@ -59,8 +62,9 @@ export class ArchivesService {
     return this.archiveRepository.save(updatedArchive);
   }
 
+  /** Remove an archive */
   async remove(id: number): Promise<void> {
-    const archive = await this.findOne(id);
+    const archive = await this.findOneById(id);
     if (!archive) throw new NotFoundException();
     await this.archiveRepository.delete(id);
     return;

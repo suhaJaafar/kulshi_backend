@@ -1,65 +1,26 @@
-import { ApiProperty } from '@nestjs/swagger';
-import {
-  IsBoolean,
-  IsNotEmpty,
-  IsNumber,
-  IsString,
-  IsUUID,
-} from 'class-validator';
+import { ApiProperty, PickType } from '@nestjs/swagger';
+import { IsNotEmpty, IsNumber, IsUUID } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { parseStringInt } from '../../common/utils/parsers.util';
+import { Service } from '../entities/service.entity';
 
-export class CreateServiceDto {
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({ example: 'Service Name' })
-  name: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({ example: 'Short summary' })
-  summary: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({ example: 'Text content (Supports Markdown)' })
-  description: string;
-
-  @Transform(({ value }): number => parseInt(value))
+export class CreateServiceDto extends PickType(Service, [
+  'name',
+  'description',
+  'summary',
+  'available',
+  'price',
+]) {
+  @Transform(parseStringInt)
   @IsNumber()
-  @IsNotEmpty()
-  @ApiProperty({ example: 199 })
-  cost: number;
-
-  @IsBoolean()
-  @IsNotEmpty()
-  @ApiProperty()
-  @Transform(({ value }): boolean | undefined => {
-    try {
-      const parsed = JSON.parse(value);
-      if (typeof parsed === 'boolean') return parsed;
-    } catch (_) {}
-    return undefined;
-  })
-  available: boolean;
-
-  @Transform(({ value }): number => parseInt(value))
-  @IsNumber()
-  @ApiProperty({ type: Number, example: 1 })
+  @ApiProperty({ example: 1 })
   unitId: number;
 
-  @Transform(({ value }): number => parseInt(value))
+  @Transform(parseStringInt)
   @IsNumber()
   @IsNotEmpty()
-  @ApiProperty({ type: Number, example: 1 })
+  @ApiProperty({ example: 1 })
   categoryId: number;
-
-  @ApiProperty({
-    type: 'string',
-    format: 'binary',
-    nullable: true,
-    required: false,
-  })
-  cover?: Express.Multer.File;
 
   @IsUUID()
   @IsNotEmpty()
@@ -68,4 +29,12 @@ export class CreateServiceDto {
     format: 'uuid',
   })
   shopId: string;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    nullable: true,
+    required: false,
+  })
+  file?: Express.Multer.File;
 }

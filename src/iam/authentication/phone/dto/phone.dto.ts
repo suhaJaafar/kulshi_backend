@@ -1,12 +1,13 @@
-import { IsMobilePhone, IsNumber } from 'class-validator';
+import { IsInt, IsMobilePhone, IsPositive } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class PhoneDto {
-  @IsNumber({}, {})
-  @ApiProperty({ type: Number, minimum: 1, maximum: 999 })
+  @IsInt()
+  @IsPositive()
+  @ApiProperty({ example: 964 })
   countryCode: number;
 
   @IsMobilePhone()
-  @ApiProperty({ type: String, example: '7701123456' })
+  @ApiProperty({ example: '7701123456' })
   phoneNumber: string;
 }

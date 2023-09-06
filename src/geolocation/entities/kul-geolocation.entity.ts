@@ -11,71 +11,90 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Seed } from '../../database/seeder/entities/seed.entity';
+import { IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+
+type Relations = keyof Pick<KulGeolocation, 'user' | 'shop' | 'seed'>;
+type PartialRelations = Partial<Pick<KulGeolocation, Relations>>;
 
 @Entity('geolocation')
 export class KulGeolocation {
   @PrimaryGeneratedColumn()
-  @ApiProperty({ type: Number })
+  @ApiProperty()
   id: number;
 
   @Column()
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'Iraq' })
   country: string;
 
-  @Column()
-  @ApiProperty({ example: 12456 })
-  post_code?: number;
+  @Column({ nullable: true })
+  @IsOptional()
+  @IsInt()
+  @ApiProperty({ example: 12456, nullable: true })
+  postCode?: number;
 
-  @Column()
-  @ApiProperty({ example: 'Baghdad' })
+  @Column({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ example: 'Baghdad', nullable: true })
   state?: string;
 
-  @Column()
-  @ApiProperty({ example: 'Haifa street' })
+  @Column({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ example: 'Haifa street', nullable: true })
   street?: string;
 
-  @Column()
-  @ApiProperty({ example: '100', nullable: true })
-  home_number?: number;
+  @Column({ nullable: true })
+  @IsOptional()
+  @IsInt()
+  @ApiProperty({ example: 100, nullable: true })
+  houseNumber?: number;
 
   @Column('decimal', { precision: 10, scale: 6 })
-  @ApiProperty({ type: Number })
+  @IsInt()
+  @ApiProperty({ example: 0.237848734 })
   lat: number;
 
   @Column('decimal', { precision: 10, scale: 6 })
-  @ApiProperty({ type: Number })
+  @IsInt()
+  @ApiProperty({ example: 12.37287323 })
   lng: number;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
+    nullable: true,
   })
-  shop?: Shop | null;
+  shop?: Shop;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.location, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
+    nullable: true,
   })
-  user?: User | null;
+  user?: User;
 
   @OneToOne(() => Seed, (seed) => seed.location, {
     cascade: true,
     nullable: true,
   })
-  seed?: Seed | null;
+  seed?: Seed;
 
   @CreateDateColumn()
-  @ApiProperty({ type: Date })
-  createdAt?: Date;
+  @ApiProperty()
+  createdAt: Date;
 
   @UpdateDateColumn()
-  @ApiProperty({ type: Date })
-  updatedAt?: Date;
+  @ApiProperty()
+  updatedAt: Date;
 
   static create(
-    data: Omit<KulGeolocation, ExcludedEntityFields>,
+    data: Omit<KulGeolocation, ExcludedEntityFields | Relations> &
+      PartialRelations,
   ): KulGeolocation {
     const entity = new KulGeolocation();
     Object.assign(entity, data);

@@ -68,9 +68,9 @@ export class SeederService {
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            post_code: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
             street: faker.location.street(),
-            home_number: faker.number.int({ min: 1, max: 100 }),
+            houseNumber: faker.number.int({ min: 1, max: 100 }),
             lng: +faker.location.longitude(),
             lat: +faker.location.latitude(),
             seed: Seed.create(),
@@ -161,9 +161,9 @@ export class SeederService {
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            post_code: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
             street: faker.location.street(),
-            home_number: faker.number.int({ min: 1, max: 100 }),
+            houseNumber: faker.number.int({ min: 1, max: 100 }),
             lng: +faker.location.longitude(),
             lat: +faker.location.latitude(),
             seed: Seed.create(),
@@ -202,7 +202,7 @@ export class SeederService {
               summary: ArabicLorem.words(10),
               description: ArabicLorem.words(20),
               category: shopCategories[faker.number.int(1)],
-              cost: faker.number.int({ min: 1e4, max: 1e6 }),
+              price: faker.number.int({ min: 1e4, max: 1e6 }),
               available: faker.datatype.boolean(),
               unit: units[faker.number.int(units.length - 1)],
               seed: Seed.create(),
@@ -310,7 +310,10 @@ export class SeederService {
 
   async seedCategories(count: number): Promise<Category[]> {
     await this.seedCategoryImages();
-    const images = await this.imagesService.findAll(ImageOwnerType.CATEGORY);
+    const images = await this.imagesService.findAll({
+      ownerType: ImageOwnerType.CATEGORY,
+      limit: count,
+    });
     const categories: Category[] = Array(count)
       .fill(1)
       .map(() =>
@@ -320,7 +323,7 @@ export class SeederService {
           keywords: Array(3)
             .fill(1)
             .map(() => ArabicLorem.word()),
-          image: images[faker.number.int(images.length - 1)],
+          image: images.data[faker.number.int(images.data.length - 1)],
           seed: Seed.create(),
         }),
       );

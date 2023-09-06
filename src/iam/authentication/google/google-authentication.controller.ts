@@ -34,20 +34,26 @@ import {
 @Controller('authentication/google')
 @ApiTags('Authentication')
 export class GoogleAuthenticationController {
+  private readonly adminPanelURL: string;
+  private readonly backendURL: string;
+
   constructor(
     private readonly googleAuthService: GoogleAuthenticationService,
     private readonly configService: ConfigService,
-  ) {}
+  ) {
+    this.adminPanelURL = this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
+    this.backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
+  }
 
   @Post('signup')
   @ApiOperation({
     summary: 'Signup with Google',
     operationId: 'signupWithGoogle',
   })
-  @ApiOkResponse({ description: 'User created with Google successfully' })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @ApiConflictResponse({ description: 'User already exists' })
-  @ApiUnauthorizedResponse({ description: 'Invalid Google token' })
+  @ApiOkResponse()
+  @ApiBadRequestResponse()
+  @ApiConflictResponse()
+  @ApiUnauthorizedResponse()
   @ApiBody({ type: GoogleTokenDto })
   @ApiHeader({
     name: 'accept',
@@ -61,12 +67,12 @@ export class GoogleAuthenticationController {
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<Response> {
-    const adminPanelURL = this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
+    const adminPanelURL = this.adminPanelURL;
     const tokens = await this.googleAuthService.createAccount(
       tokenDto.token,
       getRestrictedRoles(request, adminPanelURL),
     );
-    const backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
+    const backendURL = this.backendURL;
     return returnTokensInPreferredFormat(accept, tokens, response, backendURL);
   }
 
@@ -76,10 +82,10 @@ export class GoogleAuthenticationController {
     summary: 'Login with Google',
     operationId: 'loginWithGoogle',
   })
-  @ApiOkResponse({ description: 'User logged in with Google successfully' })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @ApiConflictResponse({ description: 'User already exists' })
-  @ApiUnauthorizedResponse({ description: 'Invalid Google token' })
+  @ApiOkResponse()
+  @ApiBadRequestResponse()
+  @ApiConflictResponse()
+  @ApiUnauthorizedResponse()
   @ApiBody({ type: GoogleTokenDto })
   @ApiHeader({
     name: 'accept',
@@ -93,12 +99,12 @@ export class GoogleAuthenticationController {
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<Response> {
-    const adminPanelURL = this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
+    const adminPanelURL = this.adminPanelURL;
     const tokens = await this.googleAuthService.authenticateWithGoogle(
       tokenDto.token,
       getRestrictedRoles(request, adminPanelURL),
     );
-    const backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
+    const backendURL = this.backendURL;
     return returnTokensInPreferredFormat(accept, tokens, response, backendURL);
   }
 }

@@ -13,28 +13,36 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Seed } from '../../database/seeder/entities/seed.entity';
+import { IsInt, IsMobilePhone, IsPositive } from 'class-validator';
+
+type Relations = keyof Pick<PhoneNumber, 'shop' | 'user' | 'seed'>;
+type PartialRelations = Partial<Pick<PhoneNumber, Relations>>;
 
 @Entity()
 @Unique(['countryCode', 'phoneNumber'])
 export class PhoneNumber {
   @PrimaryGeneratedColumn()
-  @ApiProperty({ type: Number })
+  @ApiProperty()
   id: number;
 
   @Column()
-  @ApiProperty({ type: Number, example: 964 })
+  @IsInt()
+  @IsPositive()
+  @ApiProperty({ example: 964 })
   countryCode: number;
 
   @Column()
-  @ApiProperty({ type: String, example: '770123456' })
+  @IsMobilePhone()
+  @ApiProperty({ example: '770123456' })
   phoneNumber: string;
 
   @Column()
-  @ApiProperty({ type: Date, nullable: true })
+  @ApiProperty({ nullable: true })
   phoneVerified?: Date;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.phoneNumber, {
+    nullable: true,
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
@@ -54,14 +62,17 @@ export class PhoneNumber {
   seed?: Seed;
 
   @CreateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   createdAt: Date;
 
   @UpdateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   updatedAt: Date;
 
-  static create(data: Omit<PhoneNumber, ExcludedEntityFields>): PhoneNumber {
+  static create(
+    data: Omit<PhoneNumber, ExcludedEntityFields | Relations> &
+      PartialRelations,
+  ): PhoneNumber {
     const entity = new PhoneNumber();
     Object.assign(entity, data);
     return entity;

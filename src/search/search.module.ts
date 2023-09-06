@@ -10,6 +10,7 @@ import { Service } from 'src/services/entities/service.entity';
 import { ServiceSubscriber } from 'src/services/subscribers/services.subscriber';
 import { Bundle } from 'src/bundles/entities/bundle.entity';
 import { BundleSubscriber } from 'src/bundles/subscribers/bundles.subscriber';
+import { SearchIndexController } from './search-index.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Shop, Service, Bundle]), ConfigModule],
@@ -22,6 +23,6 @@ import { BundleSubscriber } from 'src/bundles/subscribers/bundles.subscriber';
     BundleSubscriber,
   ],
   exports: [SearchProvider, SearchService],
-  controllers: [SearchController],
+  controllers: [SearchController, SearchIndexController],
 })
 export class SearchModule {}

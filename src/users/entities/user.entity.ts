@@ -16,6 +16,23 @@ import { Shop } from '../../shops/entities/shop.entity';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+
+type Relations = keyof Pick<
+  User,
+  'shop' | 'googleAccount' | 'phoneNumber' | 'seed' | 'location' | 'image'
+>;
+type PartialRelations = Partial<Pick<User, Relations>>;
+type CreateOmittedParams = keyof Pick<
+  User,
+  'roles' | 'displayName' | 'location'
+>;
 
 @Entity()
 export class User {
@@ -24,10 +41,15 @@ export class User {
   id: string;
 
   @Column()
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'John' })
   givenName: string;
 
   @Column({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'Doe', nullable: true })
   familyName?: string;
 
@@ -36,10 +58,14 @@ export class User {
   displayName: string;
 
   @Column({ nullable: true, type: 'enum', enum: Gender })
+  @IsOptional()
+  @IsEnum(Gender)
   @ApiProperty({ enum: Gender, nullable: true })
   gender?: Gender;
 
   @Column({ nullable: true })
+  @IsOptional()
+  @IsEmail()
   @ApiProperty({ format: 'email', nullable: true })
   email?: string;
 
@@ -56,8 +82,7 @@ export class User {
     cascade: true,
     nullable: true,
   })
-  @ApiProperty({ type: () => GoogleAccount, nullable: true })
-  googleAccount?: GoogleAccount | null;
+  googleAccount?: GoogleAccount;
 
   @OneToOne(() => KulImage, (image) => image.user, {
     cascade: true,
@@ -65,14 +90,13 @@ export class User {
     eager: true,
   })
   @ApiProperty({ type: () => KulImage, nullable: true })
-  image?: KulImage | null;
+  image?: KulImage;
 
   @OneToOne(() => Shop, (shop) => shop.user, {
     cascade: true,
     nullable: true,
   })
-  @ApiProperty({ type: () => Shop, nullable: true })
-  shop?: Shop | null;
+  shop?: Shop;
 
   @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.user, {
     cascade: true,
@@ -97,31 +121,24 @@ export class User {
   location?: KulGeolocation;
 
   @CreateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   createdAt: Date;
 
   @UpdateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   updatedAt: Date;
 
   @BeforeInsert()
   @BeforeUpdate()
-  updateDisplayName() {
+  prepare() {
     this.displayName = this.familyName
       ? `${this.givenName} ${this.familyName}`
       : this.givenName;
   }
 
   static create(
-    data: Omit<
-      User,
-      | ExcludedEntityFields
-      | 'roles'
-      | 'displayName'
-      | 'updateDisplayName'
-      | 'location'
-    > &
-      Partial<Pick<User, 'location'>>,
+    data: Omit<User, ExcludedEntityFields | CreateOmittedParams | Relations> &
+      PartialRelations,
   ): User {
     const user = new User();
     Object.assign(user, data);

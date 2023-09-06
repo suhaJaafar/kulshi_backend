@@ -1,8 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsString } from 'class-validator';
+import { PickType } from '@nestjs/swagger';
+import { KulUnit } from '../entities/unit.entity';
 
-export class CreateUnitDto {
-  @IsString()
-  @ApiProperty({ example: 'Unit Name' })
-  name: string;
-}
+export class CreateUnitDto extends PickType(KulUnit, ['name']) {}

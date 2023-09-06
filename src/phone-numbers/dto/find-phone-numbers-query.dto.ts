@@ -4,11 +4,11 @@ import { ApiProperty } from '@nestjs/swagger';
 import { PhoneNumber } from '../entities/phone-number.entity';
 import { findManyDto } from 'src/common/dto/find-many.dto';
 
-const PhoneNumberProps: Array<keyof PhoneNumber> = [
+const OrderProps: Array<keyof PhoneNumber> = [
+  'id',
   'countryCode',
   'phoneNumber',
-  'user',
-  'shop',
+  'phoneVerified',
   'createdAt',
   'updatedAt',
 ];
@@ -16,8 +16,8 @@ const PhoneNumberProps: Array<keyof PhoneNumber> = [
 export class FindPhoneNumbersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(PhoneNumberProps)
-  @ApiProperty({ required: false, type: String })
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof PhoneNumber;
 }
 export class FindManyPhoneNumbersDto extends findManyDto<PhoneNumber>(

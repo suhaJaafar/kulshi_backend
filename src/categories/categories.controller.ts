@@ -3,6 +3,9 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
   Param,
   ParseIntPipe,
   Patch,
@@ -53,29 +56,33 @@ export class CategoriesController {
   @Get('by-id/:id')
   @Auth(AuthType.None)
   @ApiOperation({
-    summary: 'Get category by id',
+    summary: 'Get category by ID',
     operationId: 'getCategoryById',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ type: Category })
-  @ApiNotFoundResponse({ description: 'Category not found' })
-  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  getCategoryById(@Param('id', ParseIntPipe) id: number): Promise<Category> {
-    return this.categoriesService.findOneById(id);
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  async getCategoryById(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<Category> {
+    const category = await this.categoriesService.findOneById(id);
+    if (!category) throw new NotFoundException();
+    return category;
   }
 
   @Post()
+  @Roles(UserRole.ADMIN)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Create category',
     operationId: 'createCategory',
   })
   @ApiBody({ type: CreateCategoryDto })
   @ApiCreatedResponse({ type: Category })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
+  @ApiUnauthorizedResponse()
+  @ApiBadRequestResponse()
   createCategory(
     @Body() createCategoryDto: CreateCategoryDto,
   ): Promise<Category> {
@@ -83,19 +90,19 @@ export class CategoriesController {
   }
 
   @Patch('by-id/:id')
-  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'Update category by id',
+    summary: 'Update category by ID',
     operationId: 'updateCategory',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdateCategoryDto })
   @ApiOkResponse({ type: Category })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiNotFoundResponse({ description: 'Category not found' })
-  @ApiBadRequestResponse({ description: 'Invalid request param or body' })
+  @ApiUnauthorizedResponse()
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
   updateCategory(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateCategoryDto: UpdateCategoryDto,
@@ -104,19 +111,21 @@ export class CategoriesController {
   }
 
   @Delete('by-id/:id')
-  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'Remove category by id',
+    summary: 'Remove category by ID',
     operationId: 'removeCategory',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiNoContentResponse()
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiNotFoundResponse({ description: 'Category not found' })
-  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  removeCategory(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    return this.categoriesService.removeById(id);
+  @ApiUnauthorizedResponse()
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  async removeCategory(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.categoriesService.removeById(id);
+    return;
   }
 }

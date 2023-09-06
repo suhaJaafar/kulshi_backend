@@ -1,5 +1,4 @@
 import {
-  ConflictException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -11,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 import { FindUnitsQueryDto } from './dto/find-units-query.dto';
+import { conflictBoundary } from '../common/utils/error-boundaries.util';
 
 @Injectable()
 export class UnitsService {
@@ -19,15 +19,13 @@ export class UnitsService {
     private readonly unitRepository: Repository<KulUnit>,
   ) {}
 
-  async create(createUnitDto: CreateUnitDto): Promise<KulUnit> {
-    const unit = KulUnit.create({ name: createUnitDto.name });
+  async create({ name }: CreateUnitDto): Promise<KulUnit> {
+    const unit = KulUnit.create({ name: name });
+
     try {
       return await this.unitRepository.save(unit);
     } catch (err) {
-      const pgUniqueViolationCode = '23505';
-      if (err.code === pgUniqueViolationCode) {
-        throw new ConflictException();
-      }
+      conflictBoundary(err);
       throw new InternalServerErrorException(err);
     }
   }
@@ -45,29 +43,19 @@ export class UnitsService {
     return { data, total, offset, limit };
   }
 
-  async findOneById(id: number): Promise<KulUnit> {
-    const unit = await this.unitRepository.findOne({
-      where: { id },
-    });
-
-    if (!unit) {
-      throw new NotFoundException('Unit not found');
-    }
-
-    return unit;
+  findOneById(id: number): Promise<KulUnit | null> {
+    return this.unitRepository.findOneBy({ id });
   }
 
   async updateById(id: number, updateUnitDto: UpdateUnitDto): Promise<KulUnit> {
     const unit = await this.findOneById(id);
     if (!unit) throw new NotFoundException();
+
     const updatedUnit = this.unitRepository.merge(unit, updateUnitDto);
     try {
       return await this.unitRepository.save(updatedUnit);
     } catch (err) {
-      const pgUniqueViolationCode = '23505';
-      if (err.code === pgUniqueViolationCode) {
-        throw new ConflictException();
-      }
+      conflictBoundary(err);
       throw new InternalServerErrorException(err);
     }
   }
@@ -75,6 +63,7 @@ export class UnitsService {
   async deleteUnit(id: number): Promise<void> {
     const unit = await this.findOneById(id);
     if (!unit) throw new NotFoundException();
+
     await this.unitRepository.remove(unit);
     return;
   }

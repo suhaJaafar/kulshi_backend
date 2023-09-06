@@ -1,24 +1,9 @@
-import { Gender } from '../enums';
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEmail, IsOptional, IsString } from 'class-validator';
+import { PickType } from '@nestjs/swagger';
+import { User } from '../entities/user.entity';
 
-export class CreateUserDto {
-  @ApiProperty({ example: 'John' })
-  @IsString()
-  givenName: string;
-
-  @ApiProperty({ example: 'Doe', nullable: true })
-  @IsString()
-  @IsOptional()
-  familyName?: string;
-
-  @ApiProperty({ enum: Gender, nullable: true })
-  @IsString()
-  @IsOptional()
-  gender?: Gender;
-
-  @ApiProperty({ format: 'email', nullable: true })
-  @IsEmail()
-  @IsOptional()
-  email?: string;
-}
+export class CreateUserDto extends PickType(User, [
+  'givenName',
+  'familyName',
+  'gender',
+  'email',
+]) {}

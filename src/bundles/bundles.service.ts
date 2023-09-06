@@ -15,6 +15,8 @@ import { KulUnit } from '../units/entities/unit.entity';
 import { User } from '../users/entities/user.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { getPaginationOptions } from '../common/utils/pagination.util';
+import { UnitsService } from '../units/units.service';
+import { ShopsService } from '../shops/shops.service';
 
 @Injectable()
 export class BundlesService {
@@ -22,68 +24,51 @@ export class BundlesService {
     @InjectRepository(Bundle)
     private readonly bundleRepository: Repository<Bundle>,
     private readonly dbTransactionService: DbTransactionService,
+    private readonly unitsService: UnitsService,
+    private readonly shopsService: ShopsService,
   ) {}
 
-  async create(
-    createBundleDto: CreateBundleDto,
-    user: ActiveUserData,
-  ): Promise<Bundle> {
-    const { servicesIds, ...rest } = createBundleDto;
+  async create(dto: CreateBundleDto, user: ActiveUserData): Promise<Bundle> {
+    const { servicesIds, unitId, ...rest } = dto;
 
-    return await this.dbTransactionService.runInTransaction(
-      async (queryRunner) => {
-        const unitRepo = queryRunner.manager.getRepository(KulUnit);
-        const userRepo = queryRunner.manager.getRepository(User);
-        const serviceRepo = queryRunner.manager.getRepository(Service);
-        // Get unit
-        const unit = await unitRepo.findOne({
-          where: { id: createBundleDto.unitId },
-        });
-        if (!unit) {
-          throw new BadRequestException('Unit not found');
-        }
+    // Get and validate shop
+    const shop = await this.shopsService.findOneByUserId(user.sub);
+    if (!shop) throw new NotFoundException('Shop not found');
 
-        // Get shop
-        const shopOwner = await userRepo.findOne({
-          where: { id: user.sub },
-          relations: ['shop'],
-        });
+    // Get and validate unit
+    const unit = await this.unitsService.findOneById(unitId);
+    if (!unit) throw new BadRequestException('Unit not found');
 
-        if (!shopOwner?.shop) {
-          throw new NotFoundException('Shop not found');
-        }
-        const shop = shopOwner.shop;
-
-        // Get services
-        const services = await serviceRepo.find({
-          where: {
-            id: In(servicesIds),
-            shop: {
-              id: shop.id,
-            },
+    return await this.dbTransactionService.runInTransaction(async (runner) => {
+      // Get services
+      const services = await runner.manager.find(Service, {
+        where: {
+          id: In(servicesIds),
+          shop: {
+            id: shop.id,
           },
-        });
-        if (services.length !== servicesIds.length) {
-          throw new BadRequestException('Invalid service(s)');
-        }
+        },
+      });
+      if (services.length !== servicesIds.length) {
+        throw new BadRequestException('Invalid service(s)');
+      }
 
-        // Create bundle
-        const newBundle = Bundle.create({
-          ...rest,
-          unit,
-          services,
-        });
-        if (shop.bundles?.length) {
-          shop.bundles.push(newBundle);
-        } else {
-          shop.bundles = [newBundle];
-        }
+      // Create bundle
+      const newBundle = Bundle.create({
+        ...rest,
+        unit,
+        services,
+      });
+      if (shop.bundles?.length) {
+        shop.bundles.push(newBundle);
+      } else {
+        shop.bundles = [newBundle];
+      }
 
-        // Save everything
-        await queryRunner.manager.save(shop);
-        return newBundle;
-      },
-    );
+      // Save everything
+      await runner.manager.save(shop);
+      return newBundle;
+    });
   }
 
   async update(

@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Service } from '../../services/entities/service.entity';
 import {
+  AfterLoad,
   Column,
   CreateDateColumn,
   Entity,
@@ -14,6 +15,10 @@ import {
 import { Shop } from '../../shops/entities/shop.entity';
 import { KulUnit } from '../../units/entities/unit.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
+import { IsInt, IsNotEmpty, IsString } from 'class-validator';
+
+type Relations = keyof Pick<Bundle, 'seed' | 'services' | 'unit' | 'shop'>;
+type PartialRelations = Partial<Pick<Bundle, Relations>>;
 
 @Entity()
 export class Bundle {
@@ -22,18 +27,24 @@ export class Bundle {
   id: number;
 
   @Column()
-  @ApiProperty({ example: 'Bundle Name' })
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: 'Holiday bundle' })
   name: string;
 
   @Column()
-  @ApiProperty({ example: 'Text content (Supports Markdown)' })
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: 'A bundle for the holidays' })
   description: string;
 
   @Column()
-  @ApiProperty({ example: 199 })
+  @IsInt()
+  @ApiProperty({ example: 1e4 })
   price: number;
 
-  @ManyToOne(() => KulUnit, (unit) => unit.bundles, { cascade: true })
+  @ManyToOne(() => KulUnit, (unit) => unit.bundles, { eager: true })
+  @ApiProperty({ type: () => KulUnit })
   unit: KulUnit;
 
   @ManyToOne(() => Shop, (shop) => shop.bundles, {
@@ -44,10 +55,10 @@ export class Bundle {
 
   @JoinTable()
   @ManyToMany(() => Service, {
+    cascade: true,
     eager: true,
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
   })
+  @ApiProperty({ type: () => Service, isArray: true })
   services: Service[];
 
   @OneToOne(() => Seed, (seed) => seed.bundle, {
@@ -57,14 +68,21 @@ export class Bundle {
   seed?: Seed;
 
   @CreateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   createdAt: Date;
 
   @UpdateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   updatedAt: Date;
 
-  static create(data: Omit<Bundle, ExcludedEntityFields | 'shop'>): Bundle {
+  @AfterLoad()
+  setDefaultValues() {
+    if (!this.services) this.services = [];
+  }
+
+  static create(
+    data: Omit<Bundle, ExcludedEntityFields | Relations> & PartialRelations,
+  ): Bundle {
     const entity = new Bundle();
     Object.assign(entity, data);
     return entity;

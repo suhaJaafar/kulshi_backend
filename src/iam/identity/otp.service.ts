@@ -31,7 +31,7 @@ export class OtpService {
     const phone = `+${verifyOtpDto.countryCode}${verifyOtpDto.phoneNumber}`;
     return this.otpClient.verificationChecks.create({
       to: phone,
-      code: verifyOtpDto.otp.toString(),
+      code: verifyOtpDto.otp,
     });
   }
 }

@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { KulUnit } from '../entities/unit.entity';
 import { findManyDto } from 'src/common/dto/find-many.dto';
 
-const UnitProps: Array<keyof KulUnit> = [
+const OrderProps: Array<keyof KulUnit> = [
   'id',
   'name',
   'createdAt',
@@ -14,8 +14,8 @@ const UnitProps: Array<keyof KulUnit> = [
 export class FindUnitsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(UnitProps)
-  @ApiProperty({ required: false, type: String })
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof KulUnit;
 }
 export class FindManyUnitsDto extends findManyDto<KulUnit>(KulUnit) {}

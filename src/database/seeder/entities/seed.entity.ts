@@ -27,7 +27,7 @@ export class Seed {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  category: Category;
+  category?: Category;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.seed, {
@@ -35,7 +35,7 @@ export class Seed {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  user: User | null;
+  user?: User;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.seed, {
@@ -43,7 +43,7 @@ export class Seed {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  shop: Shop | null;
+  shop?: Shop;
 
   @JoinColumn()
   @OneToOne(() => Service, (service) => service.seed, {
@@ -51,7 +51,7 @@ export class Seed {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  service: Service | null;
+  service?: Service;
 
   @JoinColumn()
   @OneToOne(() => KulUnit, (unit) => unit.seed, {
@@ -59,7 +59,7 @@ export class Seed {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  unit: KulUnit | null;
+  unit?: KulUnit;
 
   @JoinColumn()
   @OneToOne(() => Bundle, (bundle) => bundle.seed, {
@@ -67,7 +67,7 @@ export class Seed {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  bundle: Bundle | null;
+  bundle?: Bundle;
 
   @JoinColumn()
   @OneToOne(() => KulImage, (image) => image.seed, {
@@ -75,7 +75,7 @@ export class Seed {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  image: KulImage | null;
+  image?: KulImage;
 
   @JoinColumn()
   @OneToOne(() => OpeningHour, (openingHour) => openingHour.seed, {
@@ -83,7 +83,7 @@ export class Seed {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  openingHour: OpeningHour | null;
+  openingHour?: OpeningHour;
 
   @JoinColumn()
   @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.seed, {
@@ -91,7 +91,7 @@ export class Seed {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  phoneNumber: PhoneNumber | null;
+  phoneNumber?: PhoneNumber;
 
   @JoinColumn()
   @OneToOne(() => KulGeolocation, (location) => location.seed, {
@@ -99,12 +99,12 @@ export class Seed {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  location: KulGeolocation | null;
+  location?: KulGeolocation;
 
   @CreateDateColumn()
   createdAt: Date;
 
-  static create(data?: Partial<Omit<Seed, 'id' | 'createdAt'>>) {
+  static create(data?: Omit<Seed, 'id' | 'createdAt'>) {
     const seed = new Seed();
     Object.assign(seed, data ?? {});
     return seed;

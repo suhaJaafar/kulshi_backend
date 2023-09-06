@@ -10,33 +10,47 @@ import {
 } from 'typeorm';
 import { ApiProperty, ApiTags } from '@nestjs/swagger';
 import { User } from '../../../../users/entities/user.entity';
+import {
+  IsDate,
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+
+type Relations = keyof Pick<GoogleAccount, 'user'>;
+type PartialRelations = Partial<Pick<GoogleAccount, Relations>>;
 
 @Entity()
 @ApiTags('Google Accounts')
 @Unique(['googleId', 'email'])
 export class GoogleAccount {
   @PrimaryGeneratedColumn('uuid')
-  @ApiProperty({ type: String, format: 'uuid' })
+  @ApiProperty({ format: 'uuid' })
   id: string;
 
   @Column({ unique: true })
-  @ApiProperty({ type: String, nullable: true })
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty()
   googleId: string;
 
   @Column({ unique: true })
-  @ApiProperty({ type: String, nullable: true, format: 'email' })
+  @IsEmail()
+  @ApiProperty({ format: 'email' })
   email: string;
 
   @Column({ nullable: true })
-  @ApiProperty({ type: Date, nullable: true })
+  @IsOptional()
+  @IsDate()
+  @ApiProperty({ nullable: true })
   emailVerified?: Date;
 
   @Column({ nullable: true })
-  @ApiProperty({
-    type: String,
-    nullable: true,
-    example: 'https://path.to/image',
-  })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ nullable: true, example: 'https://path.to/image' })
   picture?: string;
 
   @JoinColumn()
@@ -44,23 +58,20 @@ export class GoogleAccount {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
-  @ApiProperty({
-    name: 'userId',
-    type: 'string',
-    format: 'uuid',
-    nullable: true,
-  })
   user?: User;
 
   @CreateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   createdAt: Date;
 
   @UpdateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   updatedAt: Date;
 
-  static create(data: Omit<GoogleAccount, ExcludedEntityFields>) {
+  static create(
+    data: Omit<GoogleAccount, ExcludedEntityFields | Relations> &
+      PartialRelations,
+  ) {
     const entity = new GoogleAccount();
     Object.assign(entity, data);
     return entity;
