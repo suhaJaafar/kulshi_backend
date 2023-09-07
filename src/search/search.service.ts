@@ -73,8 +73,8 @@ export class SearchService {
     return {
       data,
       total: result.nbHits,
-      offset: offset * limit,
-      limit: limit,
+      offset,
+      limit,
     };
   }
 
@@ -152,8 +152,8 @@ export class SearchService {
     return {
       data,
       total: result.nbHits,
-      offset: offset * limit,
-      limit: limit,
+      offset,
+      limit,
     };
   }
 
@@ -234,8 +234,8 @@ export class SearchService {
     return {
       data,
       total: result.nbHits,
-      offset: offset * limit,
-      limit: limit,
+      offset,
+      limit,
     };
   }
 
