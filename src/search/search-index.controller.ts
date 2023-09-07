@@ -1,4 +1,4 @@
-import { Controller, Post } from '@nestjs/common';
+import { Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiOperation,
@@ -21,29 +21,35 @@ export class SearchIndexController {
   constructor(private readonly searchService: SearchService) {}
 
   @Post('shop')
+  @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
     summary: 'Indexing all shops',
     operationId: 'indexShops',
   })
   async indexAllShops(): Promise<void> {
     await this.searchService.indexAllShops();
+    return;
   }
 
   @Post('service')
+  @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
     summary: 'Indexing all services',
     operationId: 'indexServices',
   })
   async indexAllServices(): Promise<void> {
     await this.searchService.indexAllServices();
+    return;
   }
 
   @Post('bundle')
+  @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
     summary: 'Indexing all bundles',
     operationId: 'indexBundles',
   })
   async indexAllBundles(): Promise<void> {
     await this.searchService.indexAllBundles();
+    return;
   }
 }
