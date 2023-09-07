@@ -1,10 +1,4 @@
-import {
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsPositive,
-  IsString,
-} from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, Min } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { parseStringInt } from '../../common/utils/parsers.util';
@@ -18,14 +12,14 @@ export class SearchQueryDto {
   @Transform(parseStringInt)
   @IsOptional()
   @IsInt()
-  @IsPositive()
+  @Min(0)
   @ApiProperty({ required: false })
-  offset: number;
+  offset?: number;
 
   @Transform(parseStringInt)
   @IsOptional()
   @IsInt()
-  @IsPositive()
+  @Min(0)
   @ApiProperty({ required: false })
-  limit: number;
+  limit?: number;
 }

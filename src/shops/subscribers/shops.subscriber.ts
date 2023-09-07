@@ -8,8 +8,9 @@ import {
 } from 'typeorm';
 import { Shop } from '../entities/shop.entity';
 import { SearchService } from '../../search/search.service';
+import { UserRole } from '../../users/enums';
+import { User } from '../../users/entities/user.entity';
 
-// @Catch(QueryFailedError, EntityNotFoundError)
 @EventSubscriber()
 export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   constructor(
@@ -31,7 +32,39 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
     this.searchService.insertOrUpdateShopIndex(event.databaseEntity);
   }
 
+  async beforeRemove(event: RemoveEvent<Shop>): Promise<void> {
+    const shop = await event.manager.findOne(Shop, {
+      where: { id: event.databaseEntity.id },
+      relations: ['services', 'bundles', 'user'],
+      loadEagerRelations: false,
+    });
+
+    // Demote shop owner to user
+    if (shop?.user) {
+      if (shop.user.roles.includes(UserRole.SHOP)) {
+        const updatedUser = shop.user;
+        updatedUser.roles = updatedUser.roles.filter(
+          (role) => role !== UserRole.SHOP,
+        );
+        await event.manager.save(User, updatedUser);
+      }
+    }
+
+    // Cascading will automatically remove service and bundle indexes
+
+    // Remove service indexes
+    if (shop?.services) {
+      this.searchService.removeServiceIndexInBatch(shop.services);
+    }
+
+    // Remove bundle indexes
+    if (shop?.bundles) {
+      this.searchService.removeBundleIndexInBatch(shop.bundles);
+    }
+  }
+
   async afterRemove(event: RemoveEvent<Shop>): Promise<void> {
-    this.searchService.removeShopIndex(event.databaseEntity);
+    // Remove shop index
+    await this.searchService.removeShopIndex(event.databaseEntity);
   }
 }

@@ -50,12 +50,11 @@ export class SearchService {
     offset = 0,
     limit = 10,
   }: SearchQueryDto): Promise<FindManyShopsDto> {
-    const options = {
-      page: offset,
+    const page = offset < limit ? 0 : Math.floor(offset / limit);
+    const result = await this.shopsIndex.search<Shop>(query, {
+      page,
       hitsPerPage: limit,
-    };
-
-    const result = await this.shopsIndex.search<Shop>(query, options);
+    });
 
     const listOfIDs = result.hits.map((hit) => hit.objectID);
 
@@ -129,12 +128,11 @@ export class SearchService {
     offset = 0,
     limit = 10,
   }: SearchQueryDto): Promise<FindManyServicesDto> {
-    const options = {
-      page: offset,
+    const page = offset < limit ? 0 : Math.floor(offset / limit);
+    const result = await this.servicesIndex.search<Service>(query, {
+      page,
       hitsPerPage: limit,
-    };
-
-    const result = await this.servicesIndex.search<Service>(query, options);
+    });
 
     const listOfIDs = result.hits.map((hit) => hit.objectID);
 
@@ -187,6 +185,12 @@ export class SearchService {
     await this.servicesIndex.deleteObject(service.id.toString());
   }
 
+  async removeServiceIndexInBatch(services: Service[]): Promise<void> {
+    await this.servicesIndex.deleteObjects(
+      services.map((service) => service.id.toString()),
+    );
+  }
+
   //bundles search methods
 
   async indexBundle(bundle: Bundle): Promise<void> {
@@ -207,12 +211,11 @@ export class SearchService {
     offset = 0,
     limit = 10,
   }: SearchQueryDto): Promise<FindManyBundlesDto> {
-    const options = {
-      page: offset,
+    const page = offset < limit ? 0 : Math.floor(offset / limit);
+    const result = await this.bundlesIndex.search<Bundle>(query, {
+      page,
       hitsPerPage: limit,
-    };
-
-    const result = await this.bundlesIndex.search<Bundle>(query, options);
+    });
 
     const listOfIDs = result.hits.map((hit) => hit.objectID);
 
@@ -262,5 +265,11 @@ export class SearchService {
 
   async removeBundleIndex(bundle: Bundle): Promise<void> {
     await this.bundlesIndex.deleteObject(bundle.id.toString());
+  }
+
+  async removeBundleIndexInBatch(bundles: Bundle[]): Promise<void> {
+    await this.bundlesIndex.deleteObjects(
+      bundles.map((bundle) => bundle.id.toString()),
+    );
   }
 }
