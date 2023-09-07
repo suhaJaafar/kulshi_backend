@@ -5,14 +5,14 @@ import {
   RemoveEvent,
 } from 'typeorm';
 import { User } from '../entities/user.entity';
-import { SearchService } from '../../search/search.service';
 import { Shop } from '../../shops/entities/shop.entity';
+import { SearchIndexService } from '../../search/services/search-index.service';
 
 @EventSubscriber()
 export class UserSubscriber implements EntitySubscriberInterface<User> {
   constructor(
     connection: Connection,
-    private readonly searchService: SearchService,
+    private readonly searchIndexService: SearchIndexService,
   ) {
     connection.subscribers.push(this);
   }
@@ -36,14 +36,14 @@ export class UserSubscriber implements EntitySubscriberInterface<User> {
       });
 
       if (shop) {
-        this.searchService.removeShopIndex(shop);
+        this.searchIndexService.removeShopIndex(shop);
 
         if (shop.services) {
-          this.searchService.removeServiceIndexInBatch(shop.services);
+          this.searchIndexService.removeServiceIndexInBatch(shop.services);
         }
 
         if (shop.bundles) {
-          this.searchService.removeBundleIndexInBatch(shop.bundles);
+          this.searchIndexService.removeBundleIndexInBatch(shop.bundles);
         }
       }
     }

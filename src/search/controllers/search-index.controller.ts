@@ -5,11 +5,11 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Auth } from '../iam/decorators/auth.decorator';
-import { AuthType } from '../iam/enums';
-import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../users/enums';
-import { SearchService } from './search.service';
+import { Auth } from '../../iam/decorators/auth.decorator';
+import { AuthType } from '../../iam/enums';
+import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../../users/enums';
+import { SearchIndexService } from '../services/search-index.service';
 
 @Controller('search/index')
 @ApiTags('Search')
@@ -18,7 +18,7 @@ import { SearchService } from './search.service';
 @ApiCookieAuth()
 @ApiUnauthorizedResponse()
 export class SearchIndexController {
-  constructor(private readonly searchService: SearchService) {}
+  constructor(private readonly searchIndexService: SearchIndexService) {}
 
   @Post('shop')
   @HttpCode(HttpStatus.ACCEPTED)
@@ -27,7 +27,7 @@ export class SearchIndexController {
     operationId: 'indexShops',
   })
   async indexAllShops(): Promise<void> {
-    await this.searchService.indexAllShops();
+    await this.searchIndexService.indexAllShops();
     return;
   }
 
@@ -38,7 +38,7 @@ export class SearchIndexController {
     operationId: 'indexServices',
   })
   async indexAllServices(): Promise<void> {
-    await this.searchService.indexAllServices();
+    await this.searchIndexService.indexAllServices();
     return;
   }
 
@@ -49,7 +49,7 @@ export class SearchIndexController {
     operationId: 'indexBundles',
   })
   async indexAllBundles(): Promise<void> {
-    await this.searchService.indexAllBundles();
+    await this.searchIndexService.indexAllBundles();
     return;
   }
 }

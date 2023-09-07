@@ -6,15 +6,15 @@ import {
   RemoveEvent,
   UpdateEvent,
 } from 'typeorm';
-import { SearchService } from '../../search/search.service';
 import { Bundle } from '../entities/bundle.entity';
+import { SearchIndexService } from '../../search/services/search-index.service';
 
 // @Catch(QueryFailedError, EntityNotFoundError)
 @EventSubscriber()
 export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   constructor(
     connection: Connection,
-    private readonly searchService: SearchService,
+    private readonly searchIndexService: SearchIndexService,
   ) {
     connection.subscribers.push(this);
   }
@@ -24,14 +24,14 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   }
 
   async afterInsert(event: InsertEvent<Bundle>): Promise<void> {
-    this.searchService.insertOrUpdateBundleIndex(event.entity);
+    this.searchIndexService.insertOrUpdateBundleIndex(event.entity);
   }
 
   async afterUpdate(event: UpdateEvent<Bundle>): Promise<void> {
-    this.searchService.insertOrUpdateBundleIndex(event.databaseEntity);
+    this.searchIndexService.insertOrUpdateBundleIndex(event.databaseEntity);
   }
 
   async afterRemove(event: RemoveEvent<Bundle>): Promise<void> {
-    this.searchService.removeBundleIndex(event.databaseEntity);
+    this.searchIndexService.removeBundleIndex(event.databaseEntity);
   }
 }
