@@ -16,6 +16,16 @@ import { IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 type Relations = keyof Pick<KulGeolocation, 'user' | 'shop' | 'seed'>;
 type PartialRelations = Partial<Pick<KulGeolocation, Relations>>;
 
+// Transforms string decimal to number
+const transformer = {
+  to(value: any) {
+    return value;
+  },
+  from(value: any) {
+    return parseFloat(value);
+  },
+};
+
 @Entity('geolocation')
 export class KulGeolocation {
   @PrimaryGeneratedColumn()
@@ -52,12 +62,12 @@ export class KulGeolocation {
   @ApiProperty({ example: 100, nullable: true })
   houseNumber?: number;
 
-  @Column('decimal', { precision: 10, scale: 6 })
+  @Column('decimal', { precision: 10, scale: 6, transformer })
   @IsInt()
   @ApiProperty({ example: 0.237848734 })
   lat: number;
 
-  @Column('decimal', { precision: 10, scale: 6 })
+  @Column('decimal', { precision: 10, scale: 6, transformer })
   @IsInt()
   @ApiProperty({ example: 12.37287323 })
   lng: number;
