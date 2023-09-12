@@ -1,6 +1,5 @@
 import {
   ConflictException,
-  ForbiddenException,
   Injectable,
   OnModuleInit,
   UnauthorizedException,
@@ -15,6 +14,7 @@ import { KulImage } from '../../../images/entities/kul-image.entity';
 import { ImageOwnerType } from '../../../images/enums';
 import { DbTransactionService } from '../../../common/services/db-transaction';
 import { GoogleAccountsService } from '../../accounts/google-accounts/google-accounts.service';
+import { restrictUserAccessToRoles } from '../../utils/tokens';
 
 export interface AuthTokens {
   accessToken: string;
@@ -111,7 +111,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
         return await runner.manager.save(user);
       });
 
-    this.restrictAccessToRoles(createdOrUpdatedUser, restrictToRoles);
+    restrictUserAccessToRoles(createdOrUpdatedUser, restrictToRoles);
     return this.authService.generateTokens(createdOrUpdatedUser);
   }
 
@@ -127,22 +127,9 @@ export class GoogleAuthenticationService implements OnModuleInit {
     );
 
     if (!account?.user) throw new UnauthorizedException();
-    this.restrictAccessToRoles(account.user, restrictToRoles);
+    restrictUserAccessToRoles(account.user, restrictToRoles);
 
     return this.authService.generateTokens(account.user);
-  }
-
-  private restrictAccessToRoles(
-    user: User,
-    restrictToRoles?: UserRole[],
-  ): void {
-    if (
-      restrictToRoles &&
-      !user.roles.some((r) => restrictToRoles.includes(r))
-    ) {
-      throw new ForbiddenException('Access denied! Contact administrator');
-    }
-    return;
   }
 
   /**

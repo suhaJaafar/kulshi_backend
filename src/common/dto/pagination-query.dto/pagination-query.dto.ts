@@ -6,28 +6,21 @@ import {
   IsString,
 } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { SortOrder } from '../../enum';
+import { SortOrder } from '../../enums';
 import { Transform } from 'class-transformer';
+import { parseStringInt } from '../../utils/parsers.util';
 
 export class PaginationQueryDto {
   @IsOptional()
   @IsPositive()
   @IsNumber()
-  @Transform(({ value }) => {
-    const parsed = parseInt(value);
-    if (isNaN(parsed)) return undefined;
-    return parsed;
-  })
+  @Transform(parseStringInt)
   @ApiProperty({ default: 10, required: false })
   limit?: number;
 
   @IsOptional()
   @IsNumber()
-  @Transform(({ value }) => {
-    const parsed = parseInt(value);
-    if (isNaN(parsed)) return undefined;
-    return parsed;
-  })
+  @Transform(parseStringInt)
   @ApiProperty({ default: 0, required: false })
   offset?: number;
 

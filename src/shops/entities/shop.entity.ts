@@ -1,8 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
 import { KulImage } from '../../images/entities/kul-image.entity';
-
 import {
+  AfterLoad,
   Column,
   CreateDateColumn,
   Entity,
@@ -22,6 +22,21 @@ import { Category } from '../../categories/entities/category.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 import { Popularity } from 'src/popularity/entities/popularity.entity';
+import { IsNotEmpty, IsString } from 'class-validator';
+
+type Relations = keyof Pick<
+  Shop,
+  | 'images'
+  | 'user'
+  | 'openingHours'
+  | 'phoneNumbers'
+  | 'categories'
+  | 'services'
+  | 'bundles'
+  | 'seed'
+  | 'location'
+>;
+type PartialRelations = Partial<Pick<Shop, Relations>>;
 
 @Entity()
 export class Shop {
@@ -30,14 +45,20 @@ export class Shop {
   id: string;
 
   @Column()
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'Shop Name' })
   name: string;
 
   @Column({ type: 'text' })
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'Shop Bio' })
   bio: string;
 
   @Column({ type: 'text' })
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'Shop Description' })
   description: string;
 
@@ -46,27 +67,33 @@ export class Shop {
   active: boolean;
 
   @Column({ nullable: true })
-  @ApiProperty({ type: Date, nullable: true })
+  @ApiProperty({ nullable: true })
   approved?: Date;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.shop, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
+    nullable: true,
   })
   @ApiProperty({ type: () => User, nullable: true })
   user?: User;
 
+  @Column({ nullable: true })
+  @ApiProperty({ nullable: true })
+  coverId?: number;
+
   @OneToMany(() => KulImage, (image) => image.shop, {
     cascade: true,
+    nullable: true,
     eager: true,
   })
   @ApiProperty({ type: () => [KulImage], nullable: true })
   images?: KulImage[];
 
   @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop, {
-    nullable: true,
     cascade: true,
+    nullable: true,
     eager: true,
   })
   @ApiProperty({ type: () => [OpeningHour], nullable: true })
@@ -74,6 +101,7 @@ export class Shop {
 
   @OneToMany(() => Service, (service) => service.shop, {
     cascade: true,
+    nullable: true,
     eager: true,
   })
   @ApiProperty({ type: () => [Service], nullable: true })
@@ -88,15 +116,17 @@ export class Shop {
   bundles?: Bundle[];
 
   @JoinTable()
-  @ManyToMany(() => Category, { eager: true, onDelete: 'CASCADE' })
+  @ManyToMany(() => Category, { eager: true, onDelete: 'SET NULL' })
   @ApiProperty({ type: () => [Category] })
   categories: Category[];
 
   @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
     cascade: true,
+    nullable: true,
     eager: true,
   })
-  phoneNumbers: PhoneNumber[];
+  @ApiProperty({ type: () => [PhoneNumber], nullable: true })
+  phoneNumbers?: PhoneNumber[];
 
   @OneToOne(() => Seed, (seed) => seed.shop, { cascade: true, nullable: true })
   seed?: Seed;
@@ -116,14 +146,26 @@ export class Shop {
   popularity?: Popularity[];
 
   @CreateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   createdAt: Date;
 
   @UpdateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   updatedAt: Date;
 
-  static create(data: Omit<Shop, ExcludedEntityFields>) {
+  @AfterLoad()
+  setDefaultValues() {
+    if (!this.images) this.images = [];
+    if (!this.services) this.services = [];
+    if (!this.bundles) this.bundles = [];
+    if (!this.phoneNumbers) this.phoneNumbers = [];
+    if (!this.openingHours) this.openingHours = [];
+    if (!this.categories) this.categories = [];
+  }
+
+  static create(
+    data: Omit<Shop, ExcludedEntityFields | Relations> & PartialRelations,
+  ) {
     const shop = new Shop();
     Object.assign(shop, data);
     return shop;

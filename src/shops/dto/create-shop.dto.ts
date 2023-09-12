@@ -1,25 +1,18 @@
-import { IsNotEmpty, IsNumber, IsString, IsUUID } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
+import { IsInt, IsNotEmpty, IsUUID } from 'class-validator';
+import { ApiProperty, PickType } from '@nestjs/swagger';
+import { Shop } from '../entities/shop.entity';
 
-export class CreateShopDto {
-  @IsString()
-  @ApiProperty()
-  name: string;
-
-  @IsString()
-  @ApiProperty()
-  bio: string;
-
-  @IsString()
-  @ApiProperty()
-  description: string;
-
+export class CreateShopDto extends PickType(Shop, [
+  'name',
+  'bio',
+  'description',
+]) {
   @IsUUID('all')
   @ApiProperty({ format: 'uuid' })
   userId: string;
 
   @IsNotEmpty()
-  @IsNumber(undefined, { each: true })
+  @IsInt({ each: true })
   @ApiProperty({ type: Number, isArray: true })
   categoriesIds: number[];
 }

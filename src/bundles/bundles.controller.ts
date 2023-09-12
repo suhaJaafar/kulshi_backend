@@ -46,13 +46,13 @@ export class BundlesController {
   constructor(private readonly bundlesService: BundlesService) {}
 
   @Post()
-  @ApiCookieAuth()
   @Roles(UserRole.SHOP)
-  @ApiOperation({ summary: 'Create bundles', operationId: 'createBundle' })
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Create a bundle', operationId: 'createBundle' })
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: Bundle })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiBadRequestResponse()
+  @ApiUnauthorizedResponse()
   async createBundle(
     @Body() createBundleDto: CreateBundleDto,
     @ActiveUser() user: ActiveUserData,
@@ -61,15 +61,15 @@ export class BundlesController {
   }
 
   @Patch('by-id/:id')
-  @ApiCookieAuth()
   @Roles(UserRole.SHOP)
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Update a bundle', operationId: 'updateBundle' })
   @ApiParam({ name: 'id', description: 'Bundle ID' })
   @ApiBody({ type: UpdateBundleDto })
   @ApiOkResponse({ type: Bundle })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @ApiNotFoundResponse({ description: 'Bundle not found' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiBadRequestResponse()
+  @ApiNotFoundResponse()
+  @ApiUnauthorizedResponse()
   async updateBundle(
     @Param('id', ParseIntPipe) bundleId: string,
     @Body() updateBundleDto: UpdateBundleDto,
@@ -103,11 +103,11 @@ export class BundlesController {
   }
 
   @Delete('by-id/:id')
-  @ApiCookieAuth()
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
+  @ApiCookieAuth()
   @ApiOperation({
-    summary: 'Remove Bundle by id',
+    summary: 'Remove Bundle by ID',
     operationId: 'removeBundle',
   })
   @ApiParam({ name: 'id', type: Number })
@@ -117,5 +117,6 @@ export class BundlesController {
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
   async deleteBundle(@Param('id', ParseIntPipe) id: number): Promise<void> {
     await this.bundlesService.delete(id);
+    return;
   }
 }

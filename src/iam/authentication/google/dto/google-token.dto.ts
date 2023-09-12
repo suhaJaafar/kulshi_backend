@@ -4,6 +4,6 @@ import { ApiProperty } from '@nestjs/swagger';
 export class GoogleTokenDto {
   @IsNotEmpty()
   @IsJWT()
-  @ApiProperty({ type: String })
+  @ApiProperty()
   token: string;
 }

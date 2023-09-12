@@ -23,6 +23,7 @@ import {
   ApiOperation,
   ApiParam,
   ApiTags,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { PhoneNumber } from './entities/phone-number.entity';
 import { AuthType } from '../iam/enums';
@@ -38,6 +39,7 @@ import {
 @ApiCookieAuth()
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiTags('Phone Numbers')
+@ApiUnauthorizedResponse()
 export class PhoneNumbersController {
   constructor(private readonly phoneNumbersService: PhoneNumbersService) {}
 
@@ -47,10 +49,7 @@ export class PhoneNumbersController {
     summary: 'Get phone numbers',
     operationId: 'getPhoneNumbers',
   })
-  @ApiOkResponse({
-    description: 'Phone numbers fetched successfully',
-    type: FindManyPhoneNumbersDto,
-  })
+  @ApiOkResponse({ type: FindManyPhoneNumbersDto })
   findAllPhoneNumbers(
     @Query() params?: FindPhoneNumbersQueryDto,
   ): Promise<FindManyResponse<PhoneNumber>> {
@@ -63,28 +62,30 @@ export class PhoneNumbersController {
     summary: 'Get a phone number by ID',
     operationId: 'getPhoneNumberById',
   })
-  @ApiOkResponse({
-    description: 'phone number fetched successfully',
-    type: PhoneNumber,
-  })
-  @ApiNotFoundResponse({ description: 'phone number not found' })
+  @ApiOkResponse({ type: PhoneNumber })
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
   async findOneById(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<PhoneNumber> {
-    return this.phoneNumbersService.findOneById(id);
+    const phoneNumber = await this.phoneNumbersService.findOneById(id);
+    if (!phoneNumber) {
+      throw new NotFoundException('Phone number not found');
+    }
+    return phoneNumber;
   }
 
   @Patch('by-id/:id')
   @Roles(UserRole.ADMIN)
   @ApiOperation({
-    summary: 'Update Phone number by id',
+    summary: 'Update Phone number by ID',
     operationId: 'updatePhoneNumber',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiBody({ type: UpdatePhoneNumberDto })
   @ApiOkResponse({ type: PhoneNumber })
-  @ApiNotFoundResponse({ description: 'Phone Number not found' })
-  @ApiBadRequestResponse({ description: 'Invalid request param or body' })
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
   updatePhoneNumberById(
     @Param('id', ParseIntPipe) id: number,
     @Body() updatePhoneNumberDto: UpdatePhoneNumberDto,
@@ -93,23 +94,20 @@ export class PhoneNumbersController {
   }
 
   @Delete('by-id/:id')
-  @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
-    summary: 'Remove Phone Number by id',
+    summary: 'Remove Phone Number by ID',
     operationId: 'removePhoneNumber',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiNoContentResponse()
-  @ApiNotFoundResponse({ description: 'Phone Number not found' })
-  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
   async deletePhoneNumber(
     @Param('id', ParseIntPipe) id: number,
   ): Promise<void> {
-    try {
-      await this.phoneNumbersService.delete(id);
-    } catch (err) {
-      throw new NotFoundException('Phone Number not found');
-    }
+    await this.phoneNumbersService.delete(id);
+    return;
   }
 }

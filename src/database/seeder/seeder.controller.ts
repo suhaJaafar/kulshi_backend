@@ -2,6 +2,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseIntPipe,
   Post,
@@ -16,7 +18,7 @@ import {
 import { User } from '../../users/entities/user.entity';
 import { SeederService } from './seeder.service';
 import { Shop } from '../../shops/entities/shop.entity';
-import { Unit } from '../../units/entities/unit.entity';
+import { KulUnit } from '../../units/entities/unit.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
 import { Auth } from '../../iam/decorators/auth.decorator';
@@ -49,12 +51,14 @@ export class SeederController {
   }
 
   @Delete('users')
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Delete seeded users',
     operationId: 'deleteSeededUsers',
   })
-  async deleteSeededUsers(): Promise<any> {
-    return this.seederService.deleteSeededUsers();
+  async deleteSeededUsers(): Promise<void> {
+    await this.seederService.deleteSeededUsers();
+    return;
   }
 
   @Post('shops/:count')
@@ -66,27 +70,31 @@ export class SeederController {
   }
 
   @Delete('shops')
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Delete seeded shops',
     operationId: 'deleteSeededShops',
   })
-  async deleteSeededShops(): Promise<any> {
-    return this.seederService.deleteSeededShops();
+  async deleteSeededShops(): Promise<void> {
+    await this.seederService.deleteSeededShops();
+    return;
   }
 
   @Post('units')
   @ApiOperation({ summary: 'Seed units', operationId: 'seedUnits' })
-  async seedUnits(): Promise<Unit[]> {
+  async seedUnits(): Promise<KulUnit[]> {
     return this.seederService.seedUnits();
   }
 
   @Delete('units')
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Delete seeded units',
     operationId: 'deleteSeededUnits',
   })
-  async deleteSeededUnits(): Promise<any> {
-    return this.seederService.deleteSeededUnits();
+  async deleteSeededUnits(): Promise<void> {
+    await this.seederService.deleteSeededUnits();
+    return;
   }
 
   @Post('categories/:count')
@@ -98,11 +106,13 @@ export class SeederController {
   }
 
   @Delete('categories')
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Delete seeded categories',
     operationId: 'deleteSeededCategories',
   })
-  async deleteSeededCategories(): Promise<any> {
-    return this.seederService.deleteSeededCategories();
+  async deleteSeededCategories(): Promise<void> {
+    await this.seederService.deleteSeededCategories();
+    return;
   }
 }

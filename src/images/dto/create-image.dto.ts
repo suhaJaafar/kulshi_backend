@@ -1,27 +1,16 @@
-import { IsEnum, IsOptional, IsString } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
-import { ImageOwnerType } from '../enums';
+import { ApiProperty, PickType } from '@nestjs/swagger';
 import { Express } from 'express';
+import { KulImage } from '../entities/kul-image.entity';
 
-export class CreateImageDto {
+export class CreateImageDto extends PickType(KulImage, [
+  'alt',
+  'keywords',
+  'ownerType',
+]) {
   @ApiProperty({
     type: 'string',
     format: 'binary',
     description: 'File to upload',
   })
   file: Express.Multer.File;
-
-  @ApiProperty({ type: String, description: 'Alt text', nullable: true })
-  @IsString()
-  @IsOptional()
-  alt?: string;
-
-  @ApiProperty({ type: () => [String], nullable: true })
-  @IsString({ each: true })
-  @IsOptional()
-  keywords?: string[];
-
-  @IsEnum(ImageOwnerType)
-  @ApiProperty({ enum: ImageOwnerType })
-  ownerType: ImageOwnerType;
 }

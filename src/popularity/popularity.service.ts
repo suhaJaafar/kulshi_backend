@@ -9,6 +9,7 @@ import { PopularityFrequency } from './enum';
 import { ShopsService } from 'src/shops/shops.service';
 import { ServicesService } from 'src/services/services.service';
 
+
 @Injectable()
 export class PopularityService {
   constructor(

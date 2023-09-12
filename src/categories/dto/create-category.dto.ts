@@ -1,21 +1,14 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNumber, IsOptional, IsString } from 'class-validator';
+import { ApiProperty, PickType } from '@nestjs/swagger';
+import { IsInt, IsNumber } from 'class-validator';
+import { Category } from '../entities/category.entity';
 
-export class CreateCategoryDto {
-  @ApiProperty()
-  @IsString()
-  name: string;
-
-  @ApiProperty()
-  @IsString()
-  description: string;
-
-  @ApiProperty()
+export class CreateCategoryDto extends PickType(Category, [
+  'name',
+  'description',
+  'keywords',
+]) {
   @IsNumber()
+  @IsInt()
+  @ApiProperty()
   imageId: number;
-
-  @ApiProperty({ nullable: true })
-  @IsString({ each: true })
-  @IsOptional()
-  keywords?: string[];
 }

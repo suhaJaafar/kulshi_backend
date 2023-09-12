@@ -8,7 +8,7 @@ import { Shop } from '../../shops/entities/shop.entity';
 import { Gender, UserRole } from '../../users/enums';
 import { fakerAR as faker } from '@faker-js/faker';
 import { UnitsService } from '../../units/units.service';
-import { Unit } from '../../units/entities/unit.entity';
+import { KulUnit } from '../../units/entities/unit.entity';
 import { unitsNames } from './contants';
 import { Category } from '../../categories/entities/category.entity';
 import { ImagesService } from '../../images/images.service';
@@ -61,16 +61,17 @@ export class SeederService {
           }),
           gender,
           phoneNumber: PhoneNumber.create({
-            post_code: +faker.phone.number('###'),
-            phone_number: +faker.phone.number('0#########'),
+            countryCode: +faker.phone.number('###'),
+            phoneNumber: faker.phone.number('0#########'),
+            phoneVerified: new Date(),
           }),
           seed: Seed.create(),
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            post_code: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
             street: faker.location.street(),
-            home_number: faker.number.int({ min: 1, max: 100 }),
+            houseNumber: faker.number.int({ min: 1, max: 100 }),
             lng: +faker.location.longitude(),
             lat: +faker.location.latitude(),
             seed: Seed.create(),
@@ -153,17 +154,18 @@ export class SeederService {
           ),
           phoneNumbers: [
             PhoneNumber.create({
-              phone_number: +faker.phone.number('0#########'),
-              post_code: faker.number.int({ min: 1000, max: 9999 }),
+              phoneNumber: faker.phone.number('0#########'),
+              countryCode: faker.number.int({ min: 1000, max: 9999 }),
+              phoneVerified: faker.date.past(),
               seed: Seed.create(),
             }),
           ],
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            post_code: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
             street: faker.location.street(),
-            home_number: faker.number.int({ min: 1, max: 100 }),
+            houseNumber: faker.number.int({ min: 1, max: 100 }),
             lng: +faker.location.longitude(),
             lat: +faker.location.latitude(),
             seed: Seed.create(),
@@ -202,7 +204,7 @@ export class SeederService {
               summary: ArabicLorem.words(10),
               description: ArabicLorem.words(20),
               category: shopCategories[faker.number.int(1)],
-              cost: faker.number.int({ min: 1e4, max: 1e6 }),
+              price: faker.number.int({ min: 1e4, max: 1e6 }),
               available: faker.datatype.boolean(),
               unit: units[faker.number.int(units.length - 1)],
               seed: Seed.create(),
@@ -240,18 +242,18 @@ export class SeederService {
     });
   }
 
-  async seedUnits(): Promise<Unit[]> {
+  async seedUnits(): Promise<KulUnit[]> {
     return await this.dbTransactionService.runInTransaction(async (runner) => {
-      const unitsRepo = runner.manager.getRepository(Unit);
+      const unitsRepo = runner.manager.getRepository(KulUnit);
       const preSeededUnits = await unitsRepo.find({
         where: { name: In(unitsNames) },
       });
       const unitsToSeed = unitsNames.reduce((acc, name) => {
         if (!preSeededUnits.find((u) => u.name === name)) {
-          acc.push(Unit.create({ name, seed: Seed.create() }));
+          acc.push(KulUnit.create({ name, seed: Seed.create() }));
         }
         return acc;
-      }, [] as Unit[]);
+      }, [] as KulUnit[]);
       if (unitsToSeed.length === 0) return [];
       return await unitsRepo.save(unitsToSeed);
     });
@@ -310,7 +312,10 @@ export class SeederService {
 
   async seedCategories(count: number): Promise<Category[]> {
     await this.seedCategoryImages();
-    const images = await this.imagesService.findAll(ImageOwnerType.CATEGORY);
+    const images = await this.imagesService.findAll({
+      ownerType: ImageOwnerType.CATEGORY,
+      limit: count,
+    });
     const categories: Category[] = Array(count)
       .fill(1)
       .map(() =>
@@ -320,7 +325,7 @@ export class SeederService {
           keywords: Array(3)
             .fill(1)
             .map(() => ArabicLorem.word()),
-          image: images[faker.number.int(images.length - 1)],
+          image: images.data[faker.number.int(images.data.length - 1)],
           seed: Seed.create(),
         }),
       );

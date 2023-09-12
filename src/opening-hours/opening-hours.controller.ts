@@ -5,11 +5,11 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
   ParseIntPipe,
   Patch,
   Post,
-  Query,
 } from '@nestjs/common';
 import { OpeningHoursService } from './opening-hours.service';
 import { CreateOpeningHourDto } from './dto/create-opening-hour.dto';
@@ -34,10 +34,6 @@ import {
 import { OpeningHour } from './entities/opening-hour.entity';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { ActiveUser } from '../iam/decorators/active-user.decorator';
-import {
-  FindManyOpeningHoursDto,
-  FindOpeningHoursQueryDto,
-} from './dto/find-opening-hours-query.dto';
 
 @Controller('opening-hours')
 @ApiTags('Opening Hours')
@@ -45,7 +41,7 @@ export class OpeningHoursController {
   constructor(private readonly openingHoursService: OpeningHoursService) {}
 
   @Post()
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiBearerAuth()
   @ApiOperation({
@@ -54,28 +50,13 @@ export class OpeningHoursController {
   })
   @ApiBody({ type: CreateOpeningHourDto })
   @ApiCreatedResponse({ type: OpeningHour })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  async create(
+  @ApiUnauthorizedResponse()
+  @ApiBadRequestResponse()
+  create(
     @Body() dto: CreateOpeningHourDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<OpeningHour> {
-    return await this.openingHoursService.createOpeningHourAsUser(dto, user);
-  }
-
-  @Get()
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiBearerAuth()
-  @Roles(UserRole.ADMIN)
-  @ApiOperation({
-    summary: 'Get all Opening Hours',
-    operationId: 'getOpeningHours',
-  })
-  @ApiOkResponse({ type: [OpeningHour] })
-  getAllOpeningHours(
-    @Query() params?: FindOpeningHoursQueryDto,
-  ): Promise<FindManyResponse<OpeningHour>> {
-    return this.openingHoursService.findAll(params);
+    return this.openingHoursService.createAsShopOwner(dto, user);
   }
 
   @Get('by-shop/:shopId')
@@ -91,8 +72,8 @@ export class OpeningHoursController {
     example: 'ebf4068a-09b3-45ff-ab1a-bdf1c8de0e07',
   })
   @ApiOkResponse({ type: [OpeningHour] })
-  @ApiNotFoundResponse({ description: 'Shop not found' })
-  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
   async getOpeningHoursByShopId(
     @Param('shopId') shopId: string,
   ): Promise<OpeningHour[]> {
@@ -109,11 +90,18 @@ export class OpeningHoursController {
     operationId: 'getOpeningHourById',
   })
   @ApiParam({ name: 'id', type: Number })
-  @ApiOkResponse({ type: FindManyOpeningHoursDto })
-  @ApiNotFoundResponse({ description: 'Opening Hour not found' })
-  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
-  async getOpeningHourById(@Param('id') id: number): Promise<OpeningHour> {
-    return this.openingHoursService.findOne(id);
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  async getOpeningHourById(
+    @Param('id') id: number,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<OpeningHour> {
+    const openingHour = await this.openingHoursService.findOneAsShopOwner(
+      id,
+      user,
+    );
+    if (!openingHour) throw new NotFoundException();
+    return openingHour;
   }
 
   @Patch('by-id/:id')
@@ -126,13 +114,13 @@ export class OpeningHoursController {
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ type: OpeningHour })
-  @ApiNotFoundResponse({ description: 'Opening Hour not found' })
+  @ApiNotFoundResponse()
   async update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateOpeningHourDto: UpdateOpeningHourDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<OpeningHour> {
-    return this.openingHoursService.updateByShopOwner(
+    return this.openingHoursService.updateOneAsShopOwner(
       id,
       updateOpeningHourDto,
       user,
@@ -140,23 +128,24 @@ export class OpeningHoursController {
   }
 
   @Delete('by-id/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiBearerAuth()
-  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: 'Remove Opening Hour by ID',
     operationId: 'removeOpeningHour',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiNoContentResponse()
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  @ApiNotFoundResponse({ description: 'Opening Hour not found' })
-  @ApiBadRequestResponse({ description: 'Invalid ID in request' })
+  @ApiUnauthorizedResponse()
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
   async removeOpeningHour(
     @Param('id', ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
-    await this.openingHoursService.removeOpeningHourByIdAndOwner(id, user);
+    await this.openingHoursService.removeOneAsShopOwner(id, user);
+    return;
   }
 }
