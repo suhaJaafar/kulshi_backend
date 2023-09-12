@@ -8,10 +8,8 @@ import { DbTransactionService } from '../common/services/db-transaction';
 import { ImagesModule } from '../images/images.module';
 import { UnitsModule } from '../units/units.module';
 import { UsersModule } from '../users/users.module';
-import { ShopsModule } from '../shops/shops.module';
 import { IamModule } from '../iam/iam.module';
-import { PopularityService } from 'src/popularity/popularity.service';
-import { Popularity } from 'src/popularity/entities/popularity.entity';
+import { ShopsModule } from 'src/shops/shops.module';
 
 @Module({
   imports: [

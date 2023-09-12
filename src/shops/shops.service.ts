@@ -7,7 +7,13 @@ import {
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
 import { Shop } from './entities/shop.entity';
-import { FindOneOptions, Repository } from 'typeorm';
+import {
+  FindOneOptions,
+  Repository,
+  SelectQueryBuilder,
+  getManager,
+  getRepository,
+} from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserRole } from '../users/enums';
 import { UsersService } from '../users/users.service';
@@ -19,8 +25,7 @@ import { FindShopsQueryDto } from './dto/find-shops-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 import { CategoriesService } from '../categories/categories.service';
 import { PopularityService } from 'src/popularity/popularity.service';
-import { GetShopPopularityDto } from 'src/popularity/dto/get-shop-popularity.dto';
-import { PopularityFrequency } from 'src/popularity/popularity.controller';
+// import { GetShopPopularityDto } from 'src/popularity/dto/get-shop-popularity.dto';
 
 @Injectable()
 export class ShopsService {
@@ -33,8 +38,6 @@ export class ShopsService {
     private readonly cloudinaryService: CloudinaryService,
     private readonly categoriesService: CategoriesService,
   ) {}
-
-  
 
   async create(createShopDto: CreateShopDto) {
     const { userId, categoriesIds, ...shopData } = createShopDto;
@@ -85,21 +88,45 @@ export class ShopsService {
     }
   }
 
+  // async findAll(
+  //   params: FindShopsQueryDto = {},
+  // ): Promise<FindManyResponse<Shop>> {
+  //   const { offset = 0, limit = 10 } = params;
+
+  //   const options = getPaginationOptions<Shop>(params);
+
+  //   // if (params.orderBy === 'popularity') {
+  //   //   options.order = 'something';
+  //   // }
+
+  //   options.skip = offset || 0;
+  //   options.take = limit || 10;
+
+  //   const [data, total] = await this.shopRepository.findAndCount(options);
+
+  //   return { data, total, offset, limit };
+  // }
+
   async findAll(
     params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
-    const { offset = 0, limit = 10 } = params;
-    
-    const options = getPaginationOptions<Shop>(params);
-    
-    if (params.orderBy === 'popularity') {
-      options.order = 'something';
+    const { offset = 0, limit = 10, orderBy } = params;
+
+    const queryBuilder: SelectQueryBuilder<Shop> = getRepository(Shop)
+      .createQueryBuilder('shop')
+      .leftJoin('shop.popularity', 'popularity')
+      .addSelect('popularity.totalViews', 'popularity_totalViews')
+      .groupBy('shop.id');
+
+    queryBuilder.skip(offset).take(limit);
+
+    if (orderBy === 'popularity') {
+      queryBuilder.addOrderBy('popularity_totalViews', 'DESC');
+    } else if (orderBy) {
+      queryBuilder.addOrderBy(`shop.${orderBy}`, 'ASC');
     }
 
-    options.skip = offset || 0;
-    options.take = limit || 10;
-
-    const [data, total] = await this.shopRepository.findAndCount(options);
+    const [data, total] = await queryBuilder.getManyAndCount();
 
     return { data, total, offset, limit };
   }

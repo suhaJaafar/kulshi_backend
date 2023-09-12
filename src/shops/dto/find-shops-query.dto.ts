@@ -16,7 +16,7 @@ const ShopProps: Array<keyof Shop> = [
 export class FindShopsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(ShopProps)
+  @IsIn([...ShopProps, 'popularity'])
   @ApiProperty({ required: false, type: String })
   orderBy?: keyof Shop | 'popularity';
 }

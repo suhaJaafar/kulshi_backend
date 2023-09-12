@@ -35,7 +35,7 @@ export class ServicesService {
     private readonly unitsService: UnitsService,
     private readonly usersService: UsersService,
     private readonly shopsService: ShopsService,
-    // private readonly popularityService: PopularityService,
+    private readonly popularityService: PopularityService,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}

@@ -3,37 +3,26 @@ import {
   Get,
   Param,
   ParseEnumPipe,
-  ParseIntPipe,
   ParseUUIDPipe,
   Query,
 } from '@nestjs/common';
-import { ShopsService } from 'src/shops/shops.service';
 import { PopularityService } from './popularity.service';
 import { ApiOkResponse, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
-import { Popularity } from './entities/popularity.entity';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 import { AuthType } from 'src/iam/enums';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from 'src/users/enums';
 import { GetShopPopularityDto } from './dto/get-shop-popularity.dto';
-
-export enum PopularityFrequency {
-  Day = 'Day',
-  Week = 'Week',
-  Month = 'Month',
-  Year = 'Year',
-  Total = 'Total',
-}
+import { PopularityFrequency } from './enum';
+import { number } from 'joi';
+import { GetSservicePopularityDto } from './dto/get-service-popularity-dto';
 
 @Controller('popularity')
 @ApiTags('Popularity')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 export class PopularityController {
-  constructor(
-    private readonly popularityService: PopularityService,
-    private readonly shopService: ShopsService, // private readonly serviceService: ServicesService,
-  ) {}
+  constructor(private readonly popularityService: PopularityService) {}
 
   @Get('shop/:id')
   @ApiOkResponse({ type: GetShopPopularityDto })
@@ -50,66 +39,36 @@ export class PopularityController {
     return this.popularityService.getShopViews(id, frequency);
   }
 
-  @Get(':type/:id/total-views')
-  @Auth(AuthType.None)
-  @ApiOkResponse({ type: Popularity })
-  @ApiParam({ name: 'type', enum: ['shop', 'service'], type: String })
-  @ApiParam({ name: 'id', type: String })
-  async getTotalViews(
-    @Param('type') type: 'shop' | 'service',
-    @Param('id') id: string,
-  ): Promise<{ viewsTotal: number }> {
-    let target;
-
-    if (type === 'shop') {
-      target = await this.shopService.findOneById(id);
-    } else if (type === 'service') {
-      const serviceId = parseInt(id, 10);
-
-      if (isNaN(serviceId)) {
-        return { viewsTotal: 0 };
-      }
-
-      // target = await this.serviceService.findServiceById(serviceId);
-    }
-
-    if (!target) {
-      return { viewsTotal: 0 };
-    }
-
-    const viewsTotal = await this.popularityService.getToViewsTotal(target);
-    return { viewsTotal };
+  @Get('service/:id')
+  @ApiOkResponse({ type: GetSservicePopularityDto })
+  @ApiParam({ name: 'id', type: number })
+  @ApiQuery({ enum: PopularityFrequency, required: false })
+  getServicePopularity(
+    @Param('id', ParseUUIDPipe) id: number,
+    @Query(
+      'frequency',
+      new ParseEnumPipe(PopularityFrequency, { optional: true }),
+    )
+    frequency: PopularityFrequency = PopularityFrequency.Total,
+  ): Promise<GetShopPopularityDto> {
+    return this.popularityService.getServiceViews(id, frequency);
   }
-
-  @Get(':type/:id/historical-weekly-views')
-  @Auth(AuthType.None)
-  async getHistoricalWeeklyViews(
-    @Param('type') type: 'shop' | 'service',
-    @Param('id') id: string,
-    @Query('numberOfWeeks', ParseIntPipe) numberOfWeeks: number = 4,
-  ): Promise<{ weekStartDate: Date; weeklyViews: number }[]> {
-    let target;
-
-    if (type === 'shop') {
-      target = await this.shopService.findOneById(id);
-    } else if (type === 'service') {
-      const serviceId = parseInt(id, 10);
-
-      if (isNaN(serviceId)) {
-        return [];
-      }
-
-      // target = await this.serviceService.findServiceById(serviceId);
-    }
-
-    if (!target) {
-      return [];
-    }
-
-    const historicalWeeklyViews = await this.popularityService.getWeeklyViews(
-      target,
-      numberOfWeeks,
+  /////////////////////////////////////////////
+  @Get(':id/weekly-views-shops')
+  async getWeeklyShopViews(
+    @Param('id') shopId: string,
+  ): Promise<{ weeklyViews: number }> {
+    const weeklyViews = await this.popularityService.getWeeklyShopViews(shopId);
+    return { weeklyViews };
+  }
+  ////////////////////////////////////////////
+  @Get(':id/weekly-views-services')
+  async getWeeklyServiceViews(
+    @Param('id') serviceId: number,
+  ): Promise<{ weeklyViews: number }> {
+    const weeklyViews = await this.popularityService.getWeeklyServiceViews(
+      serviceId,
     );
-    return historicalWeeklyViews;
+    return { weeklyViews };
   }
 }
