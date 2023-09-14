@@ -171,10 +171,14 @@ export class UsersService {
     const user = await this.findOneById(activeUser.sub);
     if (!user) throw new NotFoundException();
 
-    user.phoneNumber = PhoneNumber.create(dto);
-
     try {
-      return this.userRepo.save(user);
+      return this.dbTransactionService.runInTransaction(async (runner) => {
+        if (user.phoneNumber) {
+          await runner.manager.remove(PhoneNumber, user.phoneNumber);
+        }
+        user.phoneNumber = PhoneNumber.create(dto);
+        return runner.manager.save(User, user);
+      });
     } catch (error) {
       conflictBoundary(error);
       throw new InternalServerErrorException(error);
