@@ -42,9 +42,8 @@ export class PhoneNumbersService {
   ): Promise<FindManyResponse<PhoneNumber>> {
     const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<PhoneNumber>(params);
-    const [data, total] = await this.phoneNumberRepository.findAndCount(
-      options,
-    );
+    const [data, total] =
+      await this.phoneNumberRepository.findAndCount(options);
 
     options.skip = offset;
     options.take = limit;
