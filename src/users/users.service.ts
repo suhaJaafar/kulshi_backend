@@ -19,6 +19,8 @@ import { conflictBoundary } from '../common/utils/error-boundaries.util';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
 import { DbTransactionService } from '../common/services/db-transaction';
+import { PhoneDto } from '../iam/authentication/phone/dto/phone.dto';
+import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 
 @Injectable()
 export class UsersService {
@@ -134,7 +136,6 @@ export class UsersService {
     const user = await this.findOneById(activeUser.sub);
     if (!user) throw new NotFoundException();
 
-    const oldImage = user.image;
     let uploadedImage: CloudinaryResponse;
 
     try {
@@ -148,20 +149,35 @@ export class UsersService {
     }
 
     try {
-      return this.dbTransactionService.runInTransaction(async (runner) => {
-        user.image = KulImage.create({
-          ownerType: ImageOwnerType.USER,
-          url: uploadedImage.url,
-          publicId: uploadedImage.public_id,
-        });
-        const updatedUser = await runner.manager.save(User, user);
-        await runner.manager.remove(oldImage);
-        return updatedUser;
-      });
+      return await this.dbTransactionService.runInTransaction(
+        async (runner) => {
+          if (user.image) await runner.manager.remove(KulImage, user.image);
+          user.image = KulImage.create({
+            ownerType: ImageOwnerType.USER,
+            url: uploadedImage.url,
+            publicId: uploadedImage.public_id,
+          });
+          return await runner.manager.save(User, user);
+        },
+      );
     } catch (err) {
       console.error(err);
       await this.cloudinaryService.deleteFile(uploadedImage.public_id);
-      throw new InternalServerErrorException();
+      throw new InternalServerErrorException("Error updating user's image");
+    }
+  }
+
+  async updateOwnPhone(activeUser: ActiveUserData, dto: PhoneDto) {
+    const user = await this.findOneById(activeUser.sub);
+    if (!user) throw new NotFoundException();
+
+    user.phoneNumber = PhoneNumber.create(dto);
+
+    try {
+      return this.userRepo.save(user);
+    } catch (error) {
+      conflictBoundary(error);
+      throw new InternalServerErrorException(error);
     }
   }
 
