@@ -103,8 +103,8 @@ export class ServicesService {
     const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<Service>(params);
     // Availability filter
-    if (params.available !== undefined) {
-      options.where = { ...options.where, available: params.available };
+    if (params.active !== undefined) {
+      options.where = { ...options.where, active: params.active };
     }
 
     options.skip = offset;

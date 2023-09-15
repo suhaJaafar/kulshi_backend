@@ -8,7 +8,7 @@ export class CreateServiceDto extends PickType(Service, [
   'name',
   'description',
   'summary',
-  'available',
+  'active',
   'price',
 ]) {
   @Transform(parseStringInt)

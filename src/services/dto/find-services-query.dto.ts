@@ -11,7 +11,7 @@ const OrderProps: Array<keyof Service> = [
   'name',
   'summary',
   'description',
-  'available',
+  'active',
   'price',
   'createdAt',
   'updatedAt',
@@ -32,7 +32,7 @@ export class FindServicesQueryDto extends PaginationQueryDto {
     type: Boolean,
     description: 'Service status (available or unavailable)',
   })
-  available?: boolean;
+  active?: boolean;
 }
 
 export class FindManyServicesDto extends findManyDto<Service>(Service) {}
