@@ -4,6 +4,7 @@ import {
   Delete,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
 } from '@nestjs/common';
 import { GeolocationService } from './geolocation.service';
@@ -13,6 +14,7 @@ import {
   ApiBody,
   ApiCreatedResponse,
   ApiNoContentResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
@@ -25,56 +27,84 @@ import { CreateGeolocationDto } from './dto/create-geolocation.dto';
 import { KulGeolocation } from './entities/kul-geolocation.entity';
 import { ActiveUser } from '../iam/decorators/active-user.decorator';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
+import { UpdateGeolocationDto } from './dto/update-geolocation.dto';
 
 @Controller('geolocation')
 @ApiTags('Geolocation')
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
 @ApiBearerAuth()
-@ApiUnauthorizedResponse({ description: 'Unauthorized' })
+@ApiUnauthorizedResponse()
 export class GeolocationController {
   constructor(private readonly geolocationService: GeolocationService) {}
 
   @Post('shop')
-  @HttpCode(HttpStatus.OK)
+  @Roles(UserRole.SHOP)
   @ApiOperation({
-    summary: 'Update Geolocation To Shop',
-    operationId: 'updateLocationToShop',
+    summary: 'Create shop Geolocation',
+    operationId: 'createShopLocation',
   })
   @ApiBody({ type: CreateGeolocationDto })
   @ApiCreatedResponse({ type: KulGeolocation })
   @ApiBadRequestResponse()
-  async updateLocationToShop(
-    @Body() createGeolocationDto: CreateGeolocationDto,
+  async createShopLocation(
+    @Body() dto: CreateGeolocationDto,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<KulGeolocation> {
-    return this.geolocationService.updateLocationToShop(
-      activeUser,
-      createGeolocationDto,
-    );
+    return this.geolocationService.createShopLocation(activeUser, dto);
   }
 
-  @Post('self')
-  @HttpCode(HttpStatus.OK)
+  @Patch('shop')
+  @Roles(UserRole.SHOP)
   @ApiOperation({
-    summary: 'Update Geolocation to current user',
-    operationId: 'updateLocationToUser',
+    summary: 'Update shop Geolocation',
+    operationId: 'updateShopLocation',
+  })
+  @ApiBody({ type: UpdateGeolocationDto })
+  @ApiOkResponse({ type: KulGeolocation })
+  @ApiBadRequestResponse()
+  async updateShopLocation(
+    @Body() dto: UpdateGeolocationDto,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<KulGeolocation> {
+    return this.geolocationService.updateShopLocation(activeUser, dto);
+  }
+
+  @Post('user')
+  @Roles(UserRole.USER)
+  @ApiOperation({
+    summary: 'Create user Geolocation',
+    operationId: 'createUserLocation',
   })
   @ApiBody({ type: CreateGeolocationDto })
   @ApiCreatedResponse({ type: KulGeolocation })
   @ApiBadRequestResponse()
-  async updateLocationToUser(
-    @Body() createGeolocationDto: CreateGeolocationDto,
+  async createUserLocation(
+    @Body() dto: CreateGeolocationDto,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<KulGeolocation> {
-    return this.geolocationService.updateLocationToUser(
-      activeUser,
-      createGeolocationDto,
-    );
+    return this.geolocationService.createUserLocation(activeUser, dto);
+  }
+
+  @Patch('user')
+  @HttpCode(HttpStatus.OK)
+  @Roles(UserRole.USER)
+  @ApiOperation({
+    summary: 'Update user Geolocation',
+    operationId: 'updateUserLocation',
+  })
+  @ApiBody({ type: UpdateGeolocationDto })
+  @ApiOkResponse({ type: KulGeolocation })
+  @ApiBadRequestResponse()
+  async updateUserLocation(
+    @Body() dto: UpdateGeolocationDto,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<KulGeolocation> {
+    return this.geolocationService.updateUserLocation(activeUser, dto);
   }
 
   @Delete('shop')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.SHOP)
   @ApiOperation({
     summary: 'Delete shop Geolocation of current user',
     operationId: 'deleteShopGeolocation',
@@ -88,8 +118,9 @@ export class GeolocationController {
     return;
   }
 
-  @Delete('self')
+  @Delete('user')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.USER)
   @ApiOperation({
     summary: 'Delete user Geolocation of current user',
     operationId: 'deleteUserGeolocation',

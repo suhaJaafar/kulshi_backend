@@ -69,6 +69,12 @@ export class KulGeolocation {
   @ApiProperty({ example: 100, nullable: true })
   houseNumber?: number;
 
+  @Column({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ example: 'Next to City Haul tower', nullable: true })
+  extraInfo?: string;
+
   @Column('decimal', { precision: 10, scale: 6, transformer })
   @IsLatitude()
   @ApiProperty({ example: 0.237848734 })
