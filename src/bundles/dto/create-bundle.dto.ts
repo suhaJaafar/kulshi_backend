@@ -7,10 +7,6 @@ export class CreateBundleDto extends PickType(Bundle, [
   'description',
   'price',
 ]) {
-  @IsInt()
-  @ApiProperty()
-  unitId: number;
-
   @IsInt({ each: true })
   @IsNotEmpty()
   @ApiProperty({ type: Number, isArray: true })

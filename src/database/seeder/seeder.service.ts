@@ -218,7 +218,6 @@ export class SeederService {
             services: shop.services!,
             description: ArabicLorem.words(10),
             price: faker.number.int({ min: 1e4, max: 1e6 }),
-            unit: units[0],
             seed: Seed.create(),
           }),
         ];
