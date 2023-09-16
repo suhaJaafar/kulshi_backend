@@ -9,11 +9,10 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Service } from '../../services/entities/service.entity';
-import { Bundle } from '../../bundles/entities/bundle.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 import { IsNotEmpty, IsString } from 'class-validator';
 
-type Relations = keyof Pick<KulUnit, 'bundles' | 'services' | 'seed'>;
+type Relations = keyof Pick<KulUnit, 'services' | 'seed'>;
 type PartialRelations = Partial<Pick<KulUnit, Relations>>;
 
 @Entity('unit')
@@ -30,9 +29,6 @@ export class KulUnit {
 
   @OneToMany(() => Service, (service) => service.unit, { nullable: true })
   services?: Service[];
-
-  @OneToMany(() => Bundle, (bundle) => bundle.unit, { nullable: true })
-  bundles?: Bundle[];
 
   @OneToOne(() => Seed, (seed) => seed.unit, { cascade: true, nullable: true })
   seed?: Seed;

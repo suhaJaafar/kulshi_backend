@@ -68,7 +68,7 @@ export class Service {
   @Column({ default: false })
   @IsBoolean()
   @ApiProperty({ default: false })
-  available: boolean;
+  active: boolean;
 
   @JoinColumn()
   @ManyToOne(() => KulUnit, (unit) => unit.services, { eager: true })
