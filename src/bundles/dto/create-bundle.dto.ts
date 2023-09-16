@@ -6,6 +6,7 @@ export class CreateBundleDto extends PickType(Bundle, [
   'name',
   'description',
   'price',
+  'active',
 ]) {
   @IsInt({ each: true })
   @IsNotEmpty()

@@ -102,7 +102,8 @@ export class ServicesService {
   ): Promise<FindManyResponse<Service>> {
     const { offset = 0, limit = 10 } = params;
     const options = getPaginationOptions<Service>(params);
-    // Availability filter
+
+    // Status filter
     if (params.active !== undefined) {
       options.where = { ...options.where, active: params.active };
     }

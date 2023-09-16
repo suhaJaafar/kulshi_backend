@@ -24,14 +24,10 @@ export class FindServicesQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof Service;
 
+  @Transform(parseStringBoolean)
   @IsOptional()
   @IsBoolean()
-  @Transform(parseStringBoolean)
-  @ApiProperty({
-    required: false,
-    type: Boolean,
-    description: 'Service status (available or unavailable)',
-  })
+  @ApiProperty({ required: false })
   active?: boolean;
 }
 

@@ -125,6 +125,11 @@ export class BundlesService {
     const options = getPaginationOptions(params);
     options.relations = ['services'];
 
+    // Status filter
+    if (params.active !== undefined) {
+      options.where = { ...options.where, active: params.active };
+    }
+
     options.skip = offset;
     options.take = limit;
 
