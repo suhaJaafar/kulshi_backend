@@ -57,6 +57,6 @@ import {
     AuthenticationController,
     PhoneAuthenticationController,
   ],
-  exports: [IdentityService],
+  exports: [IdentityService, OtpService],
 })
 export class IamModule {}

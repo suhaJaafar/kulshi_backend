@@ -49,16 +49,12 @@ export class FileValidatorInterceptor implements NestInterceptor {
     const request: Request = context.switchToHttp().getRequest();
     let validated = false;
     if (!this.multiple && request.file) {
-      if (!this.isCompliant(request.file))
-        throw new BadRequestException('Invalid file');
+      this.checkCompliance(request.file);
       validated = true;
     }
     if (this.multiple && request.files) {
       const files = request.files as Express.Multer.File[];
-      files.forEach((file) => {
-        if (!this.isCompliant(file))
-          throw new BadRequestException('Invalid file');
-      });
+      files.forEach(this.checkCompliance);
       validated = true;
     }
     if (!validated && this.required)
@@ -72,7 +68,7 @@ export class FileValidatorInterceptor implements NestInterceptor {
    * @private
    * @throws {BadRequestException} If the file is not compliant
    */
-  private isCompliant(file: Express.Multer.File) {
+  private checkCompliance(file: Express.Multer.File) {
     // Check if the value is a file
     if (this.required && (!file || !file?.originalname || !file?.mimetype))
       throw new BadRequestException('File is required');

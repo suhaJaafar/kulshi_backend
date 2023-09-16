@@ -70,14 +70,7 @@ export class ShopsService {
             ...shopData,
             categories,
           });
-
-          // Create a new PhoneNumber entity and associate it with the shop
-          const phoneNumber = new PhoneNumber();
-          const savedPhoneNumber = await queryRunner.manager.save(phoneNumber);
-
-          newShop.phoneNumbers = [savedPhoneNumber];
           newShop.user = user;
-
           return await queryRunner.manager.save(newShop);
         },
       );
@@ -138,9 +131,8 @@ export class ShopsService {
     }
 
     if (categoriesIds?.length) {
-      const categories = await this.categoriesService.findAllByIds(
-        categoriesIds,
-      );
+      const categories =
+        await this.categoriesService.findAllByIds(categoriesIds);
       if (categories.length !== categoriesIds.length) {
         throw new BadRequestException('Some categories were not found');
       }

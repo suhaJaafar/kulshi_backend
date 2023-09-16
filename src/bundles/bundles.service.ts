@@ -11,11 +11,9 @@ import { FindOneOptions, In, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { Service } from '../services/entities/service.entity';
-import { KulUnit } from '../units/entities/unit.entity';
 import { User } from '../users/entities/user.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { getPaginationOptions } from '../common/utils/pagination.util';
-import { UnitsService } from '../units/units.service';
 import { ShopsService } from '../shops/shops.service';
 
 @Injectable()
@@ -24,20 +22,15 @@ export class BundlesService {
     @InjectRepository(Bundle)
     private readonly bundleRepository: Repository<Bundle>,
     private readonly dbTransactionService: DbTransactionService,
-    private readonly unitsService: UnitsService,
     private readonly shopsService: ShopsService,
   ) {}
 
   async create(dto: CreateBundleDto, user: ActiveUserData): Promise<Bundle> {
-    const { servicesIds, unitId, ...rest } = dto;
+    const { servicesIds, ...rest } = dto;
 
     // Get and validate shop
     const shop = await this.shopsService.findOneByUserId(user.sub);
     if (!shop) throw new NotFoundException('Shop not found');
-
-    // Get and validate unit
-    const unit = await this.unitsService.findOneById(unitId);
-    if (!unit) throw new BadRequestException('Unit not found');
 
     return await this.dbTransactionService.runInTransaction(async (runner) => {
       // Get services
@@ -56,7 +49,6 @@ export class BundlesService {
       // Create bundle
       const newBundle = Bundle.create({
         ...rest,
-        unit,
         services,
       });
       if (shop.bundles?.length) {
@@ -73,12 +65,11 @@ export class BundlesService {
 
   async update(
     id: number,
-    { unitId, servicesIds, ...updateBundleDto }: UpdateBundleDto,
+    { servicesIds, ...updateBundleDto }: UpdateBundleDto,
     userId: string,
   ): Promise<Bundle> {
     return await this.dbTransactionService.runInTransaction(
       async (queryRunner) => {
-        const unitRepo = queryRunner.manager.getRepository(KulUnit);
         const userRepo = queryRunner.manager.getRepository(User);
         const serviceRepo = queryRunner.manager.getRepository(Service);
         // Get bundle by ID
@@ -96,15 +87,6 @@ export class BundlesService {
         // Check
         if (!shopId || shopId !== bundleShopId) {
           throw new UnauthorizedException('Unauthorized to update bundle');
-        }
-
-        // Get unit by ID from the DTO
-        const unit = await unitRepo.findOne({
-          where: { id: unitId },
-        });
-
-        if (!unit) {
-          throw new BadRequestException('Unit not found');
         }
 
         // Update other properties of the bundle
@@ -131,9 +113,6 @@ export class BundlesService {
           updatedBundle.services = services;
         }
 
-        // Update the unit relationship
-        updatedBundle.unit = unit;
-
         // Save the updated bundle
         return await this.bundleRepository.save(updatedBundle);
       },
@@ -144,7 +123,12 @@ export class BundlesService {
     const { offset = 0, limit = 10 } = params;
 
     const options = getPaginationOptions(params);
-    options.relations = ['services', 'unit'];
+    options.relations = ['services'];
+
+    // Status filter
+    if (params.active !== undefined) {
+      options.where = { ...options.where, active: params.active };
+    }
 
     options.skip = offset;
     options.take = limit;
@@ -157,8 +141,7 @@ export class BundlesService {
     const Option: FindOneOptions<Bundle> = {
       where: { id },
       relations: {
-        unit: true,
-        services: { unit: true },
+        services: true,
       },
     };
 

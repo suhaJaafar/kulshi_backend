@@ -205,7 +205,7 @@ export class SeederService {
               description: ArabicLorem.words(20),
               category: shopCategories[faker.number.int(1)],
               price: faker.number.int({ min: 1e4, max: 1e6 }),
-              available: faker.datatype.boolean(),
+              active: faker.datatype.boolean(),
               unit: units[faker.number.int(units.length - 1)],
               seed: Seed.create(),
             }),
@@ -218,7 +218,7 @@ export class SeederService {
             services: shop.services!,
             description: ArabicLorem.words(10),
             price: faker.number.int({ min: 1e4, max: 1e6 }),
-            unit: units[0],
+            active: faker.datatype.boolean(),
             seed: Seed.create(),
           }),
         ];

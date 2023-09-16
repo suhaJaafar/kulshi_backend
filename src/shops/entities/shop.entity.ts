@@ -115,7 +115,7 @@ export class Shop {
   bundles?: Bundle[];
 
   @JoinTable()
-  @ManyToMany(() => Category, { eager: true, onDelete: 'SET NULL' })
+  @ManyToMany(() => Category, { eager: true })
   @ApiProperty({ type: () => [Category] })
   categories: Category[];
 

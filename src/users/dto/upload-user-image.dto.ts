@@ -1,8 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Express } from 'express';
 
 export class UploadUserImageDto {
   @ApiProperty({
-    type: 'file',
+    type: 'string',
     format: 'binary',
     required: true,
   })
