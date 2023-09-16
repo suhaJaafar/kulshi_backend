@@ -96,6 +96,7 @@ export class User {
     cascade: true,
     nullable: true,
   })
+  @ApiProperty({ type: () => Shop, nullable: true })
   shop?: Shop;
 
   @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.user, {

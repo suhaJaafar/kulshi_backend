@@ -76,7 +76,7 @@ export class UsersService {
   }
 
   findSelf(activeUser: ActiveUserData): Promise<User | null> {
-    return this.findOneById(activeUser.sub);
+    return this.findOneById(activeUser.sub, { relations: ['shop'] });
   }
 
   async create(dto: CreateUserDto): Promise<User> {
