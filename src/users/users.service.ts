@@ -63,6 +63,10 @@ export class UsersService {
 
     options.skip = offset;
     options.take = limit;
+    options.loadEagerRelations = false;
+    options.relations = {
+      image: true,
+    };
 
     const [data, total] = await this.userRepo.findAndCount(options);
     return { data, total, offset, limit };
