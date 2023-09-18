@@ -53,7 +53,10 @@ export class ServicesController {
   @Post()
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @UseInterceptors(FileInterceptor('file'), FileValidatorInterceptor)
+  @UseInterceptors(
+    FileInterceptor('file'),
+    new FileValidatorInterceptor().configure({ required: false }),
+  )
   @ApiFile({ description: 'Image to upload', required: false })
   @ApiBody({ type: CreateServiceDto })
   @ApiCookieAuth()
