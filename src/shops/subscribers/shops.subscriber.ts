@@ -5,12 +5,9 @@ import {
   UpdateEvent,
   RemoveEvent,
   Connection,
-  QueryFailedError,
-  EntityNotFoundError,
 } from 'typeorm';
 import { Shop } from '../entities/shop.entity';
 import { SearchService } from '../../search/search.service';
-import { Catch } from '@nestjs/common';
 
 // @Catch(QueryFailedError, EntityNotFoundError)
 @EventSubscriber()
@@ -27,16 +24,28 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   }
 
   async afterInsert(event: InsertEvent<Shop>): Promise<void> {
-    console.log('Shop inserted:', event.entity);
-    this.searchService.insertOrUpdateShopIndex(event.entity);
+    try {
+      console.log('Shop inserted:', event.entity);
+      await this.searchService.insertOrUpdateShopIndex(event.entity);
+    } catch (error) {
+      console.error('Error inserting shop into Algolia:', error);
+    }
   }
 
   async afterUpdate(event: UpdateEvent<Shop>): Promise<void> {
-    this.searchService.insertOrUpdateShopIndex(event.databaseEntity);
+    try {
+      await this.searchService.insertOrUpdateShopIndex(event.databaseEntity);
+    } catch (error) {
+      console.error('Error updating shop in Algolia:', error);
+    }
   }
 
   async afterRemove(event: RemoveEvent<Shop>): Promise<void> {
-    console.log('Shop removed:', event.databaseEntity);
-    this.searchService.removeShopIndex(event.databaseEntity);
+    try {
+      console.log('Shop removed:', event.databaseEntity);
+      await this.searchService.removeShopIndex(event.databaseEntity);
+    } catch (error) {
+      console.error('Error removing shop from Algolia:', error);
+    }
   }
 }
