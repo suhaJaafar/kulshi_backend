@@ -89,6 +89,16 @@ export class ShopsService {
       repo: this.shopRepository,
       params,
       queryFields: ['id', 'name', 'description', 'bio'],
+      customQuery: (query) => {
+        if (params.categoriesIds?.length) {
+          query
+            .innerJoin('query.categories', 'category')
+            .where('category.id IN (:...categoryIds)', {
+              categoryIds: params.categoriesIds,
+            })
+            .distinct(true);
+        }
+      },
     });
 
     return { data, total, offset, limit };

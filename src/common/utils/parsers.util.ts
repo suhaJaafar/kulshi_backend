@@ -2,10 +2,22 @@ interface TransformParams {
   value: any;
 }
 
-export function parseStringInt({ value }: TransformParams) {
+export function parseStringInt({
+  value,
+}: TransformParams): undefined | null | number {
   if (value === undefined) return undefined;
   if (value === null) return null;
   return parseInt(value, 10);
+}
+
+export function parseStringIntArray({
+  value,
+}: TransformParams): undefined | null | number[] {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  if (Array.isArray(value)) return value.map((v) => parseInt(v, 10));
+  if (typeof value === 'number') return [value];
+  return [parseInt(value, 10)];
 }
 
 export function parseStringBoolean({ value }: TransformParams) {
