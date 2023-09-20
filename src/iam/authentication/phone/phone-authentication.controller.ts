@@ -18,7 +18,6 @@ import {
   ApiCreatedResponse,
   ApiHeader,
   ApiOperation,
-  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { Auth } from '../../decorators/auth.decorator';
@@ -55,12 +54,6 @@ export class PhoneAuthenticationController {
   @ApiOperation({
     summary: 'Create account with phone number',
     operationId: 'signupWithPhoneNumber',
-  })
-  @ApiQuery({
-    name: 'channel',
-    type: 'enum',
-    enum: ChannelEnum,
-    required: false,
   })
   @ApiBody({ type: PhoneDto })
   @ApiAcceptedResponse({ type: PhoneAcceptedDto })
