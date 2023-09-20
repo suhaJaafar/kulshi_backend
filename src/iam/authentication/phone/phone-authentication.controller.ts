@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Headers,
   HttpCode,
@@ -67,7 +68,7 @@ export class PhoneAuthenticationController {
     const isPhoneExist =
       await this.phoneAuthenticationService.isPhoneNumberRegistered(phoneDto);
     if (isPhoneExist) {
-      throw new BadRequestException('Account already exists');
+      throw new ConflictException('Account already exists');
     }
     // Send OTP
     let result: VerificationInstance | undefined;
