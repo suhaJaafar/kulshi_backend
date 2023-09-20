@@ -20,7 +20,7 @@ import { ShopsService } from '../shops/shops.service';
 import { Shop } from '../shops/entities/shop.entity';
 import { KulUnit } from '../units/entities/unit.entity';
 import { FindServicesQueryDto } from './dto/find-services-query.dto';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
 import { Category } from '../categories/entities/category.entity';
 import { conflictBoundary } from '../common/utils/error-boundaries.util';
 
@@ -101,17 +101,16 @@ export class ServicesService {
     params: FindServicesQueryDto = {},
   ): Promise<FindManyResponse<Service>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<Service>(params);
 
-    // Status filter
-    if (params.active !== undefined) {
-      options.where = { ...options.where, active: params.active };
-    }
+    const [data, total] = await getPaginationResult<Service>({
+      repo: this.serviceRepository,
+      params,
+      queryFields: ['id', 'name', 'description'],
+      filters: {
+        active: params.active,
+      },
+    });
 
-    options.skip = offset;
-    options.take = limit;
-
-    const [data, total] = await this.serviceRepository.findAndCount(options);
     return { data, total, offset, limit };
   }
 

@@ -8,7 +8,7 @@ import { UpdateUnitDto } from './dto/update-unit.dto';
 import { KulUnit } from './entities/unit.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
 import { FindUnitsQueryDto } from './dto/find-units-query.dto';
 import { conflictBoundary } from '../common/utils/error-boundaries.util';
 
@@ -34,11 +34,12 @@ export class UnitsService {
     params: FindUnitsQueryDto = {},
   ): Promise<FindManyResponse<KulUnit>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<KulUnit>(params);
-    const [data, total] = await this.unitRepository.findAndCount(options);
 
-    options.skip = offset;
-    options.take = limit;
+    const [data, total] = await getPaginationResult<KulUnit>({
+      repo: this.unitRepository,
+      params,
+      queryFields: ['name'],
+    });
 
     return { data, total, offset, limit };
   }

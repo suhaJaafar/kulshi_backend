@@ -8,7 +8,7 @@ import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { KulImage } from '../images/entities/kul-image.entity';
 import { Banner } from './entities/banner.entity';
-import { Raw, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UpdateBannerDto } from './dto/update-banner.dto';
 import { ImageOwnerType } from '../images/enums';
@@ -17,12 +17,7 @@ import {
   FindBannersQueryDto,
   FindManyBannersDto,
 } from './dto/find-banners-query.dto';
-import { getPaginationOptions } from '../common/utils/pagination.util';
-
-export interface FindAllOptions {
-  active?: boolean;
-  current?: boolean;
-}
+import { getPaginationResult } from '../common/utils/pagination.util';
 
 @Injectable()
 export class BannersService {
@@ -68,34 +63,23 @@ export class BannersService {
   /** Find all banners */
   async findAll(params: FindBannersQueryDto): Promise<FindManyBannersDto> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<Banner>(params);
 
-    /**
-     * Current running banners
-     * This includes active banners that have started but not expired yet
-     */
-    if (params.current) {
-      const currentDate = new Date();
-      options.where = {
-        ...options.where,
-        active: true,
-        startAt: Raw((alias) => `${alias} <= :currentDate`, { currentDate }),
-        expireAt: Raw((alias) => `${alias} >= :currentDate`, { currentDate }),
-      };
-    }
-
-    /** Active or inactive banners */
-    if (params.active) {
-      options.where = {
-        ...options.where,
+    const [data, total] = await getPaginationResult<Banner>({
+      repo: this.bannerRepository,
+      params,
+      queryFields: ['title', 'summary'],
+      filters: {
         active: params.active,
-      };
-    }
-
-    const [data, total] = await this.bannerRepository.findAndCount(options);
-
-    options.skip = offset;
-    options.take = limit;
+      },
+      customQuery: (query) => {
+        if (params.current) {
+          const currentDate = new Date();
+          query.andWhere('query.active = true');
+          query.andWhere('query.startAt <= :currentDate', { currentDate });
+          query.andWhere('query.expireAt >= :currentDate', { currentDate });
+        }
+      },
+    });
 
     return { data, total, offset, limit };
   }

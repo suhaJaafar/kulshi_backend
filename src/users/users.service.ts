@@ -7,14 +7,14 @@ import {
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { And, ArrayContains, FindOneOptions, Not, Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { KulImage } from '../images/entities/kul-image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
 import { conflictBoundary } from '../common/utils/error-boundaries.util';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
@@ -34,41 +34,22 @@ export class UsersService {
     params: FindUsersQueryDto = {},
   ): Promise<FindManyResponse<User>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<User>(params);
-
-    // Filter by roles
-    if (params.roles) {
-      options.where = {
-        ...options.where,
-        roles: ArrayContains(params.roles),
-      };
-      if (params.excludeRoles) {
-        options.where = {
-          ...options.where,
-          roles: And(
-            ArrayContains(params.roles),
-            Not(ArrayContains(params.excludeRoles)),
-          ),
-        };
-      }
-    }
-
-    // Filter by gender
-    if (params.gender) {
-      options.where = {
-        ...options.where,
+    const [data, total] = await getPaginationResult<User>({
+      repo: this.userRepo,
+      params,
+      queryFields: ['id', 'displayName', 'email'],
+      filters: {
+        roles: params.roles,
         gender: params.gender,
-      };
-    }
-
-    options.skip = offset;
-    options.take = limit;
-    options.loadEagerRelations = false;
-    options.relations = {
-      image: true,
-    };
-
-    const [data, total] = await this.userRepo.findAndCount(options);
+      },
+      customQuery: (query) => {
+        if (params.excludeRoles) {
+          query.andWhere('NOT query.roles @> :excludeRoles', {
+            excludeRoles: params.excludeRoles,
+          });
+        }
+      },
+    });
     return { data, total, offset, limit };
   }
 

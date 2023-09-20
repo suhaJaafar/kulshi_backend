@@ -18,7 +18,7 @@ import { KulImage } from '../images/entities/kul-image.entity';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { User } from '../users/entities/user.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { CategoriesService } from '../categories/categories.service';
 import { AddShopImagesDto } from './dto/add-shop-images.dto';
@@ -85,12 +85,11 @@ export class ShopsService {
   ): Promise<FindManyResponse<Shop>> {
     const { offset = 0, limit = 10 } = params;
 
-    const options = getPaginationOptions<Shop>(params);
-
-    options.skip = offset || 0;
-    options.take = limit || 10;
-
-    const [data, total] = await this.shopRepository.findAndCount(options);
+    const [data, total] = await getPaginationResult<Shop>({
+      repo: this.shopRepository,
+      params,
+      queryFields: ['id', 'name', 'description', 'bio'],
+    });
 
     return { data, total, offset, limit };
   }

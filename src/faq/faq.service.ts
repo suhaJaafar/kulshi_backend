@@ -9,7 +9,7 @@ import { conflictBoundary } from 'src/common/utils/error-boundaries.util';
 import { Faq } from './entities/faq.entity';
 import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
-import { getPaginationOptions } from 'src/common/utils/pagination.util';
+import { getPaginationResult } from 'src/common/utils/pagination.util';
 import { FindFaqsQueryDto } from './dto/find-faqs-query.dto';
 
 @Injectable()
@@ -36,11 +36,12 @@ export class FaqService {
 
   async findAll(params: FindFaqsQueryDto = {}): Promise<FindManyResponse<Faq>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<Faq>(params);
-    const [data, total] = await this.faqRepository.findAndCount(options);
 
-    options.skip = offset;
-    options.take = limit;
+    const [data, total] = await getPaginationResult<Faq>({
+      repo: this.faqRepository,
+      params,
+      queryFields: ['question', 'answer'],
+    });
 
     return { data, total, offset, limit };
   }

@@ -9,7 +9,7 @@ import { Repository } from 'typeorm';
 import { CreateGoogleAccountDto } from './dto/create-google-account.dto';
 import { UpdateGoogleAccountDto } from './dto/update-google-account.dto';
 import { FindGoogleAccountsQueryDto } from './dto/find-google-accounts-query.dto';
-import { getPaginationOptions } from '../../../common/utils/pagination.util';
+import { getPaginationResult } from '../../../common/utils/pagination.util';
 import { conflictBoundary } from '../../../common/utils/error-boundaries.util';
 
 @Injectable()
@@ -23,11 +23,16 @@ export class GoogleAccountsService {
     params: FindGoogleAccountsQueryDto = {},
   ): Promise<FindManyResponse<GoogleAccount>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions(params);
-    const [data, total] = await this.googleAccountRepo.findAndCount(options);
-
-    options.skip = offset;
-    options.take = limit;
+    const [data, total] = await getPaginationResult<GoogleAccount>({
+      repo: this.googleAccountRepo,
+      params,
+      queryFields: ['id', 'email', 'googleId'],
+    });
+    // const options = getPaginationOptions(params);
+    // const [data, total] = await this.googleAccountRepo.findAndCount(options);
+    //
+    // options.skip = offset;
+    // options.take = limit;
 
     return { data, total, offset, limit };
   }

@@ -32,4 +32,9 @@ export class PaginationQueryDto {
   @IsOptional()
   @IsString()
   orderBy?: string;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ required: false })
+  query?: string;
 }

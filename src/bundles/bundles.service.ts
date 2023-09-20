@@ -13,7 +13,7 @@ import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { Service } from '../services/entities/service.entity';
 import { User } from '../users/entities/user.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
 import { ShopsService } from '../shops/shops.service';
 
 @Injectable()
@@ -122,18 +122,15 @@ export class BundlesService {
   async findAll(params: any): Promise<FindManyResponse<Bundle>> {
     const { offset = 0, limit = 10 } = params;
 
-    const options = getPaginationOptions(params);
-    options.relations = ['services'];
+    const [data, total] = await getPaginationResult<Bundle>({
+      repo: this.bundleRepository,
+      params,
+      queryFields: ['name', 'description'],
+      filters: {
+        active: params.active,
+      },
+    });
 
-    // Status filter
-    if (params.active !== undefined) {
-      options.where = { ...options.where, active: params.active };
-    }
-
-    options.skip = offset;
-    options.take = limit;
-
-    const [data, total] = await this.bundleRepository.findAndCount(options);
     return { data, total, offset, limit };
   }
 

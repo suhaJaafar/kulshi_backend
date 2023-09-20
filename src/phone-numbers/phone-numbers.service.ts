@@ -9,7 +9,7 @@ import { UpdatePhoneNumberDto } from './dto/update-phone-number.dto';
 import { PhoneNumber } from './entities/phone-number.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
 import { FindPhoneNumbersQueryDto } from './dto/find-phone-numbers-query.dto';
 import { PhoneDto } from '../iam/authentication/phone/dto/phone.dto';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
@@ -41,12 +41,12 @@ export class PhoneNumbersService {
     params: FindPhoneNumbersQueryDto = {},
   ): Promise<FindManyResponse<PhoneNumber>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<PhoneNumber>(params);
-    const [data, total] =
-      await this.phoneNumberRepository.findAndCount(options);
 
-    options.skip = offset;
-    options.take = limit;
+    const [data, total] = await getPaginationResult<PhoneNumber>({
+      repo: this.phoneNumberRepository,
+      params,
+      queryFields: ['countryCode', 'phoneNumber'],
+    });
 
     return { data, total, offset, limit };
   }

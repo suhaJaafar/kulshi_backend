@@ -11,7 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { KulImage } from '../images/entities/kul-image.entity';
 import { FindCategoriesQueryDto } from './dto/find-categories-query.dto';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
 import { conflictBoundary } from '../common/utils/error-boundaries.util';
 
 @Injectable()
@@ -28,12 +28,11 @@ export class CategoriesService {
     params: FindCategoriesQueryDto = {},
   ): Promise<FindManyResponse<Category>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<Category>(params);
-
-    options.skip = offset;
-    options.take = limit;
-
-    const [data, total] = await this.categoryRepository.findAndCount(options);
+    const [data, total] = await getPaginationResult<Category>({
+      repo: this.categoryRepository,
+      params,
+      queryFields: ['name', 'description', 'keywords'],
+    });
     return { data, total, offset, limit };
   }
 
