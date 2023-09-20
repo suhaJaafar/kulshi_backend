@@ -10,13 +10,14 @@ import {
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
 import { Shop } from '../../shops/entities/shop.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 import { IsBoolean, IsInt, IsNotEmpty, IsString } from 'class-validator';
 
-type Relations = keyof Pick<Bundle, 'seed' | 'services' | 'shop'>;
+type Relations = keyof Pick<Bundle, 'seed' | 'services' | 'shop' | 'shopId'>;
 type PartialRelations = Partial<Pick<Bundle, Relations>>;
 
 @Entity()
@@ -52,6 +53,10 @@ export class Bundle {
     orphanedRowAction: 'delete',
   })
   shop: Shop;
+
+  @RelationId((bundle: Bundle) => bundle.shop)
+  @ApiProperty()
+  shopId: string;
 
   @JoinTable()
   @ManyToMany(() => Service, {

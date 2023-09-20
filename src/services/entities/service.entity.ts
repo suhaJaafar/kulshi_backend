@@ -7,6 +7,7 @@ import {
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
 import { KulUnit } from '../../units/entities/unit.entity';
@@ -29,7 +30,7 @@ import {
 
 type Relations = keyof Pick<
   Service,
-  'shop' | 'unit' | 'category' | 'seed' | 'cover'
+  'shop' | 'unit' | 'category' | 'seed' | 'cover' | 'shopId'
 >;
 type PartialRelations = Partial<Pick<Service, Relations>>;
 
@@ -89,6 +90,10 @@ export class Service {
     orphanedRowAction: 'delete',
   })
   shop: Shop;
+
+  @RelationId((service: Service) => service.shop)
+  @ApiProperty()
+  shopId: string;
 
   @ManyToOne(() => Category, (category) => category.services, { eager: true })
   @ApiProperty({ type: () => Category })
