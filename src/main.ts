@@ -7,6 +7,11 @@ import { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { join } from 'path';
 import * as session from 'express-session';
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+import * as configureMemoryStore from 'memorystore';
+
+const MemoryStore = configureMemoryStore(session);
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
@@ -30,6 +35,11 @@ async function bootstrap() {
       secret: config.getOrThrow('SESSION_SECRET'),
       resave: false,
       saveUninitialized: false,
+      cookie: { maxAge: 86400000 },
+      store: new MemoryStore({
+        // Prune expired entries every 24h
+        checkPeriod: 86400000,
+      }),
     }),
   );
 

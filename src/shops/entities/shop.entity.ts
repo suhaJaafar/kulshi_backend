@@ -69,6 +69,10 @@ export class Shop {
   @ApiProperty({ nullable: true })
   approved?: Date;
 
+  @Column({ nullable: true })
+  @ApiProperty({ nullable: true })
+  coverId?: number;
+
   @JoinColumn()
   @OneToOne(() => User, (user) => user.shop, {
     onDelete: 'CASCADE',
@@ -77,10 +81,6 @@ export class Shop {
   })
   @ApiProperty({ type: () => User, nullable: true })
   user?: User;
-
-  @Column({ nullable: true })
-  @ApiProperty({ nullable: true })
-  coverId?: number;
 
   @OneToMany(() => KulImage, (image) => image.shop, {
     cascade: true,
@@ -115,7 +115,7 @@ export class Shop {
   bundles?: Bundle[];
 
   @JoinTable()
-  @ManyToMany(() => Category, { eager: true, onDelete: 'SET NULL' })
+  @ManyToMany(() => Category, { eager: true })
   @ApiProperty({ type: () => [Category] })
   categories: Category[];
 
@@ -130,7 +130,6 @@ export class Shop {
   @OneToOne(() => Seed, (seed) => seed.shop, { cascade: true, nullable: true })
   seed?: Seed;
 
-  @JoinColumn()
   @OneToOne(() => KulGeolocation, (location) => location.shop, {
     cascade: true,
     nullable: true,

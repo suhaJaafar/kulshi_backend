@@ -18,7 +18,7 @@ import { KulImage } from '../images/entities/kul-image.entity';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { User } from '../users/entities/user.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { CategoriesService } from '../categories/categories.service';
 import { AddShopImagesDto } from './dto/add-shop-images.dto';
@@ -70,14 +70,7 @@ export class ShopsService {
             ...shopData,
             categories,
           });
-
-          // Create a new PhoneNumber entity and associate it with the shop
-          const phoneNumber = new PhoneNumber();
-          const savedPhoneNumber = await queryRunner.manager.save(phoneNumber);
-
-          newShop.phoneNumbers = [savedPhoneNumber];
           newShop.user = user;
-
           return await queryRunner.manager.save(newShop);
         },
       );
@@ -92,12 +85,21 @@ export class ShopsService {
   ): Promise<FindManyResponse<Shop>> {
     const { offset = 0, limit = 10 } = params;
 
-    const options = getPaginationOptions<Shop>(params);
-
-    options.skip = offset || 0;
-    options.take = limit || 10;
-
-    const [data, total] = await this.shopRepository.findAndCount(options);
+    const [data, total] = await getPaginationResult<Shop>({
+      repo: this.shopRepository,
+      params,
+      queryFields: ['id', 'name', 'description', 'bio'],
+      customQuery: (query) => {
+        if (params.categoriesIds?.length) {
+          query
+            .innerJoin('query.categories', 'category')
+            .where('category.id IN (:...categoryIds)', {
+              categoryIds: params.categoriesIds,
+            })
+            .distinct(true);
+        }
+      },
+    });
 
     return { data, total, offset, limit };
   }
@@ -138,9 +140,8 @@ export class ShopsService {
     }
 
     if (categoriesIds?.length) {
-      const categories = await this.categoriesService.findAllByIds(
-        categoriesIds,
-      );
+      const categories =
+        await this.categoriesService.findAllByIds(categoriesIds);
       if (categories.length !== categoriesIds.length) {
         throw new BadRequestException('Some categories were not found');
       }

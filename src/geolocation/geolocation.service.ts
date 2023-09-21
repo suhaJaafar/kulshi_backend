@@ -1,4 +1,6 @@
 import {
+  ConflictException,
+  ForbiddenException,
   Injectable,
   NotAcceptableException,
   NotFoundException,
@@ -11,6 +13,9 @@ import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Shop } from '../shops/entities/shop.entity';
+import { User } from '../users/entities/user.entity';
+import { UpdateGeolocationDto } from './dto/update-geolocation.dto';
 
 @Injectable()
 export class GeolocationService {
@@ -22,41 +27,76 @@ export class GeolocationService {
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
-  async updateLocationToShop(
+  async createShopLocation(
     activeUser: ActiveUserData,
     dto: CreateGeolocationDto,
   ): Promise<KulGeolocation> {
-    const shop = await this.shopsService.findOneByUserId(activeUser.sub);
+    const shop = await this.shopsService.findOneByUserId(activeUser.sub, {
+      loadEagerRelations: false,
+      relations: ['location'],
+    });
     if (!shop) throw new NotFoundException();
+    if (shop.location) throw new ConflictException();
 
-    if (shop.location) {
-      shop.location = this.locationRepo.merge(shop.location, dto);
-    } else {
-      shop.location = KulGeolocation.create(dto);
-    }
+    shop.location = KulGeolocation.create(dto);
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
-      await runner.manager.save(shop);
-      return shop.location!;
+      const updatedShop = await runner.manager.save(Shop, shop);
+      return updatedShop.location!;
     });
   }
 
-  async updateLocationToUser(
+  async updateShopLocation(
+    activeUser: ActiveUserData,
+    dto: UpdateGeolocationDto,
+  ): Promise<KulGeolocation> {
+    const shop = await this.shopsService.findOneByUserId(activeUser.sub, {
+      loadEagerRelations: false,
+      relations: ['location'],
+    });
+    if (!shop) throw new NotFoundException();
+    if (!shop.location) throw new NotFoundException();
+
+    shop.location = this.locationRepo.merge(shop.location, dto);
+
+    return this.dbTransactionService.runInTransaction(async (runner) => {
+      const updatedShop = await runner.manager.save(Shop, shop);
+      return updatedShop.location!;
+    });
+  }
+
+  async createUserLocation(
     activeUser: ActiveUserData,
     dto: CreateGeolocationDto,
   ): Promise<KulGeolocation> {
-    const user = await this.usersService.findOneById(activeUser.sub);
-    if (!user) throw new NotFoundException();
+    const user = await this.usersService.findOneById(activeUser.sub, {
+      loadEagerRelations: false,
+      relations: ['location'],
+    });
+    if (!user) throw new ForbiddenException();
+    if (user.location) throw new ConflictException();
 
-    if (user.location) {
-      user.location = this.locationRepo.merge(user.location, dto);
-    } else {
-      user.location = KulGeolocation.create(dto);
-    }
+    user.location = KulGeolocation.create(dto);
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
-      await runner.manager.save(user);
+      await runner.manager.save(User, user);
       return user.location!;
+    });
+  }
+
+  async updateUserLocation(
+    activeUser: ActiveUserData,
+    dto: UpdateGeolocationDto,
+  ): Promise<KulGeolocation> {
+    const user = await this.usersService.findOneById(activeUser.sub);
+    if (!user) throw new ForbiddenException();
+    if (!user.location) throw new NotFoundException();
+
+    user.location = this.locationRepo.merge(user.location, dto);
+
+    return this.dbTransactionService.runInTransaction(async (runner) => {
+      const updatedUser = await runner.manager.save(User, user);
+      return updatedUser.location!;
     });
   }
 

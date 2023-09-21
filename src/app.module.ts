@@ -21,12 +21,14 @@ import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
 import { SeederModule } from './database/seeder/seeder.module';
 import { CategoriesModule } from './categories/categories.module';
 import { SearchProvider } from './search/search.provider';
-import { SearchController } from './search/search.controller';
+import { SearchController } from './search/controllers/search.controller';
 import { SearchModule } from './search/search.module';
 import { ShopSubscriber } from './shops/subscribers/shops.subscriber';
 import { ServiceSubscriber } from './services/subscribers/services.subscriber';
 import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
 import { GeolocationModule } from './geolocation/geolocation.module';
+import { UserSubscriber } from './users/subscribers/users.subscriber';
+import { FaqModule } from './faq/faq.module';
 
 @Module({
   imports: [
@@ -66,12 +68,14 @@ import { GeolocationModule } from './geolocation/geolocation.module';
     CategoriesModule,
     SearchModule,
     GeolocationModule,
+    FaqModule,
   ],
   controllers: [AppController, SearchController],
   providers: [
     DbTransactionService,
     SearchProvider,
     ShopSubscriber,
+    UserSubscriber,
     ServiceSubscriber,
     BundleSubscriber,
   ],

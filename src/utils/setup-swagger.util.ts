@@ -30,6 +30,11 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Shops', 'Shops registered on the platform')
     .addTag('Units', 'Units of the platform')
     .addTag('Users', 'Users of the platform')
+    .addTag('Faq', 'FAQ of the platform')
+    .addTag(
+      'Phone Numbers',
+      'Phone Numbers for users and shops of the platform',
+    )
     .addBearerAuth();
 
   if (isDev) {
@@ -38,10 +43,6 @@ export function setupSwagger(app: INestApplication) {
       .addTag('Google Accounts', 'Google accounts used to authenticate')
       .addTag('Health', 'Health check endpoint')
       .addTag('Images', 'Images uploaded to the platform')
-      .addTag(
-        'Phone Numbers',
-        'Phone Numbers for users and shops of the platform',
-      )
       .addTag('Seeder', 'Database seeder of the platform');
   }
 

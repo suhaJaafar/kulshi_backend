@@ -15,11 +15,7 @@ import { ImageOwnerType } from '../../../images/enums';
 import { DbTransactionService } from '../../../common/services/db-transaction';
 import { GoogleAccountsService } from '../../accounts/google-accounts/google-accounts.service';
 import { restrictUserAccessToRoles } from '../../utils/tokens';
-
-export interface AuthTokens {
-  accessToken: string;
-  refreshToken: string;
-}
+import { AuthTokensDto } from './dto/auth-tokens.dto';
 
 @Injectable()
 export class GoogleAuthenticationService implements OnModuleInit {
@@ -46,7 +42,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
   async createAccount(
     token: string,
     restrictToRoles?: UserRole[],
-  ): Promise<AuthTokens> {
+  ): Promise<AuthTokensDto> {
     const payload = await this.extractPayloadFromTicket(token);
 
     const {
@@ -118,7 +114,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
   async authenticateWithGoogle(
     token: string,
     restrictToRoles?: UserRole[],
-  ): Promise<AuthTokens> {
+  ): Promise<AuthTokensDto> {
     const payload = await this.extractPayloadFromTicket(token);
 
     const account = await this.googleAccountsService.findOneByGoogleId(

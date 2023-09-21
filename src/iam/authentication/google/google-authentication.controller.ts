@@ -29,6 +29,7 @@ import {
   getRestrictedRoles,
   returnTokensInPreferredFormat,
 } from '../../utils/tokens';
+import { AuthTokensDto } from './dto/auth-tokens.dto';
 
 @Auth(AuthType.None)
 @Controller('authentication/google')
@@ -50,7 +51,7 @@ export class GoogleAuthenticationController {
     summary: 'Signup with Google',
     operationId: 'signupWithGoogle',
   })
-  @ApiOkResponse()
+  @ApiOkResponse({ type: AuthTokensDto })
   @ApiBadRequestResponse()
   @ApiConflictResponse()
   @ApiUnauthorizedResponse()
@@ -82,7 +83,7 @@ export class GoogleAuthenticationController {
     summary: 'Login with Google',
     operationId: 'loginWithGoogle',
   })
-  @ApiOkResponse()
+  @ApiOkResponse({ type: AuthTokensDto })
   @ApiBadRequestResponse()
   @ApiConflictResponse()
   @ApiUnauthorizedResponse()

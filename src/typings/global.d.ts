@@ -16,4 +16,5 @@ declare interface FindManyResponse<T> {
   total: number;
   offset: number;
   limit: number;
+  query?: string;
 }

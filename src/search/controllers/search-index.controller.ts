@@ -1,15 +1,15 @@
-import { Controller, Post } from '@nestjs/common';
+import { Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import {
   ApiCookieAuth,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { Auth } from '../iam/decorators/auth.decorator';
-import { AuthType } from '../iam/enums';
-import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../users/enums';
-import { SearchService } from './search.service';
+import { Auth } from '../../iam/decorators/auth.decorator';
+import { AuthType } from '../../iam/enums';
+import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../../users/enums';
+import { SearchIndexService } from '../services/search-index.service';
 
 @Controller('search/index')
 @ApiTags('Search')
@@ -18,32 +18,38 @@ import { SearchService } from './search.service';
 @ApiCookieAuth()
 @ApiUnauthorizedResponse()
 export class SearchIndexController {
-  constructor(private readonly searchService: SearchService) {}
+  constructor(private readonly searchIndexService: SearchIndexService) {}
 
   @Post('shop')
+  @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
     summary: 'Indexing all shops',
     operationId: 'indexShops',
   })
   async indexAllShops(): Promise<void> {
-    await this.searchService.indexAllShops();
+    await this.searchIndexService.indexAllShops();
+    return;
   }
 
   @Post('service')
+  @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
     summary: 'Indexing all services',
     operationId: 'indexServices',
   })
   async indexAllServices(): Promise<void> {
-    await this.searchService.indexAllServices();
+    await this.searchIndexService.indexAllServices();
+    return;
   }
 
   @Post('bundle')
+  @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
     summary: 'Indexing all bundles',
     operationId: 'indexBundles',
   })
   async indexAllBundles(): Promise<void> {
-    await this.searchService.indexAllBundles();
+    await this.searchIndexService.indexAllBundles();
+    return;
   }
 }

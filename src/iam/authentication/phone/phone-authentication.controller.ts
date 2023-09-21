@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Body,
+  ConflictException,
   Controller,
   Headers,
   HttpCode,
@@ -18,19 +19,17 @@ import {
   ApiCreatedResponse,
   ApiHeader,
   ApiOperation,
-  ApiQuery,
   ApiTags,
 } from '@nestjs/swagger';
 import { Auth } from '../../decorators/auth.decorator';
 import { AuthType } from '../../enums';
 import { PhoneDto } from './dto/phone.dto';
-import { VerifyOtpDto } from './dto/verifyOtpDto';
+import { VerifyOtpDto } from './dto/verify-otp-dto';
 import { OtpService } from '../../identity/otp.service';
 import { VerificationInstance } from 'twilio/lib/rest/verify/v2/service/verification';
 import { VerificationCheckInstance } from 'twilio/lib/rest/verify/v2/service/verificationCheck';
 import { ChannelEnum, PhoneVerificationPurpose } from './channelEnum';
 import { PhoneAuthenticationService } from './phone-authentication.service';
-import { AuthTokens } from '../google/google-authentication.service';
 import { Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { HeaderAcceptOptions } from '../../../common/enums';
@@ -38,6 +37,8 @@ import {
   getRestrictedRoles,
   returnTokensInPreferredFormat,
 } from '../../utils/tokens';
+import { AuthTokensDto } from '../google/dto/auth-tokens.dto';
+import { PhoneAcceptedDto } from './dto/phone-accepted.dto';
 
 @Auth(AuthType.None)
 @Controller('authentication/phone')
@@ -51,31 +52,28 @@ export class PhoneAuthenticationController {
 
   @Post('signup')
   @HttpCode(202)
-  @ApiOperation({ summary: 'Create account with phone number' })
-  @ApiQuery({
-    name: 'channel',
-    type: 'enum',
-    enum: ChannelEnum,
-    required: false,
+  @ApiOperation({
+    summary: 'Create account with phone number',
+    operationId: 'signupWithPhoneNumber',
   })
   @ApiBody({ type: PhoneDto })
-  @ApiAcceptedResponse()
+  @ApiAcceptedResponse({ type: PhoneAcceptedDto })
   @ApiBadRequestResponse({ description: 'Invalid phone number' })
   async signupWithPhoneNumber(
     @Body() phoneDto: PhoneDto,
     @Query('channel') channel: ChannelEnum,
     @Session() session: Record<string, PhoneVerificationPurpose>,
-  ) {
+  ): Promise<PhoneAcceptedDto> {
     // Check if phone is already registered
     const isPhoneExist =
       await this.phoneAuthenticationService.isPhoneNumberRegistered(phoneDto);
     if (isPhoneExist) {
-      throw new BadRequestException('Account already exists');
+      throw new ConflictException('Account already exists');
     }
     // Send OTP
     let result: VerificationInstance | undefined;
     try {
-      result = await this.otpService.sendVerifyOtp(phoneDto, channel);
+      result = await this.otpService.sendVerifyOtp(phoneDto);
     } catch (error) {
       console.error(error);
       throw new BadRequestException('Invalid request');
@@ -83,7 +81,7 @@ export class PhoneAuthenticationController {
     if (result?.status === 'pending') {
       // Accepted, store purpose in session
       session[result.sid] = PhoneVerificationPurpose.Register;
-      return;
+      return { sid: result.sid };
     } else {
       throw new BadRequestException('Invalid phone number');
     }
@@ -91,21 +89,17 @@ export class PhoneAuthenticationController {
 
   @Post('login')
   @HttpCode(202)
-  @ApiOperation({ summary: 'Login with phone number' })
-  @ApiQuery({
-    name: 'channel',
-    type: 'enum',
-    enum: ChannelEnum,
-    required: false,
+  @ApiOperation({
+    summary: 'Login with phone number',
+    operationId: 'loginWithPhoneNumber',
   })
   @ApiBody({ type: PhoneDto })
-  @ApiAcceptedResponse()
+  @ApiAcceptedResponse({ type: PhoneAcceptedDto })
   @ApiBadRequestResponse({ description: 'Invalid phone number' })
   async loginWithPhoneNumber(
     @Body() phoneDto: PhoneDto,
-    @Query('channel') channel: ChannelEnum,
     @Session() session: Record<string, PhoneVerificationPurpose>,
-  ) {
+  ): Promise<PhoneAcceptedDto> {
     // Check if phone is already registered
     const isPhoneExist =
       await this.phoneAuthenticationService.isPhoneNumberRegistered(phoneDto);
@@ -116,7 +110,7 @@ export class PhoneAuthenticationController {
     // Send OTP
     let result: VerificationInstance | undefined;
     try {
-      result = await this.otpService.sendVerifyOtp(phoneDto, channel);
+      result = await this.otpService.sendVerifyOtp(phoneDto);
     } catch (error) {
       console.error(error);
       throw new BadRequestException('Invalid request');
@@ -124,14 +118,17 @@ export class PhoneAuthenticationController {
     if (result.status === 'pending') {
       // Accepted, store purpose in session
       session[result.sid] = PhoneVerificationPurpose.Login;
-      return;
+      return { sid: result.sid };
     } else {
       throw new BadRequestException('Invalid phone number');
     }
   }
 
   @Post('verify')
-  @ApiOperation({ summary: 'Verify phone account with received OTP' })
+  @ApiOperation({
+    summary: 'Verify phone account with received OTP',
+    operationId: 'verifyAccountWithPhoneNumber',
+  })
   @ApiBody({ type: VerifyOtpDto })
   @ApiHeader({
     name: 'accept',
@@ -139,7 +136,7 @@ export class PhoneAuthenticationController {
     required: false,
     description: 'Use this header to receive tokens in JSON format',
   })
-  @ApiCreatedResponse()
+  @ApiCreatedResponse({ type: AuthTokensDto })
   @ApiBadRequestResponse({ description: 'Invalid OTP' })
   async verifyAccountWithPhoneNumber(
     @Body() verifyOtpDto: VerifyOtpDto,
@@ -164,7 +161,7 @@ export class PhoneAuthenticationController {
       throw new BadRequestException('Session expired, please try again');
     }
     const adminPanelURL = this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
-    let tokens: AuthTokens | undefined;
+    let tokens: AuthTokensDto | undefined;
     switch (purpose) {
       case PhoneVerificationPurpose.Register:
         tokens = await this.phoneAuthenticationService.signupWithPhoneNumber(

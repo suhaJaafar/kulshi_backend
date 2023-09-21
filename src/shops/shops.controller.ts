@@ -92,6 +92,22 @@ export class ShopsController {
     return this.shopsService.findAll(params);
   }
 
+  @Get('owned')
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: 'Get own shop',
+    operationId: 'getOwnShop',
+  })
+  @ApiOkResponse({ type: Shop })
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  async getOwnShop(@ActiveUser() user: ActiveUserData): Promise<Shop> {
+    const shop = await this.shopsService.findOneByUserId(user.sub);
+    if (!shop) throw new NotFoundException();
+    return shop;
+  }
+
   @Get('by-id/:id')
   @Auth(AuthType.None)
   @ApiOperation({
@@ -108,26 +124,37 @@ export class ShopsController {
     return shop;
   }
 
-  @Patch('by-id/:id')
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Patch('owned')
+  @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiOperation({ summary: 'Update shop', operationId: 'updateShopById' })
-  @ApiParam({ name: 'id', type: String })
+  @ApiOperation({ summary: 'Update shop', operationId: 'updateOwnShop' })
   @ApiBody({ type: UpdateShopDto })
   @ApiOkResponse({ type: Shop })
   @ApiUnauthorizedResponse()
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   async update(
-    @Param('id') id: string,
     @Body() dto: UpdateShopDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Shop> {
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
-    if (isAdmin) {
-      return this.shopsService.updateShopById(id, dto);
-    }
     return this.shopsService.updateShopAsAdmin(dto, user);
+  }
+
+  @Patch('by-id/:id')
+  @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({ summary: 'Update shop by Id', operationId: 'updateShopById' })
+  @ApiParam({ name: 'id', type: String })
+  @ApiBody({ type: UpdateShopDto })
+  @ApiOkResponse({ type: Shop })
+  @ApiUnauthorizedResponse()
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  async updateById(
+    @Param('id') id: string,
+    @Body() dto: UpdateShopDto,
+  ): Promise<Shop> {
+    return this.shopsService.updateShopById(id, dto);
   }
 
   @Delete('by-id/:id')

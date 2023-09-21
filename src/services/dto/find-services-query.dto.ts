@@ -11,7 +11,7 @@ const OrderProps: Array<keyof Service> = [
   'name',
   'summary',
   'description',
-  'available',
+  'active',
   'price',
   'createdAt',
   'updatedAt',
@@ -24,15 +24,11 @@ export class FindServicesQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof Service;
 
+  @Transform(parseStringBoolean)
   @IsOptional()
   @IsBoolean()
-  @Transform(parseStringBoolean)
-  @ApiProperty({
-    required: false,
-    type: Boolean,
-    description: 'Service status (available or unavailable)',
-  })
-  available?: boolean;
+  @ApiProperty({ required: false })
+  active?: boolean;
 }
 
 export class FindManyServicesDto extends findManyDto<Service>(Service) {}

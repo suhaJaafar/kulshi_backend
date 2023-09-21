@@ -1,4 +1,3 @@
-import { AuthTokens } from '../authentication/google/google-authentication.service';
 import { CookieOptions, Request, Response } from 'express';
 import {
   ACCESS_TOKEN_COOKIE_NAME,
@@ -8,10 +7,11 @@ import { User } from '../../users/entities/user.entity';
 import { UserRole } from '../../users/enums';
 import { ForbiddenException } from '@nestjs/common';
 import { HeaderAcceptOptions } from '../../common/enums';
+import { AuthTokensDto } from '../authentication/google/dto/auth-tokens.dto';
 
 export function returnTokensInPreferredFormat(
   accept: HeaderAcceptOptions,
-  tokens: AuthTokens,
+  tokens: AuthTokensDto,
   response: Response,
   backendURL: string,
 ): Response {

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { TWILIO_VERIFY_PROVIDER } from '../providers/twilio/twilio.provider';
 import { PhoneDto } from '../authentication/phone/dto/phone.dto';
-import { VerifyOtpDto } from '../authentication/phone/dto/verifyOtpDto';
+import { VerifyOtpDto } from '../authentication/phone/dto/verify-otp-dto';
 import { ServiceContext as VerifyingService } from 'twilio/lib/rest/verify/v2/service';
 import { VerificationInstance } from 'twilio/lib/rest/verify/v2/service/verification';
 import { VerificationCheckInstance } from 'twilio/lib/rest/verify/v2/service/verificationCheck';
@@ -13,14 +13,11 @@ export class OtpService {
     @Inject(TWILIO_VERIFY_PROVIDER) private otpClient: VerifyingService,
   ) {}
 
-  sendVerifyOtp(
-    phoneDto: PhoneDto,
-    channel: ChannelEnum = ChannelEnum.Sms,
-  ): Promise<VerificationInstance> {
+  sendVerifyOtp(phoneDto: PhoneDto): Promise<VerificationInstance> {
     const phone = `+${phoneDto.countryCode}${phoneDto.phoneNumber}`;
     return this.otpClient.verifications.create({
       to: phone,
-      channel,
+      channel: phoneDto.channel ?? ChannelEnum.Sms,
       locale: 'ar',
     });
   }
