@@ -4,9 +4,10 @@ import { BundlesController } from './bundles.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Bundle } from './entities/bundle.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
+import { ShopsModule } from '../shops/shops.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Bundle])],
+  imports: [TypeOrmModule.forFeature([Bundle]), ShopsModule],
   controllers: [BundlesController],
   providers: [BundlesService, DbTransactionService],
 })

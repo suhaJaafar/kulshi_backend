@@ -9,52 +9,70 @@ import {
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { KulImage } from '../../images/entities/kul-image.entity';
-import { IsBoolean, IsDate, IsString } from 'class-validator';
+import { IsBoolean, IsDate, IsNotEmpty, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import {
+  parseStringBoolean,
+  parseStringDate,
+} from '../../common/utils/parsers.util';
+
+export type BannerRequiredFields = keyof Pick<
+  Banner,
+  'title' | 'summary' | 'content' | 'startAt' | 'expireAt'
+>;
+
+type Relations = keyof Pick<Banner, 'cover'>;
+type PartialRelations = Partial<Pick<Banner, Relations>>;
 
 @Entity()
 export class Banner {
   @PrimaryGeneratedColumn()
-  @ApiProperty({ type: Number })
+  @ApiProperty()
   id: number;
 
   @Column()
   @IsString()
-  @ApiProperty({ example: 'Banner Title' })
+  @IsNotEmpty()
+  @ApiProperty({ example: 'Banner title' })
   title: string;
 
   @Column({ type: 'text' })
   @IsString()
-  @ApiProperty({ example: 'Short Description' })
+  @IsNotEmpty()
+  @ApiProperty({ example: 'Banner summary' })
   summary: string;
 
   @Column({ type: 'text' })
   @IsString()
-  @ApiProperty({ example: 'Long Description' })
+  @IsNotEmpty()
+  @ApiProperty({ example: 'Banner content' })
   content: string;
 
   @Column({ default: false })
+  @Transform(parseStringBoolean)
   @IsBoolean()
   @ApiProperty({ default: false })
   active: boolean;
 
   @Column()
+  @Transform(parseStringDate)
   @IsDate()
-  @ApiProperty({ type: Date })
+  @ApiProperty({ example: new Date().toISOString() })
   startAt: Date;
 
   @Column()
+  @Transform(parseStringDate)
   @IsDate()
-  @ApiProperty({ type: Date })
+  @ApiProperty({ example: new Date().toISOString() })
   expireAt: Date;
 
-  @OneToOne(() => KulImage, {
-    nullable: true,
-    cascade: true,
-    orphanedRowAction: 'delete',
-  })
   @JoinColumn()
-  @ApiProperty({ type: () => KulImage, nullable: true })
-  cover?: KulImage | null;
+  @OneToOne(() => KulImage, {
+    cascade: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => KulImage })
+  cover: KulImage;
 
   @CreateDateColumn()
   @ApiProperty()
@@ -64,15 +82,11 @@ export class Banner {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(data: Omit<Banner, ExcludedEntityFields>) {
+  static create(
+    data: Omit<Banner, ExcludedEntityFields | Relations> & PartialRelations,
+  ) {
     const entity = new Banner();
-    entity.title = data.title;
-    entity.summary = data.summary;
-    entity.content = data.content;
-    entity.active = data.active;
-    entity.startAt = data.startAt;
-    entity.expireAt = data.expireAt;
-    entity.cover = data.cover;
+    Object.assign(entity, data);
     return entity;
   }
 }

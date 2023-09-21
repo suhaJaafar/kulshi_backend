@@ -3,9 +3,6 @@ import { Type } from '@nestjs/common';
 
 export function findManyDto<T>(classRef: Type<T>) {
   class FindManyDto implements FindManyResponse<T> {
-    @ApiProperty({ type: [classRef] })
-    data: T[];
-
     @ApiProperty()
     total: number;
 
@@ -14,6 +11,9 @@ export function findManyDto<T>(classRef: Type<T>) {
 
     @ApiProperty()
     offset: number;
+
+    @ApiProperty({ type: [classRef] })
+    data: T[];
   }
 
   return FindManyDto;

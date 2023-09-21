@@ -1,20 +1,20 @@
 import {
+  Connection,
   EntitySubscriberInterface,
   EventSubscriber,
   InsertEvent,
-  UpdateEvent,
   RemoveEvent,
-  Connection,
+  UpdateEvent,
 } from 'typeorm';
 import { Shop } from '../entities/shop.entity';
-import { SearchService } from '../../search/search.service';
+import { SearchIndexService } from 'src/search/services/search-index.service';
 
-// @Catch(QueryFailedError, EntityNotFoundError)
+
 @EventSubscriber()
 export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   constructor(
     connection: Connection,
-    private readonly searchService: SearchService,
+    private readonly searchIndexService: SearchIndexService,
   ) {
     connection.subscribers.push(this);
   }
@@ -25,8 +25,8 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
 
   async afterInsert(event: InsertEvent<Shop>): Promise<void> {
     try {
+      await this.searchIndexService.insertOrUpdateShopIndex(event.entity);
       console.log('Shop inserted:', event.entity);
-      await this.searchService.insertOrUpdateShopIndex(event.entity);
     } catch (error) {
       console.error('Error inserting shop into Algolia:', error);
     }
@@ -34,18 +34,20 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
 
   async afterUpdate(event: UpdateEvent<Shop>): Promise<void> {
     try {
-      await this.searchService.insertOrUpdateShopIndex(event.databaseEntity);
+      await this.searchIndexService.insertOrUpdateShopIndex(event.databaseEntity);
     } catch (error) {
       console.error('Error updating shop in Algolia:', error);
+
     }
   }
 
   async afterRemove(event: RemoveEvent<Shop>): Promise<void> {
     try {
+      await this.searchIndexService.removeShopIndex(event.databaseEntity);
       console.log('Shop removed:', event.databaseEntity);
-      await this.searchService.removeShopIndex(event.databaseEntity);
     } catch (error) {
       console.error('Error removing shop from Algolia:', error);
     }
+
   }
 }

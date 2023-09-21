@@ -19,6 +19,6 @@ export class BannerStatusJob {
   }
 
   async updateBannerStatus(): Promise<void> {
-    await this.bannersService.updateStatusForAll();
+    await this.bannersService.updateStatusForAllBasedOnExpiry();
   }
 }
