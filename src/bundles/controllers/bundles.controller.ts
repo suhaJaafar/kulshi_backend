@@ -11,14 +11,14 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { BundlesService } from './bundles.service';
-import { CreateBundleDto } from './dto/create-bundle.dto';
-import { UpdateBundleDto } from './dto/update-bundle.dto';
-import { Bundle } from './entities/bundle.entity';
-import { AuthType } from '../iam/enums';
-import { Auth } from '../iam/decorators/auth.decorator';
-import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../users/enums';
+import { BundlesService } from '../bundles.service';
+import { CreateBundleDto } from '../dto/create-bundle.dto';
+import { UpdateBundleDto } from '../dto/update-bundle.dto';
+import { Bundle } from '../entities/bundle.entity';
+import { AuthType } from '../../iam/enums';
+import { Auth } from '../../iam/decorators/auth.decorator';
+import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../../users/enums';
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -32,12 +32,12 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { ActiveUser } from '../iam/decorators/active-user.decorator';
+import { ActiveUserData } from '../../iam/interfaces/active-user-data.interface';
+import { ActiveUser } from '../../iam/decorators/active-user.decorator';
 import {
   FindBundlesQueryDto,
   FindManyBundlesDto,
-} from './dto/find-bundles-query.dto';
+} from '../dto/find-bundles-query.dto';
 
 @Controller('bundles')
 @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -45,10 +45,13 @@ import {
 export class BundlesController {
   constructor(private readonly bundlesService: BundlesService) {}
 
-  @Post()
+  @Post('shop')
   @Roles(UserRole.SHOP)
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Create a bundle', operationId: 'createBundle' })
+  @ApiOperation({
+    summary: 'Create a bundle by own shop',
+    operationId: 'createBundleShop',
+  })
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: Bundle })
   @ApiBadRequestResponse()
@@ -58,19 +61,8 @@ export class BundlesController {
     @ActiveUser() user: ActiveUserData,
   ): Promise<Bundle> {
     const dto = { ...createBundleDto };
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
-    if (isAdmin) {
-      return await this.bundlesService.createBundleAsAdmin(dto);
-    }
-    return await this.bundlesService.create(dto, user);
+    return this.bundlesService.create(dto, user);
   }
-
-  // async createBundle(
-  //   @Body() createBundleDto: CreateBundleDto,
-  //   @ActiveUser() user: ActiveUserData,
-  // ): Promise<Bundle> {
-  //   return this.bundlesService.create(createBundleDto, user);
-  // }
 
   @Patch('by-id/:id')
   @Roles(UserRole.SHOP)

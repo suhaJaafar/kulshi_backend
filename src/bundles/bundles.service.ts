@@ -15,7 +15,6 @@ import { User } from '../users/entities/user.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { getPaginationResult } from '../common/utils/pagination.util';
 import { ShopsService } from '../shops/shops.service';
-import { UsersService } from 'src/users/users.service';
 
 @Injectable()
 export class BundlesService {
@@ -23,7 +22,6 @@ export class BundlesService {
     @InjectRepository(Bundle)
     private readonly bundleRepository: Repository<Bundle>,
     private readonly shopsService: ShopsService,
-    private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
@@ -65,9 +63,41 @@ export class BundlesService {
     });
   }
 
-  async createBundleAsAdmin(createBundleDto: CreateBundleDto): Promise<Bundle> {
-    const shop = await this.shopsService.findOneById(createBundleDto.shopId);
-    return this.create(createBundleDto, shop);
+  async createBundleAsAdmin(dto: CreateBundleDto, id: string): Promise<Bundle> {
+    const { servicesIds, ...rest } = dto;
+
+    // Get and validate shop
+    const shop = await this.shopsService.findOneById(id);
+    if (!shop) throw new NotFoundException('Shop not found');
+
+    return await this.dbTransactionService.runInTransaction(async (runner) => {
+      // Get services
+      const services = await runner.manager.find(Service, {
+        where: {
+          id: In(servicesIds),
+          shop: {
+            id: shop.id,
+          },
+        },
+      });
+      if (services.length !== servicesIds.length) {
+        throw new BadRequestException('Invalid service(s)');
+      }
+
+      // Create bundle
+      const newBundle = Bundle.create({
+        ...rest,
+        services,
+      });
+      if (shop.bundles?.length) {
+        shop.bundles.push(newBundle);
+      } else {
+        shop.bundles = [newBundle];
+      }
+
+      // Save everything
+      return runner.manager.save(shop);
+    });
   }
 
   async update(
