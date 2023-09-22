@@ -22,77 +22,90 @@ import {
 } from '@nestjs/swagger';
 import { Auth } from '../../decorators/auth.decorator';
 import { AuthType } from '../../enums';
-import { CookieOptions, Request, Response } from 'express';
-import {
-  ACCESS_TOKEN_COOKIE_NAME,
-  REFRESH_TOKEN_COOKIE_NAME,
-} from '../../iam.constants';
+import { Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
-import { UserRole } from '../../../users/enums';
+import { HeaderAcceptOptions } from '../../../common/enums';
+import {
+  getRestrictedRoles,
+  returnTokensInPreferredFormat,
+} from '../../utils/tokens';
+import { AuthTokensDto } from './dto/auth-tokens.dto';
 
 @Auth(AuthType.None)
 @Controller('authentication/google')
 @ApiTags('Authentication')
 export class GoogleAuthenticationController {
+  private readonly adminPanelURL: string;
+  private readonly backendURL: string;
+
   constructor(
     private readonly googleAuthService: GoogleAuthenticationService,
     private readonly configService: ConfigService,
-  ) {}
+  ) {
+    this.adminPanelURL = this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
+    this.backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
+  }
 
-  @HttpCode(HttpStatus.OK)
-  @Post()
+  @Post('signup')
   @ApiOperation({
-    summary: 'Authenticate with Google',
-    operationId: 'authenticateWithGoogle',
+    summary: 'Signup with Google',
+    operationId: 'signupWithGoogle',
   })
-  @ApiOkResponse({ description: 'User logged in with Google successfully' })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @ApiConflictResponse({ description: 'User already exists' })
-  @ApiUnauthorizedResponse({ description: 'Invalid Google token' })
+  @ApiOkResponse({ type: AuthTokensDto })
+  @ApiBadRequestResponse()
+  @ApiConflictResponse()
+  @ApiUnauthorizedResponse()
   @ApiBody({ type: GoogleTokenDto })
   @ApiHeader({
     name: 'accept',
+    enum: HeaderAcceptOptions,
     required: false,
-    example: 'application/json',
     description: 'Using `application/json` will return the tokens in the body',
   })
-  async authenticateWithGoogle(
+  async signupWithGoogle(
     @Body() tokenDto: GoogleTokenDto,
-    @Res() response: Response,
+    @Headers('accept') accept: HeaderAcceptOptions,
     @Req() request: Request,
-    @Headers('accept') accept: string,
-  ) {
-    const isAdminPanel =
-      request.headers['origin'] ===
-      this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
-
-    const tokens = await this.googleAuthService.authenticate(
+    @Res() response: Response,
+  ): Promise<Response> {
+    const adminPanelURL = this.adminPanelURL;
+    const tokens = await this.googleAuthService.createAccount(
       tokenDto.token,
-      isAdminPanel ? UserRole.ADMIN : undefined,
+      getRestrictedRoles(request, adminPanelURL),
     );
-    if (accept === 'application/json') {
-      return response.json(tokens).end();
-    }
+    const backendURL = this.backendURL;
+    return returnTokensInPreferredFormat(accept, tokens, response, backendURL);
+  }
 
-    const backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
-
-    const cookieOptions: CookieOptions = {
-      httpOnly: true,
-      signed: true,
-      secure: backendURL.startsWith('https://'),
-      sameSite: false,
-    };
-
-    response.cookie(
-      ACCESS_TOKEN_COOKIE_NAME,
-      tokens.accessToken,
-      cookieOptions,
+  @HttpCode(HttpStatus.OK)
+  @Post('login')
+  @ApiOperation({
+    summary: 'Login with Google',
+    operationId: 'loginWithGoogle',
+  })
+  @ApiOkResponse({ type: AuthTokensDto })
+  @ApiBadRequestResponse()
+  @ApiConflictResponse()
+  @ApiUnauthorizedResponse()
+  @ApiBody({ type: GoogleTokenDto })
+  @ApiHeader({
+    name: 'accept',
+    enum: HeaderAcceptOptions,
+    required: false,
+    description: 'Using `application/json` will return the tokens in the body',
+  })
+  async loginWithGoogle(
+    @Body() tokenDto: GoogleTokenDto,
+    @Headers('accept') accept: HeaderAcceptOptions,
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<Response> {
+    const adminPanelURL = this.adminPanelURL;
+    const tokens = await this.googleAuthService.authenticateWithGoogle(
+      tokenDto.token,
+      getRestrictedRoles(request, adminPanelURL),
     );
-    response.cookie(
-      REFRESH_TOKEN_COOKIE_NAME,
-      tokens.refreshToken,
-      cookieOptions,
-    );
-    return response.end();
+    const backendURL = this.backendURL;
+    return returnTokensInPreferredFormat(accept, tokens, response, backendURL);
   }
 }

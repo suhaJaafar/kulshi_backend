@@ -3,13 +3,16 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagina
 import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
+import { findManyDto } from 'src/common/dto/find-many.dto';
+import { parseStringBoolean } from '../../common/utils/parsers.util';
 
-const ServiceProps: Array<keyof Service> = [
+const OrderProps: Array<keyof Service> = [
+  'id',
   'name',
   'summary',
   'description',
-  'available',
-  'cost',
+  'active',
+  'price',
   'createdAt',
   'updatedAt',
 ];
@@ -17,37 +20,15 @@ const ServiceProps: Array<keyof Service> = [
 export class FindServicesQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(ServiceProps)
-  @ApiProperty({ required: false, type: String })
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof Service;
 
+  @Transform(parseStringBoolean)
   @IsOptional()
   @IsBoolean()
-  @Transform(({ value }): boolean | undefined => {
-    try {
-      const parsed = JSON.parse(value);
-      if (typeof parsed === 'boolean') return parsed;
-    } catch (_) {}
-    return undefined;
-  })
-  @ApiProperty({
-    required: false,
-    type: Boolean,
-    description: 'Service status (available or unavailable)',
-  })
-  available?: boolean;
+  @ApiProperty({ required: false })
+  active?: boolean;
 }
 
-export class FindManyServicesDto implements FindManyResponse<Service> {
-  @ApiProperty({ type: [Service] })
-  data: Service[];
-
-  @ApiProperty()
-  total: number;
-
-  @ApiProperty()
-  offset: number;
-
-  @ApiProperty()
-  limit: number;
-}
+export class FindManyServicesDto extends findManyDto<Service>(Service) {}

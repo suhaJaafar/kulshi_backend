@@ -7,7 +7,6 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { ImagesModule } from '../images/images.module';
 import { UnitsModule } from '../units/units.module';
-import { UsersModule } from '../users/users.module';
 import { ShopsModule } from '../shops/shops.module';
 import { IamModule } from '../iam/iam.module';
 
@@ -17,7 +16,6 @@ import { IamModule } from '../iam/iam.module';
     CloudinaryModule,
     ImagesModule,
     UnitsModule,
-    UsersModule,
     ShopsModule,
     IamModule,
   ],

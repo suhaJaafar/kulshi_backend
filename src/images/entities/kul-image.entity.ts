@@ -1,12 +1,15 @@
 import {
+  AfterLoad,
   AfterRemove,
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
+  UpdateDateColumn,
 } from 'typeorm';
 import { ApiProperty } from '@nestjs/swagger';
 import { User } from '../../users/entities/user.entity';
@@ -17,73 +20,116 @@ import { Service } from '../../services/entities/service.entity';
 import { Banner } from '../../banners/entities/banner.entity';
 import { CloudinaryService } from '../../cloudinary/cloudinary.service';
 import { ConfigService } from '@nestjs/config';
+import { Seed } from '../../database/seeder/entities/seed.entity';
+import { IsEnum, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { parseSimpleArray } from '../../common/utils/parsers.util';
+
+type Relations = keyof Pick<
+  KulImage,
+  'seed' | 'user' | 'shop' | 'banner' | 'categories' | 'service'
+>;
+type PartialRelations = Partial<Pick<KulImage, Relations>>;
 
 // Keep the same name in the database
 @Entity({ name: 'image' })
 export class KulImage {
   @PrimaryGeneratedColumn()
-  @ApiProperty({ type: Number })
+  @ApiProperty()
   id: number;
 
   @Column()
-  @ApiProperty({ type: String, example: 'https://path.to/image' })
+  @ApiProperty({ example: 'https://path.to/image' })
   url: string;
 
   @Column({ nullable: true })
-  @ApiProperty({ type: String, description: 'Alt text', nullable: true })
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ example: 'Alt text', nullable: true })
   alt?: string;
 
   @Column({ nullable: true })
-  @ApiProperty({ type: String, nullable: true })
+  @ApiProperty({ nullable: true })
   publicId?: string;
 
   @Column({ enum: ImageOwnerType })
+  @IsEnum(ImageOwnerType)
   @ApiProperty({ enum: ImageOwnerType })
   ownerType: ImageOwnerType;
 
   @Column({ type: 'simple-array', nullable: true })
-  @ApiProperty({ type: () => [String], nullable: true })
+  @Transform(parseSimpleArray)
+  @IsOptional()
+  @IsString({ each: true })
+  @ApiProperty({ type: String, isArray: true, nullable: true })
   keywords?: string[];
 
-  @OneToOne(() => User, (user) => user.image)
+  @JoinColumn()
+  @OneToOne(() => User, (user) => user.image, {
+    nullable: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   user?: User;
 
-  @OneToMany(() => Category, (category) => category.image)
+  @OneToMany(() => Category, (category) => category.image, { nullable: true })
   categories?: Category[];
 
-  @ManyToOne(() => Shop, (shop) => shop.images)
+  @ManyToOne(() => Shop, (shop) => shop.images, {
+    nullable: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   shop?: Shop;
 
   @OneToOne(() => Banner, (banner) => banner.cover, {
+    nullable: true,
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
   banner?: Banner;
 
-  @OneToOne(() => Service, (service) => service.cover)
+  @OneToOne(() => Service, (service) => service.cover, {
+    nullable: true,
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   service?: Service;
 
+  @OneToOne(() => Seed, (seed) => seed.image, { cascade: true, nullable: true })
+  seed?: Seed;
+
   @CreateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   createdAt: Date;
 
-  /** Creates an instance of an Image entity. */
-  static create(
-    newImage: Omit<KulImage, ExcludedEntityFields | 'deleteCloudinaryImage'>,
-  ): KulImage {
-    const image = new KulImage();
-    Object.assign(image, newImage);
-    return image;
-  }
+  @UpdateDateColumn()
+  @ApiProperty()
+  updatedAt: Date;
 
   /** Deletes the image from Cloudinary. */
   @AfterRemove()
-  async deleteCloudinaryImage() {
+  async cleanup() {
     if (this.publicId) {
       const configService = new ConfigService();
       const cloudinaryService = new CloudinaryService(configService);
 
       await cloudinaryService.deleteFile(this.publicId);
     }
+  }
+
+  @AfterLoad()
+  setDefaultValues() {
+    if (!this.keywords) this.keywords = [];
+  }
+
+  /** Creates an instance of an Image entity. */
+  static create(
+    newImage: Omit<KulImage, ExcludedEntityFields | Relations> &
+      PartialRelations,
+  ): KulImage {
+    const image = new KulImage();
+    Object.assign(image, newImage);
+    return image;
   }
 }

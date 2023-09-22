@@ -3,11 +3,15 @@ import {
   Controller,
   Delete,
   Get,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
   Param,
   ParseIntPipe,
   Patch,
   Post,
-  Req,
+  Query,
 } from '@nestjs/common';
 import { ArchivesService } from './archives.service';
 import { CreateArchiveDto } from './dto/create-archive.dto';
@@ -19,6 +23,7 @@ import { UserRole } from '../users/enums';
 import {
   ApiBadRequestResponse,
   ApiBody,
+  ApiCookieAuth,
   ApiCreatedResponse,
   ApiHeader,
   ApiNoContentResponse,
@@ -27,21 +32,24 @@ import {
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
-  OmitType,
 } from '@nestjs/swagger';
 import { Archive } from './entities/archive.entity';
-import { SupportedLanguages } from '../common/enum';
-import { Request } from 'express';
+import { SupportedLanguages } from '../common/enums';
 import { isEnum } from 'class-validator';
+import {
+  FindArchivesQueryDto,
+  FindManyArchivesDto,
+} from './dto/find-archives-query.dto';
 
 @Controller('archives')
+@Auth(AuthType.Bearer, AuthType.Cookie)
 @ApiTags('Archives')
 export class ArchivesController {
   constructor(private readonly archivesService: ArchivesService) {}
 
   @Post()
   @Roles(UserRole.ADMIN)
-  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Create an archive', operationId: 'createArchive' })
   @ApiBody({ type: CreateArchiveDto })
   @ApiCreatedResponse({ type: Archive })
@@ -52,23 +60,27 @@ export class ArchivesController {
   }
 
   @Get()
-  @Auth(AuthType.None)
+  @Roles(UserRole.ADMIN)
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Get all archives', operationId: 'getAllArchives' })
-  @ApiOkResponse({ type: [OmitType(Archive, ['content'])] })
-  findAll() {
-    return this.archivesService.findAll();
+  @ApiOkResponse({ type: FindManyArchivesDto })
+  findAll(@Query() params: FindArchivesQueryDto): Promise<FindManyArchivesDto> {
+    return this.archivesService.findAll(params);
   }
 
   @Get('by-id/:id')
-  @Auth(AuthType.None)
+  @Roles(UserRole.ADMIN)
+  @ApiCookieAuth()
   @ApiOperation({
-    summary: 'Get an archive by id',
+    summary: 'Get an archive by ID',
     operationId: 'getArchiveById',
   })
   @ApiParam({ name: 'id', type: Number })
   @ApiOkResponse({ type: Archive })
-  findOne(@Param('id', ParseIntPipe) id: number) {
-    return this.archivesService.findOne(+id);
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    const archive = await this.archivesService.findOneById(+id);
+    if (!archive) throw new NotFoundException();
+    return archive;
   }
 
   @Get('by-slug/:slug')
@@ -78,18 +90,28 @@ export class ArchivesController {
     operationId: 'getArchiveBySlug',
   })
   @ApiParam({ name: 'slug', type: String })
-  @ApiHeader({ name: 'Accept-Language', description: 'Language code' })
+  @ApiHeader({
+    name: 'accept-language',
+    description: 'Language code',
+    enum: SupportedLanguages,
+  })
   @ApiOkResponse({ type: Archive })
-  findOneBySlug(@Param('slug') slug: string, @Req() req: Request) {
-    let lang = req.header('Accept-Language') as SupportedLanguages;
+  async findOneBySlug(
+    @Param('slug') slug: string,
+    @Headers('accept-language') lang: SupportedLanguages,
+  ) {
     if (!isEnum(lang, SupportedLanguages)) {
-      lang = SupportedLanguages.AR;
+      throw new NotFoundException('Language not supported');
     }
-    return this.archivesService.findOneBySlug(slug, lang);
+
+    const archive = await this.archivesService.findOneBySlug(slug, lang);
+    if (!archive) throw new NotFoundException();
+    return archive;
   }
 
   @Patch('by-id/:id')
-  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiCookieAuth()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Update an archive',
     operationId: 'updateArchiveById',
@@ -107,7 +129,9 @@ export class ArchivesController {
   }
 
   @Delete('by-id/:id')
-  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiCookieAuth()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: 'Delete an archive',
     operationId: 'deleteArchiveById',
@@ -116,7 +140,8 @@ export class ArchivesController {
   @ApiNoContentResponse()
   @ApiBadRequestResponse({ description: 'Invalid request body' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  remove(@Param('id', ParseIntPipe) id: number) {
-    return this.archivesService.remove(id);
+  async remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
+    await this.archivesService.remove(id);
+    return;
   }
 }

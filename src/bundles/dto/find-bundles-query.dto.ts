@@ -1,15 +1,17 @@
 import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagination-query.dto';
-import { IsIn, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Bundle } from '../entities/bundle.entity';
+import { findManyDto } from 'src/common/dto/find-many.dto';
+import { Transform } from 'class-transformer';
+import { parseStringBoolean } from '../../common/utils/parsers.util';
 
-const BundleProps: Array<keyof Bundle> = [
+const OrderProps: Array<keyof Bundle> = [
+  'id',
   'name',
   'description',
   'price',
-  'unit',
-  'shop',
-  'services',
+  'active',
   'createdAt',
   'updatedAt',
 ];
@@ -17,21 +19,15 @@ const BundleProps: Array<keyof Bundle> = [
 export class FindBundlesQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(BundleProps)
-  @ApiProperty({ required: false, type: String })
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof Bundle;
+
+  @Transform(parseStringBoolean)
+  @IsOptional()
+  @IsBoolean()
+  @ApiProperty({ required: false })
+  active?: boolean;
 }
 
-export class FindManyBundlesDto implements FindManyResponse<Bundle> {
-  @ApiProperty({ type: [Bundle] })
-  data: Bundle[];
-
-  @ApiProperty()
-  total: number;
-
-  @ApiProperty()
-  offset: number;
-
-  @ApiProperty()
-  limit: number;
-}
+export class FindManyBundlesDto extends findManyDto<Bundle>(Bundle) {}

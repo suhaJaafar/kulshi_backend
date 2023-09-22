@@ -6,8 +6,7 @@ import { UsersModule } from './users/users.module';
 import { ImagesModule } from './images/images.module';
 import { IamModule } from './iam/iam.module';
 import { HealthModule } from './health/health.module';
-import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts.module';
-import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.module';
+import { GoogleAccountsModule } from './iam/accounts/google-accounts/google-accounts.module';
 import { AppController } from './app.controller';
 import { DbTransactionService } from './common/services/db-transaction';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
@@ -22,11 +21,14 @@ import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
 import { SeederModule } from './database/seeder/seeder.module';
 import { CategoriesModule } from './categories/categories.module';
 import { SearchProvider } from './search/search.provider';
-import { SearchController } from './search/search.controller';
+import { SearchController } from './search/controllers/search.controller';
 import { SearchModule } from './search/search.module';
 import { ShopSubscriber } from './shops/subscribers/shops.subscriber';
 import { ServiceSubscriber } from './services/subscribers/services.subscriber';
 import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
+import { GeolocationModule } from './geolocation/geolocation.module';
+import { UserSubscriber } from './users/subscribers/users.subscriber';
+import { FaqModule } from './faq/faq.module';
 
 @Module({
   imports: [
@@ -42,7 +44,7 @@ import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
           username: config.getOrThrow('DATABASE_USER'),
           password: config.getOrThrow('DATABASE_PASSWORD'),
           database: config.getOrThrow('DATABASE_NAME'),
-          synchronize: process.env.NODE_ENV === 'development',
+          synchronize: config.get('NODE_ENV') === 'development',
           autoLoadEntities: true,
           subscribers: [__dirname + '/subscribers/*.subscriber{.ts,.js}'],
         };
@@ -53,7 +55,6 @@ import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
     ImagesModule,
     HealthModule,
     GoogleAccountsModule,
-    PhoneAccountsModule,
     CloudinaryModule,
     ShopsModule,
     ServicesModule,
@@ -66,12 +67,15 @@ import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
     SeederModule,
     CategoriesModule,
     SearchModule,
+    GeolocationModule,
+    FaqModule,
   ],
   controllers: [AppController, SearchController],
   providers: [
     DbTransactionService,
     SearchProvider,
     ShopSubscriber,
+    UserSubscriber,
     ServiceSubscriber,
     BundleSubscriber,
   ],
