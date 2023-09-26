@@ -7,10 +7,8 @@ import {
   HttpCode,
   InternalServerErrorException,
   Post,
-  Query,
   Req,
   Res,
-  Session,
 } from '@nestjs/common';
 import {
   ApiAcceptedResponse,
@@ -28,7 +26,7 @@ import { VerifyOtpDto } from './dto/verify-otp-dto';
 import { OtpService } from '../../identity/otp.service';
 import { VerificationInstance } from 'twilio/lib/rest/verify/v2/service/verification';
 import { VerificationCheckInstance } from 'twilio/lib/rest/verify/v2/service/verificationCheck';
-import { ChannelEnum, PhoneVerificationPurpose } from './channelEnum';
+import { PhoneVerificationPurpose } from './channelEnum';
 import { PhoneAuthenticationService } from './phone-authentication.service';
 import { Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
@@ -39,6 +37,7 @@ import {
 } from '../../utils/tokens';
 import { AuthTokensDto } from '../google/dto/auth-tokens.dto';
 import { PhoneAcceptedDto } from './dto/phone-accepted.dto';
+import Redis from 'ioredis';
 
 @Auth(AuthType.None)
 @Controller('authentication/phone')
@@ -49,6 +48,18 @@ export class PhoneAuthenticationController {
     private readonly otpService: OtpService,
     private readonly configService: ConfigService,
   ) {}
+
+  private redisClient: Redis;
+
+  async onApplicationBootstrap() {
+    // TODO: Ideally, we should move this to the dedicated "RedisModul
+    // instead of initiating the connection here.
+    this.redisClient = new Redis({
+      host: this.configService.get('REDIS_HOST'),
+      password: this.configService.get('REDIS_PASSWORD'),
+      port: +this.configService.get('REDIS_PORT'),
+    });
+  }
 
   @Post('signup')
   @HttpCode(202)
@@ -61,8 +72,8 @@ export class PhoneAuthenticationController {
   @ApiBadRequestResponse({ description: 'Invalid phone number' })
   async signupWithPhoneNumber(
     @Body() phoneDto: PhoneDto,
-    @Query('channel') channel: ChannelEnum,
-    @Session() session: Record<string, PhoneVerificationPurpose>,
+    // @Query('channel') channel: ChannelEnum,
+    // @Session() session: Record<string, PhoneVerificationPurpose>,
   ): Promise<PhoneAcceptedDto> {
     // Check if phone is already registered
     const isPhoneExist =
@@ -79,8 +90,15 @@ export class PhoneAuthenticationController {
       throw new BadRequestException('Invalid request');
     }
     if (result?.status === 'pending') {
-      // Accepted, store purpose in session
-      session[result.sid] = PhoneVerificationPurpose.Register;
+      // // Accepted, store purpose in session
+      // session[result.sid] = PhoneVerificationPurpose.Register;
+      // return { sid: result.sid };
+
+      // Store purpose in Redis with a unique key
+      await this.redisClient.set(
+        `phone-verification-${result.sid}`,
+        PhoneVerificationPurpose.Register,
+      );
       return { sid: result.sid };
     } else {
       throw new BadRequestException('Invalid phone number');
@@ -98,7 +116,7 @@ export class PhoneAuthenticationController {
   @ApiBadRequestResponse({ description: 'Invalid phone number' })
   async loginWithPhoneNumber(
     @Body() phoneDto: PhoneDto,
-    @Session() session: Record<string, PhoneVerificationPurpose>,
+    // @Session() session: Record<string, PhoneVerificationPurpose>,
   ): Promise<PhoneAcceptedDto> {
     // Check if phone is already registered
     const isPhoneExist =
@@ -117,7 +135,14 @@ export class PhoneAuthenticationController {
     }
     if (result.status === 'pending') {
       // Accepted, store purpose in session
-      session[result.sid] = PhoneVerificationPurpose.Login;
+      // session[result.sid] = PhoneVerificationPurpose.Login;
+      // return { sid: result.sid };
+
+      // Store purpose in Redis with a unique key
+      await this.redisClient.set(
+        `phone-verification-${result.sid}`,
+        PhoneVerificationPurpose.Login,
+      );
       return { sid: result.sid };
     } else {
       throw new BadRequestException('Invalid phone number');
@@ -143,7 +168,7 @@ export class PhoneAuthenticationController {
     @Headers('accept') accept: HeaderAcceptOptions,
     @Req() request: Request,
     @Res() response: Response,
-    @Session() session: Record<string, PhoneVerificationPurpose>,
+    // @Session() session: Record<string, PhoneVerificationPurpose>,
   ): Promise<Response> {
     // Verify phone number with OTP
     let result: VerificationCheckInstance | undefined;
@@ -156,10 +181,18 @@ export class PhoneAuthenticationController {
     if (!result.valid || result.status !== 'approved') {
       throw new BadRequestException('Invalid OTP');
     }
-    const purpose = session[result.sid];
+    // const purpose = session[result.sid];
+    // if (!purpose) {
+    //   throw new BadRequestException('Session expired, please try again');
+    // }
+
+    const purpose = await this.redisClient.get(
+      `phone-verification-${result.sid}`,
+    );
     if (!purpose) {
       throw new BadRequestException('Session expired, please try again');
     }
+
     const adminPanelURL = this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
     let tokens: AuthTokensDto | undefined;
     switch (purpose) {
@@ -179,6 +212,7 @@ export class PhoneAuthenticationController {
     if (!tokens) {
       throw new InternalServerErrorException('Something went wrong');
     }
+    await this.redisClient.del(`phone-verification-${result.sid}`);
     const backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
     return returnTokensInPreferredFormat(accept, tokens, response, backendURL);
   }
