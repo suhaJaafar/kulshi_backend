@@ -118,7 +118,7 @@ job("Deploy") {
             args["PLATFORM_ADMIN_PANEL"] = "${'$'}PLATFORM_ADMIN_PANEL"
 
             tags {
-                +"registry.digitalocean.com/kulshi/kulshi-backend:1.0.${"$"}JB_SPACE_EXECUTION_ID"
+                +"registry.digitalocean.com/kulshi/kulshi-backend:1.1.${"$"}JB_SPACE_EXECUTION_NUMBER"
                 +"registry.digitalocean.com/kulshi/kulshi-backend:latest"
             }
         }
