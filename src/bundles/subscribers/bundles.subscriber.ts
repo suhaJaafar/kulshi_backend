@@ -24,14 +24,28 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   }
 
   async afterInsert(event: InsertEvent<Bundle>): Promise<void> {
-    this.searchIndexService.insertOrUpdateBundleIndex(event.entity);
+    try {
+      await this.searchIndexService.insertOrUpdateBundleIndex(event.entity);
+      console.log('Bundle inserted:', event.entity);
+    } catch (error) {
+      console.error('Error inserting bundle into Algolia:', error);
+    }
   }
 
   async afterUpdate(event: UpdateEvent<Bundle>): Promise<void> {
-    this.searchIndexService.insertOrUpdateBundleIndex(event.databaseEntity);
+    try {
+      await this.searchIndexService.insertOrUpdateBundleIndex(event.databaseEntity);
+    } catch (error) {
+      console.error('Error updating bundle in Algolia:', error);
+    }
   }
 
   async afterRemove(event: RemoveEvent<Bundle>): Promise<void> {
-    this.searchIndexService.removeBundleIndex(event.databaseEntity);
+    try {
+      await this.searchIndexService.removeBundleIndex(event.databaseEntity);
+      console.log('Bundle removed:', event.databaseEntity);
+    } catch (error) {
+      console.error('Error removing bundle from Algolia:', error);
+    }
   }
 }
