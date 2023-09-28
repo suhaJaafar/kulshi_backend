@@ -140,9 +140,8 @@ export class ShopsService {
     }
 
     if (categoriesIds?.length) {
-      const categories = await this.categoriesService.findAllByIds(
-        categoriesIds,
-      );
+      const categories =
+        await this.categoriesService.findAllByIds(categoriesIds);
       if (categories.length !== categoriesIds.length) {
         throw new BadRequestException('Some categories were not found');
       }

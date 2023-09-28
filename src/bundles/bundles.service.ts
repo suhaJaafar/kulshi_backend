@@ -63,11 +63,11 @@ export class BundlesService {
     });
   }
 
-  async createBundleAsAdmin(dto: CreateBundleDto, id: string): Promise<Bundle> {
-    const { servicesIds, ...rest } = dto;
+  async createBundleAsAdmin(dto: CreateBundleDto): Promise<Bundle> {
+    const { servicesIds, shopId, ...rest } = dto;
 
     // Get and validate shop
-    const shop = await this.shopsService.findOneById(id);
+    const shop = await this.shopsService.findOneById(shopId);
     if (!shop) throw new NotFoundException('Shop not found');
 
     return await this.dbTransactionService.runInTransaction(async (runner) => {
@@ -96,7 +96,8 @@ export class BundlesService {
       }
 
       // Save everything
-      return runner.manager.save(shop);
+      await runner.manager.save(shop);
+      return newBundle;
     });
   }
 

@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Post } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -23,7 +23,7 @@ import { BundlesService } from '../bundles.service';
 export class BundlesAdminController {
   constructor(private readonly bundlesService: BundlesService) {}
 
-  @Post('admin')
+  @Post()
   @ApiCookieAuth()
   @ApiOperation({
     summary: 'Create a bundle by admin',
@@ -34,10 +34,8 @@ export class BundlesAdminController {
   @ApiBadRequestResponse()
   @ApiUnauthorizedResponse()
   async createBundleAdmin(
-    @Param('id') id: string,
     @Body() createBundleDto: CreateBundleDto,
   ): Promise<Bundle> {
-    const dto = { ...createBundleDto };
-    return this.bundlesService.createBundleAsAdmin(dto, id);
+    return this.bundlesService.createBundleAsAdmin(createBundleDto);
   }
 }

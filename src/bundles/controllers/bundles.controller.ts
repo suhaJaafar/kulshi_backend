@@ -45,7 +45,7 @@ import {
 export class BundlesController {
   constructor(private readonly bundlesService: BundlesService) {}
 
-  @Post('shop')
+  @Post()
   @Roles(UserRole.SHOP)
   @ApiCookieAuth()
   @ApiOperation({
@@ -60,8 +60,7 @@ export class BundlesController {
     @Body() createBundleDto: CreateBundleDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Bundle> {
-    const dto = { ...createBundleDto };
-    return this.bundlesService.create(dto, user);
+    return this.bundlesService.create(createBundleDto, user);
   }
 
   @Patch('by-id/:id')
