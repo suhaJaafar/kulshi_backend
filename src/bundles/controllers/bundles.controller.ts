@@ -60,7 +60,7 @@ export class BundlesController {
     @Body() createBundleDto: CreateBundleDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Bundle> {
-    return this.bundlesService.create(createBundleDto, user);
+    return this.bundlesService.createBundleAsShopOwner(createBundleDto, user);
   }
 
   @Patch('by-id/:id')

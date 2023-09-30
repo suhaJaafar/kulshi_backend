@@ -36,6 +36,6 @@ export class BundlesAdminController {
   async createBundleAdmin(
     @Body() createBundleDto: CreateBundleDto,
   ): Promise<Bundle> {
-    return this.bundlesService.createBundleAsAdmin(createBundleDto);
+    return this.bundlesService.create(createBundleDto);
   }
 }
