@@ -1,6 +1,7 @@
 import {
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -14,6 +15,7 @@ import { conflictBoundary } from '../../../common/utils/error-boundaries.util';
 
 @Injectable()
 export class GoogleAccountsService {
+  private readonly logger = new Logger(GoogleAccountsService.name);
   constructor(
     @InjectRepository(GoogleAccount)
     private readonly googleAccountRepo: Repository<GoogleAccount>,
@@ -59,7 +61,7 @@ export class GoogleAccountsService {
       return this.googleAccountRepo.save(newAccount);
     } catch (error) {
       conflictBoundary(error);
-      console.error(error);
+      this.logger.error(error);
       throw new InternalServerErrorException();
     }
   }
@@ -80,7 +82,7 @@ export class GoogleAccountsService {
       return this.googleAccountRepo.save(updatedAccount);
     } catch (error) {
       conflictBoundary(error);
-      console.error(error);
+      this.logger.error(error);
       throw new InternalServerErrorException();
     }
   }

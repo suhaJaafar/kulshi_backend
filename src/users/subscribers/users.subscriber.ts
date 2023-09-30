@@ -7,9 +7,11 @@ import {
 import { User } from '../entities/user.entity';
 import { Shop } from '../../shops/entities/shop.entity';
 import { SearchIndexService } from '../../search/services/search-index.service';
+import { Logger } from '@nestjs/common';
 
 @EventSubscriber()
 export class UserSubscriber implements EntitySubscriberInterface<User> {
+  private readonly logger = new Logger(UserSubscriber.name);
   constructor(
     connection: Connection,
     private readonly searchIndexService: SearchIndexService,
@@ -36,14 +38,25 @@ export class UserSubscriber implements EntitySubscriberInterface<User> {
       });
 
       if (shop) {
-        this.searchIndexService.removeShopIndex(shop);
+        await this.searchIndexService.removeShopIndex(shop);
+        this.logger.log('Shop index removed:', `(${shop.id}) ${shop.name}`);
 
         if (shop.services) {
-          this.searchIndexService.removeServiceIndexInBatch(shop.services);
+          await this.searchIndexService.removeServiceIndexInBatch(
+            shop.services,
+          );
+          this.logger.log(
+            'Shop services indexes removed:',
+            shop.services.map((s) => `\n- (${s.id}) ${s.name}`),
+          );
         }
 
         if (shop.bundles) {
-          this.searchIndexService.removeBundleIndexInBatch(shop.bundles);
+          await this.searchIndexService.removeBundleIndexInBatch(shop.bundles);
+          this.logger.log(
+            'Shop bundles indexes removed:',
+            shop.bundles.map((b) => `\n- (${b.id}) ${b.name}`),
+          );
         }
       }
     }

@@ -18,11 +18,6 @@ async function bootstrap() {
   const config = app.get(ConfigService);
   app.use(cookieParser(config.getOrThrow('JWT_SECRET')));
   app.enableCors({
-    // origin: [
-    //   process.env.PLATFORM_ADMIN_PANEL,
-    //   process.env.PLATFORM_BACKEND,
-    //   process.env.PLATFORM_FRONTEND,
-    // ].filter(Boolean) as string[],
     origin: true,
     credentials: true,
   });

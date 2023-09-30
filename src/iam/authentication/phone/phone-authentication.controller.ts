@@ -6,6 +6,7 @@ import {
   Headers,
   HttpCode,
   InternalServerErrorException,
+  Logger,
   Post,
   Req,
   Res,
@@ -44,6 +45,7 @@ import { makeRedisKey } from 'src/iam/utils/redis.utils';
 @Controller('authentication/phone')
 @ApiTags('Authentication')
 export class PhoneAuthenticationController {
+  private readonly logger = new Logger(PhoneAuthenticationController.name);
   constructor(
     private readonly phoneAuthenticationService: PhoneAuthenticationService,
     private readonly otpService: OtpService,
@@ -85,7 +87,7 @@ export class PhoneAuthenticationController {
     try {
       result = await this.otpService.sendVerifyOtp(phoneDto);
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       throw new BadRequestException('Invalid request');
     }
     if (result.status === 'pending') {
@@ -122,7 +124,7 @@ export class PhoneAuthenticationController {
     try {
       result = await this.otpService.sendVerifyOtp(phoneDto);
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       throw new BadRequestException('Invalid request');
     }
     if (result.status === 'pending') {
@@ -160,7 +162,7 @@ export class PhoneAuthenticationController {
     try {
       result = await this.otpService.verifyOtp(verifyOtpDto);
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       throw new BadRequestException('Verification expired');
     }
     if (!result.valid || result.status !== 'approved') {

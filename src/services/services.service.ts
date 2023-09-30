@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateServiceDto } from './dto/create-service.dto';
@@ -26,6 +27,7 @@ import { conflictBoundary } from '../common/utils/error-boundaries.util';
 
 @Injectable()
 export class ServicesService {
+  private readonly logger = new Logger(ServicesService.name);
   constructor(
     @InjectRepository(Service)
     private readonly serviceRepository: Repository<Service>,
@@ -79,7 +81,11 @@ export class ServicesService {
     } catch (err) {
       if (uploadedCoverImage) {
         // Delete uploaded cover image from Cloudinary
-        await this.cloudinaryService.deleteFile(uploadedCoverImage.public_id);
+        try {
+          await this.cloudinaryService.deleteFile(uploadedCoverImage.public_id);
+        } catch (error) {
+          this.logger.error(error);
+        }
       }
 
       conflictBoundary(err);
@@ -159,7 +165,7 @@ export class ServicesService {
           try {
             uploadedImage = await this.cloudinaryService.uploadFile(file);
           } catch (error) {
-            console.error(error);
+            this.logger.error(error);
             throw new InternalServerErrorException('Failed to upload image');
           }
           if (updatedService.cover) oldCover = updatedService.cover;
@@ -175,7 +181,11 @@ export class ServicesService {
       })
       .catch(async (err) => {
         if (uploadedImage?.publicId) {
-          await this.cloudinaryService.deleteFile(uploadedImage.publicId);
+          try {
+            await this.cloudinaryService.deleteFile(uploadedImage.publicId);
+          } catch (error) {
+            this.logger.error(error);
+          }
         }
         throw err;
       });

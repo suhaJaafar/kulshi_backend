@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { validationSchema } from './common/environment.schema';
@@ -29,6 +29,7 @@ import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
 import { GeolocationModule } from './geolocation/geolocation.module';
 import { UserSubscriber } from './users/subscribers/users.subscriber';
 import { FaqModule } from './faq/faq.module';
+import { AppLoggerMiddleware } from './middlewares/app-logger/app-logger.middleware';
 
 @Module({
   imports: [
@@ -80,4 +81,8 @@ import { FaqModule } from './faq/faq.module';
     BundleSubscriber,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(AppLoggerMiddleware).forRoutes('*');
+  }
+}

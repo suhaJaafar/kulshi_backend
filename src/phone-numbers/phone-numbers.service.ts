@@ -2,6 +2,7 @@ import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { CreatePhoneNumberDto } from './dto/create-phone-number.dto';
@@ -20,6 +21,7 @@ import { VerifyOtpDto } from '../iam/authentication/phone/dto/verify-otp-dto';
 
 @Injectable()
 export class PhoneNumbersService {
+  private readonly logger = new Logger(PhoneNumbersService.name);
   constructor(
     @InjectRepository(PhoneNumber)
     private readonly phoneNumberRepository: Repository<PhoneNumber>,
@@ -87,7 +89,7 @@ export class PhoneNumbersService {
       if (res?.status !== 'pending') throw new Error();
       return { sid: res.sid };
     } catch (err) {
-      console.error(err);
+      this.logger.error(err);
       throw new InternalServerErrorException('Something went wrong');
     }
   }

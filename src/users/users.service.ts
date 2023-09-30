@@ -1,6 +1,7 @@
 import {
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotAcceptableException,
   NotFoundException,
 } from '@nestjs/common';
@@ -24,6 +25,7 @@ import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     private readonly cloudinaryService: CloudinaryService,
@@ -129,7 +131,7 @@ export class UsersService {
         height: 300,
       });
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       throw new InternalServerErrorException('Error uploading image');
     }
 
@@ -146,8 +148,12 @@ export class UsersService {
         },
       );
     } catch (err) {
-      console.error(err);
-      await this.cloudinaryService.deleteFile(uploadedImage.public_id);
+      this.logger.error(err);
+      try {
+        await this.cloudinaryService.deleteFile(uploadedImage.public_id);
+      } catch (error) {
+        this.logger.error(error);
+      }
       throw new InternalServerErrorException("Error updating user's image");
     }
   }

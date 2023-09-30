@@ -1,6 +1,7 @@
 import {
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { DbTransactionService } from '../common/services/db-transaction';
@@ -21,6 +22,8 @@ import { getPaginationResult } from '../common/utils/pagination.util';
 
 @Injectable()
 export class BannersService {
+  private readonly logger = new Logger(BannersService.name);
+
   constructor(
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
@@ -37,7 +40,7 @@ export class BannersService {
     try {
       uploadedImage = await this.cloudinaryService.uploadFile(file);
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       throw new InternalServerErrorException('Failed to upload image');
     }
 
@@ -51,7 +54,7 @@ export class BannersService {
     try {
       return await this.bannerRepository.save(newBanner);
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       // Delete uploaded image if failed to save banner
       if (uploadedImage) {
         await this.cloudinaryService.deleteFile(uploadedImage.publicId);
@@ -106,7 +109,7 @@ export class BannersService {
       try {
         uploadedImage = await this.cloudinaryService.uploadFile(file);
       } catch (error) {
-        console.error(error);
+        this.logger.error(error);
         throw new InternalServerErrorException('Failed to upload image');
       }
       banner.cover = KulImage.create({
@@ -126,7 +129,7 @@ export class BannersService {
         return banner;
       });
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       // Delete uploaded image if failed to save banner
       if (uploadedImage) {
         await this.cloudinaryService.deleteFile(uploadedImage.publicId);

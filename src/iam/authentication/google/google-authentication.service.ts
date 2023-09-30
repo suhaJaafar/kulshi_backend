@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  Logger,
   OnModuleInit,
   UnauthorizedException,
 } from '@nestjs/common';
@@ -19,6 +20,7 @@ import { AuthTokensDto } from './dto/auth-tokens.dto';
 
 @Injectable()
 export class GoogleAuthenticationService implements OnModuleInit {
+  private readonly logger = new Logger(GoogleAuthenticationService.name);
   private oauthClient: OAuth2Client;
   private superUsers: string[];
 
@@ -142,7 +144,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
       if (!payload) throw new Error();
       return payload;
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       throw new UnauthorizedException('Invalid Google token');
     }
   }

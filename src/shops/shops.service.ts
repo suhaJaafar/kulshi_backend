@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
@@ -28,6 +29,7 @@ import { ImageOwnerType } from '../images/enums';
 
 @Injectable()
 export class ShopsService {
+  private readonly logger = new Logger(ShopsService.name);
   constructor(
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
@@ -75,7 +77,7 @@ export class ShopsService {
         },
       );
     } catch (err) {
-      console.error(err);
+      this.logger.error(err);
       throw new InternalServerErrorException('Failed to create shop');
     }
   }
@@ -231,7 +233,7 @@ export class ShopsService {
     try {
       return this.shopRepository.save(updatedShop);
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       for (const image of uploadedImages) {
         await this.cloudinaryService.deleteFile(image.public_id);
       }

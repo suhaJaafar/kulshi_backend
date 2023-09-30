@@ -10,9 +10,11 @@ import { Shop } from '../entities/shop.entity';
 import { SearchIndexService } from 'src/search/services/search-index.service';
 import { UserRole } from 'src/users/enums';
 import { User } from 'src/users/entities/user.entity';
+import { Logger } from '@nestjs/common';
 
 @EventSubscriber()
 export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
+  private readonly logger = new Logger(ShopSubscriber.name);
   constructor(
     connection: Connection,
     private readonly searchIndexService: SearchIndexService,
@@ -27,9 +29,9 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   async afterInsert(event: InsertEvent<Shop>): Promise<void> {
     try {
       await this.searchIndexService.insertOrUpdateShopIndex(event.entity);
-      console.log('Shop inserted:', event.entity);
+      this.logger.log('Shop index inserted:', event.entity);
     } catch (error) {
-      console.error('Error inserting shop into Algolia:', error);
+      this.logger.error('Error inserting shop into Algolia:', error);
     }
   }
 
@@ -38,8 +40,9 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
       await this.searchIndexService.insertOrUpdateShopIndex(
         event.databaseEntity,
       );
+      this.logger.log('Shop index updated:', event.databaseEntity);
     } catch (error) {
-      console.error('Error updating shop in Algolia:', error);
+      this.logger.error('Error updating shop in Algolia:', error);
     }
   }
 
@@ -59,6 +62,10 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
             (role) => role !== UserRole.SHOP,
           );
           await event.manager.save(User, updatedUser);
+          this.logger.log(
+            'Shop owner demoted to user:',
+            updatedUser.displayName,
+          );
         }
       }
 
@@ -66,24 +73,35 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
 
       // Remove service indexes
       if (shop?.services) {
-        this.searchIndexService.removeServiceIndexInBatch(shop.services);
+        await this.searchIndexService.removeServiceIndexInBatch(shop.services);
+        this.logger.log(
+          'Shop services indexes removed:',
+          shop.services.map((s) => `\n- (${s.id}) ${s.name}`),
+        );
       }
 
       // Remove bundle indexes
       if (shop?.bundles) {
-        this.searchIndexService.removeBundleIndexInBatch(shop.bundles);
+        await this.searchIndexService.removeBundleIndexInBatch(shop.bundles);
+        this.logger.log(
+          'Shop bundles indexes removed:',
+          shop.bundles.map((b) => `\n- (${b.id}) ${b.name}`),
+        );
       }
     } catch (error) {
-      console.error('An error occurred:', error);
+      this.logger.error(
+        'An error occurred while attempting to cleanup shop resources:',
+        error,
+      );
     }
   }
 
   async afterRemove(event: RemoveEvent<Shop>): Promise<void> {
     try {
       await this.searchIndexService.removeShopIndex(event.databaseEntity);
-      console.log('Shop removed:', event.databaseEntity);
+      this.logger.log('Shop index removed:', event.databaseEntity);
     } catch (error) {
-      console.error('Error removing shop from Algolia:', error);
+      this.logger.error('Error removing shop from Algolia:', error);
     }
   }
 }
