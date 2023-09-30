@@ -34,7 +34,9 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
 
   async afterUpdate(event: UpdateEvent<Bundle>): Promise<void> {
     try {
-      await this.searchIndexService.insertOrUpdateBundleIndex(event.databaseEntity);
+      await this.searchIndexService.insertOrUpdateBundleIndex(
+        event.databaseEntity,
+      );
     } catch (error) {
       console.error('Error updating bundle in Algolia:', error);
     }

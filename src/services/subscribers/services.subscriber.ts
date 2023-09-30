@@ -34,7 +34,9 @@ export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
 
   async afterUpdate(event: UpdateEvent<Service>): Promise<void> {
     try {
-      await this.searchIndexService.insertOrUpdateServiceIndex(event.databaseEntity);
+      await this.searchIndexService.insertOrUpdateServiceIndex(
+        event.databaseEntity,
+      );
     } catch (error) {
       console.error('Error updating service in Algolia:', error);
     }
