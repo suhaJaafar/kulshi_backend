@@ -6,9 +6,10 @@ import { Bundle } from './entities/bundle.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { ShopsModule } from '../shops/shops.module';
 import { BundlesAdminController } from './controllers/bundles-admin.controller';
+import { ServicesModule } from '../services/services.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Bundle]), ShopsModule],
+  imports: [TypeOrmModule.forFeature([Bundle]), ShopsModule, ServicesModule],
   controllers: [BundlesController, BundlesAdminController],
   providers: [BundlesService, DbTransactionService],
 })

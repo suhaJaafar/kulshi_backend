@@ -10,7 +10,7 @@ import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Service } from './entities/service.entity';
-import { FindOneOptions, Repository } from 'typeorm';
+import { FindOneOptions, In, Repository } from 'typeorm';
 import { ImageOwnerType } from '../images/enums';
 import { KulImage } from '../images/entities/kul-image.entity';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
@@ -112,6 +112,18 @@ export class ServicesService {
     });
 
     return { data, total, offset, limit };
+  }
+
+  async findAllByShopId(
+    shopId: string,
+    servicesIds?: number[],
+  ): Promise<Service[]> {
+    return this.serviceRepository.find({
+      where: {
+        id: servicesIds ? In(servicesIds) : undefined,
+        shop: { id: shopId },
+      },
+    });
   }
 
   findOneById(

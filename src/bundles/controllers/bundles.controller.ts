@@ -74,13 +74,15 @@ export class BundlesController {
   @ApiNotFoundResponse()
   @ApiUnauthorizedResponse()
   async updateBundle(
-    @Param('id', ParseIntPipe) bundleId: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateBundleDto: UpdateBundleDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Bundle> {
-    const id = Number(bundleId);
-    const { sub: userId } = user;
-    return this.bundlesService.update(id, updateBundleDto, userId);
+    return this.bundlesService.updateBundleAsShopOwner(
+      id,
+      updateBundleDto,
+      user,
+    );
   }
 
   @Get()
@@ -118,8 +120,11 @@ export class BundlesController {
   @ApiNotFoundResponse({ description: 'Bundle not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  async deleteBundle(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    await this.bundlesService.delete(id);
+  async deleteBundle(
+    @Param('id', ParseIntPipe) id: number,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<void> {
+    await this.bundlesService.deleteBundleAsShopOwner(id, user);
     return;
   }
 }
