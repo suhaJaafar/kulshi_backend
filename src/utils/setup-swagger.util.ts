@@ -43,7 +43,8 @@ export function setupSwagger(app: INestApplication) {
       .addTag('Google Accounts', 'Google accounts used to authenticate')
       .addTag('Health', 'Health check endpoint')
       .addTag('Images', 'Images uploaded to the platform')
-      .addTag('Seeder', 'Database seeder of the platform');
+      .addTag('Seeder', 'Database seeder of the platform')
+      .addTag('Admin', 'Admin APIs');
   }
 
   const document = SwaggerModule.createDocument(app, config.build());
@@ -51,6 +52,7 @@ export function setupSwagger(app: INestApplication) {
   SwaggerModule.setup('/swagger', app, document, {
     explorer: false,
     jsonDocumentUrl: '/swagger/api-docs.json',
+    yamlDocumentUrl: '/swagger/api-docs.yaml',
     customSiteTitle: 'Kulshi API',
     swaggerOptions: { docExpansion: 'none' },
   });
