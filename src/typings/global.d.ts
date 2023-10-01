@@ -6,6 +6,7 @@ declare type ExcludedEntityFields<T = never> =
   | 'id'
   | 'createdAt'
   | 'updatedAt'
+  | 'deletedAt'
   | 'setDefaultValues'
   | 'cleanup'
   | 'prepare'

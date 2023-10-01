@@ -18,6 +18,7 @@ import { getPaginationResult } from '../common/utils/pagination.util';
 import { ShopsService } from '../shops/shops.service';
 import { Shop } from '../shops/entities/shop.entity';
 import { ServicesService } from '../services/services.service';
+import { FindBundlesQueryDto } from './dto/find-bundles-query.dto';
 
 @Injectable()
 export class BundlesService {
@@ -155,7 +156,9 @@ export class BundlesService {
     return await this.update(id, updateBundleDto, shop);
   }
 
-  async findAll(params: any): Promise<FindManyResponse<Bundle>> {
+  async findAll(
+    params: FindBundlesQueryDto,
+  ): Promise<FindManyResponse<Bundle>> {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<Bundle>({

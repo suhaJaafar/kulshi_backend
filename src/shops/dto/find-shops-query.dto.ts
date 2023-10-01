@@ -12,7 +12,7 @@ const OrderProps: Array<keyof Shop> = [
   'bio',
   'description',
   'active',
-  'approved',
+  'approvedAt',
   'createdAt',
   'updatedAt',
 ];

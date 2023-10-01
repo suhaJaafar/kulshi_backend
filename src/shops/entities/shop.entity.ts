@@ -67,10 +67,6 @@ export class Shop {
 
   @Column({ nullable: true })
   @ApiProperty({ nullable: true })
-  approved?: Date;
-
-  @Column({ nullable: true })
-  @ApiProperty({ nullable: true })
   coverId?: number;
 
   @JoinColumn()
@@ -137,6 +133,14 @@ export class Shop {
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
+
+  @Column({ nullable: true })
+  @ApiProperty({ nullable: true })
+  approvedAt?: Date;
+
+  @Column({ nullable: true })
+  @ApiProperty({ nullable: true, required: true })
+  requestedAt?: Date;
 
   @CreateDateColumn()
   @ApiProperty()

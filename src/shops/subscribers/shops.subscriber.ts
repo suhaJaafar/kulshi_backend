@@ -29,7 +29,7 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   async afterInsert(event: InsertEvent<Shop>): Promise<void> {
     try {
       await this.searchIndexService.insertOrUpdateShopIndex(event.entity);
-      this.logger.log('Shop index inserted:', event.entity);
+      this.logger.log('Shop index inserted');
     } catch (error) {
       this.logger.error('Error inserting shop into Algolia:', error);
     }
@@ -40,7 +40,7 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
       await this.searchIndexService.insertOrUpdateShopIndex(
         event.databaseEntity,
       );
-      this.logger.log('Shop index updated:', event.databaseEntity);
+      this.logger.log('Shop index updated');
     } catch (error) {
       this.logger.error('Error updating shop in Algolia:', error);
     }
@@ -50,7 +50,11 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
     try {
       const shop = await event.manager.findOne(Shop, {
         where: { id: event.databaseEntity.id },
-        relations: ['services', 'bundles', 'user'],
+        relations: {
+          services: true,
+          bundles: true,
+          user: true,
+        },
         loadEagerRelations: false,
       });
 
@@ -72,7 +76,7 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
       // Cascading will automatically remove service and bundle indexes
 
       // Remove service indexes
-      if (shop?.services) {
+      if (shop?.services?.length) {
         await this.searchIndexService.removeServiceIndexInBatch(shop.services);
         this.logger.log(
           'Shop services indexes removed:',
@@ -81,7 +85,7 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
       }
 
       // Remove bundle indexes
-      if (shop?.bundles) {
+      if (shop?.bundles?.length) {
         await this.searchIndexService.removeBundleIndexInBatch(shop.bundles);
         this.logger.log(
           'Shop bundles indexes removed:',
