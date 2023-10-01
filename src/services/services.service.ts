@@ -189,7 +189,9 @@ export class ServicesService {
           await runner.manager.remove(KulImage, oldCover);
         }
 
-        return runner.manager.save(updatedService);
+        await runner.manager.save(updatedService);
+        await runner.manager.remove(KulImage, oldCover);
+        return updatedService;
       })
       .catch(async (err) => {
         if (uploadedImage?.publicId) {
