@@ -22,19 +22,19 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { CreateBundleDto } from '../dto/create-bundle.dto';
-import { Bundle } from '../entities/bundle.entity';
+import { CreateBundleDto } from '../../bundles/dto/create-bundle.dto';
+import { Bundle } from '../../bundles/entities/bundle.entity';
 import { AuthType } from 'src/iam/enums';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 import { UserRole } from 'src/users/enums';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
-import { BundlesService } from '../bundles.service';
-import { UpdateBundleAsAdminDto } from '../dto/update-bundle.dto';
+import { BundlesService } from '../../bundles/bundles.service';
+import { UpdateBundleAsAdminDto } from '../../bundles/dto/update-bundle.dto';
 
 @Controller('admin/bundles')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiTags('Bundles', 'Admin')
+@ApiTags('Bundles Admin')
 export class BundlesAdminController {
   constructor(private readonly bundlesService: BundlesService) {}
 

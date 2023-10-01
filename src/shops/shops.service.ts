@@ -166,7 +166,14 @@ export class ShopsService {
   async removeById(id: string): Promise<void> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['user', 'phoneNumbers'],
+      relations: {
+        user: {
+          shopRequest: true,
+        },
+        phoneNumbers: true,
+        images: true,
+      },
+      withDeleted: true,
     });
 
     if (!shop?.user) {
@@ -186,6 +193,10 @@ export class ShopsService {
 
       await userRepository.save(user);
       await shopRepository.remove(shop);
+
+      if (user.shopRequest) {
+        await runner.manager.remove(user.shopRequest);
+      }
 
       const phoneNumbers = shop.phoneNumbers;
       if (phoneNumbers) {

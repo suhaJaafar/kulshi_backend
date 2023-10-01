@@ -11,14 +11,14 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { BundlesService } from '../bundles.service';
-import { CreateBundleDto } from '../dto/create-bundle.dto';
-import { UpdateBundleDto } from '../dto/update-bundle.dto';
-import { Bundle } from '../entities/bundle.entity';
-import { AuthType } from '../../iam/enums';
-import { Auth } from '../../iam/decorators/auth.decorator';
-import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../../users/enums';
+import { BundlesService } from './bundles.service';
+import { CreateBundleDto } from './dto/create-bundle.dto';
+import { UpdateBundleDto } from './dto/update-bundle.dto';
+import { Bundle } from './entities/bundle.entity';
+import { AuthType } from '../iam/enums';
+import { Auth } from '../iam/decorators/auth.decorator';
+import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
+import { UserRole } from '../users/enums';
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -32,12 +32,12 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { ActiveUserData } from '../../iam/interfaces/active-user-data.interface';
-import { ActiveUser } from '../../iam/decorators/active-user.decorator';
+import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
+import { ActiveUser } from '../iam/decorators/active-user.decorator';
 import {
   FindBundlesQueryDto,
   FindManyBundlesDto,
-} from '../dto/find-bundles-query.dto';
+} from './dto/find-bundles-query.dto';
 
 @Controller('bundles')
 @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -90,7 +90,7 @@ export class BundlesController {
   @ApiOperation({ summary: 'Get all bundle', operationId: 'getBundles' })
   @ApiOkResponse({ type: FindManyBundlesDto })
   getBundles(
-    @Query() params?: FindBundlesQueryDto,
+    @Query() params: FindBundlesQueryDto = {},
   ): Promise<FindManyResponse<Bundle>> {
     return this.bundlesService.findAll(params);
   }

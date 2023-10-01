@@ -9,10 +9,10 @@ import { Auth } from '../../iam/decorators/auth.decorator';
 import { AuthType } from '../../iam/enums';
 import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from '../../users/enums';
-import { SearchIndexService } from '../services/search-index.service';
+import { SearchIndexService } from '../../search/services/search-index.service';
 
-@Controller('search/index')
-@ApiTags('Search')
+@Controller('admin/search/index')
+@ApiTags('Search Admin')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiCookieAuth()

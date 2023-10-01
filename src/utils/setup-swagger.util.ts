@@ -28,6 +28,7 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Search', 'Platform search engine')
     .addTag('Services', 'Services for shop')
     .addTag('Shops', 'Shops registered on the platform')
+    .addTag('Shop Request', 'Shop Request APIs')
     .addTag('Units', 'Units of the platform')
     .addTag('Users', 'Users of the platform')
     .addTag('Faq', 'FAQ of the platform')

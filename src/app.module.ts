@@ -21,7 +21,7 @@ import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
 import { SeederModule } from './database/seeder/seeder.module';
 import { CategoriesModule } from './categories/categories.module';
 import { SearchProvider } from './search/search.provider';
-import { SearchController } from './search/controllers/search.controller';
+import { SearchController } from './search/search.controller';
 import { SearchModule } from './search/search.module';
 import { ShopSubscriber } from './shops/subscribers/shops.subscriber';
 import { ServiceSubscriber } from './services/subscribers/services.subscriber';
@@ -30,6 +30,10 @@ import { GeolocationModule } from './geolocation/geolocation.module';
 import { UserSubscriber } from './users/subscribers/users.subscriber';
 import { FaqModule } from './faq/faq.module';
 import { AppLoggerMiddleware } from './middlewares/app-logger/app-logger.middleware';
+import { ShopRequestsModule } from './shop-request/shop-requests.module';
+import { AdminController } from './admin/controllers/admin.controller';
+import { AdminService } from './admin/admin.service';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -70,8 +74,10 @@ import { AppLoggerMiddleware } from './middlewares/app-logger/app-logger.middlew
     SearchModule,
     GeolocationModule,
     FaqModule,
+    ShopRequestsModule,
+    AdminModule,
   ],
-  controllers: [AppController, SearchController],
+  controllers: [AppController, SearchController, AdminController],
   providers: [
     DbTransactionService,
     SearchProvider,
@@ -79,6 +85,7 @@ import { AppLoggerMiddleware } from './middlewares/app-logger/app-logger.middlew
     UserSubscriber,
     ServiceSubscriber,
     BundleSubscriber,
+    AdminService,
   ],
 })
 export class AppModule implements NestModule {

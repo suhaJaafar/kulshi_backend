@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { BundlesController } from './bundles.controller';
-import { BundlesService } from '../bundles.service';
+import { BundlesService } from './bundles.service';
 
 describe('BundlesController', () => {
   let controller: BundlesController;

@@ -9,9 +9,8 @@ import { ServiceSubscriber } from 'src/services/subscribers/services.subscriber'
 import { Bundle } from 'src/bundles/entities/bundle.entity';
 import { BundleSubscriber } from 'src/bundles/subscribers/bundles.subscriber';
 import { SearchIndexService } from './services/search-index.service';
-import { SearchIndexController } from './controllers/search-index.controller';
 import { SearchService } from './services/search.service';
-import { SearchController } from './controllers/search.controller';
+import { SearchController } from './search.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Shop, Service, Bundle]), ConfigModule],
@@ -25,6 +24,6 @@ import { SearchController } from './controllers/search.controller';
     SearchIndexService,
   ],
   exports: [SearchProvider, SearchService, SearchIndexService],
-  controllers: [SearchController, SearchIndexController],
+  controllers: [SearchController],
 })
 export class SearchModule {}
