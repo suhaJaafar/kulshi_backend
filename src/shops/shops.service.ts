@@ -126,7 +126,7 @@ export class ShopsService {
     });
   }
 
-  async updateShopById(
+  async update(
     id: string,
     { coverId, categoriesIds, ...dto }: UpdateShopDto,
   ): Promise<Shop> {
@@ -153,17 +153,17 @@ export class ShopsService {
     return this.shopRepository.save(updatedShop);
   }
 
-  async updateShopAsAdmin(
+  async updateAsShopOwner(
     dto: UpdateShopDto,
     user: ActiveUserData,
   ): Promise<Shop> {
     const shop = await this.findOneByUserId(user.sub);
     if (!shop) throw new NotFoundException();
 
-    return this.updateShopById(shop.id, dto);
+    return this.update(shop.id, dto);
   }
 
-  async removeById(id: string): Promise<void> {
+  async remove(id: string): Promise<void> {
     const shop = await this.shopRepository.findOne({
       where: { id },
       relations: {
@@ -215,7 +215,7 @@ export class ShopsService {
     return;
   }
 
-  async addImagesAsAdmin(
+  async addImagesAsShopOwner(
     { images }: AddShopImagesDto,
     user: ActiveUserData,
   ): Promise<Shop> {

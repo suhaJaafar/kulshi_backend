@@ -15,7 +15,6 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ShopsService } from './shops.service';
-import { CreateShopDto } from './dto/create-shop.dto';
 import { Auth } from '../iam/decorators/auth.decorator';
 import { AuthType } from '../iam/enums';
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -26,7 +25,6 @@ import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiBody,
-  ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -50,20 +48,6 @@ import { AddShopImagesDto } from './dto/add-shop-images.dto';
 export class ShopsController {
   constructor(private readonly shopsService: ShopsService) {}
 
-  @Post()
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create shop', operationId: 'createShop' })
-  @ApiBody({ type: CreateShopDto })
-  @ApiCreatedResponse({ type: Shop })
-  @ApiUnauthorizedResponse()
-  @ApiBadRequestResponse()
-  @UseInterceptors(FilesInterceptor('imageFiles'))
-  async createShop(@Body() createShopDto: CreateShopDto) {
-    return await this.shopsService.create(createShopDto);
-  }
-
   @Post('images')
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
@@ -79,7 +63,7 @@ export class ShopsController {
     @UploadedFiles() images: Express.Multer.File[],
     @ActiveUser() user: ActiveUserData,
   ) {
-    return this.shopsService.addImagesAsAdmin({ images }, user);
+    return this.shopsService.addImagesAsShopOwner({ images }, user);
   }
 
   @Get()
@@ -137,43 +121,7 @@ export class ShopsController {
     @Body() dto: UpdateShopDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Shop> {
-    return this.shopsService.updateShopAsAdmin(dto, user);
-  }
-
-  @Patch('by-id/:id')
-  @Roles(UserRole.ADMIN)
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiOperation({ summary: 'Update shop by Id', operationId: 'updateShopById' })
-  @ApiParam({ name: 'id', type: String })
-  @ApiBody({ type: UpdateShopDto })
-  @ApiOkResponse({ type: Shop })
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  async updateById(
-    @Param('id') id: string,
-    @Body() dto: UpdateShopDto,
-  ): Promise<Shop> {
-    return this.shopsService.updateShopById(id, dto);
-  }
-
-  @Delete('by-id/:id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
-  @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Remove shop by ID',
-    operationId: 'removeShop',
-  })
-  @ApiParam({ name: 'id', type: String, format: 'uuid' })
-  @ApiNoContentResponse()
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  async removeShop(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    await this.shopsService.removeById(id);
-    return;
+    return this.shopsService.updateAsShopOwner(dto, user);
   }
 
   @Delete('image/by-id/:id')

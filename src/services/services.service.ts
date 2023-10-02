@@ -143,14 +143,9 @@ export class ServicesService {
   }
 
   async updateServiceById(
-    id: number,
+    service: Service,
     { file, unitId, categoryId, ...dto }: UpdateServiceDto,
   ): Promise<Service> {
-    const service = await this.serviceRepository.findOne({
-      where: { id },
-    });
-    if (!service) throw new NotFoundException();
-
     let uploadedImage: CloudinaryResponse;
     let oldCover: KulImage;
     return await this.dbTransactionService
@@ -186,11 +181,10 @@ export class ServicesService {
             ownerType: ImageOwnerType.SERVICE,
             publicId: uploadedImage.public_id,
           });
-          await runner.manager.remove(KulImage, oldCover);
         }
 
         await runner.manager.save(updatedService);
-        await runner.manager.remove(KulImage, oldCover);
+        if (oldCover) await runner.manager.remove(KulImage, oldCover);
         return updatedService;
       })
       .catch(async (err) => {
@@ -218,7 +212,7 @@ export class ServicesService {
     });
     if (!service) throw new NotFoundException();
 
-    return this.updateServiceById(id, dto);
+    return this.updateServiceById(service, dto);
   }
 
   async removeAsShopOwner(id: number, user: ActiveUserData): Promise<void> {

@@ -21,7 +21,7 @@ import { Service } from '../../services/entities/service.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsInt, IsNotEmpty, IsString } from 'class-validator';
 
 type Relations = keyof Pick<
   Shop,
@@ -66,6 +66,7 @@ export class Shop {
   active: boolean;
 
   @Column({ nullable: true })
+  @IsInt()
   @ApiProperty({ nullable: true })
   coverId?: number;
 
