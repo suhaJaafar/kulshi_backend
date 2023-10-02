@@ -18,9 +18,8 @@ export class PhoneAuthenticationService {
   ) {}
 
   async isPhoneNumberRegistered(phoneDto: PhoneDto): Promise<boolean> {
-    const account = await this.phoneNumbersService.findOneByPhoneNumber(
-      phoneDto,
-    );
+    const account =
+      await this.phoneNumbersService.findOneByPhoneNumber(phoneDto);
     return !!account;
   }
 
