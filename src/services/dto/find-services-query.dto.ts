@@ -6,7 +6,7 @@ import { Transform } from 'class-transformer';
 import { findManyDto } from 'src/common/dto/find-many.dto';
 import { parseStringBoolean } from '../../common/utils/parsers.util';
 
-const OrderProps: Array<keyof Service> = [
+export const OrderProps: Array<keyof Service> = [
   'id',
   'name',
   'summary',
@@ -20,9 +20,10 @@ const OrderProps: Array<keyof Service> = [
 export class FindServicesQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(OrderProps)
+  @IsIn([...OrderProps, 'popularity'])
+  // @IsIn(OrderProps)
   @ApiProperty({ required: false, enum: OrderProps })
-  orderBy?: keyof Service;
+  orderBy?: keyof Service | 'popularity';
 
   @IsOptional()
   @IsBoolean()

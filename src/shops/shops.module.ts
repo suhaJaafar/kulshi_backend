@@ -9,13 +9,16 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { CategoriesModule } from '../categories/categories.module';
 import { ImagesModule } from '../images/images.module';
 import { User } from '../users/entities/user.entity';
+import { PopularityModule } from 'src/popularity/popularity.module';
+import { Popularity } from 'src/popularity/entities/popularity.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Shop, User]),
+    TypeOrmModule.forFeature([Shop, User, Popularity]),
     CloudinaryModule,
     CategoriesModule,
     ImagesModule,
+    PopularityModule,
   ],
   controllers: [ShopsController],
   providers: [ShopsService, UsersService, DbTransactionService],

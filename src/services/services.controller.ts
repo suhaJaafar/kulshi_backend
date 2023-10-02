@@ -44,11 +44,15 @@ import {
   FindServicesQueryDto,
 } from './dto/find-services-query.dto';
 import { FileValidatorInterceptor } from '../common/interceptors/file-validator/file-validator.interceptor';
+import { PopularityService } from 'src/popularity/popularity.service';
 
 @Controller('services')
 @ApiTags('Services')
 export class ServicesController {
-  constructor(private readonly servicesService: ServicesService) {}
+  constructor(
+    private readonly servicesService: ServicesService,
+    private readonly popularityService: PopularityService,
+  ) {}
 
   @Post()
   @Roles(UserRole.SHOP)
@@ -95,6 +99,12 @@ export class ServicesController {
   ): Promise<Service> {
     const service = await this.servicesService.findOneById(id);
     if (!service) throw new NotFoundException();
+    if (service) {
+      await this.popularityService.increaseTotalViews(service, {
+        viewsTotal: 1,
+        viewsWeekly: 1,
+      });
+    }
     return service;
   }
 

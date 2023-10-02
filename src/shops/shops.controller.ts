@@ -44,11 +44,15 @@ import {
   FindShopsQueryDto,
 } from './dto/find-shops-query.dto';
 import { AddShopImagesDto } from './dto/add-shop-images.dto';
+import { PopularityService } from 'src/popularity/popularity.service';
 
 @Controller('shops')
 @ApiTags('Shops')
 export class ShopsController {
-  constructor(private readonly shopsService: ShopsService) {}
+  constructor(
+    private readonly shopsService: ShopsService,
+    private readonly popularityService: PopularityService,
+  ) {}
 
   @Post()
   @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -105,6 +109,12 @@ export class ShopsController {
   async getShopById(@Param('id', ParseUUIDPipe) id: string): Promise<Shop> {
     const shop = await this.shopsService.findOneById(id);
     if (!shop) throw new NotFoundException();
+    if (shop) {
+      await this.popularityService.increaseTotalViews(shop, {
+        viewsTotal: 1,
+        viewsWeekly: 1,
+      });
+    }
     return shop;
   }
 

@@ -7,13 +7,7 @@ import {
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
 import { Shop } from './entities/shop.entity';
-import {
-  FindOneOptions,
-  Repository,
-  SelectQueryBuilder,
-  getManager,
-  getRepository,
-} from 'typeorm';
+import { FindOneOptions, Repository, SelectQueryBuilder } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserRole } from '../users/enums';
 import { UsersService } from '../users/users.service';
@@ -24,14 +18,14 @@ import { KulImage } from '../images/entities/kul-image.entity';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { User } from '../users/entities/user.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
-import { getPaginationOptions } from '../common/utils/pagination.util';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { CategoriesService } from '../categories/categories.service';
-import { PopularityService } from 'src/popularity/popularity.service';
 import { AddShopImagesDto } from './dto/add-shop-images.dto';
 import { ImagesService } from '../images/images.service';
 import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
 import { ImageOwnerType } from '../images/enums';
+import { getPaginationOptions } from 'src/common/utils/pagination.util';
+import { OrderProps } from './dto/find-shops-query.dto';
 
 @Injectable()
 export class ShopsService {
@@ -94,42 +88,25 @@ export class ShopsService {
     }
   }
 
-  // async findAll(
-  //   params: FindShopsQueryDto = {},
-  // ): Promise<FindManyResponse<Shop>> {
-  //   const { offset = 0, limit = 10 } = params;
-
-  //   const options = getPaginationOptions<Shop>(params);
-
-  //   // if (params.orderBy === 'popularity') {
-  //   //   options.order = 'something';
-  //   // }
-
-  //   options.skip = offset || 0;
-  //   options.take = limit || 10;
-
-  //   const [data, total] = await this.shopRepository.findAndCount(options);
-
-  //   return { data, total, offset, limit };
-  // }
-
   async findAll(
     params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
     const { offset = 0, limit = 10, orderBy } = params;
 
-    const queryBuilder: SelectQueryBuilder<Shop> = getRepository(Shop)
+    const options = getPaginationOptions<Shop>(params);
+
+    let queryBuilder: SelectQueryBuilder<Shop> = this.shopRepository
       .createQueryBuilder('shop')
       .leftJoin('shop.popularity', 'popularity')
       .addSelect('popularity.totalViews', 'popularity_totalViews')
-      .groupBy('shop.id');
-
-    queryBuilder.skip(offset).take(limit);
+      .groupBy('shop.id, popularity.totalViews')
+      .skip(options.skip)
+      .take(options.take);
 
     if (orderBy === 'popularity') {
-      queryBuilder.addOrderBy('popularity_totalViews', 'DESC');
-    } else if (orderBy) {
-      queryBuilder.addOrderBy(`shop.${orderBy}`, 'ASC');
+      queryBuilder = queryBuilder.orderBy('popularity_totalViews', 'DESC');
+    } else if (orderBy && OrderProps.includes(orderBy)) {
+      queryBuilder = queryBuilder.orderBy(`shop.${orderBy}`, 'ASC');
     }
 
     const [data, total] = await queryBuilder.getManyAndCount();
@@ -173,9 +150,8 @@ export class ShopsService {
     }
 
     if (categoriesIds?.length) {
-      const categories = await this.categoriesService.findAllByIds(
-        categoriesIds,
-      );
+      const categories =
+        await this.categoriesService.findAllByIds(categoriesIds);
       if (categories.length !== categoriesIds.length) {
         throw new BadRequestException('Some categories were not found');
       }

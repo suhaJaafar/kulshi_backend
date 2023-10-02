@@ -1,43 +1,40 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, MoreThanOrEqual } from 'typeorm';
 import { Popularity } from './entities/popularity.entity';
 import { Service } from 'src/services/entities/service.entity';
 import { Shop } from 'src/shops/entities/shop.entity';
 import { GetShopPopularityDto } from './dto/get-shop-popularity.dto';
-import { PopularityFrequency } from './enum';
-import { ShopsService } from 'src/shops/shops.service';
-import { ServicesService } from 'src/services/services.service';
-
+import { DbTransactionService } from 'src/common/services/db-transaction';
 
 @Injectable()
 export class PopularityService {
   constructor(
     @InjectRepository(Popularity)
     private readonly popularityRepository: Repository<Popularity>,
-    private readonly shopsService: ShopsService,
-    private readonly servicesService: ServicesService, //  @InjectRepository(Shop)
-  ) // private readonly shopRepository: Repository<Shop>,// @InjectRepository(Service)//  private readonly serviceRepository: Repository<Service>,
-  {}
+    private readonly dbTransactionService: DbTransactionService,
+  ) {}
 
-  async getShopViews(
-    id: string,
-    frequency: PopularityFrequency,
-  ): Promise<GetShopPopularityDto> {
-    console.log(id, frequency);
-    return {
-      total: 10,
-    };
+  async getShopViews(id: string, from: Date): Promise<GetShopPopularityDto> {
+    const total = await this.popularityRepository.count({
+      where: {
+        shop: { id },
+        createdAt: MoreThanOrEqual(from),
+      },
+    });
+
+    return { total };
   }
 
-  async getServiceViews(
-    id: number,
-    frequency: PopularityFrequency,
-  ): Promise<GetShopPopularityDto> {
-    console.log(id, frequency);
-    return {
-      total: 10,
-    };
+  async getServiceViews(id: number, from: Date): Promise<GetShopPopularityDto> {
+    const total = await this.popularityRepository.count({
+      where: {
+        service: { id },
+        createdAt: MoreThanOrEqual(from),
+      },
+    });
+
+    return { total };
   }
 
   async increaseTotalViews(
@@ -74,7 +71,7 @@ export class PopularityService {
 
   async getWeeklyViews(target: Shop | Service): Promise<number> {
     const oneWeekAgo = new Date();
-    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7); // Calculate one week ago from today
+    oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
     const queryBuilder = this.popularityRepository
       .createQueryBuilder('popularity')
@@ -95,23 +92,31 @@ export class PopularityService {
   }
 
   async getWeeklyShopViews(shopId: string): Promise<number> {
-    const shop = await this.shopsService.findShopById(shopId);
+    return this.dbTransactionService.runInTransaction(async (runner) => {
+      const shop = await runner.manager.findOne(Shop, {
+        where: { id: shopId },
+      });
 
-    if (!shop) {
-      return 0;
-    }
+      if (!shop) {
+        return 0;
+      }
 
-    const weeklyViews = await this.getWeeklyViews(shop);
-    return weeklyViews;
+      const weeklyViews = await this.getWeeklyViews(shop);
+      return weeklyViews;
+    });
   }
 
   async getWeeklyServiceViews(serviceId: number): Promise<number> {
-    const service = await this.servicesService.findServiceById(serviceId);
-    if (!service) {
-      return 0;
-    }
+    return this.dbTransactionService.runInTransaction(async (runner) => {
+      const service = await runner.manager.findOne(Service, {
+        where: { id: serviceId },
+      });
+      if (!service) {
+        return 0;
+      }
 
-    const weeklyViews = await this.getWeeklyViews(service);
-    return weeklyViews;
+      const weeklyViews = await this.getWeeklyViews(service);
+      return weeklyViews;
+    });
   }
 }

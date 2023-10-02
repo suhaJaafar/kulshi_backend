@@ -4,7 +4,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Shop } from '../entities/shop.entity';
 import { findManyDto } from '../../common/dto/find-many.dto';
 
-const OrderProps: Array<keyof Shop> = [
+export const OrderProps: Array<keyof Shop> = [
   'id',
   'name',
   'bio',
@@ -21,7 +21,6 @@ export class FindShopsQueryDto extends PaginationQueryDto {
   @IsIn([...OrderProps, 'popularity'])
   @ApiProperty({ required: false, type: String })
   orderBy?: keyof Shop | 'popularity';
-
 }
 
 export class FindManyShopsDto extends findManyDto<Shop>(Shop) {}

@@ -10,7 +10,7 @@ import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Service } from './entities/service.entity';
-import { FindOneOptions, Repository } from 'typeorm';
+import { FindOneOptions, Repository, SelectQueryBuilder } from 'typeorm';
 import { ImageOwnerType } from '../images/enums';
 import { KulImage } from '../images/entities/kul-image.entity';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
@@ -19,11 +19,13 @@ import { UnitsService } from '../units/units.service';
 import { ShopsService } from '../shops/shops.service';
 import { Shop } from '../shops/entities/shop.entity';
 import { KulUnit } from '../units/entities/unit.entity';
-import { FindServicesQueryDto } from './dto/find-services-query.dto';
+import {
+  FindServicesQueryDto,
+  OrderProps,
+} from './dto/find-services-query.dto';
 import { getPaginationOptions } from '../common/utils/pagination.util';
 import { Category } from '../categories/entities/category.entity';
 import { conflictBoundary } from '../common/utils/error-boundaries.util';
-import { PopularityService } from 'src/popularity/popularity.service';
 
 @Injectable()
 export class ServicesService {
@@ -32,7 +34,6 @@ export class ServicesService {
     private readonly serviceRepository: Repository<Service>,
     private readonly unitsService: UnitsService,
     private readonly shopsService: ShopsService,
-    private readonly popularityService: PopularityService,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -102,17 +103,33 @@ export class ServicesService {
   async findAll(
     params: FindServicesQueryDto = {},
   ): Promise<FindManyResponse<Service>> {
-    const { offset = 0, limit = 10 } = params;
+    const { offset = 0, limit = 10, orderBy } = params;
+
     const options = getPaginationOptions<Service>(params);
-    // Availability filter
-    if (params.available !== undefined) {
-      options.where = { ...options.where, available: params.available };
+
+    let queryBuilder: SelectQueryBuilder<Service> = this.serviceRepository
+      .createQueryBuilder('service')
+      .leftJoin('service.popularity', 'popularity')
+      .addSelect('popularity.totalViews', 'popularity_totalViews')
+      .groupBy('service.id, popularity.totalViews')
+      .skip(options.skip)
+      .take(options.take);
+
+    if (orderBy === 'popularity') {
+      queryBuilder = queryBuilder.orderBy('popularity_totalViews', 'DESC');
+    } else if (orderBy && OrderProps.includes(orderBy)) {
+      queryBuilder = queryBuilder.orderBy(`service.${orderBy}`, 'ASC');
     }
 
-    options.skip = offset;
-    options.take = limit;
+    // Add availability filter if specified
+    if (params.available !== undefined) {
+      queryBuilder = queryBuilder.andWhere('service.available = :available', {
+        available: params.available,
+      });
+    }
 
-    const [data, total] = await this.serviceRepository.findAndCount(options);
+    const [data, total] = await queryBuilder.getManyAndCount();
+
     return { data, total, offset, limit };
   }
 

@@ -3,16 +3,12 @@ import { PopularityService } from './popularity.service';
 import { PopularityController } from './popularity.controller';
 import { Popularity } from './entities/popularity.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ShopsModule } from 'src/shops/shops.module';
-import { ServicesModule } from 'src/services/services.module';
+import { DbTransactionService } from 'src/common/services/db-transaction';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Popularity]),
-    ShopsModule,
-    ServicesModule,
-  ],
+  imports: [TypeOrmModule.forFeature([Popularity])],
   controllers: [PopularityController],
-  providers: [PopularityService],
+  providers: [PopularityService, DbTransactionService],
+  exports: [PopularityService],
 })
 export class PopularityModule {}
