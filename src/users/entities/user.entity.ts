@@ -15,12 +15,30 @@ import {
 import { Gender, UserRole } from '../enums';
 import { ApiProperty } from '@nestjs/swagger';
 import { KulImage } from '../../images/entities/kul-image.entity';
-import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
-import { PhoneAccount } from '../../accounts/phone-accounts/entities/phone-account.entity';
+import { GoogleAccount } from '../../iam/accounts/google-accounts/entities/google-account.entity';
 import { Shop } from '../../shops/entities/shop.entity';
-import { Service } from 'src/services/entities/service.entity';
 import { Favorite } from 'src/favorites/entities/favorite.entity';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
+import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
+import { Seed } from '../../database/seeder/entities/seed.entity';
+import {
+  IsEmail,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
+import { ShopRequest } from '../../shop-request/entities/shop-request.entity';
+
+type Relations = keyof Pick<
+  User,
+  'shop' | 'googleAccount' | 'phoneNumber' | 'seed' | 'location' | 'image'
+>;
+type PartialRelations = Partial<Pick<User, Relations>>;
+type CreateOmittedParams = keyof Pick<
+  User,
+  'roles' | 'displayName' | 'location'
+>;
 
 @Entity()
 export class User {
@@ -29,10 +47,15 @@ export class User {
   id: string;
 
   @Column()
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'John' })
   givenName: string;
 
   @Column({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
   @ApiProperty({ example: 'Doe', nullable: true })
   familyName?: string;
 
@@ -41,10 +64,14 @@ export class User {
   displayName: string;
 
   @Column({ nullable: true, type: 'enum', enum: Gender })
+  @IsOptional()
+  @IsEnum(Gender)
   @ApiProperty({ enum: Gender, nullable: true })
   gender?: Gender;
 
   @Column({ nullable: true })
+  @IsOptional()
+  @IsEmail()
   @ApiProperty({ format: 'email', nullable: true })
   email?: string;
 
@@ -57,32 +84,55 @@ export class User {
   @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.USER] })
   roles: UserRole[];
 
-  @JoinColumn()
-  @OneToOne(() => GoogleAccount, { cascade: true })
-  @ApiProperty({ type: () => GoogleAccount, nullable: true })
-  googleAccount?: GoogleAccount | null;
+  @OneToOne(() => GoogleAccount, (googleAccount) => googleAccount.user, {
+    cascade: true,
+    nullable: true,
+  })
+  googleAccount?: GoogleAccount;
 
-  @JoinColumn()
-  @OneToOne(() => PhoneAccount, { cascade: true })
-  @ApiProperty({ type: () => PhoneAccount, nullable: true })
-  phoneAccount?: PhoneAccount | null;
+  @OneToOne(() => KulImage, (image) => image.user, {
+    cascade: true,
+    nullable: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => KulImage, nullable: true })
+  image?: KulImage;
 
-  @JoinColumn()
-  @OneToOne(() => KulImage, { cascade: true })
-  @ApiProperty({ type: () => KulImage })
-  image?: KulImage | null;
-
-  @JoinColumn()
-  @OneToOne(() => Shop, (shop) => shop.user, { nullable: true, cascade: true })
+  @OneToOne(() => Shop, (shop) => shop.user, {
+    cascade: true,
+    nullable: true,
+    eager: true,
+  })
   @ApiProperty({ type: () => Shop, nullable: true })
-  shop?: Shop | null;
+  shop?: Shop;
 
   @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.user, {
     cascade: true,
+    nullable: true,
     eager: true,
   })
-  @JoinColumn()
-  phoneNumber: PhoneNumber;
+  @ApiProperty({ type: () => PhoneNumber, nullable: true })
+  phoneNumber?: PhoneNumber;
+
+  @OneToOne(() => ShopRequest, (requestShop) => requestShop.user, {
+    cascade: true,
+    nullable: true,
+  })
+  shopRequest?: ShopRequest;
+
+  @OneToOne(() => Seed, (seed) => seed.user, {
+    cascade: true,
+    nullable: true,
+  })
+  seed?: Seed;
+
+  @OneToOne(() => KulGeolocation, (location) => location.user, {
+    cascade: true,
+    nullable: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => KulGeolocation, nullable: true })
+  location?: KulGeolocation;
 
   @JoinColumn({ name: 'userId' })
   @OneToMany(() => Favorite, (favorite) => favorite.favoriteItems, {
@@ -90,35 +140,29 @@ export class User {
   })
   favoriteItems: Favorite[];
 
-  @ManyToMany(() => Service, { cascade: ['insert', 'update'] })
-  @JoinTable({ name: 'serviceId' })
-  favoriteServices: Service[];
-
   @ManyToMany(() => Shop, { cascade: ['insert', 'update'] })
   @JoinTable({ name: 'shopId' })
   favoriteShops: Shop[];
 
   @CreateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   createdAt: Date;
 
   @UpdateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   updatedAt: Date;
 
   @BeforeInsert()
   @BeforeUpdate()
-  updateDisplayName() {
+  prepare() {
     this.displayName = this.familyName
       ? `${this.givenName} ${this.familyName}`
       : this.givenName;
   }
 
   static create(
-    data: Omit<
-      User,
-      ExcludedEntityFields | 'roles' | 'displayName' | 'updateDisplayName'
-    >,
+    data: Omit<User, ExcludedEntityFields | CreateOmittedParams | Relations> &
+      PartialRelations,
   ): User {
     const user = new User();
     Object.assign(user, data);

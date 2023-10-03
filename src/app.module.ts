@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { validationSchema } from './common/environment.schema';
@@ -6,11 +6,9 @@ import { UsersModule } from './users/users.module';
 import { ImagesModule } from './images/images.module';
 import { IamModule } from './iam/iam.module';
 import { HealthModule } from './health/health.module';
-import { GoogleAccountsModule } from './accounts/google-accounts/google-accounts.module';
-import { PhoneAccountsModule } from './accounts/phone-accounts/phone-accounts.module';
+import { GoogleAccountsModule } from './iam/accounts/google-accounts/google-accounts.module';
 import { AppController } from './app.controller';
 import { DbTransactionService } from './common/services/db-transaction';
-import { CategoriesModule } from './categories/categories.module';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { ShopsModule } from './shops/shops.module';
 import { ServicesModule } from './services/services.module';
@@ -22,6 +20,21 @@ import { OpeningHoursModule } from './opening-hours/opening-hours.module';
 import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
 import { FavoritesModule } from './favorites/favorites.module';
 import { SeederModule } from './database/seeder/seeder.module';
+import { CategoriesModule } from './categories/categories.module';
+import { SearchProvider } from './search/search.provider';
+import { SearchController } from './search/search.controller';
+import { SearchModule } from './search/search.module';
+import { ShopSubscriber } from './shops/subscribers/shops.subscriber';
+import { ServiceSubscriber } from './services/subscribers/services.subscriber';
+import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
+import { GeolocationModule } from './geolocation/geolocation.module';
+import { UserSubscriber } from './users/subscribers/users.subscriber';
+import { FaqModule } from './faq/faq.module';
+import { AppLoggerMiddleware } from './middlewares/app-logger/app-logger.middleware';
+import { ShopRequestsModule } from './shop-request/shop-requests.module';
+import { AdminController } from './admin/controllers/admin.controller';
+import { AdminService } from './admin/admin.service';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -37,8 +50,9 @@ import { SeederModule } from './database/seeder/seeder.module';
           username: config.getOrThrow('DATABASE_USER'),
           password: config.getOrThrow('DATABASE_PASSWORD'),
           database: config.getOrThrow('DATABASE_NAME'),
-          synchronize: process.env.NODE_ENV === 'development',
+          synchronize: config.get('NODE_ENV') === 'development',
           autoLoadEntities: true,
+          subscribers: [__dirname + '/subscribers/*.subscriber{.ts,.js}'],
         };
       },
     }),
@@ -47,8 +61,6 @@ import { SeederModule } from './database/seeder/seeder.module';
     ImagesModule,
     HealthModule,
     GoogleAccountsModule,
-    PhoneAccountsModule,
-    CategoriesModule,
     CloudinaryModule,
     ShopsModule,
     ServicesModule,
@@ -60,8 +72,26 @@ import { SeederModule } from './database/seeder/seeder.module';
     OpeningHoursModule,
     FavoritesModule,
     SeederModule,
+    CategoriesModule,
+    SearchModule,
+    GeolocationModule,
+    FaqModule,
+    ShopRequestsModule,
+    AdminModule,
   ],
-  controllers: [AppController],
-  providers: [DbTransactionService],
+  controllers: [AppController, SearchController, AdminController],
+  providers: [
+    DbTransactionService,
+    SearchProvider,
+    ShopSubscriber,
+    UserSubscriber,
+    ServiceSubscriber,
+    BundleSubscriber,
+    AdminService,
+  ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(AppLoggerMiddleware).forRoutes('*');
+  }
+}

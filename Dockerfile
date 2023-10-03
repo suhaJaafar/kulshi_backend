@@ -1,4 +1,4 @@
-FROM node:18-alpine as base
+FROM node:20-alpine as base
 
 ARG PLATFORM_ADMIN_PANEL
 ARG PLATFORM_BACKEND
@@ -38,4 +38,4 @@ COPY --from=builder /app/.env /app/.env
 
 EXPOSE 8080
 
-CMD npx typeorm -d dist/db/data-source.js migration:run;node dist/src/main.js
+CMD npx typeorm -d dist/db/data-source.js migration:run;node dist/src/main.js --max-old-space-size=300

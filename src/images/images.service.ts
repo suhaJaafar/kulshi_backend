@@ -2,10 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { UpdateImageDto } from './dto/update-image.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { KulImage } from './entities/kul-image.entity';
-import { Repository } from 'typeorm';
-import { ImageOwnerType } from './enums';
+import { FindOneOptions, Repository } from 'typeorm';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CreateImageDto } from './dto/create-image.dto';
+import {
+  FindImagesQueryDto,
+  FindManyImagesDto,
+} from './dto/find-images-query.dto';
+import { getPaginationResult } from '../common/utils/pagination.util';
 
 @Injectable()
 export class ImagesService {
@@ -15,12 +19,32 @@ export class ImagesService {
     private readonly cloudinaryService: CloudinaryService,
   ) {}
 
-  findAll(ownerType: ImageOwnerType): Promise<KulImage[]> {
-    return this.imageRepository.find({ where: { ownerType } });
+  async findAll(params: FindImagesQueryDto): Promise<FindManyImagesDto> {
+    const { offset = 0, limit = 10 } = params;
+
+    const [data, total] = await getPaginationResult<KulImage>({
+      repo: this.imageRepository,
+      params,
+      queryFields: ['keywords', 'alt'],
+      filters: {
+        ownerType: params.ownerType,
+      },
+    });
+
+    return { data, total, offset, limit };
   }
 
-  findOneById(id: number): Promise<KulImage | null> {
-    return this.imageRepository.findOneBy({ id });
+  findOneById(
+    id: number,
+    options?: FindOneOptions<KulImage>,
+  ): Promise<KulImage | null> {
+    return this.imageRepository.findOne({ where: { id }, ...options });
+  }
+
+  findOneByShopId(id: number, shopId: string): Promise<KulImage | null> {
+    return this.imageRepository.findOne({
+      where: { id, shop: { id: shopId } },
+    });
   }
 
   async create(createImageDto: CreateImageDto): Promise<KulImage> {

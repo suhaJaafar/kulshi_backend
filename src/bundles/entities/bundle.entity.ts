@@ -1,18 +1,24 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Service } from '../../services/entities/service.entity';
 import {
+  AfterLoad,
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
   JoinTable,
   ManyToMany,
   ManyToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
 import { Shop } from '../../shops/entities/shop.entity';
-import { Unit } from '../../units/entities/unit.entity';
+import { Seed } from '../../database/seeder/entities/seed.entity';
+import { IsBoolean, IsInt, IsNotEmpty, IsString } from 'class-validator';
+
+type Relations = keyof Pick<Bundle, 'seed' | 'services' | 'shop' | 'shopId'>;
+type PartialRelations = Partial<Pick<Bundle, Relations>>;
 
 @Entity()
 export class Bundle {
@@ -21,38 +27,67 @@ export class Bundle {
   id: number;
 
   @Column()
-  @ApiProperty({ example: 'Bundle Name' })
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: 'Holiday bundle' })
   name: string;
 
   @Column()
-  @ApiProperty({ example: 'Text content (Supports Markdown)' })
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: 'A bundle for the holidays' })
   description: string;
 
   @Column()
-  @ApiProperty({ example: 199 })
+  @IsInt()
+  @ApiProperty({ example: 1e4 })
   price: number;
 
-  @JoinColumn()
-  @ManyToOne(() => Unit, (unit) => unit.bundles, { cascade: true })
-  unit: Unit;
+  @Column({ default: false })
+  @IsBoolean()
+  @ApiProperty({ default: false })
+  active: boolean;
 
-  @JoinColumn()
-  @ManyToOne(() => Shop, (shop) => shop.bundles, { cascade: ['update'] })
+  @ManyToOne(() => Shop, (shop) => shop.bundles, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   shop: Shop;
 
-  @ManyToMany(() => Service, (service) => service.bundles)
+  @RelationId((bundle: Bundle) => bundle.shop)
+  @ApiProperty()
+  shopId: string;
+
   @JoinTable()
+  @ManyToMany(() => Service, {
+    cascade: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => Service, isArray: true })
   services: Service[];
 
+  @OneToOne(() => Seed, (seed) => seed.bundle, {
+    cascade: true,
+    nullable: true,
+  })
+  seed?: Seed;
+
   @CreateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   createdAt: Date;
 
   @UpdateDateColumn()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   updatedAt: Date;
 
-  static create(data: Omit<Bundle, ExcludedEntityFields>): Bundle {
+  @AfterLoad()
+  setDefaultValues() {
+    if (!this.services) this.services = [];
+  }
+
+  static create(
+    data: Omit<Bundle, ExcludedEntityFields | Relations> & PartialRelations,
+  ): Bundle {
     const entity = new Bundle();
     Object.assign(entity, data);
     return entity;

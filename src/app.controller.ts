@@ -1,11 +1,17 @@
-import { Controller, Get, Query, Render } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  NotFoundException,
+  Query,
+  Render,
+} from '@nestjs/common';
 import { Auth } from './iam/decorators/auth.decorator';
 import { AuthType } from './iam/enums';
 import { ArchivesService } from './archives/archives.service';
 import { marked } from 'marked';
 import { gfmHeadingId } from 'marked-gfm-heading-id';
 import { mangle } from 'marked-mangle';
-import { SupportedLanguages } from './common/enum';
+import { SupportedLanguages } from './common/enums';
 import { ApiExcludeController } from '@nestjs/swagger';
 
 marked.use(gfmHeadingId());
@@ -26,6 +32,7 @@ export class AppController {
       'terms-of-service',
       lang,
     );
+    if (!archive) throw new NotFoundException();
     return {
       title: 'Kulshi App - Terms of service',
       content: marked(archive.content),
@@ -42,6 +49,7 @@ export class AppController {
       'privacy-policy',
       lang,
     );
+    if (!archive) throw new NotFoundException();
     return {
       title: 'Kulshi App - Privacy policy',
       content: marked(archive.content),

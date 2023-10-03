@@ -1,6 +1,7 @@
 import {
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { DbTransactionService } from '../common/services/db-transaction';
@@ -8,18 +9,21 @@ import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { CreateBannerDto } from './dto/create-banner.dto';
 import { KulImage } from '../images/entities/kul-image.entity';
 import { Banner } from './entities/banner.entity';
-import { FindOneOptions, Raw, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UpdateBannerDto } from './dto/update-banner.dto';
 import { ImageOwnerType } from '../images/enums';
-
-export interface FindAllOptions {
-  active?: boolean;
-  current?: boolean;
-}
+import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
+import {
+  FindBannersQueryDto,
+  FindManyBannersDto,
+} from './dto/find-banners-query.dto';
+import { getPaginationResult } from '../common/utils/pagination.util';
 
 @Injectable()
 export class BannersService {
+  private readonly logger = new Logger(BannersService.name);
+
   constructor(
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
@@ -27,143 +31,130 @@ export class BannersService {
     private readonly bannerRepository: Repository<Banner>,
   ) {}
 
-  async create(createBannerDto: CreateBannerDto): Promise<Banner> {
-    const newBanner = this.bannerRepository.create(createBannerDto);
-    return await this.bannerRepository.save(newBanner);
-  }
+  /** Create new banner */
+  async create({ file, ...createBannerDto }: CreateBannerDto): Promise<Banner> {
+    const newBanner = Banner.create(createBannerDto);
+    let uploadedImage: CloudinaryResponse | undefined;
 
-  async updateBannerImage(
-    id: number,
-    image: Express.Multer.File,
-  ): Promise<Banner> {
-    const banner = await this.findOneById(id);
-    if (!banner) throw new NotFoundException();
-
-    const uploadedImage = await this.cloudinaryService.uploadFile(image);
-    let updatedBanner: Banner = banner;
-
+    // Try to upload image to cloudinary
     try {
-      await this.dbTransactionService.runInTransaction(async (queryRunner) => {
-        // Remove old cover image
-        if (banner.cover) {
-          const imageToDelete = banner.cover;
-          banner.cover = undefined;
-          updatedBanner = await queryRunner.manager.save(banner);
-          await queryRunner.manager.remove(imageToDelete);
-        }
+      uploadedImage = await this.cloudinaryService.uploadFile(file);
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException('Failed to upload image');
+    }
 
-        // Create a new cover image
-        banner.cover = KulImage.create({
-          url: uploadedImage.url,
-          ownerType: ImageOwnerType.BANNER,
-          publicId: uploadedImage.public_id,
-        });
+    newBanner.cover = KulImage.create({
+      ownerType: ImageOwnerType.SERVICE,
+      url: uploadedImage.url,
+      publicId: uploadedImage.publicId,
+    });
 
-        updatedBanner = await queryRunner.manager.save(banner);
-      });
-    } catch (err) {
+    // Try to save all changes
+    try {
+      return await this.bannerRepository.save(newBanner);
+    } catch (error) {
+      this.logger.error(error);
+      // Delete uploaded image if failed to save banner
       if (uploadedImage) {
-        // Delete uploaded image from Cloudinary
         await this.cloudinaryService.deleteFile(uploadedImage.publicId);
       }
-      throw new InternalServerErrorException();
+      throw new InternalServerErrorException('Failed to create banner');
     }
-    return updatedBanner;
   }
 
-  async findAll({ active, current }: FindAllOptions = {}): Promise<Banner[]> {
-    const relations: string[] = ['cover'];
+  /** Find all banners */
+  async findAll(params: FindBannersQueryDto): Promise<FindManyBannersDto> {
+    const { offset = 0, limit = 10 } = params;
 
-    /**
-     * Current running banners
-     * This includes active banners that have started but not expired yet
-     */
-    if (current) {
-      const currentDate = new Date();
-      return this.bannerRepository.find({
-        relations,
-        where: {
-          active: true,
-          startAt: Raw((alias) => `${alias} <= :currentDate`, { currentDate }),
-          expireAt: Raw((alias) => `${alias} >= :currentDate`, { currentDate }),
-        },
-      });
-    }
+    const [data, total] = await getPaginationResult<Banner>({
+      repo: this.bannerRepository,
+      params,
+      queryFields: ['title', 'summary'],
+      filters: {
+        active: params.active,
+      },
+      customQuery: (query) => {
+        if (params.current) {
+          const currentDate = new Date();
+          query.andWhere('query.active = true');
+          query.andWhere('query.startAt <= :currentDate', { currentDate });
+          query.andWhere('query.expireAt >= :currentDate', { currentDate });
+        }
+      },
+    });
 
-    /** Active or inactive banners */
-    if (active !== undefined) {
-      return this.bannerRepository.find({
-        relations,
-        where: { active },
-      });
-    }
-
-    /** Return all banners */
-    return this.bannerRepository.find({ relations });
+    return { data, total, offset, limit };
   }
 
-  async findOneById(id: number): Promise<Banner> {
-    const options: FindOneOptions<Banner> = {
-      where: { id },
-      relations: ['cover'],
-    };
-
-    const banner = await this.bannerRepository.findOne(options);
-    if (!banner) throw new NotFoundException('Banner not found');
-    return banner;
+  /** Find one banner by ID */
+  async findOneById(id: number): Promise<Banner | null> {
+    return this.bannerRepository.findOneBy({ id });
   }
 
+  /** Update banner and its cover image */
   async updateBanner(
     id: number,
-    updateBannerDto: UpdateBannerDto,
+    { file, ...updateBannerDto }: UpdateBannerDto,
   ): Promise<Banner> {
-    const banner = await this.findOneById(id);
-    if (!banner) {
-      throw new NotFoundException('Banner not found');
-    }
+    let banner = await this.bannerRepository.findOneBy({ id });
+    if (!banner) throw new NotFoundException();
 
-    const updatedBanner = this.bannerRepository.merge(banner, updateBannerDto);
-    return await this.bannerRepository.save(updatedBanner);
-  }
+    banner = this.bannerRepository.merge(banner, updateBannerDto);
 
-  async updateStatusForAll(): Promise<void> {
-    const banners = await this.findAll({ active: true });
-    const currentDate = new Date();
-
-    for (const banner of banners) {
-      const expireDate = banner.expireAt;
-
-      if (expireDate <= currentDate && banner.active) {
-        banner.active = false;
-        await this.bannerRepository.save(banner);
+    let imageToDelete: KulImage | undefined;
+    let uploadedImage: CloudinaryResponse | undefined;
+    if (file) {
+      imageToDelete = banner.cover;
+      try {
+        uploadedImage = await this.cloudinaryService.uploadFile(file);
+      } catch (error) {
+        this.logger.error(error);
+        throw new InternalServerErrorException('Failed to upload image');
       }
+      banner.cover = KulImage.create({
+        ownerType: ImageOwnerType.SERVICE,
+        url: uploadedImage.url,
+        publicId: uploadedImage.publicId,
+      });
+    }
+
+    try {
+      return this.dbTransactionService.runInTransaction(async (runner) => {
+        banner = await this.bannerRepository.save(banner as Banner);
+
+        // Delete old image
+        if (imageToDelete) await runner.manager.remove(imageToDelete);
+
+        return banner;
+      });
+    } catch (error) {
+      this.logger.error(error);
+      // Delete uploaded image if failed to save banner
+      if (uploadedImage) {
+        await this.cloudinaryService.deleteFile(uploadedImage.publicId);
+      }
+      throw new InternalServerErrorException('Failed to update banner');
     }
   }
 
+  /** Delete banner and its cover image */
   async deleteBanner(id: number): Promise<void> {
     const banner = await this.findOneById(id);
-    if (!banner) throw new NotFoundException('Banner not found');
-    await this.dbTransactionService.runInTransaction(async (queryRunner) => {
-      const cover = banner.cover;
-      await queryRunner.manager.remove(banner);
-      if (cover) {
-        await queryRunner.manager.remove(cover);
-      }
-    });
+    if (!banner) throw new NotFoundException();
+    await this.bannerRepository.remove(banner);
     return;
   }
 
-  async deleteBannerImage(id: number): Promise<void> {
-    const banner = await this.findOneById(id);
-    // There is no image to delete
-    if (!banner.cover) return;
+  /** Update status for all banners based on their start and expire date */
+  async updateStatusForAllBasedOnExpiry(): Promise<void> {
+    const banners = await this.bannerRepository.findBy({ active: true });
+    const currentDate = new Date();
 
-    const imageToDelete = banner.cover;
-    banner.cover = null;
-
-    await this.dbTransactionService.runInTransaction(async (queryRunner) => {
-      await queryRunner.manager.save(banner);
-      await queryRunner.manager.remove(imageToDelete);
+    banners.forEach((banner) => {
+      if (banner.expireAt <= currentDate) {
+        banner.active = false;
+      }
     });
   }
 }

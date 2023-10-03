@@ -1,29 +1,21 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsArray, IsNotEmpty, IsNumber, IsString } from 'class-validator';
+import { ApiProperty, PickType } from '@nestjs/swagger';
+import { IsArray, IsInt, IsNotEmpty, IsUUID } from 'class-validator';
+import { Bundle } from '../entities/bundle.entity';
 
-export class CreateBundleDto {
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({ example: 'Bundle Name' })
-  name: string;
-
-  @IsString()
-  @IsNotEmpty()
-  @ApiProperty({ example: 'Bundle description' })
-  description: string;
-
-  @IsNumber()
-  @IsNotEmpty()
-  @ApiProperty({ example: 199 })
-  price: number;
-
-  @IsNumber()
-  @IsNotEmpty()
-  @ApiProperty({ type: Number, example: 1 })
-  unitId: number;
-
+export class CreateBundleDto extends PickType(Bundle, [
+  'name',
+  'description',
+  'price',
+  'active',
+]) {
   @IsArray()
+  @IsInt({ each: true })
   @IsNotEmpty()
-  @ApiProperty({ type: [Number], example: [1] })
+  @ApiProperty({ type: Number, isArray: true })
   servicesIds: number[];
+
+  @IsNotEmpty()
+  @IsUUID()
+  @ApiProperty({ type: String, format: 'uuid' })
+  shopId: string;
 }

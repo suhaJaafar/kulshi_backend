@@ -1,0 +1,26 @@
+export enum IraqiStates {
+  BAGHDAD = 'BAGHDAD',
+  DUHOK = 'DUHOK',
+  ZAKHO = 'ZAKHO',
+  MOSUL = 'MOSUL',
+  ERBIL = 'ERBIL',
+  SULAYMANIYAH = 'SULAYMANIYAH',
+  KIRKUK = 'KIRKUK',
+  TIKRIT = 'TIKRIT',
+  SAMARRA = 'SAMARRA',
+  AL_FALLUJAH = 'AL_FALLUJAH',
+  KARBALA = 'KARBALA',
+  HILLAH = 'HILLAH',
+  KUT = 'KUT',
+  RAMADI = 'RAMADI',
+  NAJAF = 'NAJAF',
+  NASIRIYAH = 'NASIRIYAH',
+  SAMAWAH = 'SAMAWAH',
+  BASRAH = 'BASRAH',
+}
+
+export enum ShopRequestReviewDecision {
+  APPROVED = 'APPROVED',
+  PENDING = 'PENDING',
+  REJECTED = 'REJECTED',
+}

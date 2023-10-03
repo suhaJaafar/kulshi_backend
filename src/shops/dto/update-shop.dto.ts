@@ -1,4 +1,13 @@
-import { PartialType } from '@nestjs/swagger';
+import {
+  IntersectionType,
+  OmitType,
+  PartialType,
+  PickType,
+} from '@nestjs/swagger';
 import { CreateShopDto } from './create-shop.dto';
+import { Shop } from '../entities/shop.entity';
 
-export class UpdateShopDto extends PartialType(CreateShopDto) {}
+export class UpdateShopDto extends IntersectionType(
+  PartialType(OmitType(CreateShopDto, ['userId'])),
+  PickType(Shop, ['active', 'coverId']),
+) {}

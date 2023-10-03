@@ -2,12 +2,13 @@ import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagina
 import { IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { PhoneNumber } from '../entities/phone-number.entity';
+import { findManyDto } from 'src/common/dto/find-many.dto';
 
-const PhoneNumberProps: Array<keyof PhoneNumber> = [
-  'post_code',
-  'phone_number',
-  'user',
-  'shop',
+const OrderProps: Array<keyof PhoneNumber> = [
+  'id',
+  'countryCode',
+  'phoneNumber',
+  'phoneVerified',
   'createdAt',
   'updatedAt',
 ];
@@ -15,15 +16,10 @@ const PhoneNumberProps: Array<keyof PhoneNumber> = [
 export class FindPhoneNumbersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(PhoneNumberProps)
-  @ApiProperty({ required: false, type: String })
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof PhoneNumber;
 }
-
-export class FindManyPhoneNumbersDto implements FindManyResponse<PhoneNumber> {
-  @ApiProperty({ type: [PhoneNumber] })
-  data: PhoneNumber[];
-
-  @ApiProperty()
-  total: number;
-}
+export class FindManyPhoneNumbersDto extends findManyDto<PhoneNumber>(
+  PhoneNumber,
+) {}

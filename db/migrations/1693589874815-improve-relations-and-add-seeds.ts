@@ -1,0 +1,122 @@
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class ImproveRelationsAndAddSeeds1693589874815 implements MigrationInterface {
+    name = 'ImproveRelationsAndAddSeeds1693589874815'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "FK_a0a445b6718fa26223d0fff88a5"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "FK_b3eecbc38c05d841d8ebc94ca0f"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "FK_5e028298e103e1694147ada69e5"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "FK_c380f9d6a81a10097fcf5d7ff30"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "FK_b0d70700d9819621fecd9eb72f1"`);
+        await queryRunner.query(`ALTER TABLE "image" DROP CONSTRAINT "FK_7778fb6cad53b83f696bec84c0c"`);
+        await queryRunner.query(`ALTER TABLE "service" DROP CONSTRAINT "FK_4ccfdce880e7bd3926343dac35d"`);
+        await queryRunner.query(`ALTER TABLE "bundle" DROP CONSTRAINT "FK_dbb74f966d59444eb6affb79c72"`);
+        await queryRunner.query(`ALTER TABLE "bundle_services_service" DROP CONSTRAINT "FK_6f489377a245ee9c431b741bcd1"`);
+        await queryRunner.query(`CREATE TABLE "seed" ("id" SERIAL NOT NULL, "createdAt" TIMESTAMP NOT NULL DEFAULT now(), "categoryId" integer, "userId" uuid, "shopId" uuid, "serviceId" integer, "unitId" integer, "bundleId" integer, "imageId" integer, "openingHourId" integer, "phoneNumberId" integer, CONSTRAINT "REL_b4229076869e8b1bb84352326c" UNIQUE ("categoryId"), CONSTRAINT "REL_8554f6e61623ffed70268b64fe" UNIQUE ("userId"), CONSTRAINT "REL_bd31a5d21af2043a08d8c1cbae" UNIQUE ("shopId"), CONSTRAINT "REL_27072c9a657af8857fa405d974" UNIQUE ("serviceId"), CONSTRAINT "REL_1d9d8696e2bc13b8ca492e689a" UNIQUE ("unitId"), CONSTRAINT "REL_79d44f1bb5a4f6a5d88af23747" UNIQUE ("bundleId"), CONSTRAINT "REL_4212d703c091c46e2f40c8283b" UNIQUE ("imageId"), CONSTRAINT "REL_66721dbe2836947ffc2950a4e1" UNIQUE ("openingHourId"), CONSTRAINT "REL_15f0ecc48b6d0688685e729b90" UNIQUE ("phoneNumberId"), CONSTRAINT "PK_e959d094217adb4d796a027d2c8" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "category_shops_shop" ("categoryId" integer NOT NULL, "shopId" uuid NOT NULL, CONSTRAINT "PK_d8b85f492de74ce706ef7bd60fb" PRIMARY KEY ("categoryId", "shopId"))`);
+        await queryRunner.query(`CREATE INDEX "IDX_1537e7e7cf9374b2710152f3d7" ON "category_shops_shop" ("categoryId") `);
+        await queryRunner.query(`CREATE INDEX "IDX_078cc85ee21a64f4544784cfb3" ON "category_shops_shop" ("shopId") `);
+        await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "UQ_b0d70700d9819621fecd9eb72f1"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP COLUMN "googleAccountId"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "UQ_c380f9d6a81a10097fcf5d7ff30"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP COLUMN "phoneAccountId"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "UQ_5e028298e103e1694147ada69e5"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP COLUMN "imageId"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "UQ_b3eecbc38c05d841d8ebc94ca0f"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP COLUMN "shopId"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP CONSTRAINT "UQ_a0a445b6718fa26223d0fff88a5"`);
+        await queryRunner.query(`ALTER TABLE "user" DROP COLUMN "phoneNumberId"`);
+        await queryRunner.query(`ALTER TABLE "google_account" ADD "userId" uuid`);
+        await queryRunner.query(`ALTER TABLE "google_account" ADD CONSTRAINT "UQ_a69adff25d915f62a55562360fe" UNIQUE ("userId")`);
+        await queryRunner.query(`ALTER TABLE "phone_account" ADD "userId" uuid`);
+        await queryRunner.query(`ALTER TABLE "phone_account" ADD CONSTRAINT "UQ_e2a58526c18f21dc8183b8a005d" UNIQUE ("userId")`);
+        await queryRunner.query(`ALTER TABLE "phone_number" ADD "userId" uuid`);
+        await queryRunner.query(`ALTER TABLE "phone_number" ADD CONSTRAINT "UQ_10163df90f85bca68c3e67d090a" UNIQUE ("userId")`);
+        await queryRunner.query(`ALTER TABLE "shop" ADD "userId" uuid`);
+        await queryRunner.query(`ALTER TABLE "shop" ADD CONSTRAINT "UQ_e8f0a5cb5967931a347c31619b6" UNIQUE ("userId")`);
+        await queryRunner.query(`ALTER TABLE "image" ADD "userId" uuid`);
+        await queryRunner.query(`ALTER TABLE "image" ADD CONSTRAINT "UQ_dc40417dfa0c7fbd70b8eb880cc" UNIQUE ("userId")`);
+        await queryRunner.query(`ALTER TABLE "service" ADD "categoryId" integer`);
+        await queryRunner.query(`ALTER TABLE "google_account" ADD CONSTRAINT "FK_a69adff25d915f62a55562360fe" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "phone_account" ADD CONSTRAINT "FK_e2a58526c18f21dc8183b8a005d" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "phone_number" ADD CONSTRAINT "FK_10163df90f85bca68c3e67d090a" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "shop" ADD CONSTRAINT "FK_e8f0a5cb5967931a347c31619b6" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "image" ADD CONSTRAINT "FK_dc40417dfa0c7fbd70b8eb880cc" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "image" ADD CONSTRAINT "FK_7778fb6cad53b83f696bec84c0c" FOREIGN KEY ("shopId") REFERENCES "shop"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seed" ADD CONSTRAINT "FK_b4229076869e8b1bb84352326c4" FOREIGN KEY ("categoryId") REFERENCES "category"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seed" ADD CONSTRAINT "FK_8554f6e61623ffed70268b64fe1" FOREIGN KEY ("userId") REFERENCES "user"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seed" ADD CONSTRAINT "FK_bd31a5d21af2043a08d8c1cbae4" FOREIGN KEY ("shopId") REFERENCES "shop"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seed" ADD CONSTRAINT "FK_27072c9a657af8857fa405d974e" FOREIGN KEY ("serviceId") REFERENCES "service"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seed" ADD CONSTRAINT "FK_1d9d8696e2bc13b8ca492e689ab" FOREIGN KEY ("unitId") REFERENCES "unit"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seed" ADD CONSTRAINT "FK_79d44f1bb5a4f6a5d88af237471" FOREIGN KEY ("bundleId") REFERENCES "bundle"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seed" ADD CONSTRAINT "FK_4212d703c091c46e2f40c8283b2" FOREIGN KEY ("imageId") REFERENCES "image"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seed" ADD CONSTRAINT "FK_66721dbe2836947ffc2950a4e1f" FOREIGN KEY ("openingHourId") REFERENCES "opening_hour"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "seed" ADD CONSTRAINT "FK_15f0ecc48b6d0688685e729b900" FOREIGN KEY ("phoneNumberId") REFERENCES "phone_number"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "service" ADD CONSTRAINT "FK_4ccfdce880e7bd3926343dac35d" FOREIGN KEY ("shopId") REFERENCES "shop"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "service" ADD CONSTRAINT "FK_cb169715cbb8c74f263ba192ca8" FOREIGN KEY ("categoryId") REFERENCES "category"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "bundle" ADD CONSTRAINT "FK_dbb74f966d59444eb6affb79c72" FOREIGN KEY ("shopId") REFERENCES "shop"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "category_shops_shop" ADD CONSTRAINT "FK_1537e7e7cf9374b2710152f3d75" FOREIGN KEY ("categoryId") REFERENCES "category"("id") ON DELETE CASCADE ON UPDATE CASCADE`);
+        await queryRunner.query(`ALTER TABLE "category_shops_shop" ADD CONSTRAINT "FK_078cc85ee21a64f4544784cfb37" FOREIGN KEY ("shopId") REFERENCES "shop"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "bundle_services_service" ADD CONSTRAINT "FK_6f489377a245ee9c431b741bcd1" FOREIGN KEY ("serviceId") REFERENCES "service"("id") ON DELETE CASCADE ON UPDATE CASCADE`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "bundle_services_service" DROP CONSTRAINT "FK_6f489377a245ee9c431b741bcd1"`);
+        await queryRunner.query(`ALTER TABLE "category_shops_shop" DROP CONSTRAINT "FK_078cc85ee21a64f4544784cfb37"`);
+        await queryRunner.query(`ALTER TABLE "category_shops_shop" DROP CONSTRAINT "FK_1537e7e7cf9374b2710152f3d75"`);
+        await queryRunner.query(`ALTER TABLE "bundle" DROP CONSTRAINT "FK_dbb74f966d59444eb6affb79c72"`);
+        await queryRunner.query(`ALTER TABLE "service" DROP CONSTRAINT "FK_cb169715cbb8c74f263ba192ca8"`);
+        await queryRunner.query(`ALTER TABLE "service" DROP CONSTRAINT "FK_4ccfdce880e7bd3926343dac35d"`);
+        await queryRunner.query(`ALTER TABLE "seed" DROP CONSTRAINT "FK_15f0ecc48b6d0688685e729b900"`);
+        await queryRunner.query(`ALTER TABLE "seed" DROP CONSTRAINT "FK_66721dbe2836947ffc2950a4e1f"`);
+        await queryRunner.query(`ALTER TABLE "seed" DROP CONSTRAINT "FK_4212d703c091c46e2f40c8283b2"`);
+        await queryRunner.query(`ALTER TABLE "seed" DROP CONSTRAINT "FK_79d44f1bb5a4f6a5d88af237471"`);
+        await queryRunner.query(`ALTER TABLE "seed" DROP CONSTRAINT "FK_1d9d8696e2bc13b8ca492e689ab"`);
+        await queryRunner.query(`ALTER TABLE "seed" DROP CONSTRAINT "FK_27072c9a657af8857fa405d974e"`);
+        await queryRunner.query(`ALTER TABLE "seed" DROP CONSTRAINT "FK_bd31a5d21af2043a08d8c1cbae4"`);
+        await queryRunner.query(`ALTER TABLE "seed" DROP CONSTRAINT "FK_8554f6e61623ffed70268b64fe1"`);
+        await queryRunner.query(`ALTER TABLE "seed" DROP CONSTRAINT "FK_b4229076869e8b1bb84352326c4"`);
+        await queryRunner.query(`ALTER TABLE "image" DROP CONSTRAINT "FK_7778fb6cad53b83f696bec84c0c"`);
+        await queryRunner.query(`ALTER TABLE "image" DROP CONSTRAINT "FK_dc40417dfa0c7fbd70b8eb880cc"`);
+        await queryRunner.query(`ALTER TABLE "shop" DROP CONSTRAINT "FK_e8f0a5cb5967931a347c31619b6"`);
+        await queryRunner.query(`ALTER TABLE "phone_number" DROP CONSTRAINT "FK_10163df90f85bca68c3e67d090a"`);
+        await queryRunner.query(`ALTER TABLE "phone_account" DROP CONSTRAINT "FK_e2a58526c18f21dc8183b8a005d"`);
+        await queryRunner.query(`ALTER TABLE "google_account" DROP CONSTRAINT "FK_a69adff25d915f62a55562360fe"`);
+        await queryRunner.query(`ALTER TABLE "service" DROP COLUMN "categoryId"`);
+        await queryRunner.query(`ALTER TABLE "image" DROP CONSTRAINT "UQ_dc40417dfa0c7fbd70b8eb880cc"`);
+        await queryRunner.query(`ALTER TABLE "image" DROP COLUMN "userId"`);
+        await queryRunner.query(`ALTER TABLE "shop" DROP CONSTRAINT "UQ_e8f0a5cb5967931a347c31619b6"`);
+        await queryRunner.query(`ALTER TABLE "shop" DROP COLUMN "userId"`);
+        await queryRunner.query(`ALTER TABLE "phone_number" DROP CONSTRAINT "UQ_10163df90f85bca68c3e67d090a"`);
+        await queryRunner.query(`ALTER TABLE "phone_number" DROP COLUMN "userId"`);
+        await queryRunner.query(`ALTER TABLE "phone_account" DROP CONSTRAINT "UQ_e2a58526c18f21dc8183b8a005d"`);
+        await queryRunner.query(`ALTER TABLE "phone_account" DROP COLUMN "userId"`);
+        await queryRunner.query(`ALTER TABLE "google_account" DROP CONSTRAINT "UQ_a69adff25d915f62a55562360fe"`);
+        await queryRunner.query(`ALTER TABLE "google_account" DROP COLUMN "userId"`);
+        await queryRunner.query(`ALTER TABLE "user" ADD "phoneNumberId" integer`);
+        await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "UQ_a0a445b6718fa26223d0fff88a5" UNIQUE ("phoneNumberId")`);
+        await queryRunner.query(`ALTER TABLE "user" ADD "shopId" uuid`);
+        await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "UQ_b3eecbc38c05d841d8ebc94ca0f" UNIQUE ("shopId")`);
+        await queryRunner.query(`ALTER TABLE "user" ADD "imageId" integer`);
+        await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "UQ_5e028298e103e1694147ada69e5" UNIQUE ("imageId")`);
+        await queryRunner.query(`ALTER TABLE "user" ADD "phoneAccountId" uuid`);
+        await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "UQ_c380f9d6a81a10097fcf5d7ff30" UNIQUE ("phoneAccountId")`);
+        await queryRunner.query(`ALTER TABLE "user" ADD "googleAccountId" uuid`);
+        await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "UQ_b0d70700d9819621fecd9eb72f1" UNIQUE ("googleAccountId")`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_078cc85ee21a64f4544784cfb3"`);
+        await queryRunner.query(`DROP INDEX "public"."IDX_1537e7e7cf9374b2710152f3d7"`);
+        await queryRunner.query(`DROP TABLE "category_shops_shop"`);
+        await queryRunner.query(`DROP TABLE "seed"`);
+        await queryRunner.query(`ALTER TABLE "bundle_services_service" ADD CONSTRAINT "FK_6f489377a245ee9c431b741bcd1" FOREIGN KEY ("serviceId") REFERENCES "service"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "bundle" ADD CONSTRAINT "FK_dbb74f966d59444eb6affb79c72" FOREIGN KEY ("shopId") REFERENCES "shop"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "service" ADD CONSTRAINT "FK_4ccfdce880e7bd3926343dac35d" FOREIGN KEY ("shopId") REFERENCES "shop"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "image" ADD CONSTRAINT "FK_7778fb6cad53b83f696bec84c0c" FOREIGN KEY ("shopId") REFERENCES "shop"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "FK_b0d70700d9819621fecd9eb72f1" FOREIGN KEY ("googleAccountId") REFERENCES "google_account"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "FK_c380f9d6a81a10097fcf5d7ff30" FOREIGN KEY ("phoneAccountId") REFERENCES "phone_account"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "FK_5e028298e103e1694147ada69e5" FOREIGN KEY ("imageId") REFERENCES "image"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "FK_b3eecbc38c05d841d8ebc94ca0f" FOREIGN KEY ("shopId") REFERENCES "shop"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "user" ADD CONSTRAINT "FK_a0a445b6718fa26223d0fff88a5" FOREIGN KEY ("phoneNumberId") REFERENCES "phone_number"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+    }
+
+}

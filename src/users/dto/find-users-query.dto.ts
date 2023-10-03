@@ -4,8 +4,10 @@ import { IsEnum, IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { User } from '../entities/user.entity';
+import { findManyDto } from 'src/common/dto/find-many.dto';
+import { parseUserRoles } from '../../common/utils/parsers.util';
 
-const UserProps: Array<keyof User> = [
+const OrderProps: Array<keyof User> = [
   'givenName',
   'familyName',
   'email',
@@ -18,42 +20,25 @@ const UserProps: Array<keyof User> = [
 export class FindUsersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn(UserProps)
-  @ApiProperty({ required: false, type: String })
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof User;
 
-  @ApiProperty({ enum: UserRole, isArray: true, required: false })
-  @IsEnum(UserRole, { each: true })
   @IsOptional()
-  @Transform(({ value }) => {
-    if (typeof value === 'string') {
-      return [value];
-    }
-    return value;
-  })
+  @IsEnum(UserRole, { each: true })
+  @Transform(parseUserRoles)
+  @ApiProperty({ enum: UserRole, isArray: true, required: false })
   roles?: UserRole[];
 
-  @ApiProperty({ enum: UserRole, isArray: true, required: false })
-  @IsEnum(UserRole, { each: true })
   @IsOptional()
-  @Transform(({ value }) => {
-    if (typeof value === 'string') {
-      return [value];
-    }
-    return value;
-  })
+  @IsEnum(UserRole, { each: true })
+  @Transform(parseUserRoles)
+  @ApiProperty({ enum: UserRole, isArray: true, required: false })
   excludeRoles?: UserRole[];
 
-  @IsEnum(Gender)
   @IsOptional()
+  @IsEnum(Gender)
   @ApiProperty({ enum: Gender, required: false })
   gender?: Gender;
 }
-
-export class FindManyUsersDto implements FindManyResponse<User> {
-  @ApiProperty({ type: [User] })
-  data: User[];
-
-  @ApiProperty()
-  total: number;
-}
+export class FindManyUsersDto extends findManyDto<User>(User) {}

@@ -4,13 +4,19 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
   ManyToOne,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
 import { Weekday } from '../enums';
-import { IsDate } from 'class-validator';
+import { IsDate, IsEnum } from 'class-validator';
+import { Seed } from '../../database/seeder/entities/seed.entity';
+import { Transform } from 'class-transformer';
+import { parseStringDate } from '../../common/utils/parsers.util';
+
+type Relations = keyof Pick<OpeningHour, 'shop' | 'seed'>;
+type PartialRelations = Partial<Pick<OpeningHour, Relations>>;
 
 @Entity()
 export class OpeningHour {
@@ -19,22 +25,33 @@ export class OpeningHour {
   id: number;
 
   @Column()
+  @Transform(parseStringDate)
   @IsDate()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   openFrom: Date;
 
   @Column()
+  @Transform(parseStringDate)
   @IsDate()
-  @ApiProperty({ type: Date })
+  @ApiProperty()
   openTo: Date;
 
   @Column({ type: 'enum', enum: Weekday })
+  @IsEnum(Weekday)
   @ApiProperty({ enum: Weekday })
   day: Weekday;
 
-  @ManyToOne(() => Shop, (shop) => shop.openingHours, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'shopId' })
+  @ManyToOne(() => Shop, (shop) => shop.openingHours, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
   shop: Shop;
+
+  @OneToOne(() => Seed, (seed) => seed.openingHour, {
+    cascade: true,
+    nullable: true,
+  })
+  seed?: Seed;
 
   @CreateDateColumn()
   createdAt: Date;
@@ -42,7 +59,10 @@ export class OpeningHour {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  static create(data: Omit<OpeningHour, ExcludedEntityFields>): OpeningHour {
+  static create(
+    data: Omit<OpeningHour, ExcludedEntityFields | 'shop'> &
+      Partial<Pick<OpeningHour, Relations> & PartialRelations>,
+  ): OpeningHour {
     const entity = new OpeningHour();
     Object.assign(entity, data);
     return entity;

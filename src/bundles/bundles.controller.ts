@@ -40,7 +40,6 @@ import {
 } from './dto/find-bundles-query.dto';
 
 @Controller('bundles')
-@ApiCookieAuth()
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiTags('Bundles')
 export class BundlesController {
@@ -48,35 +47,42 @@ export class BundlesController {
 
   @Post()
   @Roles(UserRole.SHOP)
-  @ApiOperation({ summary: 'Create bundles', operationId: 'createBundle' })
+  @ApiCookieAuth()
+  @ApiOperation({
+    summary: 'Create a bundle by own shop',
+    operationId: 'createBundleShop',
+  })
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: Bundle })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiBadRequestResponse()
+  @ApiUnauthorizedResponse()
   async createBundle(
     @Body() createBundleDto: CreateBundleDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Bundle> {
-    return this.bundlesService.create(createBundleDto, user);
+    return this.bundlesService.createBundleAsShopOwner(createBundleDto, user);
   }
 
   @Patch('by-id/:id')
   @Roles(UserRole.SHOP)
+  @ApiCookieAuth()
   @ApiOperation({ summary: 'Update a bundle', operationId: 'updateBundle' })
   @ApiParam({ name: 'id', description: 'Bundle ID' })
   @ApiBody({ type: UpdateBundleDto })
   @ApiOkResponse({ type: Bundle })
-  @ApiBadRequestResponse({ description: 'Invalid request body' })
-  @ApiNotFoundResponse({ description: 'Bundle not found' })
-  @ApiUnauthorizedResponse({ description: 'Unauthorized' })
+  @ApiBadRequestResponse()
+  @ApiNotFoundResponse()
+  @ApiUnauthorizedResponse()
   async updateBundle(
-    @Param('id', ParseIntPipe) bundleId: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateBundleDto: UpdateBundleDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Bundle> {
-    const id = Number(bundleId);
-    const { sub: userId } = user;
-    return this.bundlesService.update(id, updateBundleDto, userId);
+    return this.bundlesService.updateBundleAsShopOwner(
+      id,
+      updateBundleDto,
+      user,
+    );
   }
 
   @Get()
@@ -84,7 +90,7 @@ export class BundlesController {
   @ApiOperation({ summary: 'Get all bundle', operationId: 'getBundles' })
   @ApiOkResponse({ type: FindManyBundlesDto })
   getBundles(
-    @Query() params?: FindBundlesQueryDto,
+    @Query() params: FindBundlesQueryDto = {},
   ): Promise<FindManyResponse<Bundle>> {
     return this.bundlesService.findAll(params);
   }
@@ -104,8 +110,9 @@ export class BundlesController {
   @Delete('by-id/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
+  @ApiCookieAuth()
   @ApiOperation({
-    summary: 'Remove Bundle by id',
+    summary: 'Remove Bundle by ID',
     operationId: 'removeBundle',
   })
   @ApiParam({ name: 'id', type: Number })
@@ -113,7 +120,11 @@ export class BundlesController {
   @ApiNotFoundResponse({ description: 'Bundle not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  async deleteBundle(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    await this.bundlesService.delete(id);
+  async deleteBundle(
+    @Param('id', ParseIntPipe) id: number,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<void> {
+    await this.bundlesService.deleteBundleAsShopOwner(id, user);
+    return;
   }
 }

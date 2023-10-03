@@ -1,8 +1,11 @@
-import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { User } from '../../users/entities/user.entity';
 import { JwtService } from '@nestjs/jwt';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
 import { ConfigType } from '@nestjs/config';
 import jwtConfiguration from '../configs/jwt.config';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
@@ -12,14 +15,16 @@ import {
 } from './refresh-token-ids.storage/refresh-token-ids.storage';
 import { randomUUID } from 'crypto';
 import { ActiveUserData } from '../interfaces/active-user-data.interface';
+import { UsersService } from '../../users/users.service';
 
 @Injectable()
 export class AuthenticationService {
+  private readonly logger = new Logger(AuthenticationService.name);
   constructor(
-    private readonly jwtService: JwtService,
-    @InjectRepository(User) private readonly userRepo: Repository<User>,
     @Inject(jwtConfiguration.KEY)
     private readonly jwtConfig: ConfigType<typeof jwtConfiguration>,
+    private readonly jwtService: JwtService,
+    private readonly usersService: UsersService,
     private readonly refreshTokenIdsStorage: RefreshTokenIdsStorage,
   ) {}
 
@@ -54,7 +59,8 @@ export class AuthenticationService {
           issuer: this.jwtConfig.issuer,
         },
       );
-      const user = await this.userRepo.findOneByOrFail({ id: sub });
+      const user = await this.usersService.findOneById(sub);
+      if (!user) throw new UnauthorizedException();
       const isValid = await this.refreshTokenIdsStorage.validate(
         user.id,
         refreshTokenDto.refreshToken,
@@ -66,7 +72,7 @@ export class AuthenticationService {
       }
       return this.generateTokens(user);
     } catch (err) {
-      console.log(err);
+      this.logger.error(err);
       if (err instanceof InvalidatedRefreshTokenError) {
         // Take action: notify user that his refresh token might have been stolen?
         throw new UnauthorizedException('Access denied');

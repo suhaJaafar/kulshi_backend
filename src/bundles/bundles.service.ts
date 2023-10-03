@@ -1,169 +1,185 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { CreateBundleDto } from './dto/create-bundle.dto';
-import { UpdateBundleDto } from './dto/update-bundle.dto';
+import {
+  UpdateBundleAsAdminDto,
+  UpdateBundleDto,
+} from './dto/update-bundle.dto';
 import { Bundle } from './entities/bundle.entity';
-import { FindOneOptions, In, Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { Service } from '../services/entities/service.entity';
-import { Unit } from '../units/entities/unit.entity';
-import { User } from '../users/entities/user.entity';
 import { DbTransactionService } from '../common/services/db-transaction';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
+import { ShopsService } from '../shops/shops.service';
+import { Shop } from '../shops/entities/shop.entity';
+import { ServicesService } from '../services/services.service';
+import { FindBundlesQueryDto } from './dto/find-bundles-query.dto';
 
 @Injectable()
 export class BundlesService {
   constructor(
     @InjectRepository(Bundle)
     private readonly bundleRepository: Repository<Bundle>,
+    private readonly shopsService: ShopsService,
     private readonly dbTransactionService: DbTransactionService,
+    private readonly servicesService: ServicesService,
   ) {}
 
   async create(
-    createBundleDto: CreateBundleDto,
+    { servicesIds, shopId, ...dto }: CreateBundleDto,
+    shopEntity?: Shop,
+  ): Promise<Bundle> {
+    const shop = shopEntity ?? (await this.shopsService.findOneById(shopId));
+    if (!shop) {
+      throw new BadRequestException(`No shop found matching the ID: ${shopId}`);
+    }
+
+    return this.dbTransactionService.runInTransaction(async (runner) => {
+      // Get services
+      const services = await this.servicesService.findAllByShopId(
+        shop.id,
+        servicesIds,
+      );
+
+      // Check if all services are valid
+      if (services.length !== servicesIds.length) {
+        throw new BadRequestException(
+          'Could not find all services specified in the request',
+        );
+      }
+
+      // Create bundle
+      const newBundle = Bundle.create({
+        ...dto,
+        services,
+      });
+
+      // Add bundle to shop
+      if (shop.bundles?.length) {
+        shop.bundles.push(newBundle);
+      } else {
+        shop.bundles = [newBundle];
+      }
+
+      // Save everything
+      await runner.manager.save(Shop, shop);
+      return newBundle;
+    });
+  }
+
+  async createBundleAsShopOwner(
+    dto: CreateBundleDto,
     user: ActiveUserData,
   ): Promise<Bundle> {
-    const { servicesIds, ...rest } = createBundleDto;
+    const shop = await this.shopsService.findOneByUserId(user.sub);
+    if (!shop)
+      throw new BadRequestException(
+        'Could not find a shop linked to the authorized user',
+      );
 
-    return await this.dbTransactionService.runInTransaction(
-      async (queryRunner) => {
-        const unitRepo = queryRunner.manager.getRepository(Unit);
-        const userRepo = queryRunner.manager.getRepository(User);
-        const serviceRepo = queryRunner.manager.getRepository(Service);
-        // Get unit
-        const unit = await unitRepo.findOne({
-          where: { id: createBundleDto.unitId },
-        });
-        if (!unit) {
-          throw new BadRequestException('Unit not found');
-        }
-
-        // Get shop
-        const shopOwner = await userRepo.findOne({
-          where: { id: user.sub },
-          relations: ['shop'],
-        });
-
-        if (!shopOwner?.shop) {
-          throw new NotFoundException('Shop not found');
-        }
-        const shop = shopOwner.shop;
-
-        // Get services
-        const services = await serviceRepo.find({
-          where: {
-            id: In(servicesIds),
-            shop: {
-              id: shop.id,
-            },
-          },
-        });
-        if (services.length !== servicesIds.length) {
-          throw new BadRequestException('Invalid service(s)');
-        }
-
-        // Create bundle
-        const newBundle = Bundle.create({
-          ...rest,
-          unit,
-          shop,
-          services,
-        });
-
-        // Save everything
-        return await queryRunner.manager.save(newBundle);
-      },
-    );
+    return await this.create(dto, shop);
   }
 
   async update(
     id: number,
-    { unitId, servicesIds, ...updateBundleDto }: UpdateBundleDto,
-    userId: string,
+    { servicesIds, ...updateBundleDto }: UpdateBundleDto,
+    shop: Shop,
   ): Promise<Bundle> {
-    return await this.dbTransactionService.runInTransaction(
-      async (queryRunner) => {
-        const unitRepo = queryRunner.manager.getRepository(Unit);
-        const userRepo = queryRunner.manager.getRepository(User);
-        const serviceRepo = queryRunner.manager.getRepository(Service);
-        // Get bundle by ID
-        const bundle = await this.findOneById(id);
-        if (!bundle) throw new NotFoundException('Bundle not found!');
+    return await this.dbTransactionService.runInTransaction(async (runner) => {
+      // Get bundle by ID
+      const bundle = await this.findOneById(id, { relations: { shop: true } });
+      if (!bundle) throw new NotFoundException('Bundle not found!');
 
-        // Get shop
-        const shopOwner = await userRepo.findOne({
-          where: { id: userId },
-          relations: ['shop'],
-        });
+      // Check if the bundle belongs to the shop
+      if (bundle.shop.id !== shop.id) {
+        throw new ForbiddenException('The bundle does not belong to the shop');
+      }
 
-        const shopId = shopOwner?.shop?.id;
-        const bundleShopId = bundle.shop?.id;
-        // Check
-        if (!shopId || shopId !== bundleShopId) {
-          throw new UnauthorizedException('Unauthorized to update bundle');
-        }
+      // Update other properties of the bundle
+      const updatedBundle = runner.manager.merge<Bundle>(
+        Bundle,
+        bundle,
+        updateBundleDto,
+      );
 
-        // Get unit by ID from the DTO
-        const unit = await unitRepo.findOne({
-          where: { id: unitId },
-        });
-
-        if (!unit) {
-          throw new BadRequestException('Unit not found');
-        }
-
-        // Update other properties of the bundle
-        const updatedBundle = this.bundleRepository.merge(
-          bundle,
-          updateBundleDto,
+      if (servicesIds && servicesIds.length > 0) {
+        // Get updated services by IDs from the DTO
+        const services = await this.servicesService.findAllByShopId(
+          shop.id,
+          servicesIds,
         );
 
-        if (servicesIds && servicesIds.length > 0) {
-          // Get updated services by IDs from the DTO
-          const services = await serviceRepo.find({
-            where: {
-              id: In(servicesIds),
-              shop: {
-                id: shopId,
-              },
-            },
-          });
-
-          if (services.length !== servicesIds.length) {
-            throw new BadRequestException('Invalid service(s)');
-          }
-
-          updatedBundle.services = services;
+        if (services.length !== servicesIds.length) {
+          throw new BadRequestException(
+            'Could not find all services specified in the request',
+          );
         }
 
-        // Update the unit relationship
-        updatedBundle.unit = unit;
+        updatedBundle.services = services;
+      }
 
-        // Save the updated bundle
-        return await this.bundleRepository.save(updatedBundle);
+      // Save the updated bundle
+      return await runner.manager.save(updatedBundle);
+    });
+  }
+
+  async updateBundleAsShopOwner(
+    id: number,
+    updateBundleDto: UpdateBundleDto,
+    user: ActiveUserData,
+  ): Promise<Bundle> {
+    const shop = await this.shopsService.findOneByUserId(user.sub);
+    if (!shop)
+      throw new BadRequestException(
+        'Could not find a shop linked to the authorized user',
+      );
+
+    return await this.update(id, updateBundleDto, shop);
+  }
+
+  async updateBundleAsAdmin(
+    id: number,
+    { shopId, ...updateBundleDto }: UpdateBundleAsAdminDto,
+  ): Promise<Bundle> {
+    const shop = await this.shopsService.findOneById(shopId);
+    if (!shop) {
+      throw new BadRequestException(
+        'Could not find a shop linked to the authorized user',
+      );
+    }
+
+    return await this.update(id, updateBundleDto, shop);
+  }
+
+  async findAll(
+    params: FindBundlesQueryDto,
+  ): Promise<FindManyResponse<Bundle>> {
+    const { offset = 0, limit = 10 } = params;
+
+    const [data, total] = await getPaginationResult<Bundle>({
+      repo: this.bundleRepository,
+      params,
+      queryFields: ['name', 'description'],
+      filters: {
+        active: params.active,
       },
-    );
+    });
+
+    return { data, total, offset, limit };
   }
 
-  async findAll(params: any): Promise<FindManyResponse<Bundle>> {
-    const options = getPaginationOptions(params);
-    options.relations = ['services', 'unit'];
-    const [data, total] = await this.bundleRepository.findAndCount(options);
-    return { data, total };
-  }
-
-  async findOneById(id: number): Promise<Bundle> {
+  async findOneById(
+    id: number,
+    options?: FindOneOptions<Bundle>,
+  ): Promise<Bundle> {
     const Option: FindOneOptions<Bundle> = {
       where: { id },
-      relations: {
-        unit: true,
-        services: { unit: true },
-      },
+      ...options,
     };
 
     const bundle = await this.bundleRepository.findOne(Option);
@@ -180,5 +196,26 @@ export class BundlesService {
     if (!bundle) throw new NotFoundException();
     await this.bundleRepository.remove(bundle);
     return;
+  }
+
+  async deleteBundleAsShopOwner(
+    id: number,
+    user: ActiveUserData,
+  ): Promise<void> {
+    const shop = await this.shopsService.findOneByUserId(user.sub);
+
+    if (!shop) {
+      throw new BadRequestException(
+        'Could not find a shop linked to the authorized user',
+      );
+    }
+
+    if (!shop.bundles?.map((i) => i.id).includes(id)) {
+      throw new ForbiddenException(
+        `The target shop does not have a bundle with id ${id}`,
+      );
+    }
+
+    return this.delete(id);
   }
 }

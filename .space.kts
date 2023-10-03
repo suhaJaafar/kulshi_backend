@@ -3,19 +3,21 @@
 * For more info, see https://www.jetbrains.com/help/space/automation.html
 */
 
-job("Build check") {
+job("Check: Code") {
     startOn {
-        codeReviewOpened {
-            branchToCheckout = CodeReviewBranch.MERGE_REQUEST_SOURCE
+        gitPush {
+            anyRefMatching {
+                +"refs/merge/*/head"
+            }
         }
     }
 
-    container(displayName = "Lint and build", image = "node:18-alpine") {
+    container(displayName = "Lint and build", image = "node:20-alpine") {
         shellScript(displayName = "Install, lint and build") {
             content = """
                 echo
           	    echo ------------------------
-          	    echo 📦 Install pnpm globally
+          	    echo ☁️ Install pnpm globally
           	    echo ------------------------
                 npm i -g pnpm
 
@@ -27,7 +29,7 @@ job("Build check") {
 
                 echo
                 echo ------------------------
-                echo ✅ Run prettier
+                echo 💅 Run prettier
                 echo ------------------------
                 pnpm format:check
                 echo Prettier check completed successfully 🎉
@@ -50,7 +52,33 @@ job("Build check") {
     }
 }
 
-job("Build and push Docker") {
+job("Check: Docker") {
+    startOn {
+        gitPush {
+            anyRefMatching {
+                +"refs/merge/*/head"
+            }
+        }
+    }
+
+    host("Build artifacts and a Docker image") {
+        env["HUB_USER"] = "{{ project:DIGITALOCEAN_API_KEY }}"
+        env["HUB_TOKEN"] = "{{ project:DIGITALOCEAN_API_KEY }}"
+        env["PLATFORM_ADMIN_PANEL"] = "{{ project:PLATFORM_ADMIN_PANEL }}"
+        env["PLATFORM_BACKEND"] = "{{ project:PLATFORM_BACKEND }}"
+        env["PLATFORM_FRONTEND"] = "{{ project:PLATFORM_FRONTEND }}"
+
+        dockerBuildPush {
+            labels["vendor"] = "sudogists"
+            args["PLATFORM_BACKEND"] = "${'$'}PLATFORM_BACKEND"
+            args["PLATFORM_FRONTEND"] = "${'$'}PLATFORM_FRONTEND"
+            args["PLATFORM_ADMIN_PANEL"] = "${'$'}PLATFORM_ADMIN_PANEL"
+            push = false
+        }
+    }
+}
+
+job("Deploy") {
     startOn {
         gitPush {
             anyBranchMatching {
@@ -64,7 +92,7 @@ job("Build and push Docker") {
             api.space().projects.automation.deployments.start(
                 project = api.projectIdentifier(),
                 targetIdentifier = TargetIdentifier.Key("kulshi-backend"),
-                version = api.executionNumber().toString(),
+                version = (api.executionNumber() + 200).toString(),
                 syncWithAutomationJob = true
             )
         }
@@ -90,7 +118,7 @@ job("Build and push Docker") {
             args["PLATFORM_ADMIN_PANEL"] = "${'$'}PLATFORM_ADMIN_PANEL"
 
             tags {
-                +"registry.digitalocean.com/kulshi/kulshi-backend:1.0.${"$"}JB_SPACE_EXECUTION_NUMBER"
+                +"registry.digitalocean.com/kulshi/kulshi-backend:1.1.${"$"}JB_SPACE_EXECUTION_NUMBER"
                 +"registry.digitalocean.com/kulshi/kulshi-backend:latest"
             }
         }
