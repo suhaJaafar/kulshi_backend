@@ -34,10 +34,6 @@ export class FavoritesService {
       throw new Error('Either shop or service should be provided.');
     }
 
-    // Initialize favoriteServices and favoriteShops if they are undefined
-    if (!user.favoriteServices) {
-      user.favoriteServices = [];
-    }
     if (!user.favoriteShops) {
       user.favoriteShops = [];
     }
@@ -45,11 +41,6 @@ export class FavoritesService {
     if (createFavoriteDto.shop !== undefined) {
       favorite.shop = createFavoriteDto.shop;
       user.favoriteShops.push(createFavoriteDto.shop);
-    }
-
-    if (createFavoriteDto.service !== undefined) {
-      favorite.service = createFavoriteDto.service;
-      user.favoriteServices.push(createFavoriteDto.service);
     }
 
     const savedFavorite = await this.favoriteRepository.save(favorite);
@@ -103,9 +94,6 @@ export class FavoritesService {
     // Remove the favorite from the user's arrays
     user.favoriteItems = user.favoriteItems.filter(
       (item) => item.id !== favoriteId,
-    );
-    user.favoriteServices = user.favoriteServices.filter(
-      (service) => service.id !== favorite.service.id,
     );
     user.favoriteShops = user.favoriteShops.filter(
       (shop) => shop.id !== favorite.shop.id,
