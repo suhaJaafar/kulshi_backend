@@ -7,7 +7,7 @@ import { AuthenticationService } from '../authentication.service';
 import { UserRole } from '../../../users/enums';
 import { restrictUserAccessToRoles } from '../../utils/tokens';
 import { PhoneNumbersService } from '../../../phone-numbers/phone-numbers.service';
-import { AuthTokensDto } from '../google/dto/auth-tokens.dto';
+import { AuthTokensDto } from '../dto/auth-tokens.dto';
 
 @Injectable()
 export class PhoneAuthenticationService {

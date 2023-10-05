@@ -1,9 +1,9 @@
-import { IsJWT, IsNotEmpty } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
-export class GoogleTokenDto {
+export class TokenDto {
   @IsNotEmpty()
-  @IsJWT()
+  @IsString()
   @ApiProperty()
   token: string;
 }

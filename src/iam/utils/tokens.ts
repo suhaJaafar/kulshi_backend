@@ -7,13 +7,12 @@ import { User } from '../../users/entities/user.entity';
 import { UserRole } from '../../users/enums';
 import { ForbiddenException, Logger } from '@nestjs/common';
 import { HeaderAcceptOptions } from '../../common/enums';
-import { AuthTokensDto } from '../authentication/google/dto/auth-tokens.dto';
+import { AuthTokensDto } from '../authentication/dto/auth-tokens.dto';
 
 export function returnTokensInPreferredFormat(
   accept: HeaderAcceptOptions,
   tokens: AuthTokensDto,
   response: Response,
-  backendURL: string,
 ): Response {
   // Return response as JSON when requested
   if (accept === HeaderAcceptOptions.JSON) return response.json(tokens).end();
@@ -21,8 +20,8 @@ export function returnTokensInPreferredFormat(
   const cookieOptions: CookieOptions = {
     httpOnly: true,
     signed: true,
-    secure: backendURL.startsWith('https://'),
-    sameSite: false,
+    secure: true,
+    sameSite: 'none',
   };
   response.cookie(ACCESS_TOKEN_COOKIE_NAME, tokens.accessToken, cookieOptions);
   response.cookie(
@@ -30,6 +29,7 @@ export function returnTokensInPreferredFormat(
     tokens.refreshToken,
     cookieOptions,
   );
+  response.header('SameSite', 'none');
   return response.end();
 }
 

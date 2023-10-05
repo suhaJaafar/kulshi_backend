@@ -26,6 +26,11 @@ import {
   TwilioMessagingProvider,
   TwilioVerifyProvider,
 } from './providers/twilio/twilio.provider';
+import { FacebookAccountsModule } from './accounts/facebook-accounts/facebook-accounts.module';
+import { FacebookAuthenticationController } from './authentication/facebook/facebook-authentication.controller';
+import { FacebookAuthenticationService } from './authentication/facebook/facebook-authentication.service';
+import { FacebookClientProvider } from './providers/facebook/facebook';
+import { AccountsController } from './accounts/accounts.controller';
 
 @Module({
   imports: [
@@ -34,6 +39,7 @@ import {
     UsersModule,
     GoogleAccountsModule,
     PhoneNumbersModule,
+    FacebookAccountsModule,
   ],
   providers: [
     AuthenticationService,
@@ -50,12 +56,16 @@ import {
     PhoneAuthenticationService,
     TwilioVerifyProvider,
     TwilioMessagingProvider,
+    FacebookClientProvider,
     OtpService,
+    FacebookAuthenticationService,
   ],
   controllers: [
     GoogleAuthenticationController,
     AuthenticationController,
     PhoneAuthenticationController,
+    FacebookAuthenticationController,
+    AccountsController,
   ],
   exports: [IdentityService, OtpService],
 })

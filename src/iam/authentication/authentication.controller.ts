@@ -32,7 +32,7 @@ import { AuthenticationService } from './authentication.service';
 import { JwtService } from '@nestjs/jwt';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { HeaderAcceptOptions } from '../../common/enums';
-import { AuthTokensDto } from './google/dto/auth-tokens.dto';
+import { AuthTokensDto } from './dto/auth-tokens.dto';
 
 @Controller('authentication')
 @ApiCookieAuth()

@@ -10,11 +10,17 @@ import * as session from 'express-session';
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import * as configureMemoryStore from 'memorystore';
+import * as fs from 'fs';
 
 const MemoryStore = configureMemoryStore(session);
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    httpsOptions: {
+      cert: fs.readFileSync('./certs/local-cert.pem'),
+      key: fs.readFileSync('./certs/local-key.pem'),
+    },
+  });
   const config = app.get(ConfigService);
   app.use(cookieParser(config.getOrThrow('JWT_SECRET')));
   app.enableCors({

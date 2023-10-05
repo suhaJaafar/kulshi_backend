@@ -24,6 +24,7 @@ import {
   IsString,
 } from 'class-validator';
 import { ShopRequest } from '../../shop-request/entities/shop-request.entity';
+import { FacebookAccount } from '../../iam/accounts/facebook-accounts/entities/facebook-account.entity';
 
 type Relations = keyof Pick<
   User,
@@ -84,6 +85,12 @@ export class User {
     nullable: true,
   })
   googleAccount?: GoogleAccount;
+
+  @OneToOne(() => FacebookAccount, (facebookAccount) => facebookAccount.user, {
+    cascade: true,
+    nullable: true,
+  })
+  facebookAccount?: FacebookAccount;
 
   @OneToOne(() => KulImage, (image) => image.user, {
     cascade: true,
