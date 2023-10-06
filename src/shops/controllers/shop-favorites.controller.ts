@@ -52,7 +52,7 @@ export class ShopFavoritesController {
     );
   }
 
-  @Get('favorites')
+  @Get()
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.USER)
   @ApiOperation({
