@@ -68,7 +68,7 @@ export class ShopFavoritesController {
     return this.shopsService.getFavoriteShops(activeUser);
   }
 
-  @Delete('fav/:shopId')
+  @Delete()
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.USER)
   @ApiOperation({
