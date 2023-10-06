@@ -33,7 +33,7 @@ import { Shop } from '../entities/shop.entity';
 export class ShopFavoritesController {
   constructor(private readonly shopsService: ShopsService) {}
 
-  @Post('fav')
+  @Post()
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.USER)
   @ApiBody({ type: ShopFavoriteDto })
