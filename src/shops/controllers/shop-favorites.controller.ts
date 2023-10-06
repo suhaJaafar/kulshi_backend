@@ -28,7 +28,7 @@ import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { User } from 'src/users/entities/user.entity';
 import { Shop } from '../entities/shop.entity';
 
-@Controller('shop-favorites')
+@Controller('shops/favorites')
 @ApiTags('Shop Favorites')
 export class ShopFavoritesController {
   constructor(private readonly shopsService: ShopsService) {}
