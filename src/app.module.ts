@@ -18,7 +18,6 @@ import { BundlesModule } from './bundles/bundles.module';
 import { BannersModule } from './banners/banners.module';
 import { OpeningHoursModule } from './opening-hours/opening-hours.module';
 import { PhoneNumbersModule } from './phone-numbers/phone-numbers.module';
-import { FavoritesModule } from './favorites/favorites.module';
 import { SeederModule } from './database/seeder/seeder.module';
 import { CategoriesModule } from './categories/categories.module';
 import { SearchProvider } from './search/search.provider';
@@ -70,7 +69,6 @@ import { AdminModule } from './admin/admin.module';
     BannersModule,
     PhoneNumbersModule,
     OpeningHoursModule,
-    FavoritesModule,
     SeederModule,
     CategoriesModule,
     SearchModule,

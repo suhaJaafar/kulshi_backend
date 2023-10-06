@@ -16,3 +16,10 @@ export class CreateShopDto extends PickType(Shop, [
   @ApiProperty({ type: Number, isArray: true })
   categoriesIds: number[];
 }
+
+export class ShopFavoriteDto {
+  @IsNotEmpty()
+  @IsUUID('all')
+  @ApiProperty({ format: 'uuid' })
+  shopId: string;
+}

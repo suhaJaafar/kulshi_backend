@@ -276,4 +276,89 @@ export class ShopsService {
       await imageRepository.remove(imageToRemove);
     });
   }
+
+  async addFavoriteShop(
+    activeUser: ActiveUserData,
+    shopId: string,
+  ): Promise<User> {
+    const user = await this.dbTransactionService.runInTransaction(
+      async (runner) => {
+        const userRepository = runner.manager.getRepository(User);
+
+        const user = await this.usersService.findOneById(activeUser.sub, {
+          relations: ['favoriteShops'],
+        });
+
+        if (!user) {
+          throw new NotFoundException('User not found');
+        }
+
+        const shop = await this.shopRepository.findOne({
+          where: { id: shopId },
+        });
+
+        if (!shop) {
+          throw new NotFoundException('Shop not found');
+        }
+
+        if (!user.favoriteShops) {
+          user.favoriteShops = [];
+        }
+
+        user.favoriteShops.push(shop);
+
+        return userRepository.save(user);
+      },
+    );
+
+    return user;
+  }
+
+  async getFavoriteShops(activeUser: ActiveUserData): Promise<Shop[]> {
+    const user = await this.usersService.findOneById(activeUser.sub, {
+      relations: ['favoriteShops'],
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+    if (!user.favoriteShops) {
+      throw new NotFoundException('Shop Favorites not found');
+    }
+
+    return user.favoriteShops;
+  }
+
+  async removeFavoriteShop(
+    activeUser: ActiveUserData,
+    shopId: string,
+  ): Promise<void> {
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      const userRepository = runner.manager.getRepository(User);
+
+      const user = await this.usersService.findOneById(activeUser.sub, {
+        relations: ['favoriteShops'],
+      });
+
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+      if (!user.favoriteShops) {
+        throw new NotFoundException('Favorite shops not found');
+      }
+
+      // Find the index of the shop in favoriteShops array
+      const shopIndex = user.favoriteShops.findIndex(
+        (shop) => shop.id === shopId,
+      );
+
+      if (shopIndex === -1) {
+        throw new NotFoundException('Shop not found in favorites');
+      }
+
+      user.favoriteShops.splice(shopIndex, 1);
+
+      await userRepository.save(user);
+    });
+  }
 }

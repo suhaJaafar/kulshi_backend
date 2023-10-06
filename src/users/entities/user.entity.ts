@@ -4,10 +4,8 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
   JoinTable,
   ManyToMany,
-  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -17,7 +15,6 @@ import { ApiProperty } from '@nestjs/swagger';
 import { KulImage } from '../../images/entities/kul-image.entity';
 import { GoogleAccount } from '../../iam/accounts/google-accounts/entities/google-account.entity';
 import { Shop } from '../../shops/entities/shop.entity';
-import { Favorite } from 'src/favorites/entities/favorite.entity';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
@@ -32,7 +29,13 @@ import { ShopRequest } from '../../shop-request/entities/shop-request.entity';
 
 type Relations = keyof Pick<
   User,
-  'shop' | 'googleAccount' | 'phoneNumber' | 'seed' | 'location' | 'image'
+  | 'shop'
+  | 'googleAccount'
+  | 'phoneNumber'
+  | 'seed'
+  | 'location'
+  | 'image'
+  | 'favoriteShops'
 >;
 type PartialRelations = Partial<Pick<User, Relations>>;
 type CreateOmittedParams = keyof Pick<
@@ -134,15 +137,10 @@ export class User {
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
 
-  @JoinColumn({ name: 'userId' })
-  @OneToMany(() => Favorite, (favorite) => favorite.favoriteItems, {
-    cascade: ['insert', 'update'],
-  })
-  favoriteItems: Favorite[];
-
-  @ManyToMany(() => Shop, { cascade: ['insert', 'update'] })
-  @JoinTable({ name: 'shopId' })
-  favoriteShops: Shop[];
+  @JoinTable({ name: 'favorite_shops' })
+  @ManyToMany(() => Shop, { nullable: true })
+  @ApiProperty({ type: () => [Shop] })
+  favoriteShops?: Shop[];
 
   @CreateDateColumn()
   @ApiProperty()

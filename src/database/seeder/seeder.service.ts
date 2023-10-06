@@ -76,7 +76,6 @@ export class SeederService {
             lat: +faker.location.latitude(),
             seed: Seed.create(),
           }),
-          favoriteItems: [],
           favoriteShops: [],
         });
         if (roles.length) {
@@ -178,8 +177,6 @@ export class SeederService {
           services: [],
           bundles: [],
           images: [],
-          users: [],
-          favorites: [],
         });
 
         // Generate 3 images for each shop
@@ -212,8 +209,6 @@ export class SeederService {
               active: faker.datatype.boolean(),
               unit: units[faker.number.int(units.length - 1)],
               seed: Seed.create(),
-              users: [],
-              favorites: [],
             }),
           );
 

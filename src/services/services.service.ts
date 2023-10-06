@@ -57,8 +57,6 @@ export class ServicesService {
 
           const newService = Service.create({
             ...rest,
-            users: [],
-            favorites: [],
             unit,
             shop,
             category,

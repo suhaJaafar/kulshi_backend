@@ -14,7 +14,6 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Favorite } from 'src/favorites/entities/favorite.entity';
 import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
 import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
 import { Bundle } from '../../bundles/entities/bundle.entity';
@@ -103,12 +102,6 @@ export class Shop {
   })
   @ApiProperty({ type: () => [Service], nullable: true })
   services?: Service[];
-
-  @ManyToMany(() => User, (user) => user.favoriteShops)
-  users: User[];
-
-  @OneToMany(() => Favorite, (favorite) => favorite.shop)
-  favorites: Favorite[];
 
   @OneToMany(() => Bundle, (bundle) => bundle.shop, {
     cascade: true,
