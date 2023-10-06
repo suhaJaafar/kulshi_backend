@@ -38,7 +38,7 @@ export class ShopFavoritesController {
   @Roles(UserRole.USER)
   @ApiBody({ type: ShopFavoriteDto })
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Add shop fav', operationId: 'addShopFav' })
+  @ApiOperation({ summary: 'Add shop fav', operationId: 'addShopToFavorites' })
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   @ApiUnauthorizedResponse()
