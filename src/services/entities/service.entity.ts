@@ -34,7 +34,7 @@ type Relations = keyof Pick<
   'shop' | 'unit' | 'category' | 'seed' | 'cover' | 'shopId'
 >;
 type PartialRelations = Partial<Pick<Service, Relations>>;
-import { Popularity } from 'src/popularity/entities/popularity.entity';
+import { View } from 'src/views/entities/view.entity';
 
 @Entity()
 export class Service {
@@ -107,11 +107,11 @@ export class Service {
   })
   seed?: Seed;
 
-  @OneToMany(() => Popularity, (popularity) => popularity.service, {
+  @OneToMany(() => View, (view) => view.service, {
     cascade: true,
     nullable: true,
   })
-  popularity?: Popularity[];
+  view?: View[];
 
   @CreateDateColumn()
   @ApiProperty()

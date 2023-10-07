@@ -42,14 +42,14 @@ import {
   FindShopsQueryDto,
 } from './dto/find-shops-query.dto';
 import { AddShopImagesDto } from './dto/add-shop-images.dto';
-import { PopularityService } from 'src/popularity/popularity.service';
+import { ViewService } from 'src/views/views.service';
 
 @Controller('shops')
 @ApiTags('Shops')
 export class ShopsController {
   constructor(
     private readonly shopsService: ShopsService,
-    private readonly popularityService: PopularityService,
+    private readonly viewsService: ViewService,
   ) {}
 
   @Post('images')
@@ -110,7 +110,7 @@ export class ShopsController {
     const shop = await this.shopsService.findOneById(id);
     if (!shop) throw new NotFoundException();
     if (shop) {
-      await this.popularityService.increaseTotalViews(shop, {
+      await this.viewsService.increaseTotalViews(shop, {
         viewsTotal: 1,
         viewsWeekly: 1,
       });

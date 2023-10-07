@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-export class GetShopPopularityDto {
+export class GetShopViewDto {
   @ApiProperty()
   total: number;
 }

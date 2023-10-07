@@ -21,8 +21,8 @@ import { Service } from '../../services/entities/service.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
-import { Popularity } from 'src/popularity/entities/popularity.entity';
 import { IsInt, IsNotEmpty, IsString } from 'class-validator';
+import { View } from 'src/views/entities/view.entity';
 
 type Relations = keyof Pick<
   Shop,
@@ -136,11 +136,11 @@ export class Shop {
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
 
-  @OneToMany(() => Popularity, (popularity) => popularity.shop, {
+  @OneToMany(() => View, (view) => view.shop, {
     cascade: true,
     nullable: true,
   })
-  popularity?: Popularity[];
+  view?: View[];
 
   @Column({ nullable: true })
   @ApiProperty({ nullable: true })

@@ -9,7 +9,7 @@ import { ImagesModule } from '../images/images.module';
 import { UnitsModule } from '../units/units.module';
 import { ShopsModule } from '../shops/shops.module';
 import { IamModule } from '../iam/iam.module';
-import { PopularityModule } from 'src/popularity/popularity.module';
+import { ViewsModule } from 'src/views/views.module';
 
 @Module({
   imports: [
@@ -19,7 +19,7 @@ import { PopularityModule } from 'src/popularity/popularity.module';
     UnitsModule,
     ShopsModule,
     IamModule,
-    PopularityModule,
+    ViewsModule,
   ],
   controllers: [ServicesController],
   providers: [ServicesService, DbTransactionService],

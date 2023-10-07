@@ -10,7 +10,7 @@ import {
 } from 'typeorm';
 
 @Entity()
-export class Popularity {
+export class View {
   @PrimaryGeneratedColumn()
   @ApiProperty()
   id: number;
@@ -23,13 +23,13 @@ export class Popularity {
   @ApiProperty({ nullable: true })
   viewsWeekly?: number;
 
-  @ManyToOne(() => Shop, (shop) => shop.popularity, {
+  @ManyToOne(() => Shop, (shop) => shop.view, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
   shop: Shop;
 
-  @ManyToOne(() => Service, (service) => service.popularity, {
+  @ManyToOne(() => Service, (service) => service.view, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })

@@ -1,22 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThanOrEqual } from 'typeorm';
-import { Popularity } from './entities/popularity.entity';
+import { View } from './entities/view.entity';
 import { Service } from 'src/services/entities/service.entity';
 import { Shop } from 'src/shops/entities/shop.entity';
-import { GetShopPopularityDto } from './dto/get-shop-popularity.dto';
+import { GetShopViewDto } from './dto/get-shop-view.dto';
 import { DbTransactionService } from 'src/common/services/db-transaction';
 
 @Injectable()
-export class PopularityService {
+export class ViewService {
   constructor(
-    @InjectRepository(Popularity)
-    private readonly popularityRepository: Repository<Popularity>,
+    @InjectRepository(View)
+    private readonly viewRepository: Repository<View>,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
-  async getShopViews(id: string, from: Date): Promise<GetShopPopularityDto> {
-    const total = await this.popularityRepository.count({
+  async getShopViews(id: string, from: Date): Promise<GetShopViewDto> {
+    const total = await this.viewRepository.count({
       where: {
         shop: { id },
         createdAt: MoreThanOrEqual(from),
@@ -26,8 +26,8 @@ export class PopularityService {
     return { total };
   }
 
-  async getServiceViews(id: number, from: Date): Promise<GetShopPopularityDto> {
-    const total = await this.popularityRepository.count({
+  async getServiceViews(id: number, from: Date): Promise<GetShopViewDto> {
+    const total = await this.viewRepository.count({
       where: {
         service: { id },
         createdAt: MoreThanOrEqual(from),
@@ -41,28 +41,28 @@ export class PopularityService {
     target: Shop | Service,
     query: { viewsTotal: number; viewsWeekly: number },
   ): Promise<void> {
-    const popularity = new Popularity();
-    popularity.totalViews = query.viewsTotal || 0;
-    popularity.viewsWeekly = query.viewsWeekly || 0;
+    const view = new View();
+    view.totalViews = query.viewsTotal || 0;
+    view.viewsWeekly = query.viewsWeekly || 0;
 
     if (target instanceof Shop) {
-      popularity.shop = target;
+      view.shop = target;
     } else if (target instanceof Service) {
-      popularity.service = target;
+      view.service = target;
     }
 
-    await this.popularityRepository.save(popularity);
+    await this.viewRepository.save(view);
   }
 
   async getToViewsTotal(target: Shop | Service): Promise<number> {
-    const queryBuilder = this.popularityRepository
-      .createQueryBuilder('popularity')
-      .select('SUM(popularity.totalViews)', 'totalViews');
+    const queryBuilder = this.viewRepository
+      .createQueryBuilder('view')
+      .select('SUM(view.totalViews)', 'totalViews');
 
     if (target instanceof Shop) {
-      queryBuilder.where('popularity.shopId = :id', { id: target.id });
+      queryBuilder.where('view.shopId = :id', { id: target.id });
     } else if (target instanceof Service) {
-      queryBuilder.where('popularity.serviceId = :id', { id: target.id });
+      queryBuilder.where('view.serviceId = :id', { id: target.id });
     }
 
     const result = await queryBuilder.getRawOne();
@@ -73,17 +73,17 @@ export class PopularityService {
     const oneWeekAgo = new Date();
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
 
-    const queryBuilder = this.popularityRepository
-      .createQueryBuilder('popularity')
-      .select('SUM(popularity.viewsWeekly)', 'weeklyViews');
+    const queryBuilder = this.viewRepository
+      .createQueryBuilder('view')
+      .select('SUM(view.viewsWeekly)', 'weeklyViews');
 
     if (target instanceof Shop) {
-      queryBuilder.where('popularity.shopId = :id', { id: target.id });
+      queryBuilder.where('view.shopId = :id', { id: target.id });
     } else if (target instanceof Service) {
-      queryBuilder.where('popularity.serviceId = :id', { id: target.id });
+      queryBuilder.where('view.serviceId = :id', { id: target.id });
     }
 
-    queryBuilder.andWhere('popularity.createdAt >= :oneWeekAgo', {
+    queryBuilder.andWhere('view.createdAt >= :oneWeekAgo', {
       oneWeekAgo,
     });
 

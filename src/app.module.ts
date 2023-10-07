@@ -27,7 +27,6 @@ import { ShopSubscriber } from './shops/subscribers/shops.subscriber';
 import { ServiceSubscriber } from './services/subscribers/services.subscriber';
 import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
 import { GeolocationModule } from './geolocation/geolocation.module';
-import { PopularityModule } from './popularity/popularity.module';
 import { UserSubscriber } from './users/subscribers/users.subscriber';
 import { FaqModule } from './faq/faq.module';
 import { AppLoggerMiddleware } from './middlewares/app-logger/app-logger.middleware';
@@ -35,6 +34,7 @@ import { ShopRequestsModule } from './shop-request/shop-requests.module';
 import { AdminController } from './admin/controllers/admin.controller';
 import { AdminService } from './admin/admin.service';
 import { AdminModule } from './admin/admin.module';
+import { ViewsModule } from './views/views.module';
 
 @Module({
   imports: [
@@ -74,10 +74,10 @@ import { AdminModule } from './admin/admin.module';
     CategoriesModule,
     SearchModule,
     GeolocationModule,
-    PopularityModule,
     FaqModule,
     ShopRequestsModule,
     AdminModule,
+    ViewsModule,
   ],
   controllers: [AppController, SearchController, AdminController],
   providers: [

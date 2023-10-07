@@ -7,56 +7,56 @@ import {
   ParseUUIDPipe,
   Query,
 } from '@nestjs/common';
-import { PopularityService } from './popularity.service';
 import { ApiOkResponse, ApiParam, ApiTags } from '@nestjs/swagger';
 import { Auth } from 'src/iam/decorators/auth.decorator';
 import { AuthType } from 'src/iam/enums';
 import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { UserRole } from 'src/users/enums';
-import { GetShopPopularityDto } from './dto/get-shop-popularity.dto';
-import { GetSservicePopularityDto } from './dto/get-service-popularity-dto';
+import { GetShopViewDto } from './dto/get-shop-view.dto';
+import { GetSserviceViewDto } from './dto/get-service-view-dto';
 import { parseStringDate } from 'src/common/utils/parsers.util';
+import { ViewService } from './views.service';
 
-@Controller('popularity')
-@ApiTags('Popularity')
+@Controller('view')
+@ApiTags('View')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-export class PopularityController {
-  constructor(private readonly popularityService: PopularityService) {}
+export class ViewController {
+  constructor(private readonly viewService: ViewService) {}
 
   @Get('shop/:id')
-  @ApiOkResponse({ type: GetShopPopularityDto })
+  @ApiOkResponse({ type: GetShopViewDto })
   @ApiParam({ name: 'id', type: String, format: 'uuid' })
-  getShopPopularity(
+  getShopView(
     @Param('id', ParseUUIDPipe) id: string,
     @Query('from') from: string,
-  ): Promise<GetShopPopularityDto> {
+  ): Promise<GetShopViewDto> {
     const date: Date = parseStringDate({ value: from });
     if (typeof date === 'string') {
       throw new BadRequestException('Invalid from date');
     }
-    return this.popularityService.getShopViews(id, date);
+    return this.viewService.getShopViews(id, date);
   }
 
   @Get('service/:id')
-  @ApiOkResponse({ type: GetSservicePopularityDto })
+  @ApiOkResponse({ type: GetSserviceViewDto })
   @ApiParam({ name: 'id', type: Number })
-  getServicePopularity(
+  getServiceView(
     @Param('id', ParseIntPipe) id: number,
     @Query('from') from: string,
-  ): Promise<GetSservicePopularityDto> {
+  ): Promise<GetSserviceViewDto> {
     const date: Date = parseStringDate({ value: from });
     if (typeof date === 'string') {
       throw new BadRequestException('Invalid from date');
     }
-    return this.popularityService.getServiceViews(id, date);
+    return this.viewService.getServiceViews(id, date);
   }
 
   @Get(':id/weekly-views-shops')
   async getWeeklyShopViews(
     @Param('id') shopId: string,
   ): Promise<{ weeklyViews: number }> {
-    const weeklyViews = await this.popularityService.getWeeklyShopViews(shopId);
+    const weeklyViews = await this.viewService.getWeeklyShopViews(shopId);
     return { weeklyViews };
   }
 
@@ -64,8 +64,7 @@ export class PopularityController {
   async getWeeklyServiceViews(
     @Param('id') serviceId: number,
   ): Promise<{ weeklyViews: number }> {
-    const weeklyViews =
-      await this.popularityService.getWeeklyServiceViews(serviceId);
+    const weeklyViews = await this.viewService.getWeeklyServiceViews(serviceId);
     return { weeklyViews };
   }
 }
