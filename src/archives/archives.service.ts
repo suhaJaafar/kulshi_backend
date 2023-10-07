@@ -6,7 +6,7 @@ import { Archive } from './entities/archive.entity';
 import { Repository } from 'typeorm';
 import { SupportedLanguages } from '../common/enums';
 import { FindArchivesQueryDto } from './dto/find-archives-query.dto';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
 
 @Injectable()
 export class ArchivesService {
@@ -26,11 +26,12 @@ export class ArchivesService {
     params: FindArchivesQueryDto = {},
   ): Promise<FindManyResponse<Archive>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<Archive>(params);
-    const [data, total] = await this.archiveRepository.findAndCount(options);
 
-    options.skip = offset;
-    options.take = limit;
+    const [data, total] = await getPaginationResult<Archive>({
+      repo: this.archiveRepository,
+      params,
+      queryFields: ['name', 'slug'],
+    });
 
     return { data, total, offset, limit };
   }

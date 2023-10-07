@@ -11,10 +11,27 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import { Seed } from '../../database/seeder/entities/seed.entity';
-import { IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import {
+  IsInt,
+  IsLatitude,
+  IsLongitude,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 type Relations = keyof Pick<KulGeolocation, 'user' | 'shop' | 'seed'>;
 type PartialRelations = Partial<Pick<KulGeolocation, Relations>>;
+
+// Transforms string decimal to number
+const transformer = {
+  to(value: any) {
+    return value;
+  },
+  from(value: any) {
+    return parseFloat(value);
+  },
+};
 
 @Entity('geolocation')
 export class KulGeolocation {
@@ -34,11 +51,11 @@ export class KulGeolocation {
   @ApiProperty({ example: 12456, nullable: true })
   postCode?: number;
 
-  @Column({ nullable: true })
-  @IsOptional()
+  @Column()
+  @IsNotEmpty()
   @IsString()
-  @ApiProperty({ example: 'Baghdad', nullable: true })
-  state?: string;
+  @ApiProperty({ example: 'Baghdad' })
+  state: string;
 
   @Column({ nullable: true })
   @IsOptional()
@@ -52,13 +69,19 @@ export class KulGeolocation {
   @ApiProperty({ example: 100, nullable: true })
   houseNumber?: number;
 
-  @Column('decimal', { precision: 10, scale: 6 })
-  @IsInt()
+  @Column({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ example: 'Next to City Haul tower', nullable: true })
+  extraInfo?: string;
+
+  @Column('decimal', { precision: 10, scale: 6, transformer })
+  @IsLatitude()
   @ApiProperty({ example: 0.237848734 })
   lat: number;
 
-  @Column('decimal', { precision: 10, scale: 6 })
-  @IsInt()
+  @Column('decimal', { precision: 10, scale: 6, transformer })
+  @IsLongitude()
   @ApiProperty({ example: 12.37287323 })
   lng: number;
 

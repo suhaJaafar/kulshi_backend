@@ -10,14 +10,14 @@ import {
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
 import { Shop } from '../../shops/entities/shop.entity';
-import { KulUnit } from '../../units/entities/unit.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
-import { IsInt, IsNotEmpty, IsString } from 'class-validator';
+import { IsBoolean, IsInt, IsNotEmpty, IsString } from 'class-validator';
 
-type Relations = keyof Pick<Bundle, 'seed' | 'services' | 'unit' | 'shop'>;
+type Relations = keyof Pick<Bundle, 'seed' | 'services' | 'shop' | 'shopId'>;
 type PartialRelations = Partial<Pick<Bundle, Relations>>;
 
 @Entity()
@@ -43,15 +43,20 @@ export class Bundle {
   @ApiProperty({ example: 1e4 })
   price: number;
 
-  @ManyToOne(() => KulUnit, (unit) => unit.bundles, { eager: true })
-  @ApiProperty({ type: () => KulUnit })
-  unit: KulUnit;
+  @Column({ default: false })
+  @IsBoolean()
+  @ApiProperty({ default: false })
+  active: boolean;
 
   @ManyToOne(() => Shop, (shop) => shop.bundles, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
   shop: Shop;
+
+  @RelationId((bundle: Bundle) => bundle.shop)
+  @ApiProperty()
+  shopId: string;
 
   @JoinTable()
   @ManyToMany(() => Service, {

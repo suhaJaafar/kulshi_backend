@@ -6,6 +6,7 @@ declare type ExcludedEntityFields<T = never> =
   | 'id'
   | 'createdAt'
   | 'updatedAt'
+  | 'deletedAt'
   | 'setDefaultValues'
   | 'cleanup'
   | 'prepare'
@@ -16,4 +17,5 @@ declare interface FindManyResponse<T> {
   total: number;
   offset: number;
   limit: number;
+  query?: string;
 }

@@ -1,9 +1,10 @@
 import { CronJob } from 'cron';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { BannersService } from './banners.service';
 
 @Injectable()
 export class BannerStatusJob {
+  private readonly logger = new Logger(BannerStatusJob.name);
   constructor(private readonly bannersService: BannersService) {}
 
   start(): void {
@@ -11,7 +12,7 @@ export class BannerStatusJob {
       try {
         await this.updateBannerStatus();
       } catch (error) {
-        console.error('Failed to update banner statuses:', error);
+        this.logger.error('Failed to update banner statuses:', error);
       }
     });
 

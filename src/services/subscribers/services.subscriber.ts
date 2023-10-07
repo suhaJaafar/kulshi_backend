@@ -6,15 +6,17 @@ import {
   RemoveEvent,
   UpdateEvent,
 } from 'typeorm';
-import { SearchService } from '../../search/search.service';
 import { Service } from '../entities/service.entity';
+import { SearchIndexService } from '../../search/services/search-index.service';
+import { Logger } from '@nestjs/common';
 
 // @Catch(QueryFailedError, EntityNotFoundError)
 @EventSubscriber()
 export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
+  private readonly logger = new Logger(ServiceSubscriber.name);
   constructor(
     connection: Connection,
-    private readonly searchService: SearchService,
+    private readonly searchIndexService: SearchIndexService,
   ) {
     connection.subscribers.push(this);
   }
@@ -24,14 +26,31 @@ export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
   }
 
   async afterInsert(event: InsertEvent<Service>): Promise<void> {
-    this.searchService.insertOrUpdateServiceIndex(event.entity);
+    try {
+      await this.searchIndexService.insertOrUpdateServiceIndex(event.entity);
+      this.logger.log('Service index inserted:', event.entity);
+    } catch (error) {
+      this.logger.error('Error inserting service into Algolia:', error);
+    }
   }
 
   async afterUpdate(event: UpdateEvent<Service>): Promise<void> {
-    this.searchService.insertOrUpdateServiceIndex(event.databaseEntity);
+    try {
+      await this.searchIndexService.insertOrUpdateServiceIndex(
+        event.databaseEntity,
+      );
+      this.logger.log('Service index updated:', event.databaseEntity);
+    } catch (error) {
+      this.logger.error('Error updating service in Algolia:', error);
+    }
   }
 
   async afterRemove(event: RemoveEvent<Service>): Promise<void> {
-    this.searchService.removeServiceIndex(event.databaseEntity);
+    try {
+      await this.searchIndexService.removeServiceIndex(event.databaseEntity);
+      this.logger.log('Service index removed:', event.databaseEntity);
+    } catch (error) {
+      this.logger.error('Error removing service from Algolia:', error);
+    }
   }
 }

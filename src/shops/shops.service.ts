@@ -3,11 +3,12 @@ import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
 import { Shop } from './entities/shop.entity';
-import { FindOneOptions, Repository, SelectQueryBuilder } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserRole } from '../users/enums';
 import { UsersService } from '../users/users.service';
@@ -18,17 +19,17 @@ import { KulImage } from '../images/entities/kul-image.entity';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { User } from '../users/entities/user.entity';
 import { FindShopsQueryDto } from './dto/find-shops-query.dto';
+import { getPaginationResult } from '../common/utils/pagination.util';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { CategoriesService } from '../categories/categories.service';
 import { AddShopImagesDto } from './dto/add-shop-images.dto';
 import { ImagesService } from '../images/images.service';
 import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
 import { ImageOwnerType } from '../images/enums';
-import { getPaginationOptions } from 'src/common/utils/pagination.util';
-import { OrderProps } from './dto/find-shops-query.dto';
 
 @Injectable()
 export class ShopsService {
+  private readonly logger = new Logger(ShopsService.name);
   constructor(
     @InjectRepository(Shop)
     private readonly shopRepository: Repository<Shop>,
@@ -71,19 +72,12 @@ export class ShopsService {
             ...shopData,
             categories,
           });
-
-          // Create a new PhoneNumber entity and associate it with the shop
-          const phoneNumber = new PhoneNumber();
-          const savedPhoneNumber = await queryRunner.manager.save(phoneNumber);
-
-          newShop.phoneNumbers = [savedPhoneNumber];
           newShop.user = user;
-
           return await queryRunner.manager.save(newShop);
         },
       );
     } catch (err) {
-      console.error(err);
+      this.logger.error(err);
       throw new InternalServerErrorException('Failed to create shop');
     }
   }
@@ -91,25 +85,22 @@ export class ShopsService {
   async findAll(
     params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
-    const { offset = 0, limit = 10, orderBy } = params;
-
-    const options = getPaginationOptions<Shop>(params);
-
-    let queryBuilder: SelectQueryBuilder<Shop> = this.shopRepository
-      .createQueryBuilder('shop')
-      .leftJoin('shop.popularity', 'popularity')
-      .addSelect('popularity.totalViews', 'popularity_totalViews')
-      .groupBy('shop.id, popularity.totalViews')
-      .skip(options.skip)
-      .take(options.take);
-
-    if (orderBy === 'popularity') {
-      queryBuilder = queryBuilder.orderBy('popularity_totalViews', 'DESC');
-    } else if (orderBy && OrderProps.includes(orderBy)) {
-      queryBuilder = queryBuilder.orderBy(`shop.${orderBy}`, 'ASC');
-    }
-
-    const [data, total] = await queryBuilder.getManyAndCount();
+    const { offset = 0, limit = 10 } = params;
+    const [data, total] = await getPaginationResult<Shop>({
+      repo: this.shopRepository,
+      params,
+      queryFields: ['id', 'name', 'description', 'bio'],
+      customQuery: (query) => {
+        if (params.categoriesIds?.length) {
+          query
+            .innerJoin('query.categories', 'category')
+            .where('category.id IN (:...categoryIds)', {
+              categoryIds: params.categoriesIds,
+            })
+            .distinct(true);
+        }
+      },
+    });
 
     return { data, total, offset, limit };
   }
@@ -134,7 +125,7 @@ export class ShopsService {
     });
   }
 
-  async updateShopById(
+  async update(
     id: string,
     { coverId, categoriesIds, ...dto }: UpdateShopDto,
   ): Promise<Shop> {
@@ -161,20 +152,27 @@ export class ShopsService {
     return this.shopRepository.save(updatedShop);
   }
 
-  async updateShopAsAdmin(
+  async updateAsShopOwner(
     dto: UpdateShopDto,
     user: ActiveUserData,
   ): Promise<Shop> {
     const shop = await this.findOneByUserId(user.sub);
     if (!shop) throw new NotFoundException();
 
-    return this.updateShopById(shop.id, dto);
+    return this.update(shop.id, dto);
   }
 
-  async removeById(id: string): Promise<void> {
+  async remove(id: string): Promise<void> {
     const shop = await this.shopRepository.findOne({
       where: { id },
-      relations: ['user', 'phoneNumbers'],
+      relations: {
+        user: {
+          shopRequest: true,
+        },
+        phoneNumbers: true,
+        images: true,
+      },
+      withDeleted: true,
     });
 
     if (!shop?.user) {
@@ -195,6 +193,10 @@ export class ShopsService {
       await userRepository.save(user);
       await shopRepository.remove(shop);
 
+      if (user.shopRequest) {
+        await runner.manager.remove(user.shopRequest);
+      }
+
       const phoneNumbers = shop.phoneNumbers;
       if (phoneNumbers) {
         await phoneNumberRepository.remove(phoneNumbers);
@@ -212,7 +214,7 @@ export class ShopsService {
     return;
   }
 
-  async addImagesAsAdmin(
+  async addImagesAsShopOwner(
     { images }: AddShopImagesDto,
     user: ActiveUserData,
   ): Promise<Shop> {
@@ -241,7 +243,7 @@ export class ShopsService {
     try {
       return this.shopRepository.save(updatedShop);
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       for (const image of uploadedImages) {
         await this.cloudinaryService.deleteFile(image.public_id);
       }

@@ -22,7 +22,7 @@ import { Category } from '../../categories/entities/category.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
 import { Popularity } from 'src/popularity/entities/popularity.entity';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsInt, IsNotEmpty, IsString } from 'class-validator';
 
 type Relations = keyof Pick<
   Shop,
@@ -67,8 +67,9 @@ export class Shop {
   active: boolean;
 
   @Column({ nullable: true })
+  @IsInt()
   @ApiProperty({ nullable: true })
-  approved?: Date;
+  coverId?: number;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.shop, {
@@ -78,10 +79,6 @@ export class Shop {
   })
   @ApiProperty({ type: () => User, nullable: true })
   user?: User;
-
-  @Column({ nullable: true })
-  @ApiProperty({ nullable: true })
-  coverId?: number;
 
   @OneToMany(() => KulImage, (image) => image.shop, {
     cascade: true,
@@ -116,7 +113,7 @@ export class Shop {
   bundles?: Bundle[];
 
   @JoinTable()
-  @ManyToMany(() => Category, { eager: true, onDelete: 'SET NULL' })
+  @ManyToMany(() => Category, { eager: true })
   @ApiProperty({ type: () => [Category] })
   categories: Category[];
 
@@ -144,6 +141,14 @@ export class Shop {
     nullable: true,
   })
   popularity?: Popularity[];
+
+  @Column({ nullable: true })
+  @ApiProperty({ nullable: true })
+  approvedAt?: Date;
+
+  @Column({ nullable: true })
+  @ApiProperty({ nullable: true, required: true })
+  requestedAt?: Date;
 
   @CreateDateColumn()
   @ApiProperty()

@@ -23,6 +23,7 @@ import {
   IsOptional,
   IsString,
 } from 'class-validator';
+import { ShopRequest } from '../../shop-request/entities/shop-request.entity';
 
 type Relations = keyof Pick<
   User,
@@ -95,7 +96,9 @@ export class User {
   @OneToOne(() => Shop, (shop) => shop.user, {
     cascade: true,
     nullable: true,
+    eager: true,
   })
+  @ApiProperty({ type: () => Shop, nullable: true })
   shop?: Shop;
 
   @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.user, {
@@ -105,6 +108,12 @@ export class User {
   })
   @ApiProperty({ type: () => PhoneNumber, nullable: true })
   phoneNumber?: PhoneNumber;
+
+  @OneToOne(() => ShopRequest, (requestShop) => requestShop.user, {
+    cascade: true,
+    nullable: true,
+  })
+  shopRequest?: ShopRequest;
 
   @OneToOne(() => Seed, (seed) => seed.user, {
     cascade: true,

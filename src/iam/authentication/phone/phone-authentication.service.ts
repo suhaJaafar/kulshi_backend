@@ -3,11 +3,11 @@ import { PhoneDto } from './dto/phone.dto';
 import { DbTransactionService } from '../../../common/services/db-transaction';
 import { User } from '../../../users/entities/user.entity';
 import { PhoneNumber } from '../../../phone-numbers/entities/phone-number.entity';
-import { AuthTokens } from '../google/google-authentication.service';
 import { AuthenticationService } from '../authentication.service';
 import { UserRole } from '../../../users/enums';
 import { restrictUserAccessToRoles } from '../../utils/tokens';
 import { PhoneNumbersService } from '../../../phone-numbers/phone-numbers.service';
+import { AuthTokensDto } from '../google/dto/auth-tokens.dto';
 
 @Injectable()
 export class PhoneAuthenticationService {
@@ -26,7 +26,7 @@ export class PhoneAuthenticationService {
   async signupWithPhoneNumber(
     phoneDto: PhoneDto,
     restrictToRoles?: UserRole[],
-  ): Promise<AuthTokens> {
+  ): Promise<AuthTokensDto> {
     const newUser = await this.dbTransactionService.runInTransaction(
       async (runner): Promise<User> => {
         const user = User.create({
@@ -49,7 +49,7 @@ export class PhoneAuthenticationService {
   async loginWithPhoneNumber(
     phoneDto: PhoneDto,
     restrictToRoles?: UserRole[],
-  ): Promise<AuthTokens> {
+  ): Promise<AuthTokensDto> {
     const phoneNumber = await this.phoneNumbersService.findOneByPhoneNumber(
       phoneDto,
       ['user'],

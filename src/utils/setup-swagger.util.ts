@@ -28,8 +28,14 @@ export function setupSwagger(app: INestApplication) {
     .addTag('Search', 'Platform search engine')
     .addTag('Services', 'Services for shop')
     .addTag('Shops', 'Shops registered on the platform')
+    .addTag('Shop Request', 'Shop Request APIs')
     .addTag('Units', 'Units of the platform')
     .addTag('Users', 'Users of the platform')
+    .addTag('Faq', 'FAQ of the platform')
+    .addTag(
+      'Phone Numbers',
+      'Phone Numbers for users and shops of the platform',
+    )
     .addBearerAuth();
 
   if (isDev) {
@@ -38,11 +44,8 @@ export function setupSwagger(app: INestApplication) {
       .addTag('Google Accounts', 'Google accounts used to authenticate')
       .addTag('Health', 'Health check endpoint')
       .addTag('Images', 'Images uploaded to the platform')
-      .addTag(
-        'Phone Numbers',
-        'Phone Numbers for users and shops of the platform',
-      )
-      .addTag('Seeder', 'Database seeder of the platform');
+      .addTag('Seeder', 'Database seeder of the platform')
+      .addTag('Admin', 'Admin APIs');
   }
 
   const document = SwaggerModule.createDocument(app, config.build());
@@ -50,6 +53,7 @@ export function setupSwagger(app: INestApplication) {
   SwaggerModule.setup('/swagger', app, document, {
     explorer: false,
     jsonDocumentUrl: '/swagger/api-docs.json',
+    yamlDocumentUrl: '/swagger/api-docs.yaml',
     customSiteTitle: 'Kulshi API',
     swaggerOptions: { docExpansion: 'none' },
   });

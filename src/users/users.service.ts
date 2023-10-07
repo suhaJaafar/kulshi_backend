@@ -1,27 +1,31 @@
 import {
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotAcceptableException,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { And, ArrayContains, FindOneOptions, Not, Repository } from 'typeorm';
+import { FindOneOptions, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { KulImage } from '../images/entities/kul-image.entity';
 import { ImageOwnerType } from '../images/enums';
 import { UserRole } from './enums';
 import { FindUsersQueryDto } from './dto/find-users-query.dto';
-import { getPaginationOptions } from '../common/utils/pagination.util';
+import { getPaginationResult } from '../common/utils/pagination.util';
 import { conflictBoundary } from '../common/utils/error-boundaries.util';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
 import { DbTransactionService } from '../common/services/db-transaction';
+import { PhoneDto } from '../iam/authentication/phone/dto/phone.dto';
+import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
   constructor(
     @InjectRepository(User) private readonly userRepo: Repository<User>,
     private readonly cloudinaryService: CloudinaryService,
@@ -32,37 +36,22 @@ export class UsersService {
     params: FindUsersQueryDto = {},
   ): Promise<FindManyResponse<User>> {
     const { offset = 0, limit = 10 } = params;
-    const options = getPaginationOptions<User>(params);
-
-    // Filter by roles
-    if (params.roles) {
-      options.where = {
-        ...options.where,
-        roles: ArrayContains(params.roles),
-      };
-      if (params.excludeRoles) {
-        options.where = {
-          ...options.where,
-          roles: And(
-            ArrayContains(params.roles),
-            Not(ArrayContains(params.excludeRoles)),
-          ),
-        };
-      }
-    }
-
-    // Filter by gender
-    if (params.gender) {
-      options.where = {
-        ...options.where,
+    const [data, total] = await getPaginationResult<User>({
+      repo: this.userRepo,
+      params,
+      queryFields: ['id', 'displayName', 'email'],
+      filters: {
+        roles: params.roles,
         gender: params.gender,
-      };
-    }
-
-    options.skip = offset;
-    options.take = limit;
-
-    const [data, total] = await this.userRepo.findAndCount(options);
+      },
+      customQuery: (query) => {
+        if (params.excludeRoles) {
+          query.andWhere('NOT query.roles @> :excludeRoles', {
+            excludeRoles: params.excludeRoles,
+          });
+        }
+      },
+    });
     return { data, total, offset, limit };
   }
 
@@ -74,7 +63,7 @@ export class UsersService {
   }
 
   findSelf(activeUser: ActiveUserData): Promise<User | null> {
-    return this.findOneById(activeUser.sub);
+    return this.findOneById(activeUser.sub, { relations: ['shop'] });
   }
 
   async create(dto: CreateUserDto): Promise<User> {
@@ -134,7 +123,6 @@ export class UsersService {
     const user = await this.findOneById(activeUser.sub);
     if (!user) throw new NotFoundException();
 
-    const oldImage = user.image;
     let uploadedImage: CloudinaryResponse;
 
     try {
@@ -143,25 +131,48 @@ export class UsersService {
         height: 300,
       });
     } catch (error) {
-      console.error(error);
+      this.logger.error(error);
       throw new InternalServerErrorException('Error uploading image');
     }
 
     try {
-      return this.dbTransactionService.runInTransaction(async (runner) => {
-        user.image = KulImage.create({
-          ownerType: ImageOwnerType.USER,
-          url: uploadedImage.url,
-          publicId: uploadedImage.public_id,
-        });
-        const updatedUser = await runner.manager.save(User, user);
-        await runner.manager.remove(oldImage);
-        return updatedUser;
-      });
+      return await this.dbTransactionService.runInTransaction(
+        async (runner) => {
+          if (user.image) await runner.manager.remove(KulImage, user.image);
+          user.image = KulImage.create({
+            ownerType: ImageOwnerType.USER,
+            url: uploadedImage.url,
+            publicId: uploadedImage.public_id,
+          });
+          return await runner.manager.save(User, user);
+        },
+      );
     } catch (err) {
-      console.error(err);
-      await this.cloudinaryService.deleteFile(uploadedImage.public_id);
-      throw new InternalServerErrorException();
+      this.logger.error(err);
+      try {
+        await this.cloudinaryService.deleteFile(uploadedImage.public_id);
+      } catch (error) {
+        this.logger.error(error);
+      }
+      throw new InternalServerErrorException("Error updating user's image");
+    }
+  }
+
+  async updateOwnPhone(activeUser: ActiveUserData, dto: PhoneDto) {
+    const user = await this.findOneById(activeUser.sub);
+    if (!user) throw new NotFoundException();
+
+    try {
+      return this.dbTransactionService.runInTransaction(async (runner) => {
+        if (user.phoneNumber) {
+          await runner.manager.remove(PhoneNumber, user.phoneNumber);
+        }
+        user.phoneNumber = PhoneNumber.create(dto);
+        return runner.manager.save(User, user);
+      });
+    } catch (error) {
+      conflictBoundary(error);
+      throw new InternalServerErrorException(error);
     }
   }
 

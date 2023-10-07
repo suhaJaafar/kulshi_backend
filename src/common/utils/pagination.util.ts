@@ -1,17 +1,70 @@
 import { PaginationQueryDto } from '../dto/pagination-query.dto/pagination-query.dto';
-import { FindManyOptions, FindOptionsOrder } from 'typeorm';
+import {
+  Brackets,
+  FindOptionsUtils,
+  ObjectLiteral,
+  Repository,
+  SelectQueryBuilder,
+} from 'typeorm';
 
-export function getPaginationOptions<T>(params: PaginationQueryDto) {
-  const { order, orderBy } = params;
-  let sort: FindOptionsOrder<any> = {};
-  if (order && orderBy) {
-    sort = { [orderBy]: order };
+interface Options<T extends ObjectLiteral> {
+  repo: Repository<T>;
+  params: PaginationQueryDto;
+  queryFields: Array<keyof T>;
+  filters?: Partial<Record<keyof T, any>>;
+  customQuery?: (query: SelectQueryBuilder<T>) => void;
+}
+
+export function getPaginationResult<T extends ObjectLiteral = any>({
+  repo,
+  params,
+  queryFields,
+  filters,
+  customQuery,
+}: Options<T>): Promise<[T[], number]> {
+  const query = repo.createQueryBuilder('query');
+  const metadata = query.expressionMap.mainAlias!.metadata;
+  FindOptionsUtils.joinEagerRelations(query, query.alias, metadata);
+
+  if (params.query && queryFields.length) {
+    query.andWhere(
+      new Brackets((qb) => {
+        queryFields.forEach((field) => {
+          qb.orWhere(
+            `(SELECT CAST(query.${String(field)} as VarChar)) ILIKE :keywords`,
+            {
+              keywords: `%${params.query}%`,
+            },
+          );
+        });
+      }),
+    );
   }
-  const options: FindManyOptions<T> = {
-    take: params.limit ?? 10,
-    order: sort,
-    where: {},
-  };
-  if (params.offset) options.skip = params.offset;
-  return options;
+
+  if (filters) {
+    for (const filter in filters) {
+      if (filters[filter] !== undefined) {
+        let operator = '=';
+        if (Array.isArray(filters[filter])) {
+          operator = '@>';
+        }
+        query.andWhere(`query.${filter} ${operator} :${filter}`, {
+          [filter]: filters[filter],
+        });
+      }
+    }
+  }
+
+  if (customQuery) {
+    customQuery(query);
+  }
+
+  query.skip(params.offset ?? 0);
+  query.take(params.limit ?? 10);
+
+  if (params.orderBy && params.order) {
+    query.orderBy(`query.${params.orderBy}`, params.order);
+  }
+
+  return query.getManyAndCount();
 }

@@ -45,6 +45,7 @@ import { ApiFile } from '../common/decorators/api-file.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { FileValidatorInterceptor } from '../common/interceptors/file-validator/file-validator.interceptor';
 import { UploadUserImageDto } from './dto/upload-user-image.dto';
+import { ParseFilePipe } from '../common/pipes/parse-file-pipe/parse-file.pipe';
 
 @Controller('users')
 @ApiTags('Users')
@@ -93,7 +94,6 @@ export class UsersController {
   }
 
   @Post('profile/image')
-  @HttpCode(HttpStatus.OK)
   @Roles(UserRole.USER)
   @UseInterceptors(FileInterceptor('file'), FileValidatorInterceptor)
   @ApiFile({ description: 'The profile image', required: true })
@@ -102,11 +102,11 @@ export class UsersController {
     summary: 'Update current user profile image',
     operationId: 'updateProfileImage',
   })
-  @ApiOkResponse({ type: User })
+  @ApiCreatedResponse({ type: User })
   @ApiBadRequestResponse()
   updateProfileImage(
+    @UploadedFile(ParseFilePipe) file: Express.Multer.File,
     @ActiveUser() activeUser: ActiveUserData,
-    @UploadedFile() file: Express.Multer.File,
   ): Promise<User> {
     return this.usersService.updateSelfProfileImage(activeUser, file);
   }

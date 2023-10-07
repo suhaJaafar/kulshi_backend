@@ -32,6 +32,7 @@ import { AuthenticationService } from './authentication.service';
 import { JwtService } from '@nestjs/jwt';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { HeaderAcceptOptions } from '../../common/enums';
+import { AuthTokensDto } from './google/dto/auth-tokens.dto';
 
 @Controller('authentication')
 @ApiCookieAuth()
@@ -102,7 +103,7 @@ export class AuthenticationController {
   @ApiProduces('*/*', HeaderAcceptOptions.JSON)
   @ApiOperation({ summary: 'Renew access tokens', operationId: 'renewTokens' })
   @ApiBadRequestResponse()
-  @ApiOkResponse()
+  @ApiOkResponse({ type: AuthTokensDto })
   async renewTokens(
     @Req() request: Request,
     @Res() response: Response,

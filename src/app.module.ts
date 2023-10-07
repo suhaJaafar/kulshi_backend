@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { validationSchema } from './common/environment.schema';
@@ -28,6 +28,13 @@ import { ServiceSubscriber } from './services/subscribers/services.subscriber';
 import { BundleSubscriber } from './bundles/subscribers/bundles.subscriber';
 import { GeolocationModule } from './geolocation/geolocation.module';
 import { PopularityModule } from './popularity/popularity.module';
+import { UserSubscriber } from './users/subscribers/users.subscriber';
+import { FaqModule } from './faq/faq.module';
+import { AppLoggerMiddleware } from './middlewares/app-logger/app-logger.middleware';
+import { ShopRequestsModule } from './shop-request/shop-requests.module';
+import { AdminController } from './admin/controllers/admin.controller';
+import { AdminService } from './admin/admin.service';
+import { AdminModule } from './admin/admin.module';
 
 @Module({
   imports: [
@@ -68,14 +75,23 @@ import { PopularityModule } from './popularity/popularity.module';
     SearchModule,
     GeolocationModule,
     PopularityModule,
+    FaqModule,
+    ShopRequestsModule,
+    AdminModule,
   ],
-  controllers: [AppController, SearchController],
+  controllers: [AppController, SearchController, AdminController],
   providers: [
     DbTransactionService,
     SearchProvider,
     ShopSubscriber,
+    UserSubscriber,
     ServiceSubscriber,
     BundleSubscriber,
+    AdminService,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(AppLoggerMiddleware).forRoutes('*');
+  }
+}

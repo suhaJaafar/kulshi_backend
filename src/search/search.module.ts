@@ -1,8 +1,6 @@
 import { Module } from '@nestjs/common';
-import { SearchService } from './search.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { SearchProvider } from './search.provider';
-import { SearchController } from './search.controller';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Shop } from 'src/shops/entities/shop.entity';
 import { ShopSubscriber } from 'src/shops/subscribers/shops.subscriber';
@@ -10,7 +8,9 @@ import { Service } from 'src/services/entities/service.entity';
 import { ServiceSubscriber } from 'src/services/subscribers/services.subscriber';
 import { Bundle } from 'src/bundles/entities/bundle.entity';
 import { BundleSubscriber } from 'src/bundles/subscribers/bundles.subscriber';
-import { SearchIndexController } from './search-index.controller';
+import { SearchIndexService } from './services/search-index.service';
+import { SearchService } from './services/search.service';
+import { SearchController } from './search.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Shop, Service, Bundle]), ConfigModule],
@@ -21,8 +21,9 @@ import { SearchIndexController } from './search-index.controller';
     ShopSubscriber,
     ServiceSubscriber,
     BundleSubscriber,
+    SearchIndexService,
   ],
-  exports: [SearchProvider, SearchService],
-  controllers: [SearchController, SearchIndexController],
+  exports: [SearchProvider, SearchService, SearchIndexService],
+  controllers: [SearchController],
 })
 export class SearchModule {}

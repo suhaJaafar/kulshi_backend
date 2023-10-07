@@ -8,6 +8,7 @@ import {
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
+  RelationId,
   UpdateDateColumn,
 } from 'typeorm';
 import { KulUnit } from '../../units/entities/unit.entity';
@@ -30,7 +31,7 @@ import {
 
 type Relations = keyof Pick<
   Service,
-  'shop' | 'unit' | 'category' | 'seed' | 'cover'
+  'shop' | 'unit' | 'category' | 'seed' | 'cover' | 'shopId'
 >;
 type PartialRelations = Partial<Pick<Service, Relations>>;
 import { Popularity } from 'src/popularity/entities/popularity.entity';
@@ -70,7 +71,7 @@ export class Service {
   @Column({ default: false })
   @IsBoolean()
   @ApiProperty({ default: false })
-  available: boolean;
+  active: boolean;
 
   @JoinColumn()
   @ManyToOne(() => KulUnit, (unit) => unit.services, { eager: true })
@@ -91,6 +92,10 @@ export class Service {
     orphanedRowAction: 'delete',
   })
   shop: Shop;
+
+  @RelationId((service: Service) => service.shop)
+  @ApiProperty()
+  shopId: string;
 
   @ManyToOne(() => Category, (category) => category.services, { eager: true })
   @ApiProperty({ type: () => Category })

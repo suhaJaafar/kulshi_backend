@@ -1,5 +1,12 @@
-import { IsInt, IsMobilePhone, IsPositive } from 'class-validator';
+import {
+  IsEnum,
+  IsInt,
+  IsMobilePhone,
+  IsOptional,
+  IsPositive,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
+import { ChannelEnum } from '../channelEnum';
 
 export class PhoneDto {
   @IsInt()
@@ -10,4 +17,9 @@ export class PhoneDto {
   @IsMobilePhone()
   @ApiProperty({ example: '7701123456' })
   phoneNumber: string;
+
+  @IsEnum(ChannelEnum)
+  @IsOptional()
+  @ApiProperty({ enum: ChannelEnum, default: ChannelEnum.Sms })
+  channel?: ChannelEnum;
 }

@@ -15,7 +15,6 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ShopsService } from './shops.service';
-import { CreateShopDto } from './dto/create-shop.dto';
 import { Auth } from '../iam/decorators/auth.decorator';
 import { AuthType } from '../iam/enums';
 import { FilesInterceptor } from '@nestjs/platform-express';
@@ -26,7 +25,6 @@ import {
   ApiBadRequestResponse,
   ApiBearerAuth,
   ApiBody,
-  ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -54,20 +52,6 @@ export class ShopsController {
     private readonly popularityService: PopularityService,
   ) {}
 
-  @Post()
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create shop', operationId: 'createShop' })
-  @ApiBody({ type: CreateShopDto })
-  @ApiCreatedResponse({ type: Shop })
-  @ApiUnauthorizedResponse()
-  @ApiBadRequestResponse()
-  @UseInterceptors(FilesInterceptor('imageFiles'))
-  async createShop(@Body() createShopDto: CreateShopDto) {
-    return await this.shopsService.create(createShopDto);
-  }
-
   @Post('images')
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
@@ -83,7 +67,7 @@ export class ShopsController {
     @UploadedFiles() images: Express.Multer.File[],
     @ActiveUser() user: ActiveUserData,
   ) {
-    return this.shopsService.addImagesAsAdmin({ images }, user);
+    return this.shopsService.addImagesAsShopOwner({ images }, user);
   }
 
   @Get()
@@ -94,6 +78,22 @@ export class ShopsController {
     @Query() params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
     return this.shopsService.findAll(params);
+  }
+
+  @Get('owned')
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: 'Get own shop',
+    operationId: 'getOwnShop',
+  })
+  @ApiOkResponse({ type: Shop })
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  async getOwnShop(@ActiveUser() user: ActiveUserData): Promise<Shop> {
+    const shop = await this.shopsService.findOneByUserId(user.sub);
+    if (!shop) throw new NotFoundException();
+    return shop;
   }
 
   @Get('by-id/:id')
@@ -118,45 +118,20 @@ export class ShopsController {
     return shop;
   }
 
-  @Patch('by-id/:id')
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Patch('owned')
+  @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiOperation({ summary: 'Update shop', operationId: 'updateShopById' })
-  @ApiParam({ name: 'id', type: String })
+  @ApiOperation({ summary: 'Update shop', operationId: 'updateOwnShop' })
   @ApiBody({ type: UpdateShopDto })
   @ApiOkResponse({ type: Shop })
   @ApiUnauthorizedResponse()
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   async update(
-    @Param('id') id: string,
     @Body() dto: UpdateShopDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Shop> {
-    const isAdmin = user.roles.includes(UserRole.ADMIN);
-    if (isAdmin) {
-      return this.shopsService.updateShopById(id, dto);
-    }
-    return this.shopsService.updateShopAsAdmin(dto, user);
-  }
-
-  @Delete('by-id/:id')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
-  @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Remove shop by ID',
-    operationId: 'removeShop',
-  })
-  @ApiParam({ name: 'id', type: String, format: 'uuid' })
-  @ApiNoContentResponse()
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  async removeShop(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    await this.shopsService.removeById(id);
-    return;
+    return this.shopsService.updateAsShopOwner(dto, user);
   }
 
   @Delete('image/by-id/:id')

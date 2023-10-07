@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { CreateServiceDto } from './dto/create-service.dto';
@@ -10,7 +11,6 @@ import { DbTransactionService } from '../common/services/db-transaction';
 import { CloudinaryService } from '../cloudinary/cloudinary.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Service } from './entities/service.entity';
-import { FindOneOptions, Repository, SelectQueryBuilder } from 'typeorm';
 import { ImageOwnerType } from '../images/enums';
 import { KulImage } from '../images/entities/kul-image.entity';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
@@ -19,16 +19,15 @@ import { UnitsService } from '../units/units.service';
 import { ShopsService } from '../shops/shops.service';
 import { Shop } from '../shops/entities/shop.entity';
 import { KulUnit } from '../units/entities/unit.entity';
-import {
-  FindServicesQueryDto,
-  OrderProps,
-} from './dto/find-services-query.dto';
-import { getPaginationOptions } from '../common/utils/pagination.util';
 import { Category } from '../categories/entities/category.entity';
 import { conflictBoundary } from '../common/utils/error-boundaries.util';
+import { FindOneOptions, In, Repository } from 'typeorm';
+import { FindServicesQueryDto } from './dto/find-services-query.dto';
+import { getPaginationResult } from 'src/common/utils/pagination.util';
 
 @Injectable()
 export class ServicesService {
+  private readonly logger = new Logger(ServicesService.name);
   constructor(
     @InjectRepository(Service)
     private readonly serviceRepository: Repository<Service>,
@@ -82,7 +81,11 @@ export class ServicesService {
     } catch (err) {
       if (uploadedCoverImage) {
         // Delete uploaded cover image from Cloudinary
-        await this.cloudinaryService.deleteFile(uploadedCoverImage.public_id);
+        try {
+          await this.cloudinaryService.deleteFile(uploadedCoverImage.public_id);
+        } catch (error) {
+          this.logger.error(error);
+        }
       }
 
       conflictBoundary(err);
@@ -103,34 +106,30 @@ export class ServicesService {
   async findAll(
     params: FindServicesQueryDto = {},
   ): Promise<FindManyResponse<Service>> {
-    const { offset = 0, limit = 10, orderBy } = params;
+    const { offset = 0, limit = 10 } = params;
 
-    const options = getPaginationOptions<Service>(params);
-
-    let queryBuilder: SelectQueryBuilder<Service> = this.serviceRepository
-      .createQueryBuilder('service')
-      .leftJoin('service.popularity', 'popularity')
-      .addSelect('popularity.totalViews', 'popularity_totalViews')
-      .groupBy('service.id, popularity.totalViews')
-      .skip(options.skip)
-      .take(options.take);
-
-    if (orderBy === 'popularity') {
-      queryBuilder = queryBuilder.orderBy('popularity_totalViews', 'DESC');
-    } else if (orderBy && OrderProps.includes(orderBy)) {
-      queryBuilder = queryBuilder.orderBy(`service.${orderBy}`, 'ASC');
-    }
-
-    // Add availability filter if specified
-    if (params.available !== undefined) {
-      queryBuilder = queryBuilder.andWhere('service.available = :available', {
-        available: params.available,
-      });
-    }
-
-    const [data, total] = await queryBuilder.getManyAndCount();
+    const [data, total] = await getPaginationResult<Service>({
+      repo: this.serviceRepository,
+      params,
+      queryFields: ['id', 'name', 'description'],
+      filters: {
+        active: params.active,
+      },
+    });
 
     return { data, total, offset, limit };
+  }
+
+  async findAllByShopId(
+    shopId: string,
+    servicesIds?: number[],
+  ): Promise<Service[]> {
+    return this.serviceRepository.find({
+      where: {
+        id: servicesIds ? In(servicesIds) : undefined,
+        shop: { id: shopId },
+      },
+    });
   }
 
   findOneById(
@@ -144,14 +143,9 @@ export class ServicesService {
   }
 
   async updateServiceById(
-    id: number,
+    service: Service,
     { file, unitId, categoryId, ...dto }: UpdateServiceDto,
   ): Promise<Service> {
-    const service = await this.serviceRepository.findOne({
-      where: { id },
-    });
-    if (!service) throw new NotFoundException();
-
     let uploadedImage: CloudinaryResponse;
     let oldCover: KulImage;
     return await this.dbTransactionService
@@ -178,7 +172,7 @@ export class ServicesService {
           try {
             uploadedImage = await this.cloudinaryService.uploadFile(file);
           } catch (error) {
-            console.error(error);
+            this.logger.error(error);
             throw new InternalServerErrorException('Failed to upload image');
           }
           if (updatedService.cover) oldCover = updatedService.cover;
@@ -187,14 +181,19 @@ export class ServicesService {
             ownerType: ImageOwnerType.SERVICE,
             publicId: uploadedImage.public_id,
           });
-          await runner.manager.remove(KulImage, oldCover);
         }
 
-        return runner.manager.save(updatedService);
+        await runner.manager.save(updatedService);
+        if (oldCover) await runner.manager.remove(KulImage, oldCover);
+        return updatedService;
       })
       .catch(async (err) => {
         if (uploadedImage?.publicId) {
-          await this.cloudinaryService.deleteFile(uploadedImage.publicId);
+          try {
+            await this.cloudinaryService.deleteFile(uploadedImage.publicId);
+          } catch (error) {
+            this.logger.error(error);
+          }
         }
         throw err;
       });
@@ -213,7 +212,7 @@ export class ServicesService {
     });
     if (!service) throw new NotFoundException();
 
-    return this.updateServiceById(id, dto);
+    return this.updateServiceById(service, dto);
   }
 
   async removeAsShopOwner(id: number, user: ActiveUserData): Promise<void> {

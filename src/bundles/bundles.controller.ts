@@ -48,7 +48,10 @@ export class BundlesController {
   @Post()
   @Roles(UserRole.SHOP)
   @ApiCookieAuth()
-  @ApiOperation({ summary: 'Create a bundle', operationId: 'createBundle' })
+  @ApiOperation({
+    summary: 'Create a bundle by own shop',
+    operationId: 'createBundleShop',
+  })
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: Bundle })
   @ApiBadRequestResponse()
@@ -57,7 +60,7 @@ export class BundlesController {
     @Body() createBundleDto: CreateBundleDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Bundle> {
-    return this.bundlesService.create(createBundleDto, user);
+    return this.bundlesService.createBundleAsShopOwner(createBundleDto, user);
   }
 
   @Patch('by-id/:id')
@@ -71,13 +74,15 @@ export class BundlesController {
   @ApiNotFoundResponse()
   @ApiUnauthorizedResponse()
   async updateBundle(
-    @Param('id', ParseIntPipe) bundleId: string,
+    @Param('id', ParseIntPipe) id: number,
     @Body() updateBundleDto: UpdateBundleDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Bundle> {
-    const id = Number(bundleId);
-    const { sub: userId } = user;
-    return this.bundlesService.update(id, updateBundleDto, userId);
+    return this.bundlesService.updateBundleAsShopOwner(
+      id,
+      updateBundleDto,
+      user,
+    );
   }
 
   @Get()
@@ -85,7 +90,7 @@ export class BundlesController {
   @ApiOperation({ summary: 'Get all bundle', operationId: 'getBundles' })
   @ApiOkResponse({ type: FindManyBundlesDto })
   getBundles(
-    @Query() params?: FindBundlesQueryDto,
+    @Query() params: FindBundlesQueryDto = {},
   ): Promise<FindManyResponse<Bundle>> {
     return this.bundlesService.findAll(params);
   }
@@ -115,8 +120,11 @@ export class BundlesController {
   @ApiNotFoundResponse({ description: 'Bundle not found' })
   @ApiBadRequestResponse({ description: 'Invalid ID in request' })
   @ApiUnauthorizedResponse({ description: 'Unauthorized' })
-  async deleteBundle(@Param('id', ParseIntPipe) id: number): Promise<void> {
-    await this.bundlesService.delete(id);
+  async deleteBundle(
+    @Param('id', ParseIntPipe) id: number,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<void> {
+    await this.bundlesService.deleteBundleAsShopOwner(id, user);
     return;
   }
 }

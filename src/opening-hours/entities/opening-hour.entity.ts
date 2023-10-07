@@ -12,6 +12,8 @@ import {
 import { Weekday } from '../enums';
 import { IsDate, IsEnum } from 'class-validator';
 import { Seed } from '../../database/seeder/entities/seed.entity';
+import { Transform } from 'class-transformer';
+import { parseStringDate } from '../../common/utils/parsers.util';
 
 type Relations = keyof Pick<OpeningHour, 'shop' | 'seed'>;
 type PartialRelations = Partial<Pick<OpeningHour, Relations>>;
@@ -23,11 +25,13 @@ export class OpeningHour {
   id: number;
 
   @Column()
+  @Transform(parseStringDate)
   @IsDate()
   @ApiProperty()
   openFrom: Date;
 
   @Column()
+  @Transform(parseStringDate)
   @IsDate()
   @ApiProperty()
   openTo: Date;
