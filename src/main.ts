@@ -14,12 +14,16 @@ import * as fs from 'fs';
 
 const MemoryStore = configureMemoryStore(session);
 
+const isDevelopment = process.env.NODE_ENV === 'development';
+
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    httpsOptions: {
-      cert: fs.readFileSync('./certs/local-cert.pem'),
-      key: fs.readFileSync('./certs/local-key.pem'),
-    },
+    httpsOptions: isDevelopment
+      ? {
+          cert: fs.readFileSync('./certs/local-cert.pem'),
+          key: fs.readFileSync('./certs/local-key.pem'),
+        }
+      : undefined,
   });
   const config = app.get(ConfigService);
   app.use(cookieParser(config.getOrThrow('JWT_SECRET')));
