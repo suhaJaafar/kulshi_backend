@@ -1,13 +1,5 @@
 import { AuthType } from 'src/iam/enums';
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  ParseUUIDPipe,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Post } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -38,7 +30,10 @@ export class ShopFavoritesController {
   @Roles(UserRole.USER)
   @ApiBody({ type: ShopFavoriteDto })
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Add shop fav', operationId: 'addShopToFavorites' })
+  @ApiOperation({
+    summary: 'Add shop favorites',
+    operationId: 'addShopToFavorites',
+  })
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   @ApiUnauthorizedResponse()
@@ -79,10 +74,13 @@ export class ShopFavoritesController {
   @ApiNotFoundResponse()
   @ApiUnauthorizedResponse()
   async removeFavoriteShop(
-    @Param('shopId', ParseUUIDPipe) shopId: string,
+    @Body() shopFavoriteDto: ShopFavoriteDto,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
-    await this.shopsService.removeFavoriteShop(activeUser, shopId);
+    await this.shopsService.removeFavoriteShop(
+      activeUser,
+      shopFavoriteDto.shopId,
+    );
     return;
   }
 }
