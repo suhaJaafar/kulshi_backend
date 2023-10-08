@@ -338,17 +338,17 @@ export class ShopsService {
     shopId: string,
   ): Promise<void> {
     await this.dbTransactionService.runInTransaction(async (runner) => {
-      const userRepository = runner.manager.getRepository(User);
-
       const user = await this.usersService.findOneById(activeUser.sub, {
         relations: ['favoriteShops'],
       });
 
       if (!user) {
-        throw new NotFoundException('User not found');
+        throw new UnauthorizedException('User not found');
       }
+
+      const notInListError = 'Shop not found in favorites';
       if (!user.favoriteShops) {
-        throw new NotFoundException('Favorite shops not found');
+        throw new BadRequestException(notInListError);
       }
 
       // Find the index of the shop in favoriteShops array
@@ -357,7 +357,7 @@ export class ShopsService {
       );
 
       if (shopIndex === -1) {
-        throw new NotFoundException('Shop not found in favorites');
+        throw new NotFoundException(notInListError);
       }
 
       user.favoriteShops.splice(shopIndex, 1);
