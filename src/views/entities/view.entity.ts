@@ -1,4 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Bundle } from 'src/bundles/entities/bundle.entity';
+import { Category } from 'src/categories/entities/category.entity';
 import { Service } from 'src/services/entities/service.entity';
 import { Shop } from 'src/shops/entities/shop.entity';
 import {
@@ -34,6 +36,18 @@ export class View {
     orphanedRowAction: 'delete',
   })
   service: Service;
+
+  @ManyToOne(() => Bundle, (bundle) => bundle.view, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  bundle: Bundle;
+
+  @ManyToOne(() => Category, (category) => category.view, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  category: Category;
 
   @CreateDateColumn()
   @ApiProperty({ example: '2023-07-01T19:15:54.052Z' })

@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
   ParseIntPipe,
   Patch,
@@ -38,12 +39,16 @@ import {
   FindBundlesQueryDto,
   FindManyBundlesDto,
 } from './dto/find-bundles-query.dto';
+import { ViewService } from 'src/views/views.service';
 
 @Controller('bundles')
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiTags('Bundles')
 export class BundlesController {
-  constructor(private readonly bundlesService: BundlesService) {}
+  constructor(
+    private readonly bundlesService: BundlesService,
+    private readonly viewsService: ViewService,
+  ) {}
 
   @Post()
   @Roles(UserRole.SHOP)
@@ -104,7 +109,15 @@ export class BundlesController {
   @ApiOkResponse({ description: 'Bundle fetched successfully', type: Bundle })
   @ApiNotFoundResponse({ description: 'Bundle not found' })
   async getBundleById(@Param('id', ParseIntPipe) id: number): Promise<Bundle> {
-    return this.bundlesService.findOneById(id);
+    const bundle = await this.bundlesService.findOneById(id);
+    if (!bundle) throw new NotFoundException();
+    if (bundle) {
+      await this.viewsService.increaseTotalViews(bundle, {
+        viewsTotal: 1,
+        viewsWeekly: 1,
+      });
+    }
+    return bundle;
   }
 
   @Delete('by-id/:id')

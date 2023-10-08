@@ -16,6 +16,8 @@ import { GetShopViewDto } from './dto/get-shop-view.dto';
 import { GetSserviceViewDto } from './dto/get-service-view-dto';
 import { parseStringDate } from 'src/common/utils/parsers.util';
 import { ViewService } from './views.service';
+import { GetBundleViewDto } from './dto/get-bundle-view.dto';
+import { GetCategoryViewDto } from './dto/get-category-view.dto';
 
 @Controller('view')
 @ApiTags('View')
@@ -52,7 +54,36 @@ export class ViewController {
     return this.viewService.getServiceViews(id, date);
   }
 
-  @Get(':id/weekly-views-shops')
+  @Get('bundle/:id')
+  @ApiOkResponse({ type: GetBundleViewDto })
+  @ApiParam({ name: 'id', type: Number })
+  getBundleView(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('from') from: string,
+  ): Promise<GetBundleViewDto> {
+    const date: Date = parseStringDate({ value: from });
+    if (typeof date === 'string') {
+      throw new BadRequestException('Invalid from date');
+    }
+    return this.viewService.getBundleViews(id, date);
+  }
+
+  @Get('category/:id')
+  @ApiOkResponse({ type: GetCategoryViewDto })
+  @ApiParam({ name: 'id', type: Number })
+  getCategoryView(
+    @Param('id', ParseIntPipe) id: number,
+    @Query('from') from: string,
+  ): Promise<GetCategoryViewDto> {
+    const date: Date = parseStringDate({ value: from });
+    if (typeof date === 'string') {
+      throw new BadRequestException('Invalid from date');
+    }
+    return this.viewService.getCategoryViews(id, date);
+  }
+
+  @Get(':id/weekly/views/shops')
+  @ApiParam({ name: 'id', type: String })
   async getWeeklyShopViews(
     @Param('id') shopId: string,
   ): Promise<{ weeklyViews: number }> {
@@ -60,7 +91,8 @@ export class ViewController {
     return { weeklyViews };
   }
 
-  @Get(':id/weekly-views-services')
+  @Get(':id/weekly/views/services')
+  @ApiParam({ name: 'id', type: Number })
   async getWeeklyServiceViews(
     @Param('id') serviceId: number,
   ): Promise<{ weeklyViews: number }> {

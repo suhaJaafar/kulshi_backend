@@ -43,6 +43,8 @@ import {
 } from './dto/find-shops-query.dto';
 import { AddShopImagesDto } from './dto/add-shop-images.dto';
 import { ViewService } from 'src/views/views.service';
+import { CategoriesService } from 'src/categories/categories.service';
+import { Category } from 'src/categories/entities/category.entity';
 
 @Controller('shops')
 @ApiTags('Shops')
@@ -50,6 +52,7 @@ export class ShopsController {
   constructor(
     private readonly shopsService: ShopsService,
     private readonly viewsService: ViewService,
+    private readonly categoriesService: CategoriesService,
   ) {}
 
   @Post('images')
@@ -74,9 +77,23 @@ export class ShopsController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: 'Get all shops', operationId: 'getShops' })
   @ApiOkResponse({ type: FindManyShopsDto })
-  getShops(
+  async getShops(
     @Query() params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
+    if (
+      Array.isArray(params.categoriesIds) &&
+      params.categoriesIds.length > 0
+    ) {
+      const category = (await this.categoriesService.findOneById(
+        params.categoriesIds[0],
+      )) as Category;
+
+      await this.viewsService.increaseTotalViews(category, {
+        viewsTotal: 1,
+        viewsWeekly: 1,
+      });
+    }
+
     return this.shopsService.findAll(params);
   }
 

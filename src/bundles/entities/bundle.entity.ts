@@ -8,6 +8,7 @@ import {
   JoinTable,
   ManyToMany,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   RelationId,
@@ -16,6 +17,7 @@ import {
 import { Shop } from '../../shops/entities/shop.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 import { IsBoolean, IsInt, IsNotEmpty, IsString } from 'class-validator';
+import { View } from 'src/views/entities/view.entity';
 
 type Relations = keyof Pick<Bundle, 'seed' | 'services' | 'shop' | 'shopId'>;
 type PartialRelations = Partial<Pick<Bundle, Relations>>;
@@ -71,6 +73,12 @@ export class Bundle {
     nullable: true,
   })
   seed?: Seed;
+
+  @OneToMany(() => View, (view) => view.bundle, {
+    cascade: true,
+    nullable: true,
+  })
+  view?: View[];
 
   @CreateDateColumn()
   @ApiProperty()

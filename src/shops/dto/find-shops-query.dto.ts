@@ -28,7 +28,7 @@ export class FindShopsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsNumber({}, { each: true })
   @ApiProperty({ required: false, isArray: true, type: Number })
-  categoriesIds?: number[];
+  categoriesIds?: number[] | undefined;
 }
 
 export class FindManyShopsDto extends findManyDto<Shop>(Shop) {}

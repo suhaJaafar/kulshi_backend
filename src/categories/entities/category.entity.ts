@@ -14,6 +14,7 @@ import { KulImage } from '../../images/entities/kul-image.entity';
 import { Service } from '../../services/entities/service.entity';
 import { Seed } from '../../database/seeder/entities/seed.entity';
 import { IsNotEmpty, IsString } from 'class-validator';
+import { View } from 'src/views/entities/view.entity';
 
 type Relations = keyof Pick<Category, 'image' | 'services' | 'seed'>;
 type PartialRelations = Partial<Pick<Category, Relations>>;
@@ -57,6 +58,12 @@ export class Category {
     nullable: true,
   })
   seed?: Seed;
+
+  @OneToMany(() => View, (view) => view.category, {
+    cascade: true,
+    nullable: true,
+  })
+  view?: View[];
 
   @CreateDateColumn()
   @ApiProperty()
