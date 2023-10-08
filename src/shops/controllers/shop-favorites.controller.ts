@@ -22,21 +22,21 @@ import { Shop } from '../entities/shop.entity';
 
 @Controller('shops/favorites')
 @ApiTags('Shop Favorites')
+@Auth(AuthType.Cookie, AuthType.Bearer)
+@Roles(UserRole.USER)
+@ApiBearerAuth()
+@ApiUnauthorizedResponse()
 export class ShopFavoritesController {
   constructor(private readonly shopsService: ShopsService) {}
 
   @Post()
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.USER)
   @ApiBody({ type: ShopFavoriteDto })
-  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Add shop to favorites',
     operationId: 'addShopToFavorites',
   })
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
-  @ApiUnauthorizedResponse()
   async addFavoriteShop(
     @Body() shopFavoriteDto: ShopFavoriteDto,
     @ActiveUser() activeUser: ActiveUserData,
@@ -48,15 +48,11 @@ export class ShopFavoritesController {
   }
 
   @Get()
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.USER)
   @ApiOperation({
     summary: 'Get favorite shops',
     operationId: 'getFavoriteShops',
   })
-  @ApiBearerAuth()
   @ApiOkResponse({ type: [Shop] })
-  @ApiUnauthorizedResponse()
   async getFavoriteShops(
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<Shop[]> {
@@ -64,15 +60,11 @@ export class ShopFavoritesController {
   }
 
   @Delete()
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.USER)
   @ApiOperation({
     summary: 'Remove shop from favorites',
     operationId: 'removeShopFromFavorites',
   })
-  @ApiBearerAuth()
   @ApiNotFoundResponse()
-  @ApiUnauthorizedResponse()
   async removeFavoriteShop(
     @Body() shopFavoriteDto: ShopFavoriteDto,
     @ActiveUser() activeUser: ActiveUserData,
