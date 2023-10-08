@@ -281,16 +281,14 @@ export class ShopsService {
     activeUser: ActiveUserData,
     shopId: string,
   ): Promise<User> {
-    const user = await this.dbTransactionService.runInTransaction(
+    await this.dbTransactionService.runInTransaction(
       async (runner) => {
-        const userRepository = runner.manager.getRepository(User);
-
         const user = await this.usersService.findOneById(activeUser.sub, {
           relations: ['favoriteShops'],
         });
 
         if (!user) {
-          throw new NotFoundException('User not found');
+          throw new UnauthorizedException('User not found');
         }
 
         const shop = await this.shopRepository.findOne({
@@ -298,20 +296,26 @@ export class ShopsService {
         });
 
         if (!shop) {
-          throw new NotFoundException('Shop not found');
+          throw new BadRequestException('Invalid shop ID');
         }
 
         if (!user.favoriteShops) {
           user.favoriteShops = [];
         }
 
+        const isShopAlreadyAdded = user.favoriteShops.some(
+          s => s.id === shop.id,
+        );
+
+        if (isShopAlreadyAdded) {
+          throw new BadRequestException('Shop is already added to favorites');
+        }
+
         user.favoriteShops.push(shop);
 
-        return userRepository.save(user);
+        return runner.manager.save(User, user);
       },
     );
-
-    return user;
   }
 
   async getFavoriteShops(activeUser: ActiveUserData): Promise<Shop[]> {
