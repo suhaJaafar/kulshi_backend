@@ -31,7 +31,7 @@ export class ShopFavoritesController {
   @ApiBody({ type: ShopFavoriteDto })
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'Add shop favorites',
+    summary: 'Add shop to favorites',
     operationId: 'addShopToFavorites',
   })
   @ApiNotFoundResponse()
