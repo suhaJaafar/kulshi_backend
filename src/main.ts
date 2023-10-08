@@ -20,8 +20,8 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     httpsOptions: isDevelopment
       ? {
-          cert: fs.readFileSync('./certs/local-cert.pem'),
-          key: fs.readFileSync('./certs/local-key.pem'),
+          cert: fs.readFileSync('./certs/localhost.crt'),
+          key: fs.readFileSync('./certs/localhost.key'),
         }
       : undefined,
   });
