@@ -320,17 +320,17 @@ export class ShopsService {
 
   async getFavoriteShops(activeUser: ActiveUserData): Promise<Shop[]> {
     const user = await this.usersService.findOneById(activeUser.sub, {
-      relations: ['favoriteShops'],
+      relations: {
+        favoriteShops: true,
+      },
+      select: ['favoriteShops'],
     });
 
     if (!user) {
-      throw new NotFoundException('User not found');
-    }
-    if (!user.favoriteShops) {
-      throw new NotFoundException('Shop Favorites not found');
+      throw new UnauthorizedException('User not found');
     }
 
-    return user.favoriteShops;
+    return user.favoriteShops ?? [];
   }
 
   async removeFavoriteShop(
