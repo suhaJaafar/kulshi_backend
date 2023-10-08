@@ -139,7 +139,6 @@ export class User {
 
   @JoinTable({ name: 'favorite_shops' })
   @ManyToMany(() => Shop, { nullable: true })
-  @ApiProperty({ type: () => [Shop] })
   favoriteShops?: Shop[];
 
   @CreateDateColumn()
