@@ -26,7 +26,6 @@ import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
 import { ShopFavoriteDto } from '../dto/create-shop.dto';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
-import { User } from 'src/users/entities/user.entity';
 import { Shop } from '../entities/shop.entity';
 
 @Controller('shops/favorites')
@@ -52,10 +51,7 @@ export class ShopFavoritesController {
     @Body() shopFavoriteDto: ShopFavoriteDto,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
-    await this.shopsService.addFavoriteShop(
-      activeUser,
-      shopFavoriteDto.shopId,
-    );
+    await this.shopsService.addFavoriteShop(activeUser, shopFavoriteDto.shopId);
   }
 
   @Get()
