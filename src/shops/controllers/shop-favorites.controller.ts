@@ -1,5 +1,13 @@
 import { AuthType } from 'src/iam/enums';
-import { Body, Controller, Delete, Get, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Post,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -9,6 +17,7 @@ import {
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
+  ApiAcceptedResponse,
 } from '@nestjs/swagger';
 import { ShopsService } from '../shops.service';
 import { Auth } from 'src/iam/decorators/auth.decorator';
@@ -30,18 +39,20 @@ export class ShopFavoritesController {
   constructor(private readonly shopsService: ShopsService) {}
 
   @Post()
+  @HttpCode(HttpStatus.ACCEPTED)
   @ApiBody({ type: ShopFavoriteDto })
   @ApiOperation({
     summary: 'Add shop to favorites',
     operationId: 'addShopToFavorites',
   })
+  @ApiAcceptedResponse()
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   async addFavoriteShop(
     @Body() shopFavoriteDto: ShopFavoriteDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<User> {
-    return this.shopsService.addFavoriteShop(
+  ): Promise<void> {
+    await this.shopsService.addFavoriteShop(
       activeUser,
       shopFavoriteDto.shopId,
     );
@@ -60,10 +71,12 @@ export class ShopFavoritesController {
   }
 
   @Delete()
+  @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({
     summary: 'Remove shop from favorites',
     operationId: 'removeShopFromFavorites',
   })
+  @ApiAcceptedResponse()
   @ApiNotFoundResponse()
   async removeFavoriteShop(
     @Body() shopFavoriteDto: ShopFavoriteDto,

@@ -281,8 +281,8 @@ export class ShopsService {
   async addFavoriteShop(
     activeUser: ActiveUserData,
     shopId: string,
-  ): Promise<User> {
-    return this.dbTransactionService.runInTransaction(async (runner) => {
+  ): Promise<void> {
+    await this.dbTransactionService.runInTransaction(async (runner) => {
       const user = await this.usersService.findOneById(activeUser.sub, {
         relations: ['favoriteShops'],
       });
@@ -313,7 +313,7 @@ export class ShopsService {
 
       user.favoriteShops.push(shop);
 
-      return runner.manager.save(User, user);
+      await runner.manager.save(User, user);
     });
   }
 
