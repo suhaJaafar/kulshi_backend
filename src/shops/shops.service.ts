@@ -5,6 +5,7 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
 import { Shop } from './entities/shop.entity';
@@ -281,41 +282,39 @@ export class ShopsService {
     activeUser: ActiveUserData,
     shopId: string,
   ): Promise<User> {
-    await this.dbTransactionService.runInTransaction(
-      async (runner) => {
-        const user = await this.usersService.findOneById(activeUser.sub, {
-          relations: ['favoriteShops'],
-        });
+    return this.dbTransactionService.runInTransaction(async (runner) => {
+      const user = await this.usersService.findOneById(activeUser.sub, {
+        relations: ['favoriteShops'],
+      });
 
-        if (!user) {
-          throw new UnauthorizedException('User not found');
-        }
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
 
-        const shop = await this.shopRepository.findOne({
-          where: { id: shopId },
-        });
+      const shop = await this.shopRepository.findOne({
+        where: { id: shopId },
+      });
 
-        if (!shop) {
-          throw new BadRequestException('Invalid shop ID');
-        }
+      if (!shop) {
+        throw new BadRequestException('Invalid shop ID');
+      }
 
-        if (!user.favoriteShops) {
-          user.favoriteShops = [];
-        }
+      if (!user.favoriteShops) {
+        user.favoriteShops = [];
+      }
 
-        const isShopAlreadyAdded = user.favoriteShops.some(
-          s => s.id === shop.id,
-        );
+      const isShopAlreadyAdded = user.favoriteShops.some(
+        (s) => s.id === shop.id,
+      );
 
-        if (isShopAlreadyAdded) {
-          throw new BadRequestException('Shop is already added to favorites');
-        }
+      if (isShopAlreadyAdded) {
+        throw new BadRequestException('Shop is already added to favorites');
+      }
 
-        user.favoriteShops.push(shop);
+      user.favoriteShops.push(shop);
 
-        return runner.manager.save(User, user);
-      },
-    );
+      return runner.manager.save(User, user);
+    });
   }
 
   async getFavoriteShops(activeUser: ActiveUserData): Promise<Shop[]> {
@@ -362,7 +361,7 @@ export class ShopsService {
 
       user.favoriteShops.splice(shopIndex, 1);
 
-      await userRepository.save(user);
+      await runner.manager.save(User, user);
     });
   }
 }
