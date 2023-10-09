@@ -51,8 +51,8 @@ export class ShopFavoritesController {
   async addFavoriteShop(
     @Body() shopFavoriteDto: ShopFavoriteDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<User> {
-    return this.shopsService.addFavoriteShop(
+  ): Promise<void> {
+    await this.shopsService.addFavoriteShop(
       activeUser,
       shopFavoriteDto.shopId,
     );
