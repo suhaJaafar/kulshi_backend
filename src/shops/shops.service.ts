@@ -362,7 +362,7 @@ export class ShopsService {
 
       user.favoriteShops.splice(shopIndex, 1);
 
-      await userRepository.save(user);
+      await runner.manager.save(User, user);
     });
   }
 }
