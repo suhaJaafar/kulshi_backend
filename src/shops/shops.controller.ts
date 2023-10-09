@@ -37,11 +37,11 @@ import { UpdateShopDto } from './dto/update-shop.dto';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { ApiFiles } from 'src/common/decorators/api-file.decorator';
+import { AddShopImagesDto } from './dto/add-shop-images.dto';
 import {
   FindManyShopsDto,
   FindShopsQueryDto,
 } from './dto/find-shops-query.dto';
-import { AddShopImagesDto } from './dto/add-shop-images.dto';
 
 @Controller('shops')
 @ApiTags('Shops')
@@ -66,16 +66,6 @@ export class ShopsController {
     return this.shopsService.addImagesAsShopOwner({ images }, user);
   }
 
-  @Get()
-  @Auth(AuthType.None)
-  @ApiOperation({ summary: 'Get all shops', operationId: 'getShops' })
-  @ApiOkResponse({ type: FindManyShopsDto })
-  getShops(
-    @Query() params: FindShopsQueryDto = {},
-  ): Promise<FindManyResponse<Shop>> {
-    return this.shopsService.findAll(params);
-  }
-
   @Get('owned')
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -90,6 +80,16 @@ export class ShopsController {
     const shop = await this.shopsService.findOneByUserId(user.sub);
     if (!shop) throw new NotFoundException();
     return shop;
+  }
+
+  @Get()
+  @Auth(AuthType.None)
+  @ApiOperation({ summary: 'Get all shops', operationId: 'getShops' })
+  @ApiOkResponse({ type: FindManyShopsDto })
+  getShops(
+    @Query() params: FindShopsQueryDto = {},
+  ): Promise<FindManyResponse<Shop>> {
+    return this.shopsService.findAll(params);
   }
 
   @Get('by-id/:id')

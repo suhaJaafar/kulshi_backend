@@ -5,6 +5,7 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { CreateShopDto } from './dto/create-shop.dto';
 import { Shop } from './entities/shop.entity';
@@ -274,6 +275,93 @@ export class ShopsService {
       shop.images = shop.images?.filter((image) => image.id !== id);
       await runner.manager.save(shop);
       await imageRepository.remove(imageToRemove);
+    });
+  }
+
+  async addFavoriteShop(
+    activeUser: ActiveUserData,
+    shopId: string,
+  ): Promise<void> {
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      const user = await this.usersService.findOneById(activeUser.sub, {
+        relations: ['favoriteShops'],
+      });
+
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      const shop = await this.shopRepository.findOne({
+        where: { id: shopId },
+      });
+
+      if (!shop) {
+        throw new BadRequestException('Invalid shop ID');
+      }
+
+      if (!user.favoriteShops) {
+        user.favoriteShops = [];
+      }
+
+      const isShopAlreadyAdded = user.favoriteShops.some(
+        (s) => s.id === shop.id,
+      );
+
+      if (isShopAlreadyAdded) {
+        throw new BadRequestException('Shop is already added to favorites');
+      }
+
+      user.favoriteShops.push(shop);
+
+      await runner.manager.save(User, user);
+    });
+  }
+
+  async getFavoriteShops(activeUser: ActiveUserData): Promise<Shop[]> {
+    const user = await this.usersService.findOneById(activeUser.sub, {
+      relations: {
+        favoriteShops: true,
+      },
+      select: ['favoriteShops'],
+    });
+
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    return user.favoriteShops ?? [];
+  }
+
+  async removeFavoriteShop(
+    activeUser: ActiveUserData,
+    shopId: string,
+  ): Promise<void> {
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      const user = await this.usersService.findOneById(activeUser.sub, {
+        relations: ['favoriteShops'],
+      });
+
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      const notInListError = 'Shop not found in favorites';
+      if (!user.favoriteShops) {
+        throw new BadRequestException(notInListError);
+      }
+
+      // Find the index of the shop in favoriteShops array
+      const shopIndex = user.favoriteShops.findIndex(
+        (shop) => shop.id === shopId,
+      );
+
+      if (shopIndex === -1) {
+        throw new NotFoundException(notInListError);
+      }
+
+      user.favoriteShops.splice(shopIndex, 1);
+
+      await runner.manager.save(User, user);
     });
   }
 }
