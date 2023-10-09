@@ -6,6 +6,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   JoinTable,
   ManyToMany,
@@ -38,6 +39,7 @@ type Relations = keyof Pick<
 type PartialRelations = Partial<Pick<Shop, Relations>>;
 
 @Entity()
+@Index(['name', 'bio', 'description'])
 export class Shop {
   @PrimaryGeneratedColumn('uuid')
   @ApiProperty({ format: 'uuid' })

@@ -4,6 +4,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -37,6 +38,7 @@ type CreateOmittedParams = keyof Pick<
 >;
 
 @Entity()
+@Index(['givenName', 'familyName', 'displayName', 'gender', 'email', 'roles'])
 export class User {
   @PrimaryGeneratedColumn('uuid')
   @ApiProperty({ format: 'uuid' })
