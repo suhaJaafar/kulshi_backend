@@ -144,7 +144,7 @@ export class SeederService {
           description: ArabicLorem.words(20),
           user,
           active: faker.datatype.boolean(),
-          // approvedAt: faker.datatype.boolean() ? faker.date.past() : undefined,
+          approvedAt: faker.datatype.boolean() ? faker.date.past() : undefined,
           openingHours: Object.values(Weekday).map((day) =>
             OpeningHour.create({
               day,
