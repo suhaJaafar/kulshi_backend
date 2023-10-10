@@ -39,31 +39,34 @@ type Relations = keyof Pick<
 type PartialRelations = Partial<Pick<Shop, Relations>>;
 
 @Entity()
-@Index(['name', 'bio', 'description'])
 export class Shop {
   @PrimaryGeneratedColumn('uuid')
   @ApiProperty({ format: 'uuid' })
   id: string;
 
   @Column()
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: 'Shop Name' })
   name: string;
 
   @Column({ type: 'text' })
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: 'Shop Bio' })
   bio: string;
 
   @Column({ type: 'text' })
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: 'Shop Description' })
   description: string;
 
   @Column({ default: false })
+  @Index()
   @ApiProperty({ default: false })
   active: boolean;
 
@@ -73,6 +76,7 @@ export class Shop {
   coverId?: number;
 
   @JoinColumn()
+  @Index('idx_user', ['user'])
   @OneToOne(() => User, (user) => user.shop, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
