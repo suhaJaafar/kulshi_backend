@@ -22,6 +22,7 @@ import { cityCoordinates } from './constants';
 import { getPaginationResult } from '../common/utils/pagination.util';
 import { FindShopRequestsQueryDto } from '../admin/dto/find-shop-requests-query.dto';
 import { UpdateShopRequestDto } from './dto/update-shop-request.dto';
+import { EmailService } from 'src/email/email.service';
 
 @Injectable()
 export class ShopRequestsService {
@@ -31,6 +32,7 @@ export class ShopRequestsService {
     @InjectRepository(ShopRequest)
     private readonly shopRequestRepo: Repository<ShopRequest>,
     private readonly usersService: UsersService,
+    private readonly emailService: EmailService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
@@ -180,6 +182,7 @@ export class ShopRequestsService {
             await queryRunner.manager.save(User, user);
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
+            await this.emailService.sendApprovalEmail(shopRequest.email);
             return;
           case 'REJECTED':
             // Permanently delete the request apply for future reference

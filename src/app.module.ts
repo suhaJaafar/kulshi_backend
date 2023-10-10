@@ -34,6 +34,7 @@ import { ShopRequestsModule } from './shop-request/shop-requests.module';
 import { AdminController } from './admin/controllers/admin.controller';
 import { AdminService } from './admin/admin.service';
 import { AdminModule } from './admin/admin.module';
+import { EmailService } from './email/email.service';
 
 @Module({
   imports: [
@@ -86,6 +87,7 @@ import { AdminModule } from './admin/admin.module';
     ServiceSubscriber,
     BundleSubscriber,
     AdminService,
+    EmailService,
   ],
 })
 export class AppModule implements NestModule {
