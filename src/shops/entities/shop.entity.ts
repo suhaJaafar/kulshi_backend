@@ -96,7 +96,7 @@ export class Shop {
   @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
+    eager: false,
   })
   @ApiProperty({ type: () => [OpeningHour], nullable: true })
   openingHours?: OpeningHour[];
@@ -104,7 +104,7 @@ export class Shop {
   @OneToMany(() => Service, (service) => service.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
+    eager: false,
   })
   @ApiProperty({ type: () => [Service], nullable: true })
   services?: Service[];
@@ -112,7 +112,7 @@ export class Shop {
   @OneToMany(() => Bundle, (bundle) => bundle.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
+    eager: false,
   })
   @ApiProperty({ type: () => [Bundle], nullable: true })
   bundles?: Bundle[];
@@ -125,7 +125,7 @@ export class Shop {
   @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
+    eager: false,
   })
   @ApiProperty({ type: () => [PhoneNumber], nullable: true })
   phoneNumbers?: PhoneNumber[];
@@ -136,7 +136,7 @@ export class Shop {
   @OneToOne(() => KulGeolocation, (location) => location.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
+    eager: false,
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;

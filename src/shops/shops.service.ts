@@ -112,6 +112,15 @@ export class ShopsService {
   ): Promise<Shop | null> {
     return this.shopRepository.findOne({
       where: { id },
+      relations: [
+        'images',
+        'openingHours',
+        'services',
+        'bundles',
+        'categories',
+        'phoneNumbers',
+        'location',
+      ],
       ...options,
     });
   }
@@ -122,6 +131,15 @@ export class ShopsService {
   ): Promise<Shop | null> {
     return this.shopRepository.findOne({
       where: { user: { id: userId } },
+      relations: [
+        'images',
+        'openingHours',
+        'services',
+        'bundles',
+        'categories',
+        'phoneNumbers',
+        'location',
+      ],
       ...options,
     });
   }
