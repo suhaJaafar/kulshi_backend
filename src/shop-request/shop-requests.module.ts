@@ -5,12 +5,12 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ShopRequest } from './entities/shop-request.entity';
 import { UsersModule } from '../users/users.module';
 import { DbTransactionService } from '../common/services/db-transaction';
-import { EmailService } from 'src/email/email.service';
+import { EmailModule } from 'src/email/email.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ShopRequest]), UsersModule],
+  imports: [TypeOrmModule.forFeature([ShopRequest]), UsersModule, EmailModule],
   controllers: [ShopRequestsController],
-  providers: [ShopRequestsService, DbTransactionService, EmailService],
+  providers: [ShopRequestsService, DbTransactionService],
   exports: [ShopRequestsService],
 })
 export class ShopRequestsModule {}

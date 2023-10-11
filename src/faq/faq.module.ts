@@ -8,5 +8,6 @@ import { Faq } from './entities/faq.entity';
   imports: [TypeOrmModule.forFeature([Faq])],
   controllers: [FaqController],
   providers: [FaqService],
+  exports: [FaqService],
 })
 export class FaqModule {}

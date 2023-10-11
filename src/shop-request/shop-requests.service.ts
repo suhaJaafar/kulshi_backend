@@ -182,11 +182,18 @@ export class ShopRequestsService {
             await queryRunner.manager.save(User, user);
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
-            await this.emailService.sendApprovalEmail(shopRequest.email);
+            await this.emailService.sendApprovalEmail(
+              shopRequest.email,
+              shopRequest.name,
+            );
             return;
           case 'REJECTED':
             // Permanently delete the request apply for future reference
             await queryRunner.manager.remove(ShopRequest, shopRequest);
+            await this.emailService.sendRejectEmail(
+              shopRequest.email,
+              shopRequest.name,
+            );
             return;
           default:
             throw new BadRequestException('Invalid decision');
