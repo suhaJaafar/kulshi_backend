@@ -36,16 +36,22 @@ export function setupSwagger(app: INestApplication) {
       'Phone Numbers',
       'Phone Numbers for users and shops of the platform',
     )
+    .addTag('Accounts', 'User accounts used to authenticate')
     .addBearerAuth();
 
   if (isDev) {
     config
       .addTag('Geolocation', 'Geolocation of users and shops')
       .addTag('Google Accounts', 'Google accounts used to authenticate')
+      .addTag('Facebook Accounts', 'Facebook accounts used to authenticate')
       .addTag('Health', 'Health check endpoint')
       .addTag('Images', 'Images uploaded to the platform')
       .addTag('Seeder', 'Database seeder of the platform')
-      .addTag('Admin', 'Admin APIs');
+      .addTag('Admin', 'Admin APIs')
+      .addTag('Shop Requests Admin', 'Shop Requests Admin APIs')
+      .addTag('Bundles Admin', 'Bundles Admin APIs')
+      .addTag('Search Admin', 'Search Admin APIs')
+      .addTag('Shops Admin', 'Shops Admin APIs');
   }
 
   const document = SwaggerModule.createDocument(app, config.build());
