@@ -17,7 +17,8 @@ export class AppLoggerMiddleware implements NestMiddleware {
       if (stringBody === '{}' || stringBody === '[]') {
         stringBody = '';
       }
-      this.logger.log(
+      const logMethod = statusCode < 400 ? this.logger.log : this.logger.error;
+      logMethod(
         [
           `${method} ${url} ${statusCode}`,
           `User Agent: ${userAgent}`,

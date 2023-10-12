@@ -4,6 +4,7 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { CreateServiceDto } from './dto/create-service.dto';
 import { UpdateServiceDto } from './dto/update-service.dto';
@@ -48,12 +49,12 @@ export class ServicesService {
           const categoryRepo =
             queryRunner.manager.getRepository<Category>('Category');
           const unit = await this.unitsService.findOneById(dto.unitId);
-          if (!unit) throw new NotFoundException('Unit not found');
+          if (!unit) throw new BadRequestException('Unit not found');
 
           const category = await categoryRepo.findOne({
             where: { id: dto.categoryId },
           });
-          if (!category) throw new NotFoundException('Category not found');
+          if (!category) throw new BadRequestException('Category not found');
 
           const newService = Service.create({
             ...rest,
@@ -90,7 +91,7 @@ export class ServicesService {
       }
 
       conflictBoundary(err);
-      throw new InternalServerErrorException(err);
+      throw err;
     }
   }
 
@@ -99,7 +100,7 @@ export class ServicesService {
     user: ActiveUserData,
   ): Promise<Service> {
     const shop = await this.shopsService.findOneByUserId(user.sub);
-    if (!shop) throw new NotFoundException('Shop not found');
+    if (!shop) throw new UnauthorizedException('Shop not found');
 
     return this.createService(dto, shop);
   }
