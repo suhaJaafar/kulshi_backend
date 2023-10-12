@@ -24,7 +24,7 @@ export class AppLoggerMiddleware implements NestMiddleware {
           stringBody ? `Body: ${stringBody}` : '',
         ]
           .filter(Boolean)
-          .join('\n'),
+          .join(' | '),
       );
     });
 

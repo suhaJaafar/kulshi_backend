@@ -9,6 +9,7 @@ import { CloudinaryModule } from '../cloudinary/cloudinary.module';
 import { CategoriesModule } from '../categories/categories.module';
 import { ImagesModule } from '../images/images.module';
 import { User } from '../users/entities/user.entity';
+import { ShopFavoritesController } from './controllers/shop-favorites.controller';
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { User } from '../users/entities/user.entity';
     CategoriesModule,
     ImagesModule,
   ],
-  controllers: [ShopsController],
+  controllers: [ShopsController, ShopFavoritesController],
   providers: [ShopsService, UsersService, DbTransactionService],
   exports: [ShopsService],
 })

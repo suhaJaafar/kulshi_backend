@@ -76,6 +76,7 @@ export class SeederService {
             lat: +faker.location.latitude(),
             seed: Seed.create(),
           }),
+          favoriteShops: [],
         });
         if (roles.length) {
           if (user.roles) {

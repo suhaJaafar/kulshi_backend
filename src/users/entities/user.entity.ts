@@ -5,6 +5,8 @@ import {
   CreateDateColumn,
   Entity,
   Index,
+  JoinTable,
+  ManyToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -29,7 +31,13 @@ import { FacebookAccount } from '../../iam/accounts/facebook-accounts/entities/f
 
 type Relations = keyof Pick<
   User,
-  'shop' | 'googleAccount' | 'phoneNumber' | 'seed' | 'location' | 'image'
+  | 'shop'
+  | 'googleAccount'
+  | 'phoneNumber'
+  | 'seed'
+  | 'location'
+  | 'image'
+  | 'favoriteShops'
 >;
 type PartialRelations = Partial<Pick<User, Relations>>;
 type CreateOmittedParams = keyof Pick<
@@ -142,6 +150,10 @@ export class User {
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
+
+  @JoinTable({ name: 'favorite_shops' })
+  @ManyToMany(() => Shop, { nullable: true })
+  favoriteShops?: Shop[];
 
   @CreateDateColumn()
   @ApiProperty()
