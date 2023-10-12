@@ -85,6 +85,7 @@ export class ServicesService {
           await this.cloudinaryService.deleteFile(uploadedCoverImage.public_id);
         } catch (error) {
           this.logger.error(error);
+          throw new InternalServerErrorException('Failed to upload image');
         }
       }
 

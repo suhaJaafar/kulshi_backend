@@ -64,12 +64,12 @@ export class ServicesController {
   @ApiCreatedResponse({ type: Service })
   @ApiUnauthorizedResponse()
   @ApiBadRequestResponse()
-  async create(
+  create(
     @UploadedFile() file: Express.Multer.File,
     @Body() { file: _, ...dto }: CreateServiceDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<Service> {
-    return await this.servicesService.createAsShopOwner({ ...dto, file }, user);
+    return this.servicesService.createAsShopOwner({ ...dto, file }, user);
   }
 
   @Get()
