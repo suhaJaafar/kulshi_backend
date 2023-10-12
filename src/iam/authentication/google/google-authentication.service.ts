@@ -16,12 +16,15 @@ import { ImageOwnerType } from '../../../images/enums';
 import { DbTransactionService } from '../../../common/services/db-transaction';
 import { GoogleAccountsService } from '../../accounts/google-accounts/google-accounts.service';
 import { restrictUserAccessToRoles } from '../../utils/tokens';
-import { AuthTokensDto } from './dto/auth-tokens.dto';
+import { AuthTokensDto } from '../dto/auth-tokens.dto';
+import { isJWT } from 'class-validator';
+import { UsersService } from '../../../users/users.service';
+import { ActiveUserData } from '../../interfaces/active-user-data.interface';
 
 @Injectable()
 export class GoogleAuthenticationService implements OnModuleInit {
   private readonly logger = new Logger(GoogleAuthenticationService.name);
-  private oauthClient: OAuth2Client;
+  private googleClient: OAuth2Client;
   private superUsers: string[];
 
   constructor(
@@ -29,22 +32,25 @@ export class GoogleAuthenticationService implements OnModuleInit {
     private readonly authService: AuthenticationService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly googleAccountsService: GoogleAccountsService,
+    private readonly usersService: UsersService,
   ) {}
 
   onModuleInit() {
     const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
     const clientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET');
-    this.oauthClient = new OAuth2Client(clientId, clientSecret);
+    const redirectUri = this.configService.get<string>('PLATFORM_ADMIN_PANEL');
+    this.googleClient = new OAuth2Client(clientId, clientSecret, redirectUri);
     this.superUsers = this.configService
       .getOrThrow<string>('SUPER_USERS')
       .split(',')
       .map((email) => email.trim());
   }
 
-  async createAccount(
-    token: string,
-    restrictToRoles?: UserRole[],
-  ): Promise<AuthTokensDto> {
+  /**
+   * Creates a new User and Google account
+   * @param token Google authentication token
+   */
+  async signUpWithGoogle(token: string): Promise<User> {
     const payload = await this.extractPayloadFromTicket(token);
 
     const {
@@ -52,68 +58,57 @@ export class GoogleAuthenticationService implements OnModuleInit {
       email = '',
       given_name: givenName = '',
       family_name: familyName = '',
-      picture = '',
-      email_verified = false,
+      picture,
     } = payload;
 
-    // Google account already exists
-    if (await this.googleAccountsService.findOneByGoogleId(googleId))
-      throw new ConflictException('User already exists');
+    const existingAccount =
+      await this.googleAccountsService.findOneByGoogleId(googleId);
+    if (existingAccount) throw new ConflictException('Account already exists');
 
-    const createdOrUpdatedUser =
-      await this.dbTransactionService.runInTransaction(async (runner) => {
-        let user: User | undefined;
-        if (email) {
-          // Find user with same email
-          const userWithSameEmail = await runner.manager.findOne(User, {
-            where: { email },
-          });
-          if (userWithSameEmail) user = userWithSameEmail;
-        }
+    if (email) {
+      const userWithSameEmail = await this.usersService.findOneByEmail(email);
+      if (userWithSameEmail) {
+        throw new ConflictException('User with same email already exists');
+      }
+    }
 
-        // Create a new Google account
-        const googleAccount = GoogleAccount.create({
-          email,
-          googleId,
-          picture,
-          emailVerified: email_verified ? new Date() : undefined,
-        });
-
-        if (user) {
-          // Links the newly created Google account to the existing user
-          user.googleAccount = googleAccount;
-        } else {
-          // Create a new user
-          user = User.create({
-            email,
-            givenName,
-            familyName,
-            googleAccount,
-          });
-          // Create an image if it exists
-          if (picture) {
-            user.image = KulImage.create({
-              url: picture,
-              ownerType: ImageOwnerType.USER,
-            });
-          }
-          // Set roles
-          if (this.superUsers?.includes(email)) {
-            user.roles = [UserRole.USER, UserRole.ADMIN, UserRole.SUPER];
-          } else {
-            user.roles = [UserRole.USER];
-          }
-        }
-
-        // Save user
-        return await runner.manager.save(user);
+    return await this.dbTransactionService.runInTransaction(async (runner) => {
+      // Create a new Google account
+      const googleAccount = GoogleAccount.create({
+        email,
+        googleId,
+        picture,
+        emailVerified: email ? new Date() : undefined,
       });
 
-    restrictUserAccessToRoles(createdOrUpdatedUser, restrictToRoles);
-    return this.authService.generateTokens(createdOrUpdatedUser);
+      // Creating a new user
+      const userToSave = User.create({
+        givenName,
+        familyName,
+        email,
+        googleAccount,
+      });
+
+      // Create an image if it exists
+      if (picture) {
+        userToSave.image = KulImage.create({
+          url: picture,
+          ownerType: ImageOwnerType.USER,
+        });
+      }
+
+      // Set roles
+      if (this.superUsers?.includes(email)) {
+        userToSave.roles = [UserRole.USER, UserRole.ADMIN, UserRole.SUPER];
+      } else {
+        userToSave.roles = [UserRole.USER];
+      }
+
+      return await runner.manager.save(User, userToSave);
+    });
   }
 
-  async authenticateWithGoogle(
+  async signInWithGoogle(
     token: string,
     restrictToRoles?: UserRole[],
   ): Promise<AuthTokensDto> {
@@ -130,6 +125,64 @@ export class GoogleAuthenticationService implements OnModuleInit {
     return this.authService.generateTokens(account.user);
   }
 
+  async linkGoogleToUser(
+    token: string,
+    activeUser: ActiveUserData,
+  ): Promise<User> {
+    const user = await this.usersService.findOneById(activeUser.sub, {
+      relations: {
+        googleAccount: true,
+        facebookAccount: true,
+      },
+    });
+    if (!user) throw new UnauthorizedException();
+
+    if (user.googleAccount) {
+      throw new ConflictException('User already has a google account linked');
+    }
+
+    const payload = await this.extractPayloadFromTicket(token);
+    const { sub: googleId, email = '', picture } = payload;
+
+    return await this.dbTransactionService.runInTransaction(async (runner) => {
+      user.googleAccount = GoogleAccount.create({
+        email,
+        googleId,
+        picture,
+        emailVerified: email ? new Date() : undefined,
+      });
+
+      return await runner.manager.save(User, user);
+    });
+  }
+
+  async unlinkGoogleFromUser(activeUser: ActiveUserData): Promise<User> {
+    const user = await this.usersService.findOneById(activeUser.sub, {
+      relations: {
+        googleAccount: true,
+        facebookAccount: true,
+        phoneNumber: true,
+      },
+    });
+    if (!user) throw new UnauthorizedException();
+
+    if (!user.googleAccount) {
+      throw new ConflictException('User does not have a google account linked');
+    }
+
+    if (!user.facebookAccount && !user.phoneNumber) {
+      throw new ConflictException(
+        'This account cannot be unlinked because it is the only authentication option linked to this user',
+      );
+    }
+
+    return await this.dbTransactionService.runInTransaction(async (runner) => {
+      await runner.manager.remove(GoogleAccount, user.googleAccount);
+      user.googleAccount = undefined;
+      return await runner.manager.save(User, user);
+    });
+  }
+
   /**
    * Extracts the payload from the Google token
    * @param {string} token Google token
@@ -137,14 +190,21 @@ export class GoogleAuthenticationService implements OnModuleInit {
    */
   private async extractPayloadFromTicket(token: string): Promise<TokenPayload> {
     try {
-      const loginTicket = await this.oauthClient.verifyIdToken({
-        idToken: token,
+      const idToken = isJWT(token)
+        ? token
+        : await this.googleClient
+            .getToken({ code: token })
+            .then((r) => r.tokens.id_token);
+      if (!idToken) throw new UnauthorizedException('Bingo');
+      const loginTicket = await this.googleClient.verifyIdToken({
+        idToken,
       });
       const payload = loginTicket.getPayload();
       if (!payload) throw new Error();
       return payload;
     } catch (error) {
-      this.logger.error(error);
+      console.log('Captured');
+      this.logger.error(JSON.stringify(error.response?.data ?? error));
       throw new UnauthorizedException('Invalid Google token');
     }
   }

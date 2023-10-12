@@ -4,6 +4,8 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinTable,
+  ManyToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -24,10 +26,17 @@ import {
   IsString,
 } from 'class-validator';
 import { ShopRequest } from '../../shop-request/entities/shop-request.entity';
+import { FacebookAccount } from '../../iam/accounts/facebook-accounts/entities/facebook-account.entity';
 
 type Relations = keyof Pick<
   User,
-  'shop' | 'googleAccount' | 'phoneNumber' | 'seed' | 'location' | 'image'
+  | 'shop'
+  | 'googleAccount'
+  | 'phoneNumber'
+  | 'seed'
+  | 'location'
+  | 'image'
+  | 'favoriteShops'
 >;
 type PartialRelations = Partial<Pick<User, Relations>>;
 type CreateOmittedParams = keyof Pick<
@@ -85,6 +94,12 @@ export class User {
   })
   googleAccount?: GoogleAccount;
 
+  @OneToOne(() => FacebookAccount, (facebookAccount) => facebookAccount.user, {
+    cascade: true,
+    nullable: true,
+  })
+  facebookAccount?: FacebookAccount;
+
   @OneToOne(() => KulImage, (image) => image.user, {
     cascade: true,
     nullable: true,
@@ -128,6 +143,10 @@ export class User {
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
+
+  @JoinTable({ name: 'favorite_shops' })
+  @ManyToMany(() => Shop, { nullable: true })
+  favoriteShops?: Shop[];
 
   @CreateDateColumn()
   @ApiProperty()

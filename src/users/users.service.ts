@@ -62,6 +62,13 @@ export class UsersService {
     return this.userRepo.findOne({ where: { id }, ...options });
   }
 
+  findOneByEmail(
+    email: string,
+    options?: FindOneOptions<User>,
+  ): Promise<User | null> {
+    return this.userRepo.findOne({ where: { email }, ...options });
+  }
+
   findSelf(activeUser: ActiveUserData): Promise<User | null> {
     return this.findOneById(activeUser.sub, { relations: ['shop'] });
   }

@@ -30,11 +30,6 @@ export class GoogleAccountsService {
       params,
       queryFields: ['id', 'email', 'googleId'],
     });
-    // const options = getPaginationOptions(params);
-    // const [data, total] = await this.googleAccountRepo.findAndCount(options);
-    //
-    // options.skip = offset;
-    // options.take = limit;
 
     return { data, total, offset, limit };
   }

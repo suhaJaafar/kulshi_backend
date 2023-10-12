@@ -37,11 +37,11 @@ import { UpdateShopDto } from './dto/update-shop.dto';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { ActiveUser } from 'src/iam/decorators/active-user.decorator';
 import { ApiFiles } from 'src/common/decorators/api-file.decorator';
+import { AddShopImagesDto } from './dto/add-shop-images.dto';
 import {
   FindManyShopsDto,
   FindShopsQueryDto,
 } from './dto/find-shops-query.dto';
-import { AddShopImagesDto } from './dto/add-shop-images.dto';
 import { ViewService } from 'src/views/views.service';
 import { CategoriesService } from 'src/categories/categories.service';
 import { Category } from 'src/categories/entities/category.entity';

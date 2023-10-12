@@ -10,6 +10,7 @@ import { CategoriesModule } from '../categories/categories.module';
 import { ImagesModule } from '../images/images.module';
 import { User } from '../users/entities/user.entity';
 import { ViewsModule } from 'src/views/views.module';
+import { ShopFavoritesController } from './controllers/shop-favorites.controller';
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { ViewsModule } from 'src/views/views.module';
     ImagesModule,
     ViewsModule,
   ],
-  controllers: [ShopsController],
+  controllers: [ShopsController, ShopFavoritesController],
   providers: [ShopsService, UsersService, DbTransactionService],
   exports: [ShopsService],
 })
