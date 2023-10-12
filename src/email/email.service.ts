@@ -1,16 +1,18 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import * as nodemailer from 'nodemailer';
 import { EMAIL_PROVIDER } from './email.provider';
 import * as handlebars from 'handlebars';
 import * as fs from 'fs';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class EmailService {
   private readonly transporter: nodemailer.Transporter;
-
+  private readonly logger = new Logger(EmailService.name);
   constructor(
     @Inject(EMAIL_PROVIDER)
     private readonly emailTransporter: nodemailer.Transporter,
+    private readonly configService: ConfigService,
   ) {
     this.transporter = emailTransporter;
   }
@@ -27,17 +29,17 @@ export class EmailService {
     });
 
     const mailOptions = {
-      from: 'suhajaafar0@gmail.com',
+      from: this.configService.get<string>('MAIL_USER'),
       to: userEmail,
-      subject: 'Shop Request Approved',
+      subject: 'تم قبول طلبك لأضافة محل محل ',
       html: emailContent,
     };
 
     try {
       await this.transporter.sendMail(mailOptions);
-      console.log('Approval email sent successfully');
+      this.logger.error('Approval email sent successfully');
     } catch (error) {
-      console.error('Error sending approval email:', error);
+      this.logger.error('Error sending approval email:', error);
     }
   }
 
@@ -53,17 +55,17 @@ export class EmailService {
     });
 
     const mailOptions = {
-      from: 'suhajaafar0@gmail.com',
+      from: this.configService.get<string>('MAIL_USER'),
       to: userEmail,
-      subject: 'Shop Request Rejected',
+      subject: 'تم رفض طلبك لأضافة محل محل ',
       html: emailContent,
     };
 
     try {
       await this.transporter.sendMail(mailOptions);
-      console.log('Rejected email sent successfully');
+      this.logger.error('Rejected email sent successfully');
     } catch (error) {
-      console.error('Error sending Rejected email:', error);
+      this.logger.error('Error sending Rejected email:', error);
     }
   }
 }

@@ -2,7 +2,7 @@ import { Provider } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as nodemailer from 'nodemailer';
 
-export const EMAIL_PROVIDER = 'EMAIL';
+export const EMAIL_PROVIDER = 'EMAIL_PROVIDER';
 
 export const EmailProvider: Provider = {
   provide: EMAIL_PROVIDER,
