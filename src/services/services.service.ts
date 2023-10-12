@@ -89,7 +89,7 @@ export class ServicesService {
       }
 
       conflictBoundary(err);
-      throw new InternalServerErrorException();
+      throw new InternalServerErrorException(err);
     }
   }
 
