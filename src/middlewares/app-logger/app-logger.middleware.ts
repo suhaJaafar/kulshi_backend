@@ -17,16 +17,22 @@ export class AppLoggerMiddleware implements NestMiddleware {
       if (stringBody === '{}' || stringBody === '[]') {
         stringBody = '';
       }
-      const logMethod = statusCode < 400 ? this.logger.log : this.logger.error;
-      logMethod(
-        [
-          `${method} ${url} ${statusCode}`,
-          `User Agent: ${userAgent}`,
-          stringBody ? `Body: ${stringBody}` : '',
-        ]
-          .filter(Boolean)
-          .join(' | '),
-      );
+
+      // Prepare output
+      const output = [
+        `${method} ${url} ${statusCode}`,
+        `User Agent: ${userAgent}`,
+        stringBody ? `Body: ${stringBody}` : '',
+      ]
+        .filter(Boolean)
+        .join(' | ');
+
+      // Report event on respective channel
+      if (statusCode < 400) {
+        this.logger.log(output);
+      } else {
+        this.logger.error(output);
+      }
     });
 
     next();
