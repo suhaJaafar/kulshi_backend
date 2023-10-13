@@ -20,15 +20,15 @@ export const OrderProps: Array<keyof Shop> = [
 export class FindShopsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn([...OrderProps, 'popularity'])
-  @ApiProperty({ required: false, type: String })
-  orderBy?: keyof Shop | 'popularity';
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
+  orderBy?: keyof Shop;
 
   @Transform(parseStringIntArray)
   @IsOptional()
   @IsNumber({}, { each: true })
   @ApiProperty({ required: false, isArray: true, type: Number })
-  categoriesIds?: number[] | undefined;
+  categoriesIds?: number[];
 }
 
 export class FindManyShopsDto extends findManyDto<Shop>(Shop) {}

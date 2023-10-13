@@ -99,4 +99,23 @@ export class ViewController {
     const weeklyViews = await this.viewService.getWeeklyServiceViews(serviceId);
     return { weeklyViews };
   }
+
+  @Get(':id/weekly/views/bundles')
+  @ApiParam({ name: 'id', type: Number })
+  async getWeeklyBundleViews(
+    @Param('id') bundleId: number,
+  ): Promise<{ weeklyViews: number }> {
+    const weeklyViews = await this.viewService.getWeeklyBundleViews(bundleId);
+    return { weeklyViews };
+  }
+
+  @Get(':id/weekly/views/categories')
+  @ApiParam({ name: 'id', type: Number })
+  async getWeeklycategoryViews(
+    @Param('id') categoryId: number,
+  ): Promise<{ weeklyViews: number }> {
+    const weeklyViews =
+      await this.viewService.getWeeklyCategoryViews(categoryId);
+    return { weeklyViews };
+  }
 }

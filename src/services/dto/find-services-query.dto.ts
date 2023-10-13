@@ -20,10 +20,9 @@ export const OrderProps: Array<keyof Service> = [
 export class FindServicesQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
-  @IsIn([...OrderProps, 'popularity'])
-  // @IsIn(OrderProps)
+  @IsIn(OrderProps)
   @ApiProperty({ required: false, enum: OrderProps })
-  orderBy?: keyof Service | 'popularity';
+  orderBy?: keyof Service;
 
   @Transform(parseStringBoolean)
   @IsOptional()
