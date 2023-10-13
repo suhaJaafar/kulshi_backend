@@ -4,7 +4,6 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  Index,
   JoinTable,
   ManyToMany,
   OneToOne,
@@ -52,14 +51,12 @@ export class User {
   id: string;
 
   @Column()
-  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: 'John' })
   givenName: string;
 
   @Column({ nullable: true })
-  @Index()
   @IsOptional()
   @IsString()
   @IsNotEmpty()
@@ -67,19 +64,16 @@ export class User {
   familyName?: string;
 
   @Column()
-  @Index()
   @ApiProperty({ example: 'John Doe' })
   displayName: string;
 
   @Column({ nullable: true, type: 'enum', enum: Gender })
-  @Index()
   @IsOptional()
   @IsEnum(Gender)
   @ApiProperty({ enum: Gender, nullable: true })
   gender?: Gender;
 
   @Column({ nullable: true })
-  @Index()
   @IsOptional()
   @IsEmail()
   @ApiProperty({ format: 'email', nullable: true })
@@ -91,7 +85,6 @@ export class User {
     array: true,
     default: [UserRole.USER],
   })
-  @Index()
   @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.USER] })
   roles: UserRole[];
 
