@@ -5,6 +5,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinTable,
   ManyToMany,
   ManyToOne,
@@ -27,12 +28,14 @@ export class Bundle {
   id: number;
 
   @Column()
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: 'Holiday bundle' })
   name: string;
 
   @Column()
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: 'A bundle for the holidays' })
