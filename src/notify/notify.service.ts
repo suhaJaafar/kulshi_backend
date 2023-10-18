@@ -4,17 +4,23 @@ import { EMAIL_PROVIDER } from './email.provider';
 import * as handlebars from 'handlebars';
 import * as fs from 'fs';
 import { ConfigService } from '@nestjs/config';
+import { Twilio } from 'twilio';
 
 @Injectable()
-export class EmailService {
+export class NotifyService {
   private readonly transporter: nodemailer.Transporter;
-  private readonly logger = new Logger(EmailService.name);
+  private readonly twilioClient: Twilio;
+  private readonly logger = new Logger(NotifyService.name);
   constructor(
     @Inject(EMAIL_PROVIDER)
     private readonly emailTransporter: nodemailer.Transporter,
     private readonly configService: ConfigService,
   ) {
     this.transporter = emailTransporter;
+    this.twilioClient = new Twilio(
+      configService.get('TWILIO_ACCOUNT_SID'),
+      configService.get('TWILIO_AUTH_TOKEN'),
+    );
   }
 
   async sendApprovalEmail(userEmail: string, userName: string) {
@@ -31,13 +37,12 @@ export class EmailService {
     const mailOptions = {
       from: this.configService.get<string>('MAIL_USER'),
       to: userEmail,
-      subject: 'تم قبول طلبك لأضافة محل محل ',
+      subject: 'تم قبول طلبك لأضافة محل  ',
       html: emailContent,
     };
 
     try {
       await this.transporter.sendMail(mailOptions);
-      this.logger.error('Approval email sent successfully');
     } catch (error) {
       this.logger.error('Error sending approval email:', error);
     }
@@ -63,9 +68,31 @@ export class EmailService {
 
     try {
       await this.transporter.sendMail(mailOptions);
-      this.logger.error('Rejected email sent successfully');
     } catch (error) {
       this.logger.error('Error sending Rejected email:', error);
+    }
+  }
+
+  async sendSMS(phoneNumber: string, message: string, countryCode: string) {
+    if (!countryCode.startsWith('+')) {
+      countryCode = `+${countryCode}`;
+    }
+
+    const formattedPhoneNumber = phoneNumber.startsWith(countryCode)
+      ? phoneNumber
+      : `${countryCode}${phoneNumber}`;
+
+    try {
+      await this.twilioClient.messages.create({
+        body: message,
+        from: '+16789741329',
+        to: formattedPhoneNumber,
+      });
+    } catch (error) {
+      this.logger.error('Error sending SMS:', error);
+      this.logger.log(`Sending SMS to: ${formattedPhoneNumber}`);
+
+      throw new Error('Failed to send SMS');
     }
   }
 }

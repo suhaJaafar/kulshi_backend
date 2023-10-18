@@ -34,8 +34,8 @@ import { ShopRequestsModule } from './shop-request/shop-requests.module';
 import { AdminController } from './admin/controllers/admin.controller';
 import { AdminService } from './admin/admin.service';
 import { AdminModule } from './admin/admin.module';
-import { EmailProvider } from './email/email.provider';
-import { EmailModule } from './email/email.module';
+import { EmailProvider } from './notify/email.provider';
+import { NotifyModule } from './notify/email.module';
 
 @Module({
   imports: [
@@ -78,7 +78,7 @@ import { EmailModule } from './email/email.module';
     FaqModule,
     ShopRequestsModule,
     AdminModule,
-    EmailModule,
+    NotifyModule,
   ],
   controllers: [AppController, SearchController, AdminController],
   providers: [

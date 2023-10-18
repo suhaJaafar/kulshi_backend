@@ -22,7 +22,7 @@ import { cityCoordinates } from './constants';
 import { getPaginationResult } from '../common/utils/pagination.util';
 import { FindShopRequestsQueryDto } from '../admin/dto/find-shop-requests-query.dto';
 import { UpdateShopRequestDto } from './dto/update-shop-request.dto';
-import { EmailService } from 'src/email/email.service';
+import { NotifyService } from 'src/notify/notify.service';
 
 @Injectable()
 export class ShopRequestsService {
@@ -32,7 +32,7 @@ export class ShopRequestsService {
     @InjectRepository(ShopRequest)
     private readonly shopRequestRepo: Repository<ShopRequest>,
     private readonly usersService: UsersService,
-    private readonly emailService: EmailService,
+    private readonly notifyService: NotifyService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
@@ -182,18 +182,38 @@ export class ShopRequestsService {
             await queryRunner.manager.save(User, user);
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
-            await this.emailService.sendApprovalEmail(
-              shopRequest.email,
-              shopRequest.name,
-            );
+            if (shopRequest.email) {
+              this.notifyService.sendApprovalEmail(
+                shopRequest.email,
+                shopRequest.name,
+              );
+            }
+
+            if (shopRequest.phoneNumber) {
+              this.notifyService.sendSMS(
+                shopRequest.phoneNumber,
+                'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، مبروك لقد تم قبول طلبك لأضافة محل . ',
+                shopRequest.countryCode.toString(),
+              );
+            }
             return;
           case 'REJECTED':
             // Permanently delete the request apply for future reference
             await queryRunner.manager.remove(ShopRequest, shopRequest);
-            await this.emailService.sendRejectEmail(
-              shopRequest.email,
-              shopRequest.name,
-            );
+            if (shopRequest.email) {
+              await this.notifyService.sendRejectEmail(
+                shopRequest.email,
+                shopRequest.name,
+              );
+            }
+
+            if (shopRequest.phoneNumber) {
+              this.notifyService.sendSMS(
+                shopRequest.phoneNumber,
+                'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، نعتذر لقد تم رفض طلبك لأضافة محل . ',
+                shopRequest.countryCode.toString(),
+              );
+            }
             return;
           default:
             throw new BadRequestException('Invalid decision');
