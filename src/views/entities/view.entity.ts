@@ -4,9 +4,9 @@ import { Category } from 'src/categories/entities/category.entity';
 import { Service } from 'src/services/entities/service.entity';
 import { Shop } from 'src/shops/entities/shop.entity';
 import {
-  Column,
   CreateDateColumn,
   Entity,
+  Index,
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
@@ -17,36 +17,32 @@ export class View {
   @ApiProperty()
   id: number;
 
-  @Column()
-  @ApiProperty({ nullable: true })
-  totalViews?: number;
-
-  @Column()
-  @ApiProperty({ nullable: true })
-  viewsWeekly?: number;
-
   @ManyToOne(() => Shop, (shop) => shop.view, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
+  @Index('idx_shop_views', ['shopId'])
   shop: Shop;
 
   @ManyToOne(() => Service, (service) => service.view, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
+  @Index('idx_service_views', ['serviceId'])
   service: Service;
 
   @ManyToOne(() => Bundle, (bundle) => bundle.view, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
+  @Index('idx_bundle_views', ['bundleId'])
   bundle: Bundle;
 
   @ManyToOne(() => Category, (category) => category.view, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',
   })
+  @Index('idx_category_views', ['categoryId'])
   category: Category;
 
   @CreateDateColumn()

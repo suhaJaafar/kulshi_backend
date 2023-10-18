@@ -81,41 +81,4 @@ export class ViewController {
     }
     return this.viewService.getCategoryViews(id, date);
   }
-
-  @Get(':id/weekly/views/shops')
-  @ApiParam({ name: 'id', type: String })
-  async getWeeklyShopViews(
-    @Param('id') shopId: string,
-  ): Promise<{ weeklyViews: number }> {
-    const weeklyViews = await this.viewService.getWeeklyShopViews(shopId);
-    return { weeklyViews };
-  }
-
-  @Get(':id/weekly/views/services')
-  @ApiParam({ name: 'id', type: Number })
-  async getWeeklyServiceViews(
-    @Param('id') serviceId: number,
-  ): Promise<{ weeklyViews: number }> {
-    const weeklyViews = await this.viewService.getWeeklyServiceViews(serviceId);
-    return { weeklyViews };
-  }
-
-  @Get(':id/weekly/views/bundles')
-  @ApiParam({ name: 'id', type: Number })
-  async getWeeklyBundleViews(
-    @Param('id') bundleId: number,
-  ): Promise<{ weeklyViews: number }> {
-    const weeklyViews = await this.viewService.getWeeklyBundleViews(bundleId);
-    return { weeklyViews };
-  }
-
-  @Get(':id/weekly/views/categories')
-  @ApiParam({ name: 'id', type: Number })
-  async getWeeklycategoryViews(
-    @Param('id') categoryId: number,
-  ): Promise<{ weeklyViews: number }> {
-    const weeklyViews =
-      await this.viewService.getWeeklyCategoryViews(categoryId);
-    return { weeklyViews };
-  }
 }

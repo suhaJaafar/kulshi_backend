@@ -112,10 +112,7 @@ export class BundlesController {
     const bundle = await this.bundlesService.findOneById(id);
     if (!bundle) throw new NotFoundException();
     if (bundle) {
-      await this.viewsService.increaseTotalViews(bundle, {
-        viewsTotal: 1,
-        viewsWeekly: 1,
-      });
+      await this.viewsService.increaseTotalViews(bundle);
     }
     return bundle;
   }

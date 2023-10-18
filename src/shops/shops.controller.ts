@@ -88,10 +88,7 @@ export class ShopsController {
         params.categoriesIds[0],
       )) as Category;
 
-      await this.viewsService.increaseTotalViews(category, {
-        viewsTotal: 1,
-        viewsWeekly: 1,
-      });
+      await this.viewsService.increaseTotalViews(category);
     }
 
     return this.shopsService.findAll(params);
@@ -127,10 +124,7 @@ export class ShopsController {
     const shop = await this.shopsService.findOneById(id);
     if (!shop) throw new NotFoundException();
     if (shop) {
-      await this.viewsService.increaseTotalViews(shop, {
-        viewsTotal: 1,
-        viewsWeekly: 1,
-      });
+      await this.viewsService.increaseTotalViews(shop);
     }
     return shop;
   }

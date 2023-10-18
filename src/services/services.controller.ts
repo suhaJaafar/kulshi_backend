@@ -103,10 +103,7 @@ export class ServicesController {
     const service = await this.servicesService.findOneById(id);
     if (!service) throw new NotFoundException();
     if (service) {
-      await this.viewsService.increaseTotalViews(service, {
-        viewsTotal: 1,
-        viewsWeekly: 1,
-      });
+      await this.viewsService.increaseTotalViews(service);
     }
     return service;
   }
