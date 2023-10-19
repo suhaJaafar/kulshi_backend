@@ -35,7 +35,7 @@ import { AdminController } from './admin/controllers/admin.controller';
 import { AdminService } from './admin/admin.service';
 import { AdminModule } from './admin/admin.module';
 import { EmailProvider } from './notify/email.provider';
-import { NotifyModule } from './notify/email.module';
+import { NotifyModule } from './notify/notify.module';
 
 @Module({
   imports: [

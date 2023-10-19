@@ -182,38 +182,31 @@ export class ShopRequestsService {
             await queryRunner.manager.save(User, user);
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
-            if (shopRequest.email) {
-              this.notifyService.sendApprovalEmail(
-                shopRequest.email,
-                shopRequest.name,
-              );
-            }
+            await this.notifyService.sendApprovalEmail(
+              shopRequest.email,
+              shopRequest.name,
+            );
+            await this.notifyService.sendSMS(
+              shopRequest.phoneNumber,
+              'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، مبروك لقد تم قبول طلبك لأضافة محل . ',
+              shopRequest.countryCode.toString(),
+            );
 
-            if (shopRequest.phoneNumber) {
-              this.notifyService.sendSMS(
-                shopRequest.phoneNumber,
-                'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، مبروك لقد تم قبول طلبك لأضافة محل . ',
-                shopRequest.countryCode.toString(),
-              );
-            }
             return;
           case 'REJECTED':
             // Permanently delete the request apply for future reference
             await queryRunner.manager.remove(ShopRequest, shopRequest);
-            if (shopRequest.email) {
-              await this.notifyService.sendRejectEmail(
-                shopRequest.email,
-                shopRequest.name,
-              );
-            }
 
-            if (shopRequest.phoneNumber) {
-              this.notifyService.sendSMS(
-                shopRequest.phoneNumber,
-                'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، نعتذر لقد تم رفض طلبك لأضافة محل . ',
-                shopRequest.countryCode.toString(),
-              );
-            }
+            await this.notifyService.sendRejectEmail(
+              shopRequest.email,
+              shopRequest.name,
+            );
+            await this.notifyService.sendSMS(
+              shopRequest.phoneNumber,
+              'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، نعتذر لقد تم رفض طلبك لأضافة محل . ',
+              shopRequest.countryCode.toString(),
+            );
+
             return;
           default:
             throw new BadRequestException('Invalid decision');

@@ -5,27 +5,25 @@ import * as handlebars from 'handlebars';
 import * as fs from 'fs';
 import { ConfigService } from '@nestjs/config';
 import { Twilio } from 'twilio';
+import { TWILIO_NOTIFT_PROVIDER } from 'src/iam/providers/twilio/twilio.provider';
 
 @Injectable()
 export class NotifyService {
   private readonly transporter: nodemailer.Transporter;
-  private readonly twilioClient: Twilio;
   private readonly logger = new Logger(NotifyService.name);
   constructor(
     @Inject(EMAIL_PROVIDER)
     private readonly emailTransporter: nodemailer.Transporter,
     private readonly configService: ConfigService,
+    @Inject(TWILIO_NOTIFT_PROVIDER)
+    private readonly twilioClient: Twilio,
   ) {
     this.transporter = emailTransporter;
-    this.twilioClient = new Twilio(
-      configService.get('TWILIO_ACCOUNT_SID'),
-      configService.get('TWILIO_AUTH_TOKEN'),
-    );
   }
 
   async sendApprovalEmail(userEmail: string, userName: string) {
     const template = fs.readFileSync(
-      'src/email/templates/approved.hbs',
+      'src/notify/templates/approved.hbs',
       'utf8',
     );
 
@@ -50,7 +48,7 @@ export class NotifyService {
 
   async sendRejectEmail(userEmail: string, userName: string) {
     const template = fs.readFileSync(
-      'src/email/templates/rejected.hbs',
+      'src/notify/templates/rejected.hbs',
       'utf8',
     );
 

@@ -1,9 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
+  IsEmail,
   IsEnum,
   IsInt,
   IsLatitude,
   IsLongitude,
+  IsMobilePhone,
   IsNotEmpty,
   IsPositive,
   IsString,
@@ -51,17 +53,20 @@ export class ShopRequest {
   @Column()
   @IsInt()
   @IsPositive()
+  @IsNotEmpty()
   @ApiProperty({ example: 964 })
   countryCode: number;
 
-  @Column({ nullable: true })
-  @IsString()
-  @ApiProperty({ example: '770123456', nullable: true })
-  phoneNumber?: string;
+  @Column()
+  @IsMobilePhone()
+  @IsNotEmpty()
+  @ApiProperty({ example: '770123456' })
+  phoneNumber: string;
 
-  @Column({ nullable: true })
-  @IsString()
-  @ApiProperty({ example: 'example@gmail.com', nullable: true })
+  @Column()
+  @IsEmail()
+  @IsNotEmpty()
+  @ApiProperty({ example: 'example@gmail.com' })
   email: string;
 
   @Column({ nullable: true })
