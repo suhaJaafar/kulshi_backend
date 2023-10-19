@@ -21,7 +21,7 @@ export class NotifyService {
     this.transporter = emailTransporter;
   }
 
-  async sendApprovalEmail(userEmail: string, userName: string) {
+  async sendApprovalEmail(userEmail: string, shopName: string) {
     const template = fs.readFileSync(
       'src/notify/templates/approved.hbs',
       'utf8',
@@ -29,7 +29,7 @@ export class NotifyService {
 
     const compiledTemplate = handlebars.compile(template);
     const emailContent = compiledTemplate({
-      name: userName,
+      name: shopName,
     });
 
     const mailOptions = {
@@ -46,7 +46,7 @@ export class NotifyService {
     }
   }
 
-  async sendRejectEmail(userEmail: string, userName: string) {
+  async sendRejectEmail(userEmail: string, shopName: string) {
     const template = fs.readFileSync(
       'src/notify/templates/rejected.hbs',
       'utf8',
@@ -54,7 +54,7 @@ export class NotifyService {
 
     const compiledTemplate = handlebars.compile(template);
     const emailContent = compiledTemplate({
-      name: userName,
+      name: shopName,
     });
 
     const mailOptions = {
