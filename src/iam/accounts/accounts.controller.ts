@@ -1,31 +1,31 @@
-import { Controller, Get, UnauthorizedException } from '@nestjs/common';
-import { Auth } from '../decorators/auth.decorator';
-import { AuthType } from '../enums';
-import { Roles } from '../authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../../users/enums';
+import { Controller, Get, UnauthorizedException } from "@nestjs/common";
+import { Auth } from "../decorators/auth.decorator";
+import { AuthType } from "../enums";
+import { Roles } from "../authorization/decorators/roles/roles.decorator";
+import { UserRole } from "../../users/enums";
 import {
   ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
-import { UsersService } from '../../users/users.service';
-import { ActiveUser } from '../decorators/active-user.decorator';
-import { ActiveUserData } from '../interfaces/active-user-data.interface';
-import { AccountsDto } from './dto/accounts.dto';
+} from "@nestjs/swagger";
+import { UsersService } from "../../users/users.service";
+import { ActiveUser } from "../decorators/active-user.decorator";
+import { ActiveUserData } from "../interfaces/active-user-data.interface";
+import { AccountsDto } from "./dto/accounts.dto";
 
-@Controller('accounts')
+@Controller("accounts")
 @Auth(AuthType.Bearer, AuthType.Cookie)
 @Roles(UserRole.USER)
 @ApiUnauthorizedResponse()
-@ApiTags('Accounts')
+@ApiTags("Accounts")
 export class AccountsController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
   @ApiOperation({
-    summary: 'Get current user accounts',
-    operationId: 'getCurrentUserAccounts',
+    summary: "Get current user accounts",
+    operationId: "getCurrentUserAccounts",
   })
   @ApiOkResponse({ type: AccountsDto })
   async getCurrentUserAccounts(

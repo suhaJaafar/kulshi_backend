@@ -4,37 +4,57 @@ import {
   IsOptional,
   IsPositive,
   IsString,
-} from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
-import { SortOrder } from '../../enums';
-import { Transform } from 'class-transformer';
-import { parseStringInt } from '../../utils/parsers.util';
+} from "class-validator";
+import { ApiProperty } from "@nestjs/swagger";
+import { SortOrder } from "../../enums";
+import { Transform } from "class-transformer";
+import { parseStringInt } from "../../utils/parsers.util";
 
 export class PaginationQueryDto {
   @IsOptional()
   @IsPositive()
   @IsNumber()
   @Transform(parseStringInt)
-  @ApiProperty({ default: 10, required: false })
+  @ApiProperty({
+    description: "Page size",
+    default: 10,
+    required: false,
+  })
   limit?: number;
 
   @IsOptional()
   @IsNumber()
   @Transform(parseStringInt)
-  @ApiProperty({ default: 0, required: false })
+  @ApiProperty({
+    description:
+      "Page offset. For 10 per page setup, offset 0 is the first page, offset 10 is the second page, etc.",
+    default: 0,
+    required: false,
+  })
   offset?: number;
 
   @IsOptional()
   @IsEnum(SortOrder)
-  @ApiProperty({ enum: SortOrder, required: false })
+  @ApiProperty({
+    description: "Sort order",
+    enum: SortOrder,
+    enumName: "SortOrderEnum",
+    required: false,
+  })
   order?: SortOrder;
 
   @IsOptional()
   @IsString()
+  @ApiProperty({
+    description: "The field to sort by",
+  })
   orderBy?: string;
 
   @IsOptional()
   @IsString()
-  @ApiProperty({ required: false })
+  @ApiProperty({
+    description: "Search query",
+    required: false,
+  })
   query?: string;
 }

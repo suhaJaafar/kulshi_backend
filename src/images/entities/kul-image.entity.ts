@@ -10,42 +10,42 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { ApiProperty } from '@nestjs/swagger';
-import { User } from '../../users/entities/user.entity';
-import { Category } from '../../categories/entities/category.entity';
-import { ImageOwnerType } from '../enums';
-import { Shop } from '../../shops/entities/shop.entity';
-import { Service } from '../../services/entities/service.entity';
-import { Banner } from '../../banners/entities/banner.entity';
-import { CloudinaryService } from '../../cloudinary/cloudinary.service';
-import { ConfigService } from '@nestjs/config';
-import { Seed } from '../../database/seeder/entities/seed.entity';
-import { IsEnum, IsOptional, IsString } from 'class-validator';
-import { Transform } from 'class-transformer';
-import { parseSimpleArray } from '../../common/utils/parsers.util';
+} from "typeorm";
+import { ApiProperty } from "@nestjs/swagger";
+import { User } from "../../users/entities/user.entity";
+import { Category } from "../../categories/entities/category.entity";
+import { ImageOwnerType } from "../enums";
+import { Shop } from "../../shops/entities/shop.entity";
+import { Service } from "../../services/entities/service.entity";
+import { Banner } from "../../banners/entities/banner.entity";
+import { CloudinaryService } from "../../external-vendors/cloudinary/cloudinary.service";
+import { ConfigService } from "@nestjs/config";
+import { Seed } from "../../database/seeder/entities/seed.entity";
+import { IsEnum, IsOptional, IsString } from "class-validator";
+import { Transform } from "class-transformer";
+import { parseSimpleArray } from "../../common/utils/parsers.util";
 
 type Relations = keyof Pick<
   KulImage,
-  'seed' | 'user' | 'shop' | 'banner' | 'categories' | 'service'
+  "seed" | "user" | "shop" | "banner" | "categories" | "service"
 >;
 type PartialRelations = Partial<Pick<KulImage, Relations>>;
 
 // Keep the same name in the database
-@Entity({ name: 'image' })
+@Entity({ name: "image" })
 export class KulImage {
   @PrimaryGeneratedColumn()
   @ApiProperty()
   id: number;
 
   @Column()
-  @ApiProperty({ example: 'https://path.to/image' })
+  @ApiProperty({ example: "https://path.to/image" })
   url: string;
 
   @Column({ nullable: true })
   @IsOptional()
   @IsString()
-  @ApiProperty({ example: 'Alt text', nullable: true })
+  @ApiProperty({ example: "Alt text", nullable: true })
   alt?: string;
 
   @Column({ nullable: true })
@@ -57,7 +57,7 @@ export class KulImage {
   @ApiProperty({ enum: ImageOwnerType })
   ownerType: ImageOwnerType;
 
-  @Column({ type: 'simple-array', nullable: true })
+  @Column({ type: "simple-array", nullable: true })
   @Transform(parseSimpleArray)
   @IsOptional()
   @IsString({ each: true })
@@ -67,8 +67,8 @@ export class KulImage {
   @JoinColumn()
   @OneToOne(() => User, (user) => user.image, {
     nullable: true,
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   user?: User;
 
@@ -77,22 +77,22 @@ export class KulImage {
 
   @ManyToOne(() => Shop, (shop) => shop.images, {
     nullable: true,
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   shop?: Shop;
 
   @OneToOne(() => Banner, (banner) => banner.cover, {
     nullable: true,
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   banner?: Banner;
 
   @OneToOne(() => Service, (service) => service.cover, {
     nullable: true,
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   service?: Service;
 

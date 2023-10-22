@@ -3,16 +3,16 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
-} from '@nestjs/common';
-import { CreateCategoryDto } from './dto/create-category.dto';
-import { UpdateCategoryDto } from './dto/update-category.dto';
-import { Category } from './entities/category.entity';
-import { InjectRepository } from '@nestjs/typeorm';
-import { In, Repository } from 'typeorm';
-import { KulImage } from '../images/entities/kul-image.entity';
-import { FindCategoriesQueryDto } from './dto/find-categories-query.dto';
-import { getPaginationResult } from '../common/utils/pagination.util';
-import { conflictBoundary } from '../common/utils/error-boundaries.util';
+} from "@nestjs/common";
+import { CreateCategoryDto } from "./dto/create-category.dto";
+import { UpdateCategoryDto } from "./dto/update-category.dto";
+import { Category } from "./entities/category.entity";
+import { InjectRepository } from "@nestjs/typeorm";
+import { In, Repository } from "typeorm";
+import { KulImage } from "../images/entities/kul-image.entity";
+import { FindCategoriesQueryDto } from "./dto/find-categories-query.dto";
+import { getPaginationResult } from "../common/utils/pagination.util";
+import { conflictBoundary } from "../common/utils/error-boundaries.util";
 
 @Injectable()
 export class CategoriesService {
@@ -31,7 +31,7 @@ export class CategoriesService {
     const [data, total] = await getPaginationResult<Category>({
       repo: this.categoryRepository,
       params,
-      queryFields: ['name', 'description', 'keywords'],
+      queryFields: ["name", "description", "keywords"],
     });
     return { data, total, offset, limit };
   }
@@ -56,7 +56,7 @@ export class CategoriesService {
     const image = await this.imageRepository.findOne({
       where: { id: imageId },
     });
-    if (!image) throw new BadRequestException('Image not found');
+    if (!image) throw new BadRequestException("Image not found");
 
     const newCategory = Category.create({
       ...rest,

@@ -5,33 +5,33 @@ import {
   Logger,
   NotFoundException,
   UnauthorizedException,
-} from '@nestjs/common';
-import { CreateServiceDto } from './dto/create-service.dto';
-import { UpdateServiceDto } from './dto/update-service.dto';
-import { DbTransactionService } from '../common/services/db-transaction';
-import { CloudinaryService } from '../cloudinary/cloudinary.service';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Service } from './entities/service.entity';
-import { FindOneOptions, In, Repository } from 'typeorm';
-import { ImageOwnerType } from '../images/enums';
-import { KulImage } from '../images/entities/kul-image.entity';
-import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
-import { UnitsService } from '../units/units.service';
-import { ShopsService } from '../shops/shops.service';
-import { Shop } from '../shops/entities/shop.entity';
-import { KulUnit } from '../units/entities/unit.entity';
-import { FindServicesQueryDto } from './dto/find-services-query.dto';
-import { getPaginationResult } from '../common/utils/pagination.util';
-import { Category } from '../categories/entities/category.entity';
-import { conflictBoundary } from '../common/utils/error-boundaries.util';
+} from "@nestjs/common";
+import { CreateServiceDto } from "./dto/create-service.dto";
+import { UpdateServiceDto } from "./dto/update-service.dto";
+import { DbTransactionService } from "../common/services/db-transaction";
+import { CloudinaryService } from "../external-vendors/cloudinary/cloudinary.service";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Service } from "./entities/service.entity";
+import { FindManyOptions, FindOneOptions, In, Repository } from "typeorm";
+import { ImageOwnerType } from "../images/enums";
+import { KulImage } from "../images/entities/kul-image.entity";
+import { ActiveUserData } from "../iam/interfaces/active-user-data.interface";
+import { CloudinaryResponse } from "../external-vendors/cloudinary/interfaces/cloudinary-response";
+import { UnitsService } from "../units/units.service";
+import { ShopsService } from "../shops/shops.service";
+import { Shop } from "../shops/entities/shop.entity";
+import { KulUnit } from "../units/entities/unit.entity";
+import { FindServicesQueryDto } from "./dto/find-services-query.dto";
+import { getPaginationResult } from "../common/utils/pagination.util";
+import { Category } from "../categories/entities/category.entity";
+import { conflictBoundary } from "../common/utils/error-boundaries.util";
 
 @Injectable()
 export class ServicesService {
   private readonly logger = new Logger(ServicesService.name);
   constructor(
     @InjectRepository(Service)
-    private readonly serviceRepository: Repository<Service>,
+    private readonly repo: Repository<Service>,
     private readonly unitsService: UnitsService,
     private readonly shopsService: ShopsService,
     private readonly cloudinaryService: CloudinaryService,
@@ -47,14 +47,14 @@ export class ServicesService {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
           const categoryRepo =
-            queryRunner.manager.getRepository<Category>('Category');
+            queryRunner.manager.getRepository<Category>("Category");
           const unit = await this.unitsService.findOneById(dto.unitId);
-          if (!unit) throw new BadRequestException('Unit not found');
+          if (!unit) throw new BadRequestException("Unit not found");
 
           const category = await categoryRepo.findOne({
             where: { id: dto.categoryId },
           });
-          if (!category) throw new BadRequestException('Category not found');
+          if (!category) throw new BadRequestException("Category not found");
 
           const newService = Service.create({
             ...rest,
@@ -86,7 +86,7 @@ export class ServicesService {
           await this.cloudinaryService.deleteFile(uploadedCoverImage.public_id);
         } catch (error) {
           this.logger.error(error);
-          throw new InternalServerErrorException('Failed to upload image');
+          throw new InternalServerErrorException("Failed to upload image");
         }
       }
 
@@ -100,9 +100,13 @@ export class ServicesService {
     user: ActiveUserData,
   ): Promise<Service> {
     const shop = await this.shopsService.findOneByUserId(user.sub);
-    if (!shop) throw new UnauthorizedException('Shop not found');
+    if (!shop) throw new UnauthorizedException("Shop not found");
 
     return this.createService(dto, shop);
+  }
+
+  async find(options?: FindManyOptions<Service>) {
+    return this.repo.find(options);
   }
 
   async findAll(
@@ -111,9 +115,9 @@ export class ServicesService {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<Service>({
-      repo: this.serviceRepository,
+      repo: this.repo,
       params,
-      queryFields: ['id', 'name', 'description'],
+      queryFields: ["id", "name", "description"],
       filters: {
         active: params.active,
       },
@@ -126,7 +130,7 @@ export class ServicesService {
     shopId: string,
     servicesIds?: number[],
   ): Promise<Service[]> {
-    return this.serviceRepository.find({
+    return this.repo.find({
       where: {
         id: servicesIds ? In(servicesIds) : undefined,
         shop: { id: shopId },
@@ -138,7 +142,7 @@ export class ServicesService {
     id: number,
     options: FindOneOptions<Service> = {},
   ): Promise<Service | null> {
-    return this.serviceRepository.findOne({
+    return this.repo.findOne({
       where: { id },
       ...options,
     });
@@ -152,11 +156,11 @@ export class ServicesService {
     let oldCover: KulImage;
     return await this.dbTransactionService
       .runInTransaction(async (runner) => {
-        const updatedService = this.serviceRepository.merge(service, dto);
+        const updatedService = this.repo.merge(service, dto);
 
         if (unitId) {
           const unit = await runner.manager.findOneBy(KulUnit, { id: unitId });
-          if (!unit) throw new BadRequestException('Unit not found');
+          if (!unit) throw new BadRequestException("Unit not found");
 
           updatedService.unit = unit;
         }
@@ -165,7 +169,7 @@ export class ServicesService {
           const category = await runner.manager.findOneBy(Category, {
             id: categoryId,
           });
-          if (!category) throw new BadRequestException('Category not found');
+          if (!category) throw new BadRequestException("Category not found");
 
           updatedService.category = category;
         }
@@ -175,7 +179,7 @@ export class ServicesService {
             uploadedImage = await this.cloudinaryService.uploadFile(file);
           } catch (error) {
             this.logger.error(error);
-            throw new InternalServerErrorException('Failed to upload image');
+            throw new InternalServerErrorException("Failed to upload image");
           }
           if (updatedService.cover) oldCover = updatedService.cover;
           updatedService.cover = KulImage.create({
@@ -206,7 +210,7 @@ export class ServicesService {
     dto: UpdateServiceDto,
     user: ActiveUserData,
   ): Promise<Service> {
-    const service = await this.serviceRepository.findOne({
+    const service = await this.repo.findOne({
       where: {
         id,
         shop: { user: { id: user.sub } },
@@ -218,7 +222,7 @@ export class ServicesService {
   }
 
   async removeAsShopOwner(id: number, user: ActiveUserData): Promise<void> {
-    const service = await this.serviceRepository.findOne({
+    const service = await this.repo.findOne({
       where: {
         id,
         shop: { user: { id: user.sub } },
@@ -226,7 +230,7 @@ export class ServicesService {
     });
     if (!service) throw new NotFoundException();
 
-    await this.serviceRepository.remove(service);
+    await this.repo.remove(service);
     return;
   }
 

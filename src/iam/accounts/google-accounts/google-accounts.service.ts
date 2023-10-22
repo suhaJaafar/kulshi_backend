@@ -3,15 +3,15 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { GoogleAccount } from './entities/google-account.entity';
-import { Repository } from 'typeorm';
-import { CreateGoogleAccountDto } from './dto/create-google-account.dto';
-import { UpdateGoogleAccountDto } from './dto/update-google-account.dto';
-import { FindGoogleAccountsQueryDto } from './dto/find-google-accounts-query.dto';
-import { getPaginationResult } from '../../../common/utils/pagination.util';
-import { conflictBoundary } from '../../../common/utils/error-boundaries.util';
+} from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { GoogleAccount } from "./entities/google-account.entity";
+import { Repository } from "typeorm";
+import { CreateGoogleAccountDto } from "./dto/create-google-account.dto";
+import { UpdateGoogleAccountDto } from "./dto/update-google-account.dto";
+import { FindGoogleAccountsQueryDto } from "./dto/find-google-accounts-query.dto";
+import { getPaginationResult } from "../../../common/utils/pagination.util";
+import { conflictBoundary } from "../../../common/utils/error-boundaries.util";
 
 @Injectable()
 export class GoogleAccountsService {
@@ -28,7 +28,7 @@ export class GoogleAccountsService {
     const [data, total] = await getPaginationResult<GoogleAccount>({
       repo: this.googleAccountRepo,
       params,
-      queryFields: ['id', 'email', 'googleId'],
+      queryFields: ["id", "email", "googleId"],
     });
 
     return { data, total, offset, limit };

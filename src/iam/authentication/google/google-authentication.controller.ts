@@ -7,41 +7,40 @@ import {
   Post,
   Req,
   Res,
-} from '@nestjs/common';
-import { GoogleAuthenticationService } from './google-authentication.service';
-import { TokenDto } from '../dto/token.dto';
+} from "@nestjs/common";
+import { GoogleAuthenticationService } from "./google-authentication.service";
+import { TokenDto } from "../dto/token.dto";
 import {
   ApiAcceptedResponse,
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
-  ApiCookieAuth,
   ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
-import { Auth } from '../../decorators/auth.decorator';
-import { AuthType } from '../../enums';
-import { Request, Response } from 'express';
-import { ConfigService } from '@nestjs/config';
-import { HeaderAcceptOptions } from '../../../common/enums';
+} from "@nestjs/swagger";
+import { Auth } from "../../decorators/auth.decorator";
+import { AuthType } from "../../enums";
+import { Request, Response } from "express";
+import { ConfigService } from "@nestjs/config";
+import { HeaderAcceptOptions } from "../../../common/enums";
 import {
   getRestrictedRoles,
   restrictUserAccessToRoles,
   returnTokensInPreferredFormat,
-} from '../../utils/tokens';
-import { AuthTokensDto } from '../dto/auth-tokens.dto';
-import { AuthenticationService } from '../authentication.service';
-import { Roles } from '../../authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../../../users/enums';
-import { ActiveUser } from '../../decorators/active-user.decorator';
-import { ActiveUserData } from '../../interfaces/active-user-data.interface';
+} from "../../utils/tokens";
+import { AuthTokensDto } from "../dto/auth-tokens.dto";
+import { AuthenticationService } from "../authentication.service";
+import { Roles } from "../../authorization/decorators/roles/roles.decorator";
+import { UserRole } from "../../../users/enums";
+import { ActiveUser } from "../../decorators/active-user.decorator";
+import { ActiveUserData } from "../../interfaces/active-user-data.interface";
 
 @Auth(AuthType.None)
-@Controller('authentication/google')
-@ApiTags('Authentication')
+@Controller("authentication/google")
+@ApiTags("Authentication")
 export class GoogleAuthenticationController {
   private readonly adminPanelURL: string;
   private readonly backendURL: string;
@@ -51,14 +50,14 @@ export class GoogleAuthenticationController {
     private readonly configService: ConfigService,
     private readonly authService: AuthenticationService,
   ) {
-    this.adminPanelURL = this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
-    this.backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
+    this.adminPanelURL = this.configService.getOrThrow("PLATFORM_ADMIN_PANEL");
+    this.backendURL = this.configService.getOrThrow("PLATFORM_BACKEND");
   }
 
-  @Post('signup')
+  @Post("signup")
   @ApiOperation({
-    summary: 'Signup with Google',
-    operationId: 'signupWithGoogle',
+    summary: "Signup with Google",
+    operationId: "signupWithGoogle",
   })
   @ApiOkResponse({ type: AuthTokensDto })
   @ApiBadRequestResponse()
@@ -66,14 +65,14 @@ export class GoogleAuthenticationController {
   @ApiUnauthorizedResponse()
   @ApiBody({ type: TokenDto })
   @ApiHeader({
-    name: 'accept',
+    name: "accept",
     enum: HeaderAcceptOptions,
     required: false,
-    description: 'Using `application/json` will return the tokens in the body',
+    description: "Using `application/json` will return the tokens in the body",
   })
   async signupWithGoogle(
     @Body() tokenDto: TokenDto,
-    @Headers('accept') accept: HeaderAcceptOptions,
+    @Headers("accept") accept: HeaderAcceptOptions,
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<Response> {
@@ -94,10 +93,10 @@ export class GoogleAuthenticationController {
   }
 
   @HttpCode(HttpStatus.OK)
-  @Post('login')
+  @Post("login")
   @ApiOperation({
-    summary: 'Login with Google',
-    operationId: 'loginWithGoogle',
+    summary: "Login with Google",
+    operationId: "loginWithGoogle",
   })
   @ApiOkResponse({ type: AuthTokensDto })
   @ApiBadRequestResponse()
@@ -105,14 +104,14 @@ export class GoogleAuthenticationController {
   @ApiUnauthorizedResponse()
   @ApiBody({ type: TokenDto })
   @ApiHeader({
-    name: 'accept',
+    name: "accept",
     enum: HeaderAcceptOptions,
     required: false,
-    description: 'Using `application/json` will return the tokens in the body',
+    description: "Using `application/json` will return the tokens in the body",
   })
   async loginWithGoogle(
     @Body() tokenDto: TokenDto,
-    @Headers('accept') accept: HeaderAcceptOptions,
+    @Headers("accept") accept: HeaderAcceptOptions,
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<Response> {
@@ -129,13 +128,12 @@ export class GoogleAuthenticationController {
   }
 
   @HttpCode(HttpStatus.ACCEPTED)
-  @Post('link')
+  @Post("link")
   @Auth(AuthType.Bearer, AuthType.Cookie)
-  @ApiCookieAuth()
   @Roles(UserRole.USER)
   @ApiOperation({
-    summary: 'Link Google account',
-    operationId: 'linkGoogle',
+    summary: "Link Google account",
+    operationId: "linkGoogle",
   })
   @ApiAcceptedResponse()
   @ApiBadRequestResponse()
@@ -150,13 +148,12 @@ export class GoogleAuthenticationController {
   }
 
   @HttpCode(HttpStatus.ACCEPTED)
-  @Post('unlink')
+  @Post("unlink")
   @Auth(AuthType.Bearer, AuthType.Cookie)
-  @ApiCookieAuth()
   @Roles(UserRole.USER)
   @ApiOperation({
-    summary: 'Unlink Google account',
-    operationId: 'unlinkGoogle',
+    summary: "Unlink Google account",
+    operationId: "unlinkGoogle",
   })
   @ApiAcceptedResponse()
   @ApiBadRequestResponse()

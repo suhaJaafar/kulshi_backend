@@ -1,6 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Shop } from '../../shops/entities/shop.entity';
-import { User } from '../../users/entities/user.entity';
+import { ApiProperty } from "@nestjs/swagger";
+import { Shop } from "../../shops/entities/shop.entity";
+import { User } from "../../users/entities/user.entity";
 import {
   Column,
   CreateDateColumn,
@@ -11,15 +11,15 @@ import {
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
-} from 'typeorm';
-import { Seed } from '../../database/seeder/entities/seed.entity';
-import { IsInt, IsMobilePhone, IsPositive } from 'class-validator';
+} from "typeorm";
+import { Seed } from "../../database/seeder/entities/seed.entity";
+import { IsInt, IsMobilePhone, IsPositive } from "class-validator";
 
-type Relations = keyof Pick<PhoneNumber, 'shop' | 'user' | 'seed'>;
+type Relations = keyof Pick<PhoneNumber, "shop" | "user" | "seed">;
 type PartialRelations = Partial<Pick<PhoneNumber, Relations>>;
 
 @Entity()
-@Unique(['countryCode', 'phoneNumber'])
+@Unique(["countryCode", "phoneNumber"])
 export class PhoneNumber {
   @PrimaryGeneratedColumn()
   @ApiProperty()
@@ -33,7 +33,7 @@ export class PhoneNumber {
 
   @Column()
   @IsMobilePhone()
-  @ApiProperty({ example: '770123456' })
+  @ApiProperty({ example: "770123456" })
   phoneNumber: string;
 
   @Column()
@@ -43,15 +43,15 @@ export class PhoneNumber {
   @JoinColumn()
   @OneToOne(() => User, (user) => user.phoneNumber, {
     nullable: true,
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   user?: User;
 
   @ManyToOne(() => Shop, (shop) => shop.phoneNumbers, {
     nullable: true,
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   shop?: Shop;
 

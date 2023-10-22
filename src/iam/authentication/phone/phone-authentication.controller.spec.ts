@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { PhoneAuthenticationController } from './phone-authentication.controller';
+import { Test, TestingModule } from "@nestjs/testing";
+import { PhoneAuthenticationController } from "./phone-authentication.controller";
 
-describe('PhoneAuthenticationController', () => {
+describe("PhoneAuthenticationController", () => {
   let controller: PhoneAuthenticationController;
 
   beforeEach(async () => {
@@ -14,7 +14,7 @@ describe('PhoneAuthenticationController', () => {
     );
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(controller).toBeDefined();
   });
 });

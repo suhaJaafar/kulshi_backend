@@ -1,4 +1,4 @@
-import { sample } from 'lodash';
+import { sample } from "lodash";
 
 const arabicLoremSample = `
 في موقع مثالي بين أوروبا وآسيا وأفريقيا، وفي قلب سوق كبير ومتنوع يضم أضخم الاستثمارات في الاقتصاد وخطوط التجارة الدولية تقع دولة الإمارات التي تبعد ثمانية ساعات بالطائرة عن اربع مليارات نسمة يشكلون أكثر من نصف سكان العالم. 
@@ -35,7 +35,7 @@ export class ArabicLorem {
     const words = this.sampleText
       .split(/\s+/)
       .filter((word) => word.length > 0);
-    return sample(words) || '';
+    return sample(words) || "";
   }
 
   /**
@@ -47,7 +47,7 @@ export class ArabicLorem {
     for (let i = 0; i < count; i++) {
       generatedWords.push(this.word());
     }
-    return generatedWords.join(' ');
+    return generatedWords.join(" ");
   }
 
   /**
@@ -57,7 +57,7 @@ export class ArabicLorem {
     const sentences = this.sampleText
       .split(/[.|!|?]+/)
       .filter((sentence) => sentence.length > 0);
-    return sample(sentences) || '';
+    return sample(sentences) || "";
   }
 
   /**

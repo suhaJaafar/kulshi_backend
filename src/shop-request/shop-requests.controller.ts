@@ -8,11 +8,10 @@ import {
   NotFoundException,
   Patch,
   Post,
-} from '@nestjs/common';
+} from "@nestjs/common";
 import {
   ApiAcceptedResponse,
   ApiBadRequestResponse,
-  ApiBearerAuth,
   ApiBody,
   ApiCreatedResponse,
   ApiNoContentResponse,
@@ -20,30 +19,29 @@ import {
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
-import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
-import { Auth } from 'src/iam/decorators/auth.decorator';
-import { AuthType } from 'src/iam/enums';
-import { UserRole } from 'src/users/enums';
-import { ShopRequestsService } from './shop-requests.service';
-import { CreateShopRequestDto } from './dto/create-shop-request.dto';
-import { ShopRequest } from './entities/shop-request.entity';
-import { ActiveUser } from '../iam/decorators/active-user.decorator';
-import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { UpdateShopRequestDto } from './dto/update-shop-request.dto';
+} from "@nestjs/swagger";
+import { Roles } from "src/iam/authorization/decorators/roles/roles.decorator";
+import { Auth } from "src/iam/decorators/auth.decorator";
+import { AuthType } from "src/iam/enums";
+import { UserRole } from "src/users/enums";
+import { ShopRequestsService } from "./shop-requests.service";
+import { CreateShopRequestDto } from "./dto/create-shop-request.dto";
+import { ShopRequest } from "./entities/shop-request.entity";
+import { ActiveUser } from "../iam/decorators/active-user.decorator";
+import { ActiveUserData } from "../iam/interfaces/active-user-data.interface";
+import { UpdateShopRequestDto } from "./dto/update-shop-request.dto";
 
-@Controller('shop-request')
-@ApiTags('Shop Request')
+@Controller("shop-request")
+@ApiTags("Shop Request")
 @Roles(UserRole.USER)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiBearerAuth()
 @ApiUnauthorizedResponse()
 export class ShopRequestsController {
   constructor(private readonly requestShopService: ShopRequestsService) {}
   @Post()
   @ApiOperation({
-    summary: 'Create shop request',
-    operationId: 'createShopRequest',
+    summary: "Create shop request",
+    operationId: "createShopRequest",
   })
   @ApiBody({ type: CreateShopRequestDto })
   @ApiCreatedResponse({ type: ShopRequest })
@@ -57,8 +55,8 @@ export class ShopRequestsController {
 
   @Patch()
   @ApiOperation({
-    summary: 'Update shop request',
-    operationId: 'updateShopRequest',
+    summary: "Update shop request",
+    operationId: "updateShopRequest",
   })
   @ApiBody({ type: UpdateShopRequestDto })
   @ApiAcceptedResponse({ type: ShopRequest })
@@ -75,8 +73,8 @@ export class ShopRequestsController {
 
   @Get()
   @ApiOperation({
-    summary: 'Get own shop request',
-    operationId: 'getOwnShopRequest',
+    summary: "Get own shop request",
+    operationId: "getOwnShopRequest",
   })
   @ApiAcceptedResponse({ type: ShopRequest })
   @ApiBadRequestResponse()
@@ -91,8 +89,8 @@ export class ShopRequestsController {
   @Delete()
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary: 'Delete own shop request',
-    operationId: 'deleteOwnShopRequest',
+    summary: "Delete own shop request",
+    operationId: "deleteOwnShopRequest",
   })
   @ApiNoContentResponse()
   @ApiNotFoundResponse()

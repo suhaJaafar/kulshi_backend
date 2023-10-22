@@ -1,10 +1,10 @@
 export enum ChannelEnum {
-  Sms = 'sms',
-  WhatsApp = 'whatsapp',
+  Sms = "sms",
+  WhatsApp = "whatsapp",
 }
 
 export enum PhoneVerificationPurpose {
-  Login = 'login',
-  Register = 'register',
-  ChangePhone = 'change-phone',
+  Login = "login",
+  Register = "register",
+  ChangePhone = "change-phone",
 }

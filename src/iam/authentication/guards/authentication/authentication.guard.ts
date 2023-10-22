@@ -3,12 +3,12 @@ import {
   ExecutionContext,
   Injectable,
   UnauthorizedException,
-} from '@nestjs/common';
-import { Reflector } from '@nestjs/core';
-import { AuthType } from '../../../enums';
-import { AccessTokenGuard } from '../../../guards/access-token/access-token.guard';
-import { AUTH_TYPE_KEY } from '../../../decorators/auth.decorator';
-import { CookieAuthGuard } from '../../../guards/cookie-auth/cookie-auth.guard';
+} from "@nestjs/common";
+import { Reflector } from "@nestjs/core";
+import { AuthType } from "../../../enums";
+import { AccessTokenGuard } from "../../../guards/access-token/access-token.guard";
+import { AUTH_TYPE_KEY } from "../../../decorators/auth.decorator";
+import { CookieAuthGuard } from "../../../guards/cookie-auth/cookie-auth.guard";
 
 @Injectable()
 export class AuthenticationGuard implements CanActivate {

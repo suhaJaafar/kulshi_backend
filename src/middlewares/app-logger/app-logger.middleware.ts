@@ -1,31 +1,31 @@
-import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
+import { Injectable, Logger, NestMiddleware } from "@nestjs/common";
 
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Request, Response } from "express";
 
 @Injectable()
 export class AppLoggerMiddleware implements NestMiddleware {
-  private logger = new Logger('HTTP');
+  private logger = new Logger("HTTP");
 
   use(request: Request, response: Response, next: NextFunction): void {
     const { method, originalUrl, path, body } = request;
     const url = originalUrl ?? path;
-    const userAgent = request.get('user-agent') || '';
+    const userAgent = request.get("user-agent") || "";
 
-    response.on('close', () => {
+    response.on("close", () => {
       const { statusCode } = response;
       let stringBody = JSON.stringify(body);
-      if (stringBody === '{}' || stringBody === '[]') {
-        stringBody = '';
+      if (stringBody === "{}" || stringBody === "[]") {
+        stringBody = "";
       }
 
       // Prepare output
       const output = [
         `${method} ${url} ${statusCode}`,
         `User Agent: ${userAgent}`,
-        stringBody ? `Body: ${stringBody}` : '',
+        stringBody ? `Body: ${stringBody}` : "",
       ]
         .filter(Boolean)
-        .join(' | ');
+        .join(" | ");
 
       // Report event on respective channel
       if (statusCode < 400) {

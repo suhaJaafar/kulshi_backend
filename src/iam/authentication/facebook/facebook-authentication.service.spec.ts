@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { FacebookAuthenticationService } from './facebook-authentication.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { FacebookAuthenticationService } from "./facebook-authentication.service";
 
-describe('FacebookAuthenticationService', () => {
+describe("FacebookAuthenticationService", () => {
   let service: FacebookAuthenticationService;
 
   beforeEach(async () => {
@@ -14,7 +14,7 @@ describe('FacebookAuthenticationService', () => {
     );
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(service).toBeDefined();
   });
 });

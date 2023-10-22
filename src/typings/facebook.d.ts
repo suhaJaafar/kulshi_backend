@@ -3,7 +3,7 @@ declare interface FBPublicProfileResponse {
   name: string;
   first_name?: string;
   last_name?: string;
-  gender?: 'male' | 'female';
+  gender?: "male" | "female";
   email?: string;
   picture?: {
     data: {

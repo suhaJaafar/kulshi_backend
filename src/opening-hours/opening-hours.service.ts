@@ -2,16 +2,16 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import { CreateOpeningHourDto } from './dto/create-opening-hour.dto';
-import { UpdateOpeningHourDto } from './dto/update-opening-hour.dto';
-import { OpeningHour } from './entities/opening-hour.entity';
-import { Shop } from '../shops/entities/shop.entity';
-import { FindOneOptions, Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
-import { DbTransactionService } from '../common/services/db-transaction';
-import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { ShopsService } from '../shops/shops.service';
+} from "@nestjs/common";
+import { CreateOpeningHourDto } from "./dto/create-opening-hour.dto";
+import { UpdateOpeningHourDto } from "./dto/update-opening-hour.dto";
+import { OpeningHour } from "./entities/opening-hour.entity";
+import { Shop } from "../shops/entities/shop.entity";
+import { FindOneOptions, Repository } from "typeorm";
+import { InjectRepository } from "@nestjs/typeorm";
+import { DbTransactionService } from "../common/services/db-transaction";
+import { ActiveUserData } from "../iam/interfaces/active-user-data.interface";
+import { ShopsService } from "../shops/shops.service";
 
 @Injectable()
 export class OpeningHoursService {
@@ -35,7 +35,7 @@ export class OpeningHoursService {
     user: ActiveUserData,
   ): Promise<OpeningHour> {
     const shop = await this.shopsService.findOneByUserId(user.sub);
-    if (!shop) throw new NotFoundException('Shop not found');
+    if (!shop) throw new NotFoundException("Shop not found");
 
     return this.create(dto, shop);
   }
@@ -49,11 +49,11 @@ export class OpeningHoursService {
     });
 
     if (!Object.values(updateOpeningHourDto).length) {
-      throw new BadRequestException('No data provided');
+      throw new BadRequestException("No data provided");
     }
 
     if (!openingHour) {
-      throw new NotFoundException('Opening hour not found');
+      throw new NotFoundException("Opening hour not found");
     }
 
     return await this.dbTransactionService
@@ -76,7 +76,7 @@ export class OpeningHoursService {
     user: ActiveUserData,
   ): Promise<OpeningHour> {
     const openingHour = await this.findOneAsShopOwner(id, user, {
-      relations: ['shop'],
+      relations: ["shop"],
     });
     if (!openingHour) throw new NotFoundException();
 
@@ -93,7 +93,7 @@ export class OpeningHoursService {
     });
 
     if (!openingHour) {
-      throw new Error('Opening hour not found');
+      throw new Error("Opening hour not found");
     }
 
     return openingHour;

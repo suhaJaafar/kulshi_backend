@@ -3,15 +3,15 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { FacebookAccount } from './entities/facebook-account.entity';
-import { Repository } from 'typeorm';
-import { getPaginationResult } from '../../../common/utils/pagination.util';
-import { conflictBoundary } from '../../../common/utils/error-boundaries.util';
-import { FindFacebookAccountsQueryDto } from './dto/find-facebook-accounts-query.dto';
-import { CreateFacebookAccountDto } from './dto/create-facebook-account.dto';
-import { UpdateFacebookAccountDto } from './dto/update-facebook-account.dto';
+} from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { FacebookAccount } from "./entities/facebook-account.entity";
+import { Repository } from "typeorm";
+import { getPaginationResult } from "../../../common/utils/pagination.util";
+import { conflictBoundary } from "../../../common/utils/error-boundaries.util";
+import { FindFacebookAccountsQueryDto } from "./dto/find-facebook-accounts-query.dto";
+import { CreateFacebookAccountDto } from "./dto/create-facebook-account.dto";
+import { UpdateFacebookAccountDto } from "./dto/update-facebook-account.dto";
 
 @Injectable()
 export class FacebookAccountsService {
@@ -29,7 +29,7 @@ export class FacebookAccountsService {
     const [data, total] = await getPaginationResult<FacebookAccount>({
       repo: this.facebookAccountRepo,
       params,
-      queryFields: ['id', 'email', 'facebookId'],
+      queryFields: ["id", "email", "facebookId"],
     });
 
     return { data, total, offset, limit };

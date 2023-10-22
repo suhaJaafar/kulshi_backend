@@ -2,15 +2,15 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
-} from '@nestjs/common';
-import { CreateFaqDto } from './dto/create-faq.dto';
-import { UpdateFaqDto } from './dto/update-faq.dto';
-import { conflictBoundary } from 'src/common/utils/error-boundaries.util';
-import { Faq } from './entities/faq.entity';
-import { Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
-import { getPaginationResult } from 'src/common/utils/pagination.util';
-import { FindFaqsQueryDto } from './dto/find-faqs-query.dto';
+} from "@nestjs/common";
+import { CreateFaqDto } from "./dto/create-faq.dto";
+import { UpdateFaqDto } from "./dto/update-faq.dto";
+import { conflictBoundary } from "src/common/utils/error-boundaries.util";
+import { Faq } from "./entities/faq.entity";
+import { Repository } from "typeorm";
+import { InjectRepository } from "@nestjs/typeorm";
+import { getPaginationResult } from "src/common/utils/pagination.util";
+import { FindFaqsQueryDto } from "./dto/find-faqs-query.dto";
 
 @Injectable()
 export class FaqService {
@@ -40,7 +40,7 @@ export class FaqService {
     const [data, total] = await getPaginationResult<Faq>({
       repo: this.faqRepository,
       params,
-      queryFields: ['question', 'answer'],
+      queryFields: ["question", "answer"],
     });
 
     return { data, total, offset, limit };

@@ -1,13 +1,14 @@
 export enum SupportedLanguages {
-  EN = 'en',
-  AR = 'ar',
+  EN = "en",
+  AR = "ar",
 }
 
 export enum SortOrder {
-  ASC = 'ASC',
-  DESC = 'DESC',
+  ASC = "ASC",
+  DESC = "DESC",
 }
 
 export enum HeaderAcceptOptions {
-  JSON = 'application/json',
+  Default = "*/*",
+  JSON = "application/json",
 }

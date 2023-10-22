@@ -1,15 +1,15 @@
-declare module 'marked-mangle' {
-  export function mangle(): import('marked').MarkedOptions;
+declare module "marked-mangle" {
+  export function mangle(): import("marked").MarkedOptions;
 }
 
 declare type ExcludedEntityFields<T = never> =
-  | 'id'
-  | 'createdAt'
-  | 'updatedAt'
-  | 'deletedAt'
-  | 'setDefaultValues'
-  | 'cleanup'
-  | 'prepare'
+  | "id"
+  | "createdAt"
+  | "updatedAt"
+  | "deletedAt"
+  | "setDefaultValues"
+  | "cleanup"
+  | "prepare"
   | T;
 
 declare interface FindManyResponse<T> {

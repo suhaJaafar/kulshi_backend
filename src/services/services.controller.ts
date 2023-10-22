@@ -13,15 +13,14 @@ import {
   Query,
   UploadedFile,
   UseInterceptors,
-} from '@nestjs/common';
-import { ServicesService } from './services.service';
-import { CreateServiceDto } from './dto/create-service.dto';
-import { UpdateServiceDto } from './dto/update-service.dto';
-import { FileInterceptor } from '@nestjs/platform-express';
+} from "@nestjs/common";
+import { ServicesService } from "./services.service";
+import { CreateServiceDto } from "./dto/create-service.dto";
+import { UpdateServiceDto } from "./dto/update-service.dto";
+import { FileInterceptor } from "@nestjs/platform-express";
 import {
   ApiBadRequestResponse,
   ApiBody,
-  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -30,23 +29,23 @@ import {
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
-import { AuthType } from '../iam/enums';
-import { Auth } from '../iam/decorators/auth.decorator';
-import { Service } from './entities/service.entity';
-import { ApiFile } from '../common/decorators/api-file.decorator';
-import { UserRole } from '../users/enums';
-import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
-import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { ActiveUser } from '../iam/decorators/active-user.decorator';
+} from "@nestjs/swagger";
+import { AuthType } from "../iam/enums";
+import { Auth } from "../iam/decorators/auth.decorator";
+import { Service } from "./entities/service.entity";
+import { ApiFile } from "../common/decorators/api-file.decorator";
+import { UserRole } from "../users/enums";
+import { Roles } from "../iam/authorization/decorators/roles/roles.decorator";
+import { ActiveUserData } from "../iam/interfaces/active-user-data.interface";
+import { ActiveUser } from "../iam/decorators/active-user.decorator";
 import {
   FindManyServicesDto,
   FindServicesQueryDto,
-} from './dto/find-services-query.dto';
-import { FileValidatorInterceptor } from '../common/interceptors/file-validator/file-validator.interceptor';
+} from "./dto/find-services-query.dto";
+import { FileValidatorInterceptor } from "../common/interceptors/file-validator/file-validator.interceptor";
 
-@Controller('services')
-@ApiTags('Services')
+@Controller("services")
+@ApiTags("Services")
 export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
 
@@ -54,13 +53,12 @@ export class ServicesController {
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @UseInterceptors(
-    FileInterceptor('file'),
+    FileInterceptor("file"),
     new FileValidatorInterceptor().configure({ required: false }),
   )
-  @ApiFile({ description: 'Image to upload', required: false })
+  @ApiFile({ description: "Image to upload", required: false })
   @ApiBody({ type: CreateServiceDto })
-  @ApiCookieAuth()
-  @ApiOperation({ summary: 'Create a service', operationId: 'createService' })
+  @ApiOperation({ summary: "Create a service", operationId: "createService" })
   @ApiCreatedResponse({ type: Service })
   @ApiUnauthorizedResponse()
   @ApiBadRequestResponse()
@@ -74,7 +72,7 @@ export class ServicesController {
 
   @Get()
   @Auth(AuthType.None)
-  @ApiOperation({ summary: 'Get services', operationId: 'getServices' })
+  @ApiOperation({ summary: "Get services", operationId: "getServices" })
   @ApiOkResponse({
     type: FindManyServicesDto,
   })
@@ -84,44 +82,43 @@ export class ServicesController {
     return await this.servicesService.findAll(params);
   }
 
-  @Get('by-id/:id')
+  @Get("by-id/:id")
   @Auth(AuthType.None)
   @ApiOperation({
-    summary: 'Get a service by ID',
-    operationId: 'getServiceById',
+    summary: "Get a service by ID",
+    operationId: "getServiceById",
   })
-  @ApiParam({ name: 'id', type: Number })
+  @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Service })
   @ApiNotFoundResponse()
   async getServiceById(
-    @Param('id', ParseIntPipe) id: number,
+    @Param("id", ParseIntPipe) id: number,
   ): Promise<Service> {
     const service = await this.servicesService.findOneById(id);
     if (!service) throw new NotFoundException();
     return service;
   }
 
-  @Patch('by-id/:id')
+  @Patch("by-id/:id")
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiCookieAuth()
   @UseInterceptors(
-    FileInterceptor('file'),
+    FileInterceptor("file"),
     new FileValidatorInterceptor().configure({ required: false }),
   )
-  @ApiFile({ description: 'Image to upload', required: true })
+  @ApiFile({ description: "Image to upload", required: true })
   @ApiBody({ type: UpdateServiceDto })
   @ApiOperation({
-    summary: 'Update service',
-    operationId: 'updateServiceById',
+    summary: "Update service",
+    operationId: "updateServiceById",
   })
-  @ApiParam({ name: 'id', type: Number })
+  @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Service })
   @ApiUnauthorizedResponse()
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   async update(
-    @Param('id', ParseIntPipe) id: number,
+    @Param("id", ParseIntPipe) id: number,
     @Body() { file: _, ...dto }: UpdateServiceDto,
     @UploadedFile() file: Express.Multer.File,
     @ActiveUser() user: ActiveUserData,
@@ -129,46 +126,44 @@ export class ServicesController {
     return this.servicesService.updateAsShopOwner(id, { ...dto, file }, user);
   }
 
-  @Delete('by-id/:id')
+  @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiCookieAuth()
   @ApiOperation({
-    summary: 'Delete Service by ID',
-    operationId: 'deleteServiceById',
+    summary: "Delete Service by ID",
+    operationId: "deleteServiceById",
   })
-  @ApiParam({ name: 'id', type: Number })
+  @ApiParam({ name: "id", type: Number })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse()
   @ApiUnauthorizedResponse()
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   async removeServiceById(
-    @Param('id', ParseIntPipe) id: number,
+    @Param("id", ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
     await this.servicesService.removeAsShopOwner(id, user);
     return;
   }
 
-  @Delete('cover/by-id/:id')
+  @Delete("cover/by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiCookieAuth()
   @ApiOperation({
-    summary: 'Delete Service Cover by ID',
-    operationId: 'deleteServiceCoverById',
+    summary: "Delete Service Cover by ID",
+    operationId: "deleteServiceCoverById",
   })
-  @ApiParam({ name: 'id', type: Number })
+  @ApiParam({ name: "id", type: Number })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse()
   @ApiUnauthorizedResponse()
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   async removeServiceCoverById(
-    @Param('id', ParseIntPipe) id: number,
+    @Param("id", ParseIntPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
     await this.servicesService.removeCoverAsShopOwner(id, user);

@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from "@nestjs/swagger";
 import {
   Column,
   CreateDateColumn,
@@ -7,15 +7,15 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { Service } from '../../services/entities/service.entity';
-import { Seed } from '../../database/seeder/entities/seed.entity';
-import { IsNotEmpty, IsString } from 'class-validator';
+} from "typeorm";
+import { Service } from "../../services/entities/service.entity";
+import { Seed } from "../../database/seeder/entities/seed.entity";
+import { IsNotEmpty, IsString } from "class-validator";
 
-type Relations = keyof Pick<KulUnit, 'services' | 'seed'>;
+type Relations = keyof Pick<KulUnit, "services" | "seed">;
 type PartialRelations = Partial<Pick<KulUnit, Relations>>;
 
-@Entity('unit')
+@Entity("unit")
 export class KulUnit {
   @PrimaryGeneratedColumn()
   @ApiProperty()
@@ -24,7 +24,7 @@ export class KulUnit {
   @Column({ unique: true })
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Unit Name' })
+  @ApiProperty({ example: "Unit Name" })
   name: string;
 
   @OneToMany(() => Service, (service) => service.unit, { nullable: true })

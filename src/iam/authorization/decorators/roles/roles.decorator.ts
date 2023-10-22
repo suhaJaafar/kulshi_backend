@@ -1,11 +1,11 @@
-import { SetMetadata } from '@nestjs/common';
-import { UserRole } from '../../../../users/enums';
-import { ApiExcludeController, ApiExcludeEndpoint } from '@nestjs/swagger';
-import { config } from 'dotenv';
+import { SetMetadata } from "@nestjs/common";
+import { UserRole } from "../../../../users/enums";
+import { ApiExcludeController, ApiExcludeEndpoint } from "@nestjs/swagger";
+import { config } from "dotenv";
 
 config();
 
-export const ROLES_KEY = 'roles';
+export const ROLES_KEY = "roles";
 export const Roles = (
   ...roles: UserRole[]
 ): MethodDecorator & ClassDecorator => {
@@ -18,7 +18,7 @@ export const Roles = (
     descriptor: TypedPropertyDescriptor<any> = {},
   ) => {
     // Development environment is allowed to generate admin panel APIs
-    const isDev = process.env.NODE_ENV === 'development';
+    const isDev = process.env.NODE_ENV === "development";
     // Restricted if there are no roles for users and shops
     const isRestricted = !(
       roles.includes(UserRole.USER) || roles.includes(UserRole.SHOP)

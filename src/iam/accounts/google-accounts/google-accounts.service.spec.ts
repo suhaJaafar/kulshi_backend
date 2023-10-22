@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GoogleAccountsService } from './google-accounts.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { GoogleAccountsService } from "./google-accounts.service";
 
-describe('SocialAccountsService', () => {
+describe("SocialAccountsService", () => {
   let service: GoogleAccountsService;
 
   beforeEach(async () => {
@@ -12,7 +12,7 @@ describe('SocialAccountsService', () => {
     service = module.get<GoogleAccountsService>(GoogleAccountsService);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(service).toBeDefined();
   });
 });

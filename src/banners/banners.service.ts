@@ -3,22 +3,22 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
-} from '@nestjs/common';
-import { DbTransactionService } from '../common/services/db-transaction';
-import { CloudinaryService } from '../cloudinary/cloudinary.service';
-import { CreateBannerDto } from './dto/create-banner.dto';
-import { KulImage } from '../images/entities/kul-image.entity';
-import { Banner } from './entities/banner.entity';
-import { Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
-import { UpdateBannerDto } from './dto/update-banner.dto';
-import { ImageOwnerType } from '../images/enums';
-import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
+} from "@nestjs/common";
+import { DbTransactionService } from "../common/services/db-transaction";
+import { CloudinaryService } from "../external-vendors/cloudinary/cloudinary.service";
+import { CreateBannerDto } from "./dto/create-banner.dto";
+import { KulImage } from "../images/entities/kul-image.entity";
+import { Banner } from "./entities/banner.entity";
+import { Repository } from "typeorm";
+import { InjectRepository } from "@nestjs/typeorm";
+import { UpdateBannerDto } from "./dto/update-banner.dto";
+import { ImageOwnerType } from "../images/enums";
+import { CloudinaryResponse } from "../external-vendors/cloudinary/interfaces/cloudinary-response";
 import {
   FindBannersQueryDto,
   FindManyBannersDto,
-} from './dto/find-banners-query.dto';
-import { getPaginationResult } from '../common/utils/pagination.util';
+} from "./dto/find-banners-query.dto";
+import { getPaginationResult } from "../common/utils/pagination.util";
 
 @Injectable()
 export class BannersService {
@@ -41,7 +41,7 @@ export class BannersService {
       uploadedImage = await this.cloudinaryService.uploadFile(file);
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException('Failed to upload image');
+      throw new InternalServerErrorException("Failed to upload image");
     }
 
     newBanner.cover = KulImage.create({
@@ -59,7 +59,7 @@ export class BannersService {
       if (uploadedImage) {
         await this.cloudinaryService.deleteFile(uploadedImage.publicId);
       }
-      throw new InternalServerErrorException('Failed to create banner');
+      throw new InternalServerErrorException("Failed to create banner");
     }
   }
 
@@ -70,16 +70,16 @@ export class BannersService {
     const [data, total] = await getPaginationResult<Banner>({
       repo: this.bannerRepository,
       params,
-      queryFields: ['title', 'summary'],
+      queryFields: ["title", "summary"],
       filters: {
         active: params.active,
       },
       customQuery: (query) => {
         if (params.current) {
           const currentDate = new Date();
-          query.andWhere('query.active = true');
-          query.andWhere('query.startAt <= :currentDate', { currentDate });
-          query.andWhere('query.expireAt >= :currentDate', { currentDate });
+          query.andWhere("query.active = true");
+          query.andWhere("query.startAt <= :currentDate", { currentDate });
+          query.andWhere("query.expireAt >= :currentDate", { currentDate });
         }
       },
     });
@@ -110,7 +110,7 @@ export class BannersService {
         uploadedImage = await this.cloudinaryService.uploadFile(file);
       } catch (error) {
         this.logger.error(error);
-        throw new InternalServerErrorException('Failed to upload image');
+        throw new InternalServerErrorException("Failed to upload image");
       }
       banner.cover = KulImage.create({
         ownerType: ImageOwnerType.BANNER,
@@ -134,7 +134,7 @@ export class BannersService {
       if (uploadedImage) {
         await this.cloudinaryService.deleteFile(uploadedImage.publicId);
       }
-      throw new InternalServerErrorException('Failed to update banner');
+      throw new InternalServerErrorException("Failed to update banner");
     }
   }
 

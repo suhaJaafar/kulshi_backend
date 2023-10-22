@@ -1,7 +1,7 @@
-import { FileValidatorInterceptor } from './file-validator.interceptor';
+import { FileValidatorInterceptor } from "./file-validator.interceptor";
 
-describe('FileValidatorInterceptor', () => {
-  it('should be defined', () => {
+describe("FileValidatorInterceptor", () => {
+  it("should be defined", () => {
     expect(new FileValidatorInterceptor()).toBeDefined();
   });
 });

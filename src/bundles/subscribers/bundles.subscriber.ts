@@ -5,10 +5,10 @@ import {
   InsertEvent,
   RemoveEvent,
   UpdateEvent,
-} from 'typeorm';
-import { Bundle } from '../entities/bundle.entity';
-import { SearchIndexService } from '../../search/services/search-index.service';
-import { Logger } from '@nestjs/common';
+} from "typeorm";
+import { Bundle } from "../entities/bundle.entity";
+import { SearchIndexService } from "../../search/services/search-index.service";
+import { Logger } from "@nestjs/common";
 
 @EventSubscriber()
 export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
@@ -27,9 +27,9 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   async afterInsert(event: InsertEvent<Bundle>): Promise<void> {
     try {
       await this.searchIndexService.insertOrUpdateBundleIndex(event.entity);
-      this.logger.log('Bundle index inserted:', event.entity);
+      this.logger.log("Bundle index inserted:", event.entity);
     } catch (error) {
-      this.logger.error('Error inserting bundle into Algolia:', error);
+      this.logger.error("Error inserting bundle into Algolia:", error);
     }
   }
 
@@ -38,18 +38,18 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
       await this.searchIndexService.insertOrUpdateBundleIndex(
         event.databaseEntity,
       );
-      this.logger.log('Bundle index updated:', event.databaseEntity);
+      this.logger.log("Bundle index updated:", event.databaseEntity);
     } catch (error) {
-      this.logger.error('Error updating bundle in Algolia:', error);
+      this.logger.error("Error updating bundle in Algolia:", error);
     }
   }
 
   async afterRemove(event: RemoveEvent<Bundle>): Promise<void> {
     try {
       await this.searchIndexService.removeBundleIndex(event.databaseEntity);
-      this.logger.log('Bundle index removed:', event.databaseEntity);
+      this.logger.log("Bundle index removed:", event.databaseEntity);
     } catch (error) {
-      this.logger.error('Error removing bundle from Algolia:', error);
+      this.logger.error("Error removing bundle from Algolia:", error);
     }
   }
 }

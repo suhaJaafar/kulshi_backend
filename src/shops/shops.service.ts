@@ -6,34 +6,34 @@ import {
   Logger,
   NotFoundException,
   UnauthorizedException,
-} from '@nestjs/common';
-import { CreateShopDto } from './dto/create-shop.dto';
-import { Shop } from './entities/shop.entity';
-import { FindOneOptions, Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
-import { UserRole } from '../users/enums';
-import { UsersService } from '../users/users.service';
-import { DbTransactionService } from '../common/services/db-transaction';
-import { CloudinaryService } from '../cloudinary/cloudinary.service';
-import { UpdateShopDto } from './dto/update-shop.dto';
-import { KulImage } from '../images/entities/kul-image.entity';
-import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
-import { User } from '../users/entities/user.entity';
-import { FindShopsQueryDto } from './dto/find-shops-query.dto';
-import { getPaginationResult } from '../common/utils/pagination.util';
-import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
-import { CategoriesService } from '../categories/categories.service';
-import { AddShopImagesDto } from './dto/add-shop-images.dto';
-import { ImagesService } from '../images/images.service';
-import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
-import { ImageOwnerType } from '../images/enums';
+} from "@nestjs/common";
+import { CreateShopDto } from "./dto/create-shop.dto";
+import { Shop } from "./entities/shop.entity";
+import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
+import { InjectRepository } from "@nestjs/typeorm";
+import { UserRole } from "../users/enums";
+import { UsersService } from "../users/users.service";
+import { DbTransactionService } from "../common/services/db-transaction";
+import { CloudinaryService } from "../external-vendors/cloudinary/cloudinary.service";
+import { UpdateShopDto } from "./dto/update-shop.dto";
+import { KulImage } from "../images/entities/kul-image.entity";
+import { PhoneNumber } from "../phone-numbers/entities/phone-number.entity";
+import { User } from "../users/entities/user.entity";
+import { FindShopsQueryDto } from "./dto/find-shops-query.dto";
+import { getPaginationResult } from "../common/utils/pagination.util";
+import { ActiveUserData } from "src/iam/interfaces/active-user-data.interface";
+import { CategoriesService } from "../categories/categories.service";
+import { AddShopImagesDto } from "./dto/add-shop-images.dto";
+import { ImagesService } from "../images/images.service";
+import { CloudinaryResponse } from "../external-vendors/cloudinary/interfaces/cloudinary-response";
+import { ImageOwnerType } from "../images/enums";
 
 @Injectable()
 export class ShopsService {
   private readonly logger = new Logger(ShopsService.name);
   constructor(
     @InjectRepository(Shop)
-    private readonly shopRepository: Repository<Shop>,
+    private readonly repo: Repository<Shop>,
     private readonly imagesService: ImagesService,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
@@ -46,21 +46,21 @@ export class ShopsService {
     const user = await this.usersService.findOneById(userId);
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
 
     if (user.roles.includes(UserRole.SHOP)) {
-      throw new ConflictException('User is already a shop');
+      throw new ConflictException("User is already a shop");
     }
 
     if (!categoriesIds.length) {
-      throw new BadRequestException('Categories are required');
+      throw new BadRequestException("Categories are required");
     }
 
     const categories = await this.categoriesService.findAllByIds(categoriesIds);
 
     if (categories.length !== categoriesIds.length) {
-      throw new BadRequestException('Some categories were not found');
+      throw new BadRequestException("Some categories were not found");
     }
 
     try {
@@ -69,7 +69,7 @@ export class ShopsService {
           user.roles.push(UserRole.SHOP);
           await queryRunner.manager.save(user);
 
-          const newShop = this.shopRepository.create({
+          const newShop = this.repo.create({
             ...shopData,
             categories,
           });
@@ -79,8 +79,12 @@ export class ShopsService {
       );
     } catch (err) {
       this.logger.error(err);
-      throw new InternalServerErrorException('Failed to create shop');
+      throw new InternalServerErrorException("Failed to create shop");
     }
+  }
+
+  async find(options?: FindManyOptions<Shop>) {
+    return this.repo.find(options);
   }
 
   async findAll(
@@ -89,14 +93,14 @@ export class ShopsService {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<Shop>({
-      repo: this.shopRepository,
+      repo: this.repo,
       params,
-      queryFields: ['id', 'name', 'description', 'bio'],
+      queryFields: ["id", "name", "description", "bio"],
       customQuery: (query) => {
         if (params.categoriesIds?.length) {
           query
-            .innerJoin('query.categories', 'category')
-            .where('category.id IN (:...categoryIds)', {
+            .innerJoin("query.categories", "category")
+            .where("category.id IN (:...categoryIds)", {
               categoryIds: params.categoriesIds,
             })
             .distinct(true);
@@ -111,7 +115,7 @@ export class ShopsService {
     id: string,
     options: FindOneOptions<Shop> = {},
   ): Promise<Shop | null> {
-    return this.shopRepository.findOne({
+    return this.repo.findOne({
       where: { id },
       ...options,
     });
@@ -121,7 +125,7 @@ export class ShopsService {
     userId: string,
     options: FindOneOptions<Shop> = {},
   ): Promise<Shop | null> {
-    return this.shopRepository.findOne({
+    return this.repo.findOne({
       where: { user: { id: userId } },
       ...options,
     });
@@ -134,11 +138,11 @@ export class ShopsService {
     const shop = await this.findOneById(id);
     if (!shop) throw new NotFoundException();
 
-    const updatedShop = this.shopRepository.merge(shop, dto);
+    const updatedShop = this.repo.merge(shop, dto);
 
-    if (typeof coverId === 'number') {
+    if (typeof coverId === "number") {
       const cover = await this.imagesService.findOneByShopId(coverId, shop.id);
-      if (!cover) throw new BadRequestException('Cover image not found');
+      if (!cover) throw new BadRequestException("Cover image not found");
       updatedShop.coverId = cover.id;
     }
 
@@ -146,12 +150,12 @@ export class ShopsService {
       const categories =
         await this.categoriesService.findAllByIds(categoriesIds);
       if (categories.length !== categoriesIds.length) {
-        throw new BadRequestException('Some categories were not found');
+        throw new BadRequestException("Some categories were not found");
       }
       updatedShop.categories = categories;
     }
 
-    return this.shopRepository.save(updatedShop);
+    return this.repo.save(updatedShop);
   }
 
   async updateAsShopOwner(
@@ -165,7 +169,7 @@ export class ShopsService {
   }
 
   async remove(id: string): Promise<void> {
-    const shop = await this.shopRepository.findOne({
+    const shop = await this.repo.findOne({
       where: { id },
       relations: {
         user: {
@@ -178,7 +182,7 @@ export class ShopsService {
     });
 
     if (!shop?.user) {
-      throw new NotFoundException('Shop not found');
+      throw new NotFoundException("Shop not found");
     }
 
     const publicIds = shop.images?.map((image) => image.publicId) || [];
@@ -241,33 +245,33 @@ export class ShopsService {
       );
     });
 
-    const updatedShop = this.shopRepository.merge(shop, { images: newImages });
+    const updatedShop = this.repo.merge(shop, { images: newImages });
     try {
-      return this.shopRepository.save(updatedShop);
+      return this.repo.save(updatedShop);
     } catch (error) {
       this.logger.error(error);
       for (const image of uploadedImages) {
         await this.cloudinaryService.deleteFile(image.public_id);
       }
-      throw new InternalServerErrorException('Failed to add images');
+      throw new InternalServerErrorException("Failed to add images");
     }
   }
 
   async removeImageById(id: number, user: ActiveUserData): Promise<void> {
-    const shop = await this.shopRepository.findOne({
+    const shop = await this.repo.findOne({
       where: { user: { id: user.sub } },
-      relations: ['images'],
+      relations: ["images"],
       loadEagerRelations: false,
     });
 
     if (!shop) {
-      throw new NotFoundException('Shop not found');
+      throw new NotFoundException("Shop not found");
     }
 
     const imageToRemove = shop.images?.find((image) => image.id === id);
 
     if (!imageToRemove) {
-      throw new NotFoundException('Image not found');
+      throw new NotFoundException("Image not found");
     }
 
     await this.dbTransactionService.runInTransaction(async (runner) => {
@@ -284,19 +288,19 @@ export class ShopsService {
   ): Promise<void> {
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const user = await this.usersService.findOneById(activeUser.sub, {
-        relations: ['favoriteShops'],
+        relations: ["favoriteShops"],
       });
 
       if (!user) {
-        throw new UnauthorizedException('User not found');
+        throw new UnauthorizedException("User not found");
       }
 
-      const shop = await this.shopRepository.findOne({
+      const shop = await this.repo.findOne({
         where: { id: shopId },
       });
 
       if (!shop) {
-        throw new BadRequestException('Invalid shop ID');
+        throw new BadRequestException("Invalid shop ID");
       }
 
       if (!user.favoriteShops) {
@@ -308,7 +312,7 @@ export class ShopsService {
       );
 
       if (isShopAlreadyAdded) {
-        throw new BadRequestException('Shop is already added to favorites');
+        throw new BadRequestException("Shop is already added to favorites");
       }
 
       user.favoriteShops.push(shop);
@@ -322,11 +326,11 @@ export class ShopsService {
       relations: {
         favoriteShops: true,
       },
-      select: ['favoriteShops'],
+      select: ["favoriteShops"],
     });
 
     if (!user) {
-      throw new UnauthorizedException('User not found');
+      throw new UnauthorizedException("User not found");
     }
 
     return user.favoriteShops ?? [];
@@ -338,14 +342,14 @@ export class ShopsService {
   ): Promise<void> {
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const user = await this.usersService.findOneById(activeUser.sub, {
-        relations: ['favoriteShops'],
+        relations: ["favoriteShops"],
       });
 
       if (!user) {
-        throw new UnauthorizedException('User not found');
+        throw new UnauthorizedException("User not found");
       }
 
-      const notInListError = 'Shop not found in favorites';
+      const notInListError = "Shop not found in favorites";
       if (!user.favoriteShops) {
         throw new BadRequestException(notInListError);
       }

@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GeolocationService } from './geolocation.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { GeolocationService } from "./geolocation.service";
 
-describe('GeolocationService', () => {
+describe("GeolocationService", () => {
   let service: GeolocationService;
 
   beforeEach(async () => {
@@ -12,7 +12,7 @@ describe('GeolocationService', () => {
     service = module.get<GeolocationService>(GeolocationService);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(service).toBeDefined();
   });
 });

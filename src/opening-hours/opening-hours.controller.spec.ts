@@ -1,8 +1,8 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { OpeningHoursController } from './opening-hours.controller';
-import { OpeningHoursService } from './opening-hours.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { OpeningHoursController } from "./opening-hours.controller";
+import { OpeningHoursService } from "./opening-hours.service";
 
-describe('OpeningHoursController', () => {
+describe("OpeningHoursController", () => {
   let controller: OpeningHoursController;
 
   beforeEach(async () => {
@@ -14,7 +14,7 @@ describe('OpeningHoursController', () => {
     controller = module.get<OpeningHoursController>(OpeningHoursController);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(controller).toBeDefined();
   });
 });

@@ -1,8 +1,8 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { FacebookAccountsController } from './facebook-accounts.controller';
-import { FacebookAccountsService } from './facebook-accounts.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { FacebookAccountsController } from "./facebook-accounts.controller";
+import { FacebookAccountsService } from "./facebook-accounts.service";
 
-describe('FacebookAccountsController', () => {
+describe("FacebookAccountsController", () => {
   let controller: FacebookAccountsController;
 
   beforeEach(async () => {
@@ -16,7 +16,7 @@ describe('FacebookAccountsController', () => {
     );
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(controller).toBeDefined();
   });
 });

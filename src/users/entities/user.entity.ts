@@ -9,65 +9,65 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { Gender, UserRole } from '../enums';
-import { ApiProperty } from '@nestjs/swagger';
-import { KulImage } from '../../images/entities/kul-image.entity';
-import { GoogleAccount } from '../../iam/accounts/google-accounts/entities/google-account.entity';
-import { Shop } from '../../shops/entities/shop.entity';
-import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
-import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
-import { Seed } from '../../database/seeder/entities/seed.entity';
+} from "typeorm";
+import { Gender, UserRole } from "../enums";
+import { ApiProperty } from "@nestjs/swagger";
+import { KulImage } from "../../images/entities/kul-image.entity";
+import { GoogleAccount } from "../../iam/accounts/google-accounts/entities/google-account.entity";
+import { Shop } from "../../shops/entities/shop.entity";
+import { PhoneNumber } from "../../phone-numbers/entities/phone-number.entity";
+import { KulGeolocation } from "src/geolocation/entities/kul-geolocation.entity";
+import { Seed } from "../../database/seeder/entities/seed.entity";
 import {
   IsEmail,
   IsEnum,
   IsNotEmpty,
   IsOptional,
   IsString,
-} from 'class-validator';
-import { ShopRequest } from '../../shop-request/entities/shop-request.entity';
-import { FacebookAccount } from '../../iam/accounts/facebook-accounts/entities/facebook-account.entity';
+} from "class-validator";
+import { ShopRequest } from "../../shop-request/entities/shop-request.entity";
+import { FacebookAccount } from "../../iam/accounts/facebook-accounts/entities/facebook-account.entity";
 
 type Relations = keyof Pick<
   User,
-  | 'shop'
-  | 'googleAccount'
-  | 'phoneNumber'
-  | 'seed'
-  | 'location'
-  | 'image'
-  | 'favoriteShops'
+  | "shop"
+  | "googleAccount"
+  | "phoneNumber"
+  | "seed"
+  | "location"
+  | "image"
+  | "favoriteShops"
 >;
 type PartialRelations = Partial<Pick<User, Relations>>;
 type CreateOmittedParams = keyof Pick<
   User,
-  'roles' | 'displayName' | 'location'
+  "roles" | "displayName" | "location"
 >;
 
 @Entity()
 export class User {
-  @PrimaryGeneratedColumn('uuid')
-  @ApiProperty({ format: 'uuid' })
+  @PrimaryGeneratedColumn("uuid")
+  @ApiProperty({ format: "uuid" })
   id: string;
 
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'John' })
+  @ApiProperty({ example: "John" })
   givenName: string;
 
   @Column({ nullable: true })
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Doe', nullable: true })
+  @ApiProperty({ example: "Doe", nullable: true })
   familyName?: string;
 
   @Column()
-  @ApiProperty({ example: 'John Doe' })
+  @ApiProperty({ example: "John Doe" })
   displayName: string;
 
-  @Column({ nullable: true, type: 'enum', enum: Gender })
+  @Column({ nullable: true, type: "enum", enum: Gender })
   @IsOptional()
   @IsEnum(Gender)
   @ApiProperty({ enum: Gender, nullable: true })
@@ -76,11 +76,11 @@ export class User {
   @Column({ nullable: true })
   @IsOptional()
   @IsEmail()
-  @ApiProperty({ format: 'email', nullable: true })
+  @ApiProperty({ format: "email", nullable: true })
   email?: string;
 
   @Column({
-    type: 'enum',
+    type: "enum",
     enum: UserRole,
     array: true,
     default: [UserRole.USER],
@@ -144,7 +144,7 @@ export class User {
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
 
-  @JoinTable({ name: 'favorite_shops' })
+  @JoinTable({ name: "favorite_shops" })
   @ManyToMany(() => Shop, { nullable: true })
   favoriteShops?: Shop[];
 

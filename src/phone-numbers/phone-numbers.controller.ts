@@ -11,13 +11,12 @@ import {
   Patch,
   Post,
   Query,
-} from '@nestjs/common';
-import { PhoneNumbersService } from './phone-numbers.service';
-import { UpdatePhoneNumberDto } from './dto/update-phone-number.dto';
+} from "@nestjs/common";
+import { PhoneNumbersService } from "./phone-numbers.service";
+import { UpdatePhoneNumberDto } from "./dto/update-phone-number.dto";
 import {
   ApiBadRequestResponse,
   ApiBody,
-  ApiCookieAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -26,27 +25,26 @@ import {
   ApiParam,
   ApiTags,
   ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
-import { PhoneNumber } from './entities/phone-number.entity';
-import { AuthType } from '../iam/enums';
-import { Auth } from '../iam/decorators/auth.decorator';
-import { Roles } from '../iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../users/enums';
+} from "@nestjs/swagger";
+import { PhoneNumber } from "./entities/phone-number.entity";
+import { AuthType } from "../iam/enums";
+import { Auth } from "../iam/decorators/auth.decorator";
+import { Roles } from "../iam/authorization/decorators/roles/roles.decorator";
+import { UserRole } from "../users/enums";
 import {
   FindManyPhoneNumbersDto,
   FindPhoneNumbersQueryDto,
-} from './dto/find-phone-numbers-query.dto';
-import { PhoneDto } from '../iam/authentication/phone/dto/phone.dto';
-import { User } from '../users/entities/user.entity';
-import { ActiveUser } from '../iam/decorators/active-user.decorator';
-import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { VerifyOtpDto } from '../iam/authentication/phone/dto/verify-otp-dto';
-import { PhoneAcceptedDto } from '../iam/authentication/phone/dto/phone-accepted.dto';
+} from "./dto/find-phone-numbers-query.dto";
+import { PhoneDto } from "../iam/authentication/phone/dto/phone.dto";
+import { User } from "../users/entities/user.entity";
+import { ActiveUser } from "../iam/decorators/active-user.decorator";
+import { ActiveUserData } from "../iam/interfaces/active-user-data.interface";
+import { VerifyOtpDto } from "../iam/authentication/phone/dto/verify-otp-dto";
+import { PhoneAcceptedDto } from "../iam/authentication/phone/dto/phone-accepted.dto";
 
-@Controller('phone-numbers')
-@ApiCookieAuth()
+@Controller("phone-numbers")
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiTags('Phone Numbers')
+@ApiTags("Phone Numbers")
 @ApiUnauthorizedResponse()
 export class PhoneNumbersController {
   constructor(private readonly phoneNumbersService: PhoneNumbersService) {}
@@ -54,8 +52,8 @@ export class PhoneNumbersController {
   @Post()
   @Roles(UserRole.USER)
   @ApiOperation({
-    summary: 'Create phone number',
-    operationId: 'updateOwnPhone',
+    summary: "Create phone number",
+    operationId: "updateOwnPhone",
   })
   @ApiBody({ type: PhoneDto })
   @ApiCreatedResponse({ type: PhoneAcceptedDto })
@@ -67,11 +65,11 @@ export class PhoneNumbersController {
     return this.phoneNumbersService.updateOwnPhone(activeUser, phoneDto);
   }
 
-  @Post('verify')
+  @Post("verify")
   @Roles(UserRole.USER)
   @ApiOperation({
-    summary: 'Verify current user phone number',
-    operationId: 'verifyAndCreateOwnPhoneNumber',
+    summary: "Verify current user phone number",
+    operationId: "verifyAndCreateOwnPhoneNumber",
   })
   @ApiBody({ type: VerifyOtpDto })
   @ApiCreatedResponse({ type: User })
@@ -89,8 +87,8 @@ export class PhoneNumbersController {
   @Get()
   @Roles(UserRole.ADMIN)
   @ApiOperation({
-    summary: 'Get phone numbers',
-    operationId: 'getPhoneNumbers',
+    summary: "Get phone numbers",
+    operationId: "getPhoneNumbers",
   })
   @ApiOkResponse({ type: FindManyPhoneNumbersDto })
   findAllPhoneNumbers(
@@ -99,56 +97,56 @@ export class PhoneNumbersController {
     return this.phoneNumbersService.findAll(params);
   }
 
-  @Get('by-id/:id')
+  @Get("by-id/:id")
   @Roles(UserRole.ADMIN)
   @ApiOperation({
-    summary: 'Get a phone number by ID',
-    operationId: 'getPhoneNumberById',
+    summary: "Get a phone number by ID",
+    operationId: "getPhoneNumberById",
   })
   @ApiOkResponse({ type: PhoneNumber })
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   async findOneById(
-    @Param('id', ParseIntPipe) id: number,
+    @Param("id", ParseIntPipe) id: number,
   ): Promise<PhoneNumber> {
     const phoneNumber = await this.phoneNumbersService.findOneById(id);
     if (!phoneNumber) {
-      throw new NotFoundException('Phone number not found');
+      throw new NotFoundException("Phone number not found");
     }
     return phoneNumber;
   }
 
-  @Patch('by-id/:id')
+  @Patch("by-id/:id")
   @Roles(UserRole.ADMIN)
   @ApiOperation({
-    summary: 'Update Phone number by ID',
-    operationId: 'updatePhoneNumberById',
+    summary: "Update Phone number by ID",
+    operationId: "updatePhoneNumberById",
   })
-  @ApiParam({ name: 'id', type: Number })
+  @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdatePhoneNumberDto })
   @ApiOkResponse({ type: PhoneNumber })
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   updatePhoneNumberById(
-    @Param('id', ParseIntPipe) id: number,
+    @Param("id", ParseIntPipe) id: number,
     @Body() updatePhoneNumberDto: UpdatePhoneNumberDto,
   ): Promise<PhoneNumber> {
     return this.phoneNumbersService.updateById(id, updatePhoneNumberDto);
   }
 
-  @Delete('by-id/:id')
+  @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.ADMIN)
   @ApiOperation({
-    summary: 'Remove Phone Number by ID',
-    operationId: 'removePhoneNumberById',
+    summary: "Remove Phone Number by ID",
+    operationId: "removePhoneNumberById",
   })
-  @ApiParam({ name: 'id', type: Number })
+  @ApiParam({ name: "id", type: Number })
   @ApiNoContentResponse()
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
   async deletePhoneNumber(
-    @Param('id', ParseIntPipe) id: number,
+    @Param("id", ParseIntPipe) id: number,
   ): Promise<void> {
     await this.phoneNumbersService.delete(id);
     return;
@@ -158,8 +156,8 @@ export class PhoneNumbersController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.USER)
   @ApiOperation({
-    summary: 'Remove current user phone number',
-    operationId: 'removeOwnPhoneNumber',
+    summary: "Remove current user phone number",
+    operationId: "removeOwnPhoneNumber",
   })
   @ApiNoContentResponse()
   @ApiNotFoundResponse()

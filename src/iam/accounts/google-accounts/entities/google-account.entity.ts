@@ -7,26 +7,26 @@ import {
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
-} from 'typeorm';
-import { ApiProperty, ApiTags } from '@nestjs/swagger';
-import { User } from '../../../../users/entities/user.entity';
+} from "typeorm";
+import { ApiProperty, ApiTags } from "@nestjs/swagger";
+import { User } from "../../../../users/entities/user.entity";
 import {
   IsDate,
   IsEmail,
   IsNotEmpty,
   IsOptional,
   IsString,
-} from 'class-validator';
+} from "class-validator";
 
-type Relations = keyof Pick<GoogleAccount, 'user'>;
+type Relations = keyof Pick<GoogleAccount, "user">;
 type PartialRelations = Partial<Pick<GoogleAccount, Relations>>;
 
 @Entity()
-@ApiTags('Google Accounts')
-@Unique(['googleId', 'email'])
+@ApiTags("Google Accounts")
+@Unique(["googleId", "email"])
 export class GoogleAccount {
-  @PrimaryGeneratedColumn('uuid')
-  @ApiProperty({ format: 'uuid' })
+  @PrimaryGeneratedColumn("uuid")
+  @ApiProperty({ format: "uuid" })
   id: string;
 
   @Column({ unique: true })
@@ -37,7 +37,7 @@ export class GoogleAccount {
 
   @Column({ unique: true })
   @IsEmail()
-  @ApiProperty({ format: 'email' })
+  @ApiProperty({ format: "email" })
   email: string;
 
   @Column({ nullable: true })
@@ -50,13 +50,13 @@ export class GoogleAccount {
   @IsOptional()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ nullable: true, example: 'https://path.to/image' })
+  @ApiProperty({ nullable: true, example: "https://path.to/image" })
   picture?: string;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.googleAccount, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   user?: User;
 

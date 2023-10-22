@@ -2,11 +2,11 @@ import {
   ParseFileOptions,
   ParseFilePipe as NestParseFilePipe,
   ParseFilePipeBuilder,
-} from '@nestjs/common';
-import { supportedImageTypesRegex } from '../../constants';
+} from "@nestjs/common";
+import { supportedImageTypesRegex } from "../../constants";
 
 export class ParseFilePipe extends NestParseFilePipe {
-  constructor(options?: Omit<ParseFileOptions, 'validators'>) {
+  constructor(options?: Omit<ParseFileOptions, "validators">) {
     super();
     return new ParseFilePipeBuilder()
       .addFileTypeValidator({ fileType: supportedImageTypesRegex })

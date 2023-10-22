@@ -4,18 +4,18 @@ import {
   ExecutionContext,
   Injectable,
   NestInterceptor,
-} from '@nestjs/common';
-import { Observable } from 'rxjs';
-import { Request } from 'express';
+} from "@nestjs/common";
+import { Observable } from "rxjs";
+import { Request } from "express";
 
 export const MAX_FILE_SIZE = 1024 * 1024 * 2; // 2MB
 export const SUPPORTED_MIME_TYPES = [
-  'image/png',
-  'image/jpg',
-  'image/jpeg',
-  'image/gif',
-  'image/webp',
-  'image/svg+xml',
+  "image/png",
+  "image/jpg",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+  "image/svg+xml",
 ];
 
 @Injectable()
@@ -58,7 +58,7 @@ export class FileValidatorInterceptor implements NestInterceptor {
       validated = true;
     }
     if (!validated && this.required)
-      throw new BadRequestException('File is required');
+      throw new BadRequestException("File is required");
     return next.handle();
   }
 
@@ -71,15 +71,15 @@ export class FileValidatorInterceptor implements NestInterceptor {
   private checkCompliance(file: Express.Multer.File) {
     // Check if the value is a file
     if (this.required && (!file || !file?.originalname || !file?.mimetype))
-      throw new BadRequestException('File is required');
+      throw new BadRequestException("File is required");
 
     // Check if the file has a compliant mime type
     if (!SUPPORTED_MIME_TYPES.includes(file.mimetype))
-      throw new BadRequestException('Invalid file type');
+      throw new BadRequestException("Invalid file type");
 
     // Check if the file is not too large
     if (this.maxSize && file.size > MAX_FILE_SIZE)
-      throw new BadRequestException('File is too large');
+      throw new BadRequestException("File is too large");
 
     return true;
   }

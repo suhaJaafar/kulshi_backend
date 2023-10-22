@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { TwilioProvider } from './twilio.provider';
+import { Test, TestingModule } from "@nestjs/testing";
+import { TwilioProvider } from "./twilio";
 
-describe('Twilio', () => {
+describe("Twilio", () => {
   let provider: TwilioProvider;
 
   beforeEach(async () => {
@@ -12,7 +12,7 @@ describe('Twilio', () => {
     provider = module.get<TwilioProvider>(TwilioProvider);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(provider).toBeDefined();
   });
 });

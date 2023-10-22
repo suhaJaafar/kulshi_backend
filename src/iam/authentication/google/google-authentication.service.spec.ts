@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GoogleAuthenticationService } from './google-authentication.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { GoogleAuthenticationService } from "./google-authentication.service";
 
-describe('GoogleAuthenticationService', () => {
+describe("GoogleAuthenticationService", () => {
   let service: GoogleAuthenticationService;
 
   beforeEach(async () => {
@@ -14,7 +14,7 @@ describe('GoogleAuthenticationService', () => {
     );
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(service).toBeDefined();
   });
 });

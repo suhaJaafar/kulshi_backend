@@ -1,31 +1,31 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
-import { DbTransactionService } from '../../common/services/db-transaction';
-import { User } from '../../users/entities/user.entity';
-import { GoogleAccount } from '../../iam/accounts/google-accounts/entities/google-account.entity';
-import { KulImage } from '../../images/entities/kul-image.entity';
-import { ImageOwnerType } from '../../images/enums';
-import { Shop } from '../../shops/entities/shop.entity';
-import { Gender, UserRole } from '../../users/enums';
-import { fakerAR as faker } from '@faker-js/faker';
-import { UnitsService } from '../../units/units.service';
-import { KulUnit } from '../../units/entities/unit.entity';
-import { unitsNames } from './contants';
-import { Category } from '../../categories/entities/category.entity';
-import { ImagesService } from '../../images/images.service';
-import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
-import { v2 as cloudinary } from 'cloudinary';
-import { CategoriesService } from '../../categories/categories.service';
-import { In, Repository } from 'typeorm';
-import { CloudinarySearchResponse } from '../../cloudinary/interfaces/cloudinary-response';
-import { Seed } from './entities/seed.entity';
-import { InjectRepository } from '@nestjs/typeorm';
-import { GetSeedDto } from './dto/get-seed.dto';
-import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
-import { Weekday } from '../../opening-hours/enums';
-import { Service } from '../../services/entities/service.entity';
-import { Bundle } from '../../bundles/entities/bundle.entity';
-import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
-import { ArabicLorem } from './utils/arabic-lorem-generator';
+import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import { DbTransactionService } from "../../common/services/db-transaction";
+import { User } from "../../users/entities/user.entity";
+import { GoogleAccount } from "../../iam/accounts/google-accounts/entities/google-account.entity";
+import { KulImage } from "../../images/entities/kul-image.entity";
+import { ImageOwnerType } from "../../images/enums";
+import { Shop } from "../../shops/entities/shop.entity";
+import { Gender, UserRole } from "../../users/enums";
+import { fakerAR as faker } from "@faker-js/faker";
+import { UnitsService } from "../../units/units.service";
+import { KulUnit } from "../../units/entities/unit.entity";
+import { unitsNames } from "./contants";
+import { Category } from "../../categories/entities/category.entity";
+import { ImagesService } from "../../images/images.service";
+import { PhoneNumber } from "../../phone-numbers/entities/phone-number.entity";
+import { v2 as cloudinary } from "cloudinary";
+import { CategoriesService } from "../../categories/categories.service";
+import { In, Repository } from "typeorm";
+import { CloudinarySearchResponse } from "../../external-vendors/cloudinary/interfaces/cloudinary-response";
+import { Seed } from "./entities/seed.entity";
+import { InjectRepository } from "@nestjs/typeorm";
+import { GetSeedDto } from "./dto/get-seed.dto";
+import { OpeningHour } from "../../opening-hours/entities/opening-hour.entity";
+import { Weekday } from "../../opening-hours/enums";
+import { Service } from "../../services/entities/service.entity";
+import { Bundle } from "../../bundles/entities/bundle.entity";
+import { KulGeolocation } from "src/geolocation/entities/kul-geolocation.entity";
+import { ArabicLorem } from "./utils/arabic-lorem-generator";
 
 @Injectable()
 export class SeederService {
@@ -42,8 +42,8 @@ export class SeederService {
       const users: User[] = [];
       for (let i = 0; i < count; i++) {
         const gender =
-          faker.person.gender() === 'male' ? Gender.MALE : Gender.FEMALE;
-        const picture = faker.image.urlLoremFlickr({ category: 'people' });
+          faker.person.gender() === "male" ? Gender.MALE : Gender.FEMALE;
+        const picture = faker.image.urlLoremFlickr({ category: "people" });
         const email = faker.internet.email();
         const user = User.create({
           givenName: faker.person.firstName(),
@@ -61,8 +61,8 @@ export class SeederService {
           }),
           gender,
           phoneNumber: PhoneNumber.create({
-            countryCode: +faker.phone.number('###'),
-            phoneNumber: faker.phone.number('0#########'),
+            countryCode: +faker.phone.number("###"),
+            phoneNumber: faker.phone.number("0#########"),
             phoneVerified: new Date(),
           }),
           seed: Seed.create(),
@@ -95,9 +95,9 @@ export class SeederService {
   async deleteSeededUsers() {
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const seeds = await runner.manager
-        .createQueryBuilder(Seed, 'seed')
+        .createQueryBuilder(Seed, "seed")
         .where('"userId" IS NOT NULL')
-        .leftJoinAndSelect('seed.user', 'user')
+        .leftJoinAndSelect("seed.user", "user")
         .getMany();
       const users = seeds.map((seed) => seed.user);
       await runner.manager.remove(users);
@@ -145,7 +145,15 @@ export class SeederService {
           user,
           active: faker.datatype.boolean(),
           approvedAt: faker.datatype.boolean() ? faker.date.past() : undefined,
-          openingHours: Object.values(Weekday).map((day) =>
+          openingHours: [
+            Weekday.MONDAY,
+            Weekday.TUESDAY,
+            Weekday.WEDNESDAY,
+            Weekday.THURSDAY,
+            Weekday.FRIDAY,
+            Weekday.SATURDAY,
+            Weekday.SUNDAY,
+          ].map((day) =>
             OpeningHour.create({
               day,
               openFrom: faker.date.future(),
@@ -155,7 +163,7 @@ export class SeederService {
           ),
           phoneNumbers: [
             PhoneNumber.create({
-              phoneNumber: faker.phone.number('0#########'),
+              phoneNumber: faker.phone.number("0#########"),
               countryCode: faker.number.int({ min: 1000, max: 9999 }),
               phoneVerified: faker.date.past(),
               seed: Seed.create(),
@@ -187,7 +195,7 @@ export class SeederService {
               url: faker.image.urlLoremFlickr({
                 width: 300,
                 height: 200,
-                category: 'business',
+                category: "business",
               }),
               ownerType: ImageOwnerType.SHOP,
               seed: Seed.create(),
@@ -233,9 +241,9 @@ export class SeederService {
   async deleteSeededShops() {
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const seeds = await runner.manager
-        .createQueryBuilder(Seed, 'seed')
+        .createQueryBuilder(Seed, "seed")
         .where('"shopId" IS NOT NULL')
-        .leftJoinAndSelect('seed.shop', 'shop')
+        .leftJoinAndSelect("seed.shop", "shop")
         .getMany();
       const shops = seeds.map((seed) => seed.shop);
       await runner.manager.remove(shops);
@@ -263,9 +271,9 @@ export class SeederService {
   async deleteSeededUnits() {
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const seeds = await runner.manager
-        .createQueryBuilder(Seed, 'seed')
+        .createQueryBuilder(Seed, "seed")
         .where('"unitId" IS NOT NULL')
-        .leftJoinAndSelect('seed.unit', 'unit')
+        .leftJoinAndSelect("seed.unit", "unit")
         .getMany();
       const units = seeds.map((seed) => seed.unit);
       await runner.manager.remove(units);
@@ -276,7 +284,7 @@ export class SeederService {
   async seedCategoryImages(): Promise<KulImage[]> {
     // Get all images in cloudinary seed folder
     const seedImagesInCloud: CloudinarySearchResponse = await cloudinary.search
-      .expression('folder:seed')
+      .expression("folder:seed")
       .execute();
     if (!seedImagesInCloud.total_count)
       throw new InternalServerErrorException("Can't find seed images");
@@ -294,14 +302,14 @@ export class SeederService {
         // If image is already pre-seeded, skip
         if (preSeededImages.find((i) => i.url === image.secure_url)) return acc;
         const imageName = image.filename
-          .replace(/_[^_]*$/, '')
-          .replace(/_/g, ' ');
+          .replace(/_[^_]*$/, "")
+          .replace(/_/g, " ");
         return acc.concat(
           KulImage.create({
             url: image.secure_url,
             ownerType: ImageOwnerType.CATEGORY,
             alt: imageName,
-            keywords: imageName.split(' '),
+            keywords: imageName.split(" "),
           }),
         );
       }, [] as KulImage[]);
@@ -339,9 +347,9 @@ export class SeederService {
   async deleteSeededCategories() {
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const seeds = await runner.manager
-        .createQueryBuilder(Seed, 'seed')
+        .createQueryBuilder(Seed, "seed")
         .where('"categoryId" IS NOT NULL')
-        .leftJoinAndSelect('seed.category', 'category')
+        .leftJoinAndSelect("seed.category", "category")
         .getMany();
       const categories = seeds.map((seed) => seed.category);
       await runner.manager.remove(categories);

@@ -1,8 +1,8 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GeolocationController } from './geolocation.controller';
-import { GeolocationService } from './geolocation.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { GeolocationController } from "./geolocation.controller";
+import { GeolocationService } from "./geolocation.service";
 
-describe('GeolocationController', () => {
+describe("GeolocationController", () => {
   let controller: GeolocationController;
 
   beforeEach(async () => {
@@ -14,7 +14,7 @@ describe('GeolocationController', () => {
     controller = module.get<GeolocationController>(GeolocationController);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(controller).toBeDefined();
   });
 });

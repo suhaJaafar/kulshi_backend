@@ -1,13 +1,13 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { ApiProperty } from "@nestjs/swagger";
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import {
   Column,
   CreateDateColumn,
   Entity,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { Category } from '../enum';
+} from "typeorm";
+import { Category } from "../enum";
 
 @Entity()
 export class Faq {
@@ -18,16 +18,16 @@ export class Faq {
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Question' })
+  @ApiProperty({ example: "Question" })
   question: string;
 
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Answer' })
+  @ApiProperty({ example: "Answer" })
   answer: string;
 
-  @Column({ type: 'enum', enum: Category })
+  @Column({ type: "enum", enum: Category })
   @IsOptional()
   @IsEnum(Category)
   @ApiProperty({ enum: Category })

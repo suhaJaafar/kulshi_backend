@@ -1,6 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { User } from '../../users/entities/user.entity';
-import { KulImage } from '../../images/entities/kul-image.entity';
+import { ApiProperty } from "@nestjs/swagger";
+import { User } from "../../users/entities/user.entity";
+import { KulImage } from "../../images/entities/kul-image.entity";
 import {
   AfterLoad,
   Column,
@@ -13,52 +13,52 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { PhoneNumber } from '../../phone-numbers/entities/phone-number.entity';
-import { OpeningHour } from '../../opening-hours/entities/opening-hour.entity';
-import { Bundle } from '../../bundles/entities/bundle.entity';
-import { Service } from '../../services/entities/service.entity';
-import { Category } from '../../categories/entities/category.entity';
-import { Seed } from '../../database/seeder/entities/seed.entity';
-import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
-import { IsInt, IsNotEmpty, IsString } from 'class-validator';
+} from "typeorm";
+import { PhoneNumber } from "../../phone-numbers/entities/phone-number.entity";
+import { OpeningHour } from "../../opening-hours/entities/opening-hour.entity";
+import { Bundle } from "../../bundles/entities/bundle.entity";
+import { Service } from "../../services/entities/service.entity";
+import { Category } from "../../categories/entities/category.entity";
+import { Seed } from "../../database/seeder/entities/seed.entity";
+import { KulGeolocation } from "src/geolocation/entities/kul-geolocation.entity";
+import { IsInt, IsNotEmpty, IsString } from "class-validator";
 
 type Relations = keyof Pick<
   Shop,
-  | 'images'
-  | 'user'
-  | 'openingHours'
-  | 'phoneNumbers'
-  | 'categories'
-  | 'services'
-  | 'bundles'
-  | 'seed'
-  | 'location'
+  | "images"
+  | "user"
+  | "openingHours"
+  | "phoneNumbers"
+  | "categories"
+  | "services"
+  | "bundles"
+  | "seed"
+  | "location"
 >;
 type PartialRelations = Partial<Pick<Shop, Relations>>;
 
 @Entity()
 export class Shop {
-  @PrimaryGeneratedColumn('uuid')
-  @ApiProperty({ format: 'uuid' })
+  @PrimaryGeneratedColumn("uuid")
+  @ApiProperty({ format: "uuid" })
   id: string;
 
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Shop Name' })
+  @ApiProperty({ example: "Shop Name" })
   name: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: "text" })
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Shop Bio' })
+  @ApiProperty({ example: "Shop Bio" })
   bio: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: "text" })
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Shop Description' })
+  @ApiProperty({ example: "Shop Description" })
   description: string;
 
   @Column({ default: false })
@@ -72,8 +72,8 @@ export class Shop {
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.shop, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
     nullable: true,
   })
   @ApiProperty({ type: () => User, nullable: true })

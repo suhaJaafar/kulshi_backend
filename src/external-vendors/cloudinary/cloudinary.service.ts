@@ -1,9 +1,9 @@
-import { Injectable } from '@nestjs/common';
-import { type TransformationOptions, v2 as cloudinary } from 'cloudinary';
-import { type CloudinaryResponse } from './interfaces/cloudinary-response';
-import { type Express } from 'express';
-import { createReadStream } from 'streamifier';
-import { ConfigService } from '@nestjs/config';
+import { Injectable } from "@nestjs/common";
+import { type TransformationOptions, v2 as cloudinary } from "cloudinary";
+import { type CloudinaryResponse } from "./interfaces/cloudinary-response";
+import { type Express } from "express";
+import { createReadStream } from "streamifier";
+import { ConfigService } from "@nestjs/config";
 
 @Injectable()
 export class CloudinaryService {
@@ -18,13 +18,13 @@ export class CloudinaryService {
         {
           transformation,
           folder:
-            this.configService.get<string>('CLOUDINARY_CLOUD_FOLDER') ??
-            'kulshi',
-          resource_type: 'image',
+            this.configService.get<string>("CLOUDINARY_CLOUD_FOLDER") ??
+            "kulshi",
+          resource_type: "image",
         },
         (error, result) => {
           if (error) return reject(error);
-          if (!result) return reject('Unable to upload image');
+          if (!result) return reject("Unable to upload image");
           resolve(result);
         },
       );
@@ -37,7 +37,7 @@ export class CloudinaryService {
     return new Promise<CloudinaryResponse>(async (resolve, reject) => {
       await cloudinary.uploader.destroy(publicId, (error, result) => {
         if (error) return reject(error);
-        if (!result) return reject('Unable to delete image');
+        if (!result) return reject("Unable to delete image");
         resolve(result);
       });
     });

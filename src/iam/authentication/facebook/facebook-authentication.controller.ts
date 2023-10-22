@@ -7,41 +7,40 @@ import {
   Post,
   Req,
   Res,
-} from '@nestjs/common';
-import { FacebookAuthenticationService } from './facebook-authentication.service';
-import { TokenDto } from '../dto/token.dto';
+} from "@nestjs/common";
+import { FacebookAuthenticationService } from "./facebook-authentication.service";
+import { TokenDto } from "../dto/token.dto";
 import {
   ApiAcceptedResponse,
   ApiBadRequestResponse,
   ApiBody,
   ApiConflictResponse,
-  ApiCookieAuth,
   ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
-import { Auth } from '../../decorators/auth.decorator';
-import { AuthType } from '../../enums';
-import { Request, Response } from 'express';
-import { ConfigService } from '@nestjs/config';
-import { HeaderAcceptOptions } from '../../../common/enums';
+} from "@nestjs/swagger";
+import { Auth } from "../../decorators/auth.decorator";
+import { AuthType } from "../../enums";
+import { Request, Response } from "express";
+import { ConfigService } from "@nestjs/config";
+import { HeaderAcceptOptions } from "../../../common/enums";
 import {
   getRestrictedRoles,
   restrictUserAccessToRoles,
   returnTokensInPreferredFormat,
-} from '../../utils/tokens';
-import { AuthTokensDto } from '../dto/auth-tokens.dto';
-import { ActiveUser } from '../../decorators/active-user.decorator';
-import { ActiveUserData } from '../../interfaces/active-user-data.interface';
-import { AuthenticationService } from '../authentication.service';
-import { Roles } from '../../authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../../../users/enums';
+} from "../../utils/tokens";
+import { AuthTokensDto } from "../dto/auth-tokens.dto";
+import { ActiveUser } from "../../decorators/active-user.decorator";
+import { ActiveUserData } from "../../interfaces/active-user-data.interface";
+import { AuthenticationService } from "../authentication.service";
+import { Roles } from "../../authorization/decorators/roles/roles.decorator";
+import { UserRole } from "../../../users/enums";
 
 @Auth(AuthType.None)
-@Controller('authentication/facebook')
-@ApiTags('Authentication')
+@Controller("authentication/facebook")
+@ApiTags("Authentication")
 export class FacebookAuthenticationController {
   private readonly adminPanelURL: string;
   private readonly backendURL: string;
@@ -51,14 +50,14 @@ export class FacebookAuthenticationController {
     private readonly configService: ConfigService,
     private readonly authService: AuthenticationService,
   ) {
-    this.adminPanelURL = this.configService.getOrThrow('PLATFORM_ADMIN_PANEL');
-    this.backendURL = this.configService.getOrThrow('PLATFORM_BACKEND');
+    this.adminPanelURL = this.configService.getOrThrow("PLATFORM_ADMIN_PANEL");
+    this.backendURL = this.configService.getOrThrow("PLATFORM_BACKEND");
   }
 
-  @Post('signup')
+  @Post("signup")
   @ApiOperation({
-    summary: 'Signup with Facebook',
-    operationId: 'signupWithFacebook',
+    summary: "Signup with Facebook",
+    operationId: "signupWithFacebook",
   })
   @ApiOkResponse({ type: AuthTokensDto })
   @ApiBadRequestResponse()
@@ -66,14 +65,14 @@ export class FacebookAuthenticationController {
   @ApiUnauthorizedResponse()
   @ApiBody({ type: TokenDto })
   @ApiHeader({
-    name: 'accept',
+    name: "accept",
     enum: HeaderAcceptOptions,
     required: false,
-    description: 'Using `application/json` will return the tokens in the body',
+    description: "Using `application/json` will return the tokens in the body",
   })
   async signupWithFacebook(
     @Body() tokenDto: TokenDto,
-    @Headers('accept') accept: HeaderAcceptOptions,
+    @Headers("accept") accept: HeaderAcceptOptions,
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<Response> {
@@ -96,10 +95,10 @@ export class FacebookAuthenticationController {
   }
 
   @HttpCode(HttpStatus.OK)
-  @Post('login')
+  @Post("login")
   @ApiOperation({
-    summary: 'Login with Facebook',
-    operationId: 'loginWithFacebook',
+    summary: "Login with Facebook",
+    operationId: "loginWithFacebook",
   })
   @ApiOkResponse({ type: AuthTokensDto })
   @ApiBadRequestResponse()
@@ -107,14 +106,14 @@ export class FacebookAuthenticationController {
   @ApiUnauthorizedResponse()
   @ApiBody({ type: TokenDto })
   @ApiHeader({
-    name: 'accept',
+    name: "accept",
     enum: HeaderAcceptOptions,
     required: false,
-    description: 'Using `application/json` will return the tokens in the body',
+    description: "Using `application/json` will return the tokens in the body",
   })
   async loginWithFacebook(
     @Body() tokenDto: TokenDto,
-    @Headers('accept') accept: HeaderAcceptOptions,
+    @Headers("accept") accept: HeaderAcceptOptions,
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<Response> {
@@ -131,13 +130,12 @@ export class FacebookAuthenticationController {
   }
 
   @HttpCode(HttpStatus.ACCEPTED)
-  @Post('link')
+  @Post("link")
   @Auth(AuthType.Bearer, AuthType.Cookie)
-  @ApiCookieAuth()
   @Roles(UserRole.USER)
   @ApiOperation({
-    summary: 'Link Facebook account',
-    operationId: 'linkFacebook',
+    summary: "Link Facebook account",
+    operationId: "linkFacebook",
   })
   @ApiAcceptedResponse()
   @ApiBadRequestResponse()
@@ -155,13 +153,12 @@ export class FacebookAuthenticationController {
   }
 
   @HttpCode(HttpStatus.ACCEPTED)
-  @Post('unlink')
+  @Post("unlink")
   @Auth(AuthType.Bearer, AuthType.Cookie)
-  @ApiCookieAuth()
   @Roles(UserRole.USER)
   @ApiOperation({
-    summary: 'Unlink Facebook account',
-    operationId: 'unlinkFacebook',
+    summary: "Unlink Facebook account",
+    operationId: "unlinkFacebook",
   })
   @ApiAcceptedResponse()
   @ApiBadRequestResponse()

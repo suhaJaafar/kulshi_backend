@@ -1,21 +1,21 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagination-query.dto';
-import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
-import { findManyDto } from '../../common/dto/find-many.dto';
-import { Banner } from '../entities/banner.entity';
-import { Transform } from 'class-transformer';
-import { parseStringBoolean } from '../../common/utils/parsers.util';
+import { ApiProperty } from "@nestjs/swagger";
+import { PaginationQueryDto } from "../../common/dto/pagination-query.dto/pagination-query.dto";
+import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
+import { findManyDto } from "../../common/dto/find-many.dto";
+import { Banner } from "../entities/banner.entity";
+import { Transform } from "class-transformer";
+import { parseStringBoolean } from "../../common/utils/parsers.util";
 
 const OrderProps: Array<keyof Banner> = [
-  'id',
-  'title',
-  'content',
-  'summary',
-  'active',
-  'startAt',
-  'expireAt',
-  'createdAt',
-  'updatedAt',
+  "id",
+  "title",
+  "content",
+  "summary",
+  "active",
+  "startAt",
+  "expireAt",
+  "createdAt",
+  "updatedAt",
 ];
 
 export class FindBannersQueryDto extends PaginationQueryDto {
@@ -29,10 +29,10 @@ export class FindBannersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsBoolean()
   @ApiProperty({
-    name: 'current',
+    name: "current",
     required: false,
     type: Boolean,
-    description: 'Current running banners. Status is ignored if this is true',
+    description: "Current running banners. Status is ignored if this is true",
   })
   current?: boolean;
 
@@ -40,10 +40,10 @@ export class FindBannersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsBoolean()
   @ApiProperty({
-    name: 'active',
+    name: "active",
     required: false,
     type: Boolean,
-    description: 'Banner status (active or inactive)',
+    description: "Banner status (active or inactive)",
   })
   active?: boolean;
 }

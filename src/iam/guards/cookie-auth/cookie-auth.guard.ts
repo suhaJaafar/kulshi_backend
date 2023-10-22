@@ -4,15 +4,15 @@ import {
   Inject,
   Injectable,
   UnauthorizedException,
-} from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import jwtConfig from '../../configs/jwt.config';
-import { ConfigType } from '@nestjs/config';
-import { Request } from 'express';
+} from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+import jwtConfig from "../../configs/jwt.config";
+import { ConfigType } from "@nestjs/config";
+import { Request } from "express";
 import {
   ACCESS_TOKEN_COOKIE_NAME,
   REQUEST_USER_KEY,
-} from '../../iam.constants';
+} from "../../iam.constants";
 
 @Injectable()
 export class CookieAuthGuard implements CanActivate {

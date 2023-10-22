@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Shop } from '../../shops/entities/shop.entity';
+import { ApiProperty } from "@nestjs/swagger";
+import { Shop } from "../../shops/entities/shop.entity";
 import {
   Column,
   CreateDateColumn,
@@ -8,14 +8,14 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { Weekday } from '../enums';
-import { IsDate, IsEnum } from 'class-validator';
-import { Seed } from '../../database/seeder/entities/seed.entity';
-import { Transform } from 'class-transformer';
-import { parseStringDate } from '../../common/utils/parsers.util';
+} from "typeorm";
+import { Weekday } from "../enums";
+import { IsDate, IsEnum } from "class-validator";
+import { Seed } from "../../database/seeder/entities/seed.entity";
+import { Transform } from "class-transformer";
+import { parseStringDate } from "../../common/utils/parsers.util";
 
-type Relations = keyof Pick<OpeningHour, 'shop' | 'seed'>;
+type Relations = keyof Pick<OpeningHour, "shop" | "seed">;
 type PartialRelations = Partial<Pick<OpeningHour, Relations>>;
 
 @Entity()
@@ -36,14 +36,14 @@ export class OpeningHour {
   @ApiProperty()
   openTo: Date;
 
-  @Column({ type: 'enum', enum: Weekday })
+  @Column({ type: "enum", enum: Weekday })
   @IsEnum(Weekday)
   @ApiProperty({ enum: Weekday })
   day: Weekday;
 
   @ManyToOne(() => Shop, (shop) => shop.openingHours, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   shop: Shop;
 
@@ -60,7 +60,7 @@ export class OpeningHour {
   updatedAt: Date;
 
   static create(
-    data: Omit<OpeningHour, ExcludedEntityFields | 'shop'> &
+    data: Omit<OpeningHour, ExcludedEntityFields | "shop"> &
       Partial<Pick<OpeningHour, Relations> & PartialRelations>,
   ): OpeningHour {
     const entity = new OpeningHour();

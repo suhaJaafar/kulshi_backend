@@ -1,11 +1,11 @@
-import { PaginationQueryDto } from '../dto/pagination-query.dto/pagination-query.dto';
+import { PaginationQueryDto } from "../dto/pagination-query.dto/pagination-query.dto";
 import {
   Brackets,
   FindOptionsUtils,
   ObjectLiteral,
   Repository,
   SelectQueryBuilder,
-} from 'typeorm';
+} from "typeorm";
 
 interface Options<T extends ObjectLiteral> {
   repo: Repository<T>;
@@ -22,7 +22,7 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
   filters,
   customQuery,
 }: Options<T>): Promise<[T[], number]> {
-  const query = repo.createQueryBuilder('query');
+  const query = repo.createQueryBuilder("query");
   const metadata = query.expressionMap.mainAlias!.metadata;
   FindOptionsUtils.joinEagerRelations(query, query.alias, metadata);
 
@@ -44,9 +44,9 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
   if (filters) {
     for (const filter in filters) {
       if (filters[filter] !== undefined) {
-        let operator = '=';
+        let operator = "=";
         if (Array.isArray(filters[filter])) {
-          operator = '@>';
+          operator = "@>";
         }
         query.andWhere(`query.${filter} ${operator} :${filter}`, {
           [filter]: filters[filter],

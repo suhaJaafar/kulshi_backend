@@ -4,12 +4,12 @@ import {
   Inject,
   Injectable,
   UnauthorizedException,
-} from '@nestjs/common';
-import { ConfigType } from '@nestjs/config';
-import { JwtService } from '@nestjs/jwt';
-import { Request } from 'express';
-import jwtConfig from '../../configs/jwt.config';
-import { REQUEST_USER_KEY } from '../../iam.constants';
+} from "@nestjs/common";
+import { ConfigType } from "@nestjs/config";
+import { JwtService } from "@nestjs/jwt";
+import jwtConfig from "../../configs/jwt.config";
+import { REQUEST_USER_KEY } from "../../iam.constants";
+import { extractTokenFromHeader } from "../../../common/utils/access-token.util";
 
 @Injectable()
 export class AccessTokenGuard implements CanActivate {
@@ -23,7 +23,7 @@ export class AccessTokenGuard implements CanActivate {
     // 💡 NOTE: For GraphQL applications, you’d have to use the
     // wrapper GqlExecutionContext here instead.
     const request = context.switchToHttp().getRequest();
-    const accessToken = this.extractTokenFromHeader(request);
+    const accessToken = extractTokenFromHeader(request);
     if (!accessToken) throw new UnauthorizedException();
     try {
       request[REQUEST_USER_KEY] = await this.jwtService.verifyAsync(
@@ -34,10 +34,5 @@ export class AccessTokenGuard implements CanActivate {
       throw new UnauthorizedException();
     }
     return true;
-  }
-
-  private extractTokenFromHeader(request: Request): string | undefined {
-    const [, token] = request.headers.authorization?.split(' ') ?? [];
-    return token;
   }
 }

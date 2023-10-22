@@ -6,11 +6,10 @@ import {
   HttpStatus,
   Patch,
   Post,
-} from '@nestjs/common';
-import { GeolocationService } from './geolocation.service';
+} from "@nestjs/common";
+import { GeolocationService } from "./geolocation.service";
 import {
   ApiBadRequestResponse,
-  ApiBearerAuth,
   ApiBody,
   ApiCreatedResponse,
   ApiNoContentResponse,
@@ -18,30 +17,29 @@ import {
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
-import { AuthType } from 'src/iam/enums';
-import { Auth } from 'src/iam/decorators/auth.decorator';
-import { UserRole } from 'src/users/enums';
-import { Roles } from 'src/iam/authorization/decorators/roles/roles.decorator';
-import { CreateGeolocationDto } from './dto/create-geolocation.dto';
-import { KulGeolocation } from './entities/kul-geolocation.entity';
-import { ActiveUser } from '../iam/decorators/active-user.decorator';
-import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { UpdateGeolocationDto } from './dto/update-geolocation.dto';
+} from "@nestjs/swagger";
+import { AuthType } from "src/iam/enums";
+import { Auth } from "src/iam/decorators/auth.decorator";
+import { UserRole } from "src/users/enums";
+import { Roles } from "src/iam/authorization/decorators/roles/roles.decorator";
+import { CreateGeolocationDto } from "./dto/create-geolocation.dto";
+import { KulGeolocation } from "./entities/kul-geolocation.entity";
+import { ActiveUser } from "../iam/decorators/active-user.decorator";
+import { ActiveUserData } from "../iam/interfaces/active-user-data.interface";
+import { UpdateGeolocationDto } from "./dto/update-geolocation.dto";
 
-@Controller('geolocation')
-@ApiTags('Geolocation')
+@Controller("geolocation")
+@ApiTags("Geolocation")
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiBearerAuth()
 @ApiUnauthorizedResponse()
 export class GeolocationController {
   constructor(private readonly geolocationService: GeolocationService) {}
 
-  @Post('shop')
+  @Post("shop")
   @Roles(UserRole.SHOP)
   @ApiOperation({
-    summary: 'Create shop Geolocation',
-    operationId: 'createShopLocation',
+    summary: "Create shop Geolocation",
+    operationId: "createShopLocation",
   })
   @ApiBody({ type: CreateGeolocationDto })
   @ApiCreatedResponse({ type: KulGeolocation })
@@ -53,11 +51,11 @@ export class GeolocationController {
     return this.geolocationService.createShopLocation(activeUser, dto);
   }
 
-  @Patch('shop')
+  @Patch("shop")
   @Roles(UserRole.SHOP)
   @ApiOperation({
-    summary: 'Update shop Geolocation',
-    operationId: 'updateShopLocation',
+    summary: "Update shop Geolocation",
+    operationId: "updateShopLocation",
   })
   @ApiBody({ type: UpdateGeolocationDto })
   @ApiOkResponse({ type: KulGeolocation })
@@ -69,11 +67,11 @@ export class GeolocationController {
     return this.geolocationService.updateShopLocation(activeUser, dto);
   }
 
-  @Post('user')
+  @Post("user")
   @Roles(UserRole.USER)
   @ApiOperation({
-    summary: 'Create user Geolocation',
-    operationId: 'createUserLocation',
+    summary: "Create user Geolocation",
+    operationId: "createUserLocation",
   })
   @ApiBody({ type: CreateGeolocationDto })
   @ApiCreatedResponse({ type: KulGeolocation })
@@ -85,12 +83,12 @@ export class GeolocationController {
     return this.geolocationService.createUserLocation(activeUser, dto);
   }
 
-  @Patch('user')
+  @Patch("user")
   @HttpCode(HttpStatus.OK)
   @Roles(UserRole.USER)
   @ApiOperation({
-    summary: 'Update user Geolocation',
-    operationId: 'updateUserLocation',
+    summary: "Update user Geolocation",
+    operationId: "updateUserLocation",
   })
   @ApiBody({ type: UpdateGeolocationDto })
   @ApiOkResponse({ type: KulGeolocation })
@@ -102,12 +100,12 @@ export class GeolocationController {
     return this.geolocationService.updateUserLocation(activeUser, dto);
   }
 
-  @Delete('shop')
+  @Delete("shop")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
   @ApiOperation({
-    summary: 'Delete shop Geolocation of current user',
-    operationId: 'deleteShopGeolocation',
+    summary: "Delete shop Geolocation of current user",
+    operationId: "deleteShopGeolocation",
   })
   @ApiNoContentResponse()
   @ApiBadRequestResponse()
@@ -118,12 +116,12 @@ export class GeolocationController {
     return;
   }
 
-  @Delete('user')
+  @Delete("user")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.USER)
   @ApiOperation({
-    summary: 'Delete user Geolocation of current user',
-    operationId: 'deleteUserGeolocation',
+    summary: "Delete user Geolocation of current user",
+    operationId: "deleteUserGeolocation",
   })
   @ApiNoContentResponse()
   @ApiBadRequestResponse()

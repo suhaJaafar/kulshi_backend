@@ -3,28 +3,28 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
-} from '@nestjs/common';
-import { CreateBundleDto } from './dto/create-bundle.dto';
+} from "@nestjs/common";
+import { CreateBundleDto } from "./dto/create-bundle.dto";
 import {
   UpdateBundleAsAdminDto,
   UpdateBundleDto,
-} from './dto/update-bundle.dto';
-import { Bundle } from './entities/bundle.entity';
-import { FindOneOptions, Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
-import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { DbTransactionService } from '../common/services/db-transaction';
-import { getPaginationResult } from '../common/utils/pagination.util';
-import { ShopsService } from '../shops/shops.service';
-import { Shop } from '../shops/entities/shop.entity';
-import { ServicesService } from '../services/services.service';
-import { FindBundlesQueryDto } from './dto/find-bundles-query.dto';
+} from "./dto/update-bundle.dto";
+import { Bundle } from "./entities/bundle.entity";
+import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
+import { InjectRepository } from "@nestjs/typeorm";
+import { ActiveUserData } from "../iam/interfaces/active-user-data.interface";
+import { DbTransactionService } from "../common/services/db-transaction";
+import { getPaginationResult } from "../common/utils/pagination.util";
+import { ShopsService } from "../shops/shops.service";
+import { Shop } from "../shops/entities/shop.entity";
+import { ServicesService } from "../services/services.service";
+import { FindBundlesQueryDto } from "./dto/find-bundles-query.dto";
 
 @Injectable()
 export class BundlesService {
   constructor(
     @InjectRepository(Bundle)
-    private readonly bundleRepository: Repository<Bundle>,
+    private readonly repo: Repository<Bundle>,
     private readonly shopsService: ShopsService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly servicesService: ServicesService,
@@ -49,7 +49,7 @@ export class BundlesService {
       // Check if all services are valid
       if (services.length !== servicesIds.length) {
         throw new BadRequestException(
-          'Could not find all services specified in the request',
+          "Could not find all services specified in the request",
         );
       }
 
@@ -79,7 +79,7 @@ export class BundlesService {
     const shop = await this.shopsService.findOneByUserId(user.sub);
     if (!shop)
       throw new BadRequestException(
-        'Could not find a shop linked to the authorized user',
+        "Could not find a shop linked to the authorized user",
       );
 
     return await this.create(dto, shop);
@@ -93,11 +93,11 @@ export class BundlesService {
     return await this.dbTransactionService.runInTransaction(async (runner) => {
       // Get bundle by ID
       const bundle = await this.findOneById(id, { relations: { shop: true } });
-      if (!bundle) throw new NotFoundException('Bundle not found!');
+      if (!bundle) throw new NotFoundException("Bundle not found!");
 
       // Check if the bundle belongs to the shop
       if (bundle.shop.id !== shop.id) {
-        throw new ForbiddenException('The bundle does not belong to the shop');
+        throw new ForbiddenException("The bundle does not belong to the shop");
       }
 
       // Update other properties of the bundle
@@ -116,7 +116,7 @@ export class BundlesService {
 
         if (services.length !== servicesIds.length) {
           throw new BadRequestException(
-            'Could not find all services specified in the request',
+            "Could not find all services specified in the request",
           );
         }
 
@@ -136,7 +136,7 @@ export class BundlesService {
     const shop = await this.shopsService.findOneByUserId(user.sub);
     if (!shop)
       throw new BadRequestException(
-        'Could not find a shop linked to the authorized user',
+        "Could not find a shop linked to the authorized user",
       );
 
     return await this.update(id, updateBundleDto, shop);
@@ -149,11 +149,15 @@ export class BundlesService {
     const shop = await this.shopsService.findOneById(shopId);
     if (!shop) {
       throw new BadRequestException(
-        'Could not find a shop linked to the authorized user',
+        "Could not find a shop linked to the authorized user",
       );
     }
 
     return await this.update(id, updateBundleDto, shop);
+  }
+
+  async find(options?: FindManyOptions<Bundle>) {
+    return this.repo.find(options);
   }
 
   async findAll(
@@ -162,9 +166,9 @@ export class BundlesService {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<Bundle>({
-      repo: this.bundleRepository,
+      repo: this.repo,
       params,
-      queryFields: ['name', 'description'],
+      queryFields: ["name", "description"],
       filters: {
         active: params.active,
       },
@@ -182,10 +186,10 @@ export class BundlesService {
       ...options,
     };
 
-    const bundle = await this.bundleRepository.findOne(Option);
+    const bundle = await this.repo.findOne(Option);
 
     if (!bundle) {
-      throw new NotFoundException('Bundle not found');
+      throw new NotFoundException("Bundle not found");
     }
 
     return bundle;
@@ -194,7 +198,7 @@ export class BundlesService {
   async delete(id: number): Promise<void> {
     const bundle = await this.findOneById(id);
     if (!bundle) throw new NotFoundException();
-    await this.bundleRepository.remove(bundle);
+    await this.repo.remove(bundle);
     return;
   }
 
@@ -206,7 +210,7 @@ export class BundlesService {
 
     if (!shop) {
       throw new BadRequestException(
-        'Could not find a shop linked to the authorized user',
+        "Could not find a shop linked to the authorized user",
       );
     }
 

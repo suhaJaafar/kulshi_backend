@@ -1,11 +1,12 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { Bundle } from '../../bundles/entities/bundle.entity';
-import { Service } from '../../services/entities/service.entity';
-import { Shop } from '../../shops/entities/shop.entity';
-import { SearchClient, SearchIndex } from 'algoliasearch';
-import { ALGOLIA_PROVIDER } from '../search.provider';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Injectable } from "@nestjs/common";
+import { Bundle } from "../../bundles/entities/bundle.entity";
+import { Service } from "../../services/entities/service.entity";
+import { Shop } from "../../shops/entities/shop.entity";
+import { SearchIndex } from "algoliasearch";
+import { AlgoliaService } from "../../external-vendors/algolia/algolia.service";
+import { ShopsService } from "../../shops/shops.service";
+import { ServicesService } from "../../services/services.service";
+import { BundlesService } from "../../bundles/bundles.service";
 
 @Injectable()
 export class SearchIndexService {
@@ -14,17 +15,14 @@ export class SearchIndexService {
   private bundlesIndex: SearchIndex;
 
   constructor(
-    @Inject(ALGOLIA_PROVIDER) algoliaClient: SearchClient,
-    @InjectRepository(Shop)
-    private readonly shopRepository: Repository<Shop>,
-    @InjectRepository(Service)
-    private readonly serviceRepository: Repository<Service>,
-    @InjectRepository(Bundle)
-    private readonly bundleRepository: Repository<Bundle>,
+    private readonly algoliaService: AlgoliaService,
+    private readonly shopsService: ShopsService,
+    private readonly servicesService: ServicesService,
+    private readonly bundlesService: BundlesService,
   ) {
-    this.shopsIndex = algoliaClient.initIndex('shops');
-    this.servicesIndex = algoliaClient.initIndex('services');
-    this.bundlesIndex = algoliaClient.initIndex('bundles');
+    this.shopsIndex = algoliaService.initIndex("shops");
+    this.servicesIndex = algoliaService.initIndex("services");
+    this.bundlesIndex = algoliaService.initIndex("bundles");
   }
 
   async indexShop(shop: Shop): Promise<void> {
@@ -36,13 +34,13 @@ export class SearchIndexService {
       bio: shop.bio,
     };
     await this.shopsIndex.setSettings({
-      searchableAttributes: ['name', 'description', 'bio'],
+      searchableAttributes: ["name", "description", "bio"],
     });
     await this.shopsIndex.saveObject(objectToSave);
   }
 
   async indexAllShops(): Promise<void> {
-    const allShops = await this.shopRepository.find();
+    const allShops = await this.shopsService.find();
     const objectsToSave: Shop[] = allShops.map((shop) =>
       Object.assign(new Shop(), {
         objectID: shop.id,
@@ -82,13 +80,13 @@ export class SearchIndexService {
       summary: service.summary,
     };
     await this.servicesIndex.setSettings({
-      searchableAttributes: ['name', 'description', 'summary'],
+      searchableAttributes: ["name", "description", "summary"],
     });
     await this.servicesIndex.saveObject(objectToSave);
   }
 
   async indexAllServices(): Promise<void> {
-    const allServices = await this.serviceRepository.find();
+    const allServices = await this.servicesService.find();
     const objectsToSave: Service[] = allServices.map((service) =>
       Object.assign(new Service(), {
         objectID: service.id.toString(),
@@ -130,13 +128,13 @@ export class SearchIndexService {
       price: bundle.price.toString(),
     };
     await this.bundlesIndex.setSettings({
-      searchableAttributes: ['name', 'description', 'price'],
+      searchableAttributes: ["name", "description", "price"],
     });
     await this.bundlesIndex.saveObject(objectToSave);
   }
 
   async indexAllBundles(): Promise<void> {
-    const allBundles = await this.bundleRepository.find();
+    const allBundles = await this.bundlesService.find();
     const objectsToSave: Bundle[] = allBundles.map((bundle) =>
       Object.assign(new Bundle(), {
         objectID: bundle.id.toString(),

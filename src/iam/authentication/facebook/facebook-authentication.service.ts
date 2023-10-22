@@ -1,28 +1,24 @@
 import {
   ConflictException,
-  Inject,
   Injectable,
   Logger,
   OnModuleInit,
   UnauthorizedException,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { AuthenticationService } from '../authentication.service';
-import { Gender, UserRole } from '../../../users/enums';
-import { User } from '../../../users/entities/user.entity';
-import { FacebookAccount } from '../../accounts/facebook-accounts/entities/facebook-account.entity';
-import { KulImage } from '../../../images/entities/kul-image.entity';
-import { ImageOwnerType } from '../../../images/enums';
-import { DbTransactionService } from '../../../common/services/db-transaction';
-import { FacebookAccountsService } from '../../accounts/facebook-accounts/facebook-accounts.service';
-import { restrictUserAccessToRoles } from '../../utils/tokens';
-import { AuthTokensDto } from '../dto/auth-tokens.dto';
-import {
-  FACEBOOK_CLIENT_PROVIDER,
-  FacebookClient,
-} from '../../providers/facebook/facebook';
-import { UsersService } from '../../../users/users.service';
-import { ActiveUserData } from '../../interfaces/active-user-data.interface';
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { AuthenticationService } from "../authentication.service";
+import { Gender, UserRole } from "../../../users/enums";
+import { User } from "../../../users/entities/user.entity";
+import { FacebookAccount } from "../../accounts/facebook-accounts/entities/facebook-account.entity";
+import { KulImage } from "../../../images/entities/kul-image.entity";
+import { ImageOwnerType } from "../../../images/enums";
+import { DbTransactionService } from "../../../common/services/db-transaction";
+import { FacebookAccountsService } from "../../accounts/facebook-accounts/facebook-accounts.service";
+import { restrictUserAccessToRoles } from "../../utils/tokens";
+import { AuthTokensDto } from "../dto/auth-tokens.dto";
+import { UsersService } from "../../../users/users.service";
+import { ActiveUserData } from "../../interfaces/active-user-data.interface";
+import { FacebookService } from "../../../external-vendors/facebook/facebook.service";
 
 @Injectable()
 export class FacebookAuthenticationService implements OnModuleInit {
@@ -35,14 +31,13 @@ export class FacebookAuthenticationService implements OnModuleInit {
     private readonly dbTransactionService: DbTransactionService,
     private readonly facebookAccountsService: FacebookAccountsService,
     private readonly usersService: UsersService,
-    @Inject(FACEBOOK_CLIENT_PROVIDER)
-    private readonly facebookClient: FacebookClient,
+    private readonly facebookService: FacebookService,
   ) {}
 
   onModuleInit() {
     this.superUsers = this.configService
-      .getOrThrow<string>('SUPER_USERS')
-      .split(',')
+      .getOrThrow<string>("SUPER_USERS")
+      .split(",")
       .map((email) => email.trim());
   }
 
@@ -55,20 +50,20 @@ export class FacebookAuthenticationService implements OnModuleInit {
 
     const {
       id: facebookId,
-      email = '',
-      first_name: givenName = '',
-      last_name: familyName = '',
+      email = "",
+      first_name: givenName = "",
+      last_name: familyName = "",
       picture,
     } = payload;
 
     const existingAccount =
       await this.facebookAccountsService.findOneByFacebookId(facebookId);
-    if (existingAccount) throw new ConflictException('Account already exists');
+    if (existingAccount) throw new ConflictException("Account already exists");
 
     if (email) {
       const userWithSameEmail = await this.usersService.findOneByEmail(email);
       if (userWithSameEmail) {
-        throw new ConflictException('User with same email already exists');
+        throw new ConflictException("User with same email already exists");
       }
     }
 
@@ -92,7 +87,7 @@ export class FacebookAuthenticationService implements OnModuleInit {
       // Assign gender, if it exists
       if (payload.gender) {
         userToSave.gender =
-          payload.gender === 'male' ? Gender.MALE : Gender.FEMALE;
+          payload.gender === "male" ? Gender.MALE : Gender.FEMALE;
       }
 
       // Create an image if it exists
@@ -122,7 +117,7 @@ export class FacebookAuthenticationService implements OnModuleInit {
 
     const account = await this.facebookAccountsService.findOneByFacebookId(
       payload.id,
-      ['user'],
+      ["user"],
     );
 
     if (!account?.user) throw new UnauthorizedException();
@@ -144,11 +139,11 @@ export class FacebookAuthenticationService implements OnModuleInit {
     if (!user) throw new UnauthorizedException();
 
     if (user.facebookAccount) {
-      throw new ConflictException('User already has a facebook account linked');
+      throw new ConflictException("User already has a facebook account linked");
     }
 
     const payload = await this.extractPayloadFromTicket(token);
-    const { id: facebookId, email = '', picture } = payload;
+    const { id: facebookId, email = "", picture } = payload;
 
     return await this.dbTransactionService.runInTransaction(async (runner) => {
       user.facebookAccount = FacebookAccount.create({
@@ -174,13 +169,13 @@ export class FacebookAuthenticationService implements OnModuleInit {
 
     if (!user.facebookAccount) {
       throw new ConflictException(
-        'User does not have a facebook account linked',
+        "User does not have a facebook account linked",
       );
     }
 
     if (!user.googleAccount && !user.phoneNumber) {
       throw new ConflictException(
-        'This account cannot be unlinked because it is the only authentication option linked to this user',
+        "This account cannot be unlinked because it is the only authentication option linked to this user",
       );
     }
 
@@ -200,11 +195,11 @@ export class FacebookAuthenticationService implements OnModuleInit {
     token: string,
   ): Promise<FBPublicProfileResponse> {
     try {
-      const response = await this.facebookClient.getUserData(token);
+      const response = await this.facebookService.getUserData(token);
       return response?.data;
     } catch (error) {
       this.logger.error(error);
-      throw new UnauthorizedException('Invalid Facebook token');
+      throw new UnauthorizedException("Invalid Facebook token");
     }
   }
 }

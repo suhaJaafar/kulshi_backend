@@ -1,4 +1,4 @@
-import { UserRole } from '../../users/enums';
+import { UserRole } from "../../users/enums";
 
 export interface ActiveUserData {
   sub: string;

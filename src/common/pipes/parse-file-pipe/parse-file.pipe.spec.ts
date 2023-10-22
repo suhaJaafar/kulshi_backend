@@ -1,7 +1,7 @@
-import { ParseFilePipePipe } from './parse-file.pipe';
+import { ParseFilePipePipe } from "./parse-file.pipe";
 
-describe('ParseFilePipePipe', () => {
-  it('should be defined', () => {
+describe("ParseFilePipePipe", () => {
+  it("should be defined", () => {
     expect(new ParseFilePipePipe()).toBeDefined();
   });
 });

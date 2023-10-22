@@ -1,15 +1,15 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { UpdateImageDto } from './dto/update-image.dto';
-import { InjectRepository } from '@nestjs/typeorm';
-import { KulImage } from './entities/kul-image.entity';
-import { FindOneOptions, Repository } from 'typeorm';
-import { CloudinaryService } from '../cloudinary/cloudinary.service';
-import { CreateImageDto } from './dto/create-image.dto';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { UpdateImageDto } from "./dto/update-image.dto";
+import { InjectRepository } from "@nestjs/typeorm";
+import { KulImage } from "./entities/kul-image.entity";
+import { FindOneOptions, Repository } from "typeorm";
+import { CloudinaryService } from "../external-vendors/cloudinary/cloudinary.service";
+import { CreateImageDto } from "./dto/create-image.dto";
 import {
   FindImagesQueryDto,
   FindManyImagesDto,
-} from './dto/find-images-query.dto';
-import { getPaginationResult } from '../common/utils/pagination.util';
+} from "./dto/find-images-query.dto";
+import { getPaginationResult } from "../common/utils/pagination.util";
 
 @Injectable()
 export class ImagesService {
@@ -25,7 +25,7 @@ export class ImagesService {
     const [data, total] = await getPaginationResult<KulImage>({
       repo: this.imageRepository,
       params,
-      queryFields: ['keywords', 'alt'],
+      queryFields: ["keywords", "alt"],
       filters: {
         ownerType: params.ownerType,
       },

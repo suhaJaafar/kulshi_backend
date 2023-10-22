@@ -4,27 +4,27 @@ import {
   Logger,
   OnModuleInit,
   UnauthorizedException,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { OAuth2Client, TokenPayload } from 'google-auth-library';
-import { AuthenticationService } from '../authentication.service';
-import { UserRole } from '../../../users/enums';
-import { User } from '../../../users/entities/user.entity';
-import { GoogleAccount } from '../../accounts/google-accounts/entities/google-account.entity';
-import { KulImage } from '../../../images/entities/kul-image.entity';
-import { ImageOwnerType } from '../../../images/enums';
-import { DbTransactionService } from '../../../common/services/db-transaction';
-import { GoogleAccountsService } from '../../accounts/google-accounts/google-accounts.service';
-import { restrictUserAccessToRoles } from '../../utils/tokens';
-import { AuthTokensDto } from '../dto/auth-tokens.dto';
-import { isJWT } from 'class-validator';
-import { UsersService } from '../../../users/users.service';
-import { ActiveUserData } from '../../interfaces/active-user-data.interface';
+} from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { TokenPayload } from "google-auth-library";
+import { AuthenticationService } from "../authentication.service";
+import { UserRole } from "../../../users/enums";
+import { User } from "../../../users/entities/user.entity";
+import { GoogleAccount } from "../../accounts/google-accounts/entities/google-account.entity";
+import { KulImage } from "../../../images/entities/kul-image.entity";
+import { ImageOwnerType } from "../../../images/enums";
+import { DbTransactionService } from "../../../common/services/db-transaction";
+import { GoogleAccountsService } from "../../accounts/google-accounts/google-accounts.service";
+import { restrictUserAccessToRoles } from "../../utils/tokens";
+import { AuthTokensDto } from "../dto/auth-tokens.dto";
+import { isJWT } from "class-validator";
+import { UsersService } from "../../../users/users.service";
+import { ActiveUserData } from "../../interfaces/active-user-data.interface";
+import { GoogleService } from "../../../external-vendors/google/google.service";
 
 @Injectable()
 export class GoogleAuthenticationService implements OnModuleInit {
   private readonly logger = new Logger(GoogleAuthenticationService.name);
-  private googleClient: OAuth2Client;
   private superUsers: string[];
 
   constructor(
@@ -33,16 +33,13 @@ export class GoogleAuthenticationService implements OnModuleInit {
     private readonly dbTransactionService: DbTransactionService,
     private readonly googleAccountsService: GoogleAccountsService,
     private readonly usersService: UsersService,
+    private readonly googleService: GoogleService,
   ) {}
 
   onModuleInit() {
-    const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
-    const clientSecret = this.configService.get<string>('GOOGLE_CLIENT_SECRET');
-    const redirectUri = this.configService.get<string>('PLATFORM_ADMIN_PANEL');
-    this.googleClient = new OAuth2Client(clientId, clientSecret, redirectUri);
     this.superUsers = this.configService
-      .getOrThrow<string>('SUPER_USERS')
-      .split(',')
+      .getOrThrow<string>("SUPER_USERS")
+      .split(",")
       .map((email) => email.trim());
   }
 
@@ -55,20 +52,20 @@ export class GoogleAuthenticationService implements OnModuleInit {
 
     const {
       sub: googleId,
-      email = '',
-      given_name: givenName = '',
-      family_name: familyName = '',
+      email = "",
+      given_name: givenName = "",
+      family_name: familyName = "",
       picture,
     } = payload;
 
     const existingAccount =
       await this.googleAccountsService.findOneByGoogleId(googleId);
-    if (existingAccount) throw new ConflictException('Account already exists');
+    if (existingAccount) throw new ConflictException("Account already exists");
 
     if (email) {
       const userWithSameEmail = await this.usersService.findOneByEmail(email);
       if (userWithSameEmail) {
-        throw new ConflictException('User with same email already exists');
+        throw new ConflictException("User with same email already exists");
       }
     }
 
@@ -116,7 +113,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
 
     const account = await this.googleAccountsService.findOneByGoogleId(
       payload.sub,
-      ['user'],
+      ["user"],
     );
 
     if (!account?.user) throw new UnauthorizedException();
@@ -138,11 +135,11 @@ export class GoogleAuthenticationService implements OnModuleInit {
     if (!user) throw new UnauthorizedException();
 
     if (user.googleAccount) {
-      throw new ConflictException('User already has a google account linked');
+      throw new ConflictException("User already has a google account linked");
     }
 
     const payload = await this.extractPayloadFromTicket(token);
-    const { sub: googleId, email = '', picture } = payload;
+    const { sub: googleId, email = "", picture } = payload;
 
     return await this.dbTransactionService.runInTransaction(async (runner) => {
       user.googleAccount = GoogleAccount.create({
@@ -167,12 +164,12 @@ export class GoogleAuthenticationService implements OnModuleInit {
     if (!user) throw new UnauthorizedException();
 
     if (!user.googleAccount) {
-      throw new ConflictException('User does not have a google account linked');
+      throw new ConflictException("User does not have a google account linked");
     }
 
     if (!user.facebookAccount && !user.phoneNumber) {
       throw new ConflictException(
-        'This account cannot be unlinked because it is the only authentication option linked to this user',
+        "This account cannot be unlinked because it is the only authentication option linked to this user",
       );
     }
 
@@ -192,20 +189,18 @@ export class GoogleAuthenticationService implements OnModuleInit {
     try {
       const idToken = isJWT(token)
         ? token
-        : await this.googleClient
-            .getToken({ code: token })
+        : await this.googleService
+            .getTokenByCode(token)
             .then((r) => r.tokens.id_token);
-      if (!idToken) throw new UnauthorizedException('Bingo');
-      const loginTicket = await this.googleClient.verifyIdToken({
-        idToken,
-      });
+      if (!idToken) throw new UnauthorizedException("Bingo");
+      const loginTicket = await this.googleService.verifyIdToken(idToken);
       const payload = loginTicket.getPayload();
       if (!payload) throw new Error();
       return payload;
     } catch (error) {
-      console.log('Captured');
+      console.log("Captured");
       this.logger.error(JSON.stringify(error.response?.data ?? error));
-      throw new UnauthorizedException('Invalid Google token');
+      throw new UnauthorizedException("Invalid Google token");
     }
   }
 }

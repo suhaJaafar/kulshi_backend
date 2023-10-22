@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { GoogleAccountsController } from './google-accounts.controller';
+import { Test, TestingModule } from "@nestjs/testing";
+import { GoogleAccountsController } from "./google-accounts.controller";
 
-describe('GoogleAccountsController', () => {
+describe("GoogleAccountsController", () => {
   let controller: GoogleAccountsController;
 
   beforeEach(async () => {
@@ -12,7 +12,7 @@ describe('GoogleAccountsController', () => {
     controller = module.get<GoogleAccountsController>(GoogleAccountsController);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(controller).toBeDefined();
   });
 });

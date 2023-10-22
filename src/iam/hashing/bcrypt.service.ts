@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { HashingService } from './hashing.service';
-import { compare, genSalt, hash } from 'bcryptjs';
+import { Injectable } from "@nestjs/common";
+import { HashingService } from "./hashing.service";
+import { compare, genSalt, hash } from "bcryptjs";
 
 @Injectable()
 export class BcryptService implements HashingService {

@@ -1,25 +1,24 @@
 import {
+  BadRequestException,
   Inject,
   Injectable,
   Logger,
   UnauthorizedException,
-} from '@nestjs/common';
-import { User } from '../../users/entities/user.entity';
-import { JwtService } from '@nestjs/jwt';
-import { ConfigType } from '@nestjs/config';
-import jwtConfiguration from '../configs/jwt.config';
-import { RefreshTokenDto } from './dto/refresh-token.dto';
-import {
-  InvalidatedRefreshTokenError,
-  RefreshTokenIdsStorage,
-} from './refresh-token-ids.storage/refresh-token-ids.storage';
-import { randomUUID } from 'crypto';
-import { ActiveUserData } from '../interfaces/active-user-data.interface';
-import { UsersService } from '../../users/users.service';
+} from "@nestjs/common";
+import { User } from "../../users/entities/user.entity";
+import { JwtService } from "@nestjs/jwt";
+import { ConfigType } from "@nestjs/config";
+import jwtConfiguration from "../configs/jwt.config";
+import { RefreshTokenDto } from "./dto/refresh-token.dto";
+import { RefreshTokenIdsStorage } from "./refresh-token-ids.storage/refresh-token-ids.storage";
+import { randomUUID } from "crypto";
+import { ActiveUserData } from "../interfaces/active-user-data.interface";
+import { UsersService } from "../../users/users.service";
 
 @Injectable()
 export class AuthenticationService {
   private readonly logger = new Logger(AuthenticationService.name);
+
   constructor(
     @Inject(jwtConfiguration.KEY)
     private readonly jwtConfig: ConfigType<typeof jwtConfiguration>,
@@ -32,7 +31,7 @@ export class AuthenticationService {
     if (!user) throw new UnauthorizedException();
     const refreshTokenId = randomUUID();
     const [accessToken, refreshToken] = await Promise.all([
-      this.signToken<Omit<ActiveUserData, 'sub'>>(
+      this.signToken<Omit<ActiveUserData, "sub">>(
         user.id,
         this.jwtConfig.accessTokenTtl,
         { roles: user.roles },
@@ -59,25 +58,25 @@ export class AuthenticationService {
           issuer: this.jwtConfig.issuer,
         },
       );
+
       const user = await this.usersService.findOneById(sub);
       if (!user) throw new UnauthorizedException();
+
       const isValid = await this.refreshTokenIdsStorage.validate(
         user.id,
         refreshTokenDto.refreshToken,
       );
+
       if (isValid) {
         await this.refreshTokenIdsStorage.invalidate(user.id);
       } else {
-        throw new Error('Refresh token is invalid');
+        throw new Error("Refresh token is invalid");
       }
+
       return this.generateTokens(user);
     } catch (err) {
       this.logger.error(err);
-      if (err instanceof InvalidatedRefreshTokenError) {
-        // Take action: notify user that his refresh token might have been stolen?
-        throw new UnauthorizedException('Access denied');
-      }
-      throw new UnauthorizedException();
+      throw new BadRequestException((err as Error).message);
     }
   }
 

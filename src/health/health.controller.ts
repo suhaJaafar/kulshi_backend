@@ -1,14 +1,14 @@
-import { Controller, Get } from '@nestjs/common';
-import { Auth } from '../iam/decorators/auth.decorator';
-import { AuthType } from '../iam/enums';
-import { ApiExcludeController } from '@nestjs/swagger';
+import { Controller, Get } from "@nestjs/common";
+import { Auth } from "../iam/decorators/auth.decorator";
+import { AuthType } from "../iam/enums";
+import { ApiExcludeController } from "@nestjs/swagger";
 
 @Auth(AuthType.None)
-@Controller('health')
+@Controller("health")
 @ApiExcludeController()
 export class HealthController {
   @Get()
   healthCheck() {
-    return { message: 'OK' };
+    return { message: "OK" };
   }
 }

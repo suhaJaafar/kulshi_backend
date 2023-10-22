@@ -4,24 +4,24 @@ import {
   Logger,
   NotAcceptableException,
   NotFoundException,
-} from '@nestjs/common';
-import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
-import { InjectRepository } from '@nestjs/typeorm';
-import { FindOneOptions, Repository } from 'typeorm';
-import { User } from './entities/user.entity';
-import { CloudinaryService } from '../cloudinary/cloudinary.service';
-import { KulImage } from '../images/entities/kul-image.entity';
-import { ImageOwnerType } from '../images/enums';
-import { UserRole } from './enums';
-import { FindUsersQueryDto } from './dto/find-users-query.dto';
-import { getPaginationResult } from '../common/utils/pagination.util';
-import { conflictBoundary } from '../common/utils/error-boundaries.util';
-import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { CloudinaryResponse } from '../cloudinary/interfaces/cloudinary-response';
-import { DbTransactionService } from '../common/services/db-transaction';
-import { PhoneDto } from '../iam/authentication/phone/dto/phone.dto';
-import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
+} from "@nestjs/common";
+import { CreateUserDto } from "./dto/create-user.dto";
+import { UpdateUserDto } from "./dto/update-user.dto";
+import { InjectRepository } from "@nestjs/typeorm";
+import { FindOneOptions, Repository } from "typeorm";
+import { User } from "./entities/user.entity";
+import { CloudinaryService } from "../external-vendors/cloudinary/cloudinary.service";
+import { KulImage } from "../images/entities/kul-image.entity";
+import { ImageOwnerType } from "../images/enums";
+import { UserRole } from "./enums";
+import { FindUsersQueryDto } from "./dto/find-users-query.dto";
+import { getPaginationResult } from "../common/utils/pagination.util";
+import { conflictBoundary } from "../common/utils/error-boundaries.util";
+import { ActiveUserData } from "../iam/interfaces/active-user-data.interface";
+import { CloudinaryResponse } from "../external-vendors/cloudinary/interfaces/cloudinary-response";
+import { DbTransactionService } from "../common/services/db-transaction";
+import { PhoneDto } from "../iam/authentication/phone/dto/phone.dto";
+import { PhoneNumber } from "../phone-numbers/entities/phone-number.entity";
 
 @Injectable()
 export class UsersService {
@@ -39,14 +39,14 @@ export class UsersService {
     const [data, total] = await getPaginationResult<User>({
       repo: this.userRepo,
       params,
-      queryFields: ['id', 'displayName', 'email'],
+      queryFields: ["id", "displayName", "email"],
       filters: {
         roles: params.roles,
         gender: params.gender,
       },
       customQuery: (query) => {
         if (params.excludeRoles) {
-          query.andWhere('NOT query.roles @> :excludeRoles', {
+          query.andWhere("NOT query.roles @> :excludeRoles", {
             excludeRoles: params.excludeRoles,
           });
         }
@@ -70,7 +70,7 @@ export class UsersService {
   }
 
   findSelf(activeUser: ActiveUserData): Promise<User | null> {
-    return this.findOneById(activeUser.sub, { relations: ['shop'] });
+    return this.findOneById(activeUser.sub, { relations: ["shop"] });
   }
 
   async create(dto: CreateUserDto): Promise<User> {
@@ -139,7 +139,7 @@ export class UsersService {
       });
     } catch (error) {
       this.logger.error(error);
-      throw new InternalServerErrorException('Error uploading image');
+      throw new InternalServerErrorException("Error uploading image");
     }
 
     try {
@@ -188,7 +188,7 @@ export class UsersService {
     if (!user) throw new NotFoundException();
 
     if (user.roles.includes(UserRole.ADMIN))
-      throw new NotAcceptableException('User is already an admin');
+      throw new NotAcceptableException("User is already an admin");
 
     user.roles.push(UserRole.ADMIN);
     return this.userRepo.save(user);
@@ -199,7 +199,7 @@ export class UsersService {
     if (!user) throw new NotFoundException();
 
     if (!user.roles.includes(UserRole.ADMIN))
-      throw new NotAcceptableException('User is already not an admin');
+      throw new NotAcceptableException("User is already not an admin");
 
     user.roles = user.roles.filter((role) => role !== UserRole.ADMIN);
     return this.userRepo.save(user);

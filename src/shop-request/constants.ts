@@ -1,4 +1,4 @@
-import { IraqiStates } from './enums';
+import { IraqiStates } from "./enums";
 
 export const cityCoordinates: Map<IraqiStates, LatLng> = new Map();
 

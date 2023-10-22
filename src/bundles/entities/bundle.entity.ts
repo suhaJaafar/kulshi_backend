@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Service } from '../../services/entities/service.entity';
+import { ApiProperty } from "@nestjs/swagger";
+import { Service } from "../../services/entities/service.entity";
 import {
   AfterLoad,
   Column,
@@ -12,12 +12,12 @@ import {
   PrimaryGeneratedColumn,
   RelationId,
   UpdateDateColumn,
-} from 'typeorm';
-import { Shop } from '../../shops/entities/shop.entity';
-import { Seed } from '../../database/seeder/entities/seed.entity';
-import { IsBoolean, IsInt, IsNotEmpty, IsString } from 'class-validator';
+} from "typeorm";
+import { Shop } from "../../shops/entities/shop.entity";
+import { Seed } from "../../database/seeder/entities/seed.entity";
+import { IsBoolean, IsInt, IsNotEmpty, IsString } from "class-validator";
 
-type Relations = keyof Pick<Bundle, 'seed' | 'services' | 'shop' | 'shopId'>;
+type Relations = keyof Pick<Bundle, "seed" | "services" | "shop" | "shopId">;
 type PartialRelations = Partial<Pick<Bundle, Relations>>;
 
 @Entity()
@@ -29,13 +29,13 @@ export class Bundle {
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Holiday bundle' })
+  @ApiProperty({ example: "Holiday bundle" })
   name: string;
 
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'A bundle for the holidays' })
+  @ApiProperty({ example: "A bundle for the holidays" })
   description: string;
 
   @Column()
@@ -49,8 +49,8 @@ export class Bundle {
   active: boolean;
 
   @ManyToOne(() => Shop, (shop) => shop.bundles, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   shop: Shop;
 

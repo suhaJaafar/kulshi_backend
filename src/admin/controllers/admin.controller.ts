@@ -1,29 +1,29 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get } from "@nestjs/common";
 import {
   ApiOkResponse,
   ApiOperation,
   ApiTags,
   ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
-import { Auth } from '../../iam/decorators/auth.decorator';
-import { AuthType } from '../../iam/enums';
-import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../../users/enums';
-import { DbTransactionService } from '../../common/services/db-transaction';
-import { FacetsDto } from '../dto/facets.dto';
+} from "@nestjs/swagger";
+import { Auth } from "../../iam/decorators/auth.decorator";
+import { AuthType } from "../../iam/enums";
+import { Roles } from "../../iam/authorization/decorators/roles/roles.decorator";
+import { UserRole } from "../../users/enums";
+import { DbTransactionService } from "../../common/services/db-transaction";
+import { FacetsDto } from "../dto/facets.dto";
 
-@Controller('admin')
-@ApiTags('Admin')
+@Controller("admin")
+@ApiTags("Admin")
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiUnauthorizedResponse()
 export class AdminController {
   constructor(private readonly dbTransactionService: DbTransactionService) {}
 
-  @Get('facets')
+  @Get("facets")
   @ApiOperation({
-    summary: 'Get facets',
-    operationId: 'facets',
+    summary: "Get facets",
+    operationId: "facets",
   })
   @ApiOkResponse({ type: FacetsDto })
   async facets() {

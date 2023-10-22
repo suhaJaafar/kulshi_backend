@@ -1,20 +1,20 @@
-import { Service } from '../entities/service.entity';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagination-query.dto';
-import { IsBoolean, IsIn, IsOptional, IsString } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
-import { findManyDto } from 'src/common/dto/find-many.dto';
-import { parseStringBoolean } from '../../common/utils/parsers.util';
+import { Service } from "../entities/service.entity";
+import { PaginationQueryDto } from "../../common/dto/pagination-query.dto/pagination-query.dto";
+import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
+import { ApiProperty } from "@nestjs/swagger";
+import { Transform } from "class-transformer";
+import { findManyDto } from "src/common/dto/find-many.dto";
+import { parseStringBoolean } from "../../common/utils/parsers.util";
 
 const OrderProps: Array<keyof Service> = [
-  'id',
-  'name',
-  'summary',
-  'description',
-  'active',
-  'price',
-  'createdAt',
-  'updatedAt',
+  "id",
+  "name",
+  "summary",
+  "description",
+  "active",
+  "price",
+  "createdAt",
+  "updatedAt",
 ];
 
 export class FindServicesQueryDto extends PaginationQueryDto {

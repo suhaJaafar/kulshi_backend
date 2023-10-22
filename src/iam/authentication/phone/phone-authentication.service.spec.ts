@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { PhoneAuthenticationService } from './phone-authentication.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { PhoneAuthenticationService } from "./phone-authentication.service";
 
-describe('PhoneAuthenticationService', () => {
+describe("PhoneAuthenticationService", () => {
   let service: PhoneAuthenticationService;
 
   beforeEach(async () => {
@@ -14,7 +14,7 @@ describe('PhoneAuthenticationService', () => {
     );
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(service).toBeDefined();
   });
 });

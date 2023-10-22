@@ -1,7 +1,7 @@
-import { Injectable } from '@nestjs/common';
-import { UserRole } from '../../users/enums';
-import { ActiveUserData } from '../interfaces/active-user-data.interface';
-import { UsersService } from '../../users/users.service';
+import { Injectable } from "@nestjs/common";
+import { UserRole } from "../../users/enums";
+import { ActiveUserData } from "../interfaces/active-user-data.interface";
+import { UsersService } from "../../users/users.service";
 
 @Injectable()
 export class IdentityService {

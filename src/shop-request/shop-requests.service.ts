@@ -5,23 +5,23 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { FindOneOptions, QueryRunner, Repository } from 'typeorm';
-import { UsersService } from 'src/users/users.service';
-import { DbTransactionService } from 'src/common/services/db-transaction';
-import { UserRole } from 'src/users/enums';
-import { User } from 'src/users/entities/user.entity';
-import { Shop } from 'src/shops/entities/shop.entity';
-import { KulGeolocation } from 'src/geolocation/entities/kul-geolocation.entity';
-import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
-import { ShopRequest } from './entities/shop-request.entity';
-import { CreateShopRequestDto } from './dto/create-shop-request.dto';
-import { ReviewShopRequestDto } from '../admin/dto/review-shop-request.dto';
-import { cityCoordinates } from './constants';
-import { getPaginationResult } from '../common/utils/pagination.util';
-import { FindShopRequestsQueryDto } from '../admin/dto/find-shop-requests-query.dto';
-import { UpdateShopRequestDto } from './dto/update-shop-request.dto';
+} from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { FindOneOptions, QueryRunner, Repository } from "typeorm";
+import { UsersService } from "src/users/users.service";
+import { DbTransactionService } from "src/common/services/db-transaction";
+import { UserRole } from "src/users/enums";
+import { User } from "src/users/entities/user.entity";
+import { Shop } from "src/shops/entities/shop.entity";
+import { KulGeolocation } from "src/geolocation/entities/kul-geolocation.entity";
+import { ActiveUserData } from "src/iam/interfaces/active-user-data.interface";
+import { ShopRequest } from "./entities/shop-request.entity";
+import { CreateShopRequestDto } from "./dto/create-shop-request.dto";
+import { ReviewShopRequestDto } from "../admin/dto/review-shop-request.dto";
+import { cityCoordinates } from "./constants";
+import { getPaginationResult } from "../common/utils/pagination.util";
+import { FindShopRequestsQueryDto } from "../admin/dto/find-shop-requests-query.dto";
+import { UpdateShopRequestDto } from "./dto/update-shop-request.dto";
 
 @Injectable()
 export class ShopRequestsService {
@@ -41,22 +41,22 @@ export class ShopRequestsService {
     const { state, ...dto } = createShopRequestDto;
     const user = await this.usersService.findOneById(activeUser.sub);
 
-    if (!user) throw new NotFoundException('User not found');
+    if (!user) throw new NotFoundException("User not found");
 
     if (user.roles.includes(UserRole.SHOP)) {
-      throw new ConflictException('User is already a shop');
+      throw new ConflictException("User is already a shop");
     }
 
     const previousRequest = await this.findOneByUserId(user.id);
 
     if (previousRequest) {
-      throw new ConflictException('User already has a pending request');
+      throw new ConflictException("User already has a pending request");
     }
 
     const cityCoordinatesForSelectedCity = cityCoordinates.get(state);
 
     if (!cityCoordinatesForSelectedCity) {
-      throw new BadRequestException('Invalid city');
+      throw new BadRequestException("Invalid city");
     }
 
     try {
@@ -64,7 +64,7 @@ export class ShopRequestsService {
         async (queryRunner) => {
           const newShopRequest = ShopRequest.create({
             ...dto,
-            country: 'Iraq',
+            country: "Iraq",
             state,
             lat: cityCoordinatesForSelectedCity.lat,
             lng: cityCoordinatesForSelectedCity.lng,
@@ -76,7 +76,7 @@ export class ShopRequestsService {
       );
     } catch (err) {
       this.logger.error(err);
-      throw new InternalServerErrorException('Failed to create shop request');
+      throw new InternalServerErrorException("Failed to create shop request");
     }
   }
 
@@ -87,7 +87,7 @@ export class ShopRequestsService {
     const shopRequest = await this.findOneById(id);
 
     if (!shopRequest) {
-      throw new NotFoundException('Shop request not found');
+      throw new NotFoundException("Shop request not found");
     }
 
     const { state, ...dto } = updateShopRequestDto;
@@ -96,7 +96,7 @@ export class ShopRequestsService {
     if (state) {
       cityCoordinatesForSelectedCity = cityCoordinates.get(state);
       if (!cityCoordinatesForSelectedCity) {
-        throw new BadRequestException('Invalid city');
+        throw new BadRequestException("Invalid city");
       }
     }
 
@@ -118,7 +118,7 @@ export class ShopRequestsService {
       );
     } catch (err) {
       this.logger.error(err);
-      throw new InternalServerErrorException('Failed to update shop request');
+      throw new InternalServerErrorException("Failed to update shop request");
     }
   }
 
@@ -129,7 +129,7 @@ export class ShopRequestsService {
     const shopRequest = await this.findSelf(activeUser);
 
     if (!shopRequest) {
-      throw new NotFoundException('Shop request not found');
+      throw new NotFoundException("Shop request not found");
     }
 
     return this.update(shopRequest.id, updateShopRequestDto);
@@ -145,19 +145,19 @@ export class ShopRequestsService {
       relations: { user: true },
     });
 
-    if (!shopRequest) throw new NotFoundException('Shop request not found');
+    if (!shopRequest) throw new NotFoundException("Shop request not found");
     const user = shopRequest.user;
 
     if (!user) {
       throw new InternalServerErrorException(
-        'Shop request is corrupted! No linked user found to this shop request',
+        "Shop request is corrupted! No linked user found to this shop request",
       );
     }
 
     return await this.dbTransactionService.runInTransaction(
       async (queryRunner: QueryRunner) => {
         switch (decision) {
-          case 'APPROVED':
+          case "APPROVED":
             // Create a new shop for the user
             user.shop = Shop.create({
               name: shopRequest.name,
@@ -181,12 +181,12 @@ export class ShopRequestsService {
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
             return;
-          case 'REJECTED':
+          case "REJECTED":
             // Permanently delete the request apply for future reference
             await queryRunner.manager.remove(ShopRequest, shopRequest);
             return;
           default:
-            throw new BadRequestException('Invalid decision');
+            throw new BadRequestException("Invalid decision");
         }
       },
     );
@@ -204,7 +204,7 @@ export class ShopRequestsService {
     const [data, total] = await getPaginationResult<ShopRequest>({
       repo: this.shopRequestRepo,
       params,
-      queryFields: ['name', 'bio', 'description'],
+      queryFields: ["name", "bio", "description"],
       filters: {
         country: params.country,
       },
@@ -247,7 +247,7 @@ export class ShopRequestsService {
     const shopRequest = await this.findOneById(id);
 
     if (!shopRequest) {
-      throw new NotFoundException('Shop request not found');
+      throw new NotFoundException("Shop request not found");
     }
 
     await this.shopRequestRepo.remove(shopRequest);
@@ -257,7 +257,7 @@ export class ShopRequestsService {
     const shopRequest = await this.findSelf(activeUser);
 
     if (!shopRequest) {
-      throw new NotFoundException('Shop request not found');
+      throw new NotFoundException("Shop request not found");
     }
 
     await this.shopRequestRepo.remove(shopRequest);

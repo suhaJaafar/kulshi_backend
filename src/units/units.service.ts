@@ -2,15 +2,15 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
-} from '@nestjs/common';
-import { CreateUnitDto } from './dto/create-unit.dto';
-import { UpdateUnitDto } from './dto/update-unit.dto';
-import { KulUnit } from './entities/unit.entity';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { getPaginationResult } from '../common/utils/pagination.util';
-import { FindUnitsQueryDto } from './dto/find-units-query.dto';
-import { conflictBoundary } from '../common/utils/error-boundaries.util';
+} from "@nestjs/common";
+import { CreateUnitDto } from "./dto/create-unit.dto";
+import { UpdateUnitDto } from "./dto/update-unit.dto";
+import { KulUnit } from "./entities/unit.entity";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { getPaginationResult } from "../common/utils/pagination.util";
+import { FindUnitsQueryDto } from "./dto/find-units-query.dto";
+import { conflictBoundary } from "../common/utils/error-boundaries.util";
 
 @Injectable()
 export class UnitsService {
@@ -38,7 +38,7 @@ export class UnitsService {
     const [data, total] = await getPaginationResult<KulUnit>({
       repo: this.unitRepository,
       params,
-      queryFields: ['name'],
+      queryFields: ["name"],
     });
 
     return { data, total, offset, limit };

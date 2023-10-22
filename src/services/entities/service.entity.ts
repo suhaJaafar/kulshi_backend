@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from "@nestjs/swagger";
 import {
   Column,
   CreateDateColumn,
@@ -9,28 +9,28 @@ import {
   PrimaryGeneratedColumn,
   RelationId,
   UpdateDateColumn,
-} from 'typeorm';
-import { KulUnit } from '../../units/entities/unit.entity';
-import { KulImage } from '../../images/entities/kul-image.entity';
-import { Shop } from '../../shops/entities/shop.entity';
-import { Category } from '../../categories/entities/category.entity';
-import { Seed } from '../../database/seeder/entities/seed.entity';
+} from "typeorm";
+import { KulUnit } from "../../units/entities/unit.entity";
+import { KulImage } from "../../images/entities/kul-image.entity";
+import { Shop } from "../../shops/entities/shop.entity";
+import { Category } from "../../categories/entities/category.entity";
+import { Seed } from "../../database/seeder/entities/seed.entity";
 import {
   IsBoolean,
   IsInt,
   IsNotEmpty,
   IsPositive,
   IsString,
-} from 'class-validator';
-import { Transform } from 'class-transformer';
+} from "class-validator";
+import { Transform } from "class-transformer";
 import {
   parseStringBoolean,
   parseStringInt,
-} from '../../common/utils/parsers.util';
+} from "../../common/utils/parsers.util";
 
 type Relations = keyof Pick<
   Service,
-  'shop' | 'unit' | 'category' | 'seed' | 'cover' | 'shopId'
+  "shop" | "unit" | "category" | "seed" | "cover" | "shopId"
 >;
 type PartialRelations = Partial<Pick<Service, Relations>>;
 
@@ -43,26 +43,26 @@ export class Service {
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Service Name' })
+  @ApiProperty({ example: "Service Name" })
   name: string;
 
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Short summary' })
+  @ApiProperty({ example: "Short summary" })
   summary: string;
 
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Text content (Supports Markdown)' })
+  @ApiProperty({ example: "Text content (Supports Markdown)" })
   description: string;
 
   @Transform(parseStringInt)
   @Column()
   @IsInt()
   @IsPositive()
-  @ApiProperty({ example: 1e4, description: 'Cost Of Service' })
+  @ApiProperty({ example: 1e4, description: "Cost Of Service" })
   price: number;
 
   @Transform(parseStringBoolean)
@@ -86,8 +86,8 @@ export class Service {
   cover?: KulImage;
 
   @ManyToOne(() => Shop, (shop) => shop.services, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   shop: Shop;
 

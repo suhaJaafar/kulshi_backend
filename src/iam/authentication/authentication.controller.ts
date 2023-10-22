@@ -8,35 +8,38 @@ import {
   Post,
   Req,
   Res,
-} from '@nestjs/common';
-import { Auth } from '../decorators/auth.decorator';
-import { AuthType } from '../enums';
-import { CookieOptions, Request, Response } from 'express';
+} from "@nestjs/common";
+import { Auth } from "../decorators/auth.decorator";
+import { AuthType } from "../enums";
+import { CookieOptions, Request, Response } from "express";
 import {
-  ApiBadRequestResponse,
+  ApiBearerAuth,
   ApiBody,
   ApiConsumes,
   ApiCookieAuth,
-  ApiHeaders,
+  ApiExtraModels,
   ApiOkResponse,
   ApiOperation,
-  ApiProduces,
   ApiTags,
-} from '@nestjs/swagger';
-import { RefreshTokenIdsStorage } from './refresh-token-ids.storage/refresh-token-ids.storage';
+} from "@nestjs/swagger";
+import { RefreshTokenIdsStorage } from "./refresh-token-ids.storage/refresh-token-ids.storage";
 import {
   ACCESS_TOKEN_COOKIE_NAME,
   REFRESH_TOKEN_COOKIE_NAME,
-} from '../iam.constants';
-import { AuthenticationService } from './authentication.service';
-import { JwtService } from '@nestjs/jwt';
-import { RefreshTokenDto } from './dto/refresh-token.dto';
-import { HeaderAcceptOptions } from '../../common/enums';
-import { AuthTokensDto } from './dto/auth-tokens.dto';
+} from "../iam.constants";
+import { AuthenticationService } from "./authentication.service";
+import { JwtService } from "@nestjs/jwt";
+import { RefreshTokenDto } from "./dto/refresh-token.dto";
+import { HeaderAcceptOptions } from "../../common/enums";
+import { extractTokenFromHeader } from "../../common/utils/access-token.util";
+import { ApiUnauthorizedGenericResponse } from "../../common/decorators/api-unauthorized-generic.decorator";
+import { ApiBadRequestGenericResponse } from "../../common/decorators/api-bad-request-generic-response.decorator";
+import { ApiAcceptJSONHeader } from "../../common/decorators/api-accept-json-header.decorator";
+import { ApiJsonContentHeader } from "../../common/decorators/api-json-content-header.decorator";
+import { AuthTokensDto } from "./dto/auth-tokens.dto";
 
-@Controller('authentication')
-@ApiCookieAuth()
-@ApiTags('Authentication')
+@Controller("authentication")
+@ApiTags("Authentication")
 export class AuthenticationController {
   cookieOptions: CookieOptions = {
     httpOnly: true,
@@ -56,60 +59,66 @@ export class AuthenticationController {
     private readonly jwtService: JwtService,
   ) {}
 
-  @Post('logout')
-  @Auth(AuthType.None)
+  @Post("logout")
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Logout', operationId: 'logout' })
-  @ApiBadRequestResponse()
-  @ApiOkResponse()
-  async logout(@Req() request: Request, @Res() response: Response) {
-    const accessToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
-    const userTicket = this.jwtService.decode(accessToken);
-    if (userTicket !== null && typeof userTicket !== 'string') {
+  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiCookieAuth()
+  @ApiBearerAuth()
+  @ApiOperation({ summary: "Logout", operationId: "logout" })
+  @ApiOkResponse({ description: "Logout successful" })
+  @ApiUnauthorizedGenericResponse()
+  async logout(
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<void> {
+    const cookieToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
+    const bearerToken = extractTokenFromHeader(request);
+
+    const userTicket = this.jwtService.decode(cookieToken ?? bearerToken);
+    if (userTicket !== null && typeof userTicket !== "string") {
       await this.refreshTokenIdsStorage.invalidate(userTicket.sub);
     } else {
       throw new BadRequestException();
     }
-    response.cookie(ACCESS_TOKEN_COOKIE_NAME, '', this.expiredCookieOptions);
-    response.cookie(REFRESH_TOKEN_COOKIE_NAME, '', this.expiredCookieOptions);
+
+    if (cookieToken) {
+      response.cookie(ACCESS_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
+      response.cookie(REFRESH_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
+    }
     response.end();
   }
 
-  @Post('refresh')
+  @Post("refresh")
   @Auth(AuthType.None)
   @HttpCode(HttpStatus.OK)
+  @ApiExtraModels(AuthTokensDto)
+  @ApiConsumes(HeaderAcceptOptions.Default, HeaderAcceptOptions.JSON)
   @ApiBody({
     type: RefreshTokenDto,
     required: false,
-    description: 'Refresh token',
+    description: "Refresh token",
   })
-  @ApiHeaders([
-    {
-      name: 'content-type',
-      enum: HeaderAcceptOptions,
-      required: false,
-      description:
-        "Use `application/json` if you're sending the refresh token in the request body",
+  @ApiJsonContentHeader()
+  @ApiAcceptJSONHeader()
+  @ApiOperation({ summary: "Renew access tokens", operationId: "renewTokens" })
+  @ApiBadRequestGenericResponse({ in: ["params"] })
+  @ApiOkResponse({
+    description: "Access tokens renewed",
+    content: {
+      [HeaderAcceptOptions.Default]: {},
+      [HeaderAcceptOptions.JSON]: {
+        schema: {
+          $ref: "#/components/schemas/AuthTokensDto",
+        },
+      },
     },
-    {
-      name: 'accept',
-      enum: HeaderAcceptOptions,
-      required: false,
-      description:
-        "Use `application/json` if you're expecting the tokens in the response body",
-    },
-  ])
-  @ApiConsumes('*/*', HeaderAcceptOptions.JSON)
-  @ApiProduces('*/*', HeaderAcceptOptions.JSON)
-  @ApiOperation({ summary: 'Renew access tokens', operationId: 'renewTokens' })
-  @ApiBadRequestResponse()
-  @ApiOkResponse({ type: AuthTokensDto })
+  })
   async renewTokens(
     @Req() request: Request,
     @Res() response: Response,
     @Body() refreshTokenDto?: RefreshTokenDto,
-    @Headers('content-type') contentType?: HeaderAcceptOptions,
-    @Headers('accept') accept?: HeaderAcceptOptions,
+    @Headers("content-type") contentType?: HeaderAcceptOptions,
+    @Headers("accept") accept?: HeaderAcceptOptions,
   ) {
     let refreshToken: string | undefined;
     if (contentType === HeaderAcceptOptions.JSON) {
@@ -118,7 +127,9 @@ export class AuthenticationController {
       refreshToken = request.signedCookies[REFRESH_TOKEN_COOKIE_NAME];
     }
     if (!refreshToken) {
-      throw new BadRequestException("Refresh token wasn't provided");
+      throw new BadRequestException(
+        "Could not find refresh token in the request",
+      );
     }
 
     const tokens = await this.authService.refreshToken({ refreshToken });

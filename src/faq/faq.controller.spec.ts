@@ -1,8 +1,8 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { FaqController } from './faq.controller';
-import { FaqService } from './faq.service';
+import { Test, TestingModule } from "@nestjs/testing";
+import { FaqController } from "./faq.controller";
+import { FaqService } from "./faq.service";
 
-describe('FaqController', () => {
+describe("FaqController", () => {
   let controller: FaqController;
 
   beforeEach(async () => {
@@ -14,7 +14,7 @@ describe('FaqController', () => {
     controller = module.get<FaqController>(FaqController);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(controller).toBeDefined();
   });
 });

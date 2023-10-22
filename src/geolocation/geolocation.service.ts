@@ -4,18 +4,18 @@ import {
   Injectable,
   NotAcceptableException,
   NotFoundException,
-} from '@nestjs/common';
-import { KulGeolocation } from './entities/kul-geolocation.entity';
-import { CreateGeolocationDto } from './dto/create-geolocation.dto';
-import { ShopsService } from '../shops/shops.service';
-import { UsersService } from '../users/users.service';
-import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
-import { DbTransactionService } from '../common/services/db-transaction';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Shop } from '../shops/entities/shop.entity';
-import { User } from '../users/entities/user.entity';
-import { UpdateGeolocationDto } from './dto/update-geolocation.dto';
+} from "@nestjs/common";
+import { KulGeolocation } from "./entities/kul-geolocation.entity";
+import { CreateGeolocationDto } from "./dto/create-geolocation.dto";
+import { ShopsService } from "../shops/shops.service";
+import { UsersService } from "../users/users.service";
+import { ActiveUserData } from "../iam/interfaces/active-user-data.interface";
+import { DbTransactionService } from "../common/services/db-transaction";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { Shop } from "../shops/entities/shop.entity";
+import { User } from "../users/entities/user.entity";
+import { UpdateGeolocationDto } from "./dto/update-geolocation.dto";
 
 @Injectable()
 export class GeolocationService {
@@ -33,7 +33,7 @@ export class GeolocationService {
   ): Promise<KulGeolocation> {
     const shop = await this.shopsService.findOneByUserId(activeUser.sub, {
       loadEagerRelations: false,
-      relations: ['location'],
+      relations: ["location"],
     });
     if (!shop) throw new NotFoundException();
     if (shop.location) throw new ConflictException();
@@ -52,7 +52,7 @@ export class GeolocationService {
   ): Promise<KulGeolocation> {
     const shop = await this.shopsService.findOneByUserId(activeUser.sub, {
       loadEagerRelations: false,
-      relations: ['location'],
+      relations: ["location"],
     });
     if (!shop) throw new NotFoundException();
     if (!shop.location) throw new NotFoundException();
@@ -71,7 +71,7 @@ export class GeolocationService {
   ): Promise<KulGeolocation> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       loadEagerRelations: false,
-      relations: ['location'],
+      relations: ["location"],
     });
     if (!user) throw new ForbiddenException();
     if (user.location) throw new ConflictException();

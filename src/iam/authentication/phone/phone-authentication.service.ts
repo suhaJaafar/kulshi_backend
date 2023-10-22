@@ -1,13 +1,13 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { PhoneDto } from './dto/phone.dto';
-import { DbTransactionService } from '../../../common/services/db-transaction';
-import { User } from '../../../users/entities/user.entity';
-import { PhoneNumber } from '../../../phone-numbers/entities/phone-number.entity';
-import { AuthenticationService } from '../authentication.service';
-import { UserRole } from '../../../users/enums';
-import { restrictUserAccessToRoles } from '../../utils/tokens';
-import { PhoneNumbersService } from '../../../phone-numbers/phone-numbers.service';
-import { AuthTokensDto } from '../dto/auth-tokens.dto';
+import { BadRequestException, Injectable } from "@nestjs/common";
+import { PhoneDto } from "./dto/phone.dto";
+import { DbTransactionService } from "../../../common/services/db-transaction";
+import { User } from "../../../users/entities/user.entity";
+import { PhoneNumber } from "../../../phone-numbers/entities/phone-number.entity";
+import { AuthenticationService } from "../authentication.service";
+import { UserRole } from "../../../users/enums";
+import { restrictUserAccessToRoles } from "../../utils/tokens";
+import { PhoneNumbersService } from "../../../phone-numbers/phone-numbers.service";
+import { AuthTokensDto } from "../dto/auth-tokens.dto";
 
 @Injectable()
 export class PhoneAuthenticationService {
@@ -30,7 +30,7 @@ export class PhoneAuthenticationService {
     const newUser = await this.dbTransactionService.runInTransaction(
       async (runner): Promise<User> => {
         const user = User.create({
-          givenName: '',
+          givenName: "",
           phoneNumber: PhoneNumber.create({
             countryCode: +phoneDto.countryCode,
             phoneNumber: phoneDto.phoneNumber,
@@ -52,10 +52,10 @@ export class PhoneAuthenticationService {
   ): Promise<AuthTokensDto> {
     const phoneNumber = await this.phoneNumbersService.findOneByPhoneNumber(
       phoneDto,
-      ['user'],
+      ["user"],
     );
     if (!phoneNumber?.user) {
-      throw new BadRequestException('Account not found');
+      throw new BadRequestException("Account not found");
     }
     restrictUserAccessToRoles(phoneNumber.user, restrictToRoles);
     return this.authService.generateTokens(phoneNumber.user);
