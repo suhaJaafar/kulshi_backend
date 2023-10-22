@@ -1,4 +1,4 @@
-import { PaginationQueryDto } from "../dto/pagination-query.dto/pagination-query.dto";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import {
   Brackets,
   FindOptionsUtils,

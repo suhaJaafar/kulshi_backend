@@ -12,18 +12,18 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import { User } from "../../users/entities/user.entity";
-import { Category } from "../../categories/entities/category.entity";
-import { ImageOwnerType } from "../enums";
-import { Shop } from "../../shops/entities/shop.entity";
-import { Service } from "../../services/entities/service.entity";
-import { Banner } from "../../banners/entities/banner.entity";
-import { CloudinaryService } from "../../external-vendors/cloudinary/cloudinary.service";
-import { ConfigService } from "@nestjs/config";
-import { Seed } from "../../database/seeder/entities/seed.entity";
 import { IsEnum, IsOptional, IsString } from "class-validator";
 import { Transform } from "class-transformer";
-import { parseSimpleArray } from "../../common/utils/parsers.util";
+import { User } from "@app/entities/user.entity";
+import { Category } from "@app/entities/category.entity";
+import { ImageOwnerType } from "@app/enums";
+import { Shop } from "@app/entities/shop.entity";
+import { Service } from "@app/entities/service.entity";
+import { Banner } from "@app/entities/banner.entity";
+import { CloudinaryService } from "@app/vendors/cloudinary";
+import { ConfigService } from "@nestjs/config";
+import { Seed } from "@app/entities/seed.entity";
+import { parseSimpleArray } from "@app/utils";
 
 type Relations = keyof Pick<
   KulImage,

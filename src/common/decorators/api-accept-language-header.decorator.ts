@@ -1,5 +1,5 @@
 import { ApiHeader } from "@nestjs/swagger";
-import { SupportedLanguages } from "../enums";
+import { SupportedLanguages } from "@app/enums";
 
 export const ApiAcceptLanguageHeader =
   (): MethodDecorator => (target, propertyKey, descriptor) => {

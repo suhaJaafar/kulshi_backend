@@ -1,8 +1,8 @@
-import { PaginationQueryDto } from "../../common/dto/pagination-query.dto/pagination-query.dto";
 import { IsIn, IsOptional, IsString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
-import { PhoneNumber } from "../entities/phone-number.entity";
-import { findManyDto } from "src/common/dto/find-many.dto";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { PhoneNumber } from "@app/entities/phone-number.entity";
+import { findManyDto } from "@app/dto/find-many.dto";
 
 const OrderProps: Array<keyof PhoneNumber> = [
   "id",

@@ -1,97 +1,87 @@
-import { MiddlewareConsumer, Module, NestModule } from "@nestjs/common";
-import { TypeOrmModule } from "@nestjs/typeorm";
 import { ConfigModule, ConfigService } from "@nestjs/config";
-import { validationSchema } from "./common/environment.schema";
-import { UsersModule } from "./users/users.module";
-import { ImagesModule } from "./images/images.module";
-import { IamModule } from "./iam/iam.module";
-import { HealthModule } from "./health/health.module";
-import { GoogleAccountsModule } from "./iam/accounts/google-accounts/google-accounts.module";
-import { AppController } from "./app.controller";
-import { DbTransactionService } from "./common/services/db-transaction";
-import { ShopsModule } from "./shops/shops.module";
-import { ServicesModule } from "./services/services.module";
-import { UnitsModule } from "./units/units.module";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { MiddlewareConsumer, Module, NestModule } from "@nestjs/common";
+import { typeORMFactory, validationSchema } from "@app/configs";
+import { AdminService } from "@app/services/admin.service";
+import { AlgoliaModule } from "@app/vendors/algolia/algolia.module";
+import { AppLoggerMiddleware } from "@app/middlewares";
+import { CloudinaryModule } from "@app/vendors/cloudinary/cloudinary.module";
+import { DbTransactionService } from "@app/services/db-transaction.service";
+import { GoogleModule } from "@app/vendors/google/google.module";
+import { RedisModule } from "@app/vendors/redis/redis.module";
+import { AccountsModule } from "./accounts/accounts.module";
+import { AdminModule } from "./admin/admin.module";
 import { ArchivesModule } from "./archives/archives.module";
-import { BundlesModule } from "./bundles/bundles.module";
 import { BannersModule } from "./banners/banners.module";
+import { AppController } from "./app.controller";
+import { BundlesModule } from "./bundles/bundles.module";
+import { CategoriesModule } from "./categories/categories.module";
+import { FaqModule } from "./faq/faq.module";
+import { GeolocationModule } from "./geolocation/geolocation.module";
+import { GoogleAccountsModule } from "./accounts/google-accounts.module";
+import { HealthModule } from "./health/health.module";
+import { IamModule } from "./iam/iam.module";
+import { ImagesModule } from "./images/images.module";
 import { OpeningHoursModule } from "./opening-hours/opening-hours.module";
 import { PhoneNumbersModule } from "./phone-numbers/phone-numbers.module";
-import { SeederModule } from "./database/seeder/seeder.module";
-import { CategoriesModule } from "./categories/categories.module";
-import { SearchController } from "./search/search.controller";
 import { SearchModule } from "./search/search.module";
-import { ShopSubscriber } from "./shops/subscribers/shops.subscriber";
-import { ServiceSubscriber } from "./services/subscribers/services.subscriber";
+import { SeederModule } from "./seeder/seeder.module";
+import { ServicesModule } from "./services/services.module";
+import { ShopRequestsModule } from "./shop-requests/shop-requests.module";
+import { ShopsModule } from "./shops/shops.module";
+import { TwilioModule } from "@app/vendors/twilio/twilio.module";
+import { UnitsModule } from "./units/units.module";
+import { UsersModule } from "./users/users.module";
 import { BundleSubscriber } from "./bundles/subscribers/bundles.subscriber";
-import { GeolocationModule } from "./geolocation/geolocation.module";
+import { ServiceSubscriber } from "./services/subscribers/services.subscriber";
+import { ShopSubscriber } from "./shops/subscribers/shops.subscriber";
 import { UserSubscriber } from "./users/subscribers/users.subscriber";
-import { FaqModule } from "./faq/faq.module";
-import { AppLoggerMiddleware } from "./middlewares/app-logger/app-logger.middleware";
-import { ShopRequestsModule } from "./shop-request/shop-requests.module";
+import { SearchController } from "./search/controllers/search.controller";
 import { AdminController } from "./admin/controllers/admin.controller";
-import { AdminService } from "./admin/admin.service";
-import { AdminModule } from "./admin/admin.module";
-import { RedisModule } from "./external-vendors/redis/redis.module";
-import { TwilioModule } from "./external-vendors/twilio/twilio.module";
-import { AlgoliaModule } from "./external-vendors/algolia/algolia.module";
-import { CloudinaryModule } from "./external-vendors/cloudinary/cloudinary.module";
-import { GoogleModule } from "./external-vendors/google/google.module";
 
 @Module({
   imports: [
+    AccountsModule,
+    AdminModule,
+    AlgoliaModule,
+    ArchivesModule,
+    BannersModule,
+    BundlesModule,
+    CategoriesModule,
+    CloudinaryModule,
     ConfigModule.forRoot({ validationSchema }),
+    FaqModule,
+    GeolocationModule,
+    GoogleAccountsModule,
+    GoogleModule,
+    HealthModule,
+    IamModule,
+    ImagesModule,
+    OpeningHoursModule,
+    PhoneNumbersModule,
+    RedisModule,
+    SearchModule,
+    SeederModule,
+    ServicesModule,
+    ShopRequestsModule,
+    ShopsModule,
+    TwilioModule,
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
-        return {
-          type: "postgres",
-          host: config.getOrThrow("DATABASE_HOST"),
-          port: +config.getOrThrow("DATABASE_PORT"),
-          username: config.getOrThrow("DATABASE_USER"),
-          password: config.getOrThrow("DATABASE_PASSWORD"),
-          database: config.getOrThrow("DATABASE_NAME"),
-          synchronize: config.get("NODE_ENV") === "development",
-          autoLoadEntities: true,
-          subscribers: [__dirname + "/subscribers/*.subscriber{.ts,.js}"],
-        };
-      },
+      useFactory: typeORMFactory,
     }),
-    IamModule,
-    UsersModule,
-    ImagesModule,
-    HealthModule,
-    GoogleAccountsModule,
-    CloudinaryModule,
-    ShopsModule,
-    ServicesModule,
     UnitsModule,
-    ArchivesModule,
-    BundlesModule,
-    BannersModule,
-    PhoneNumbersModule,
-    OpeningHoursModule,
-    SeederModule,
-    CategoriesModule,
-    SearchModule,
-    GeolocationModule,
-    FaqModule,
-    ShopRequestsModule,
-    AdminModule,
-    TwilioModule,
-    AlgoliaModule,
-    RedisModule,
-    GoogleModule,
+    UsersModule,
   ],
-  controllers: [AppController, SearchController, AdminController],
+  controllers: [AdminController, AppController, SearchController],
   providers: [
+    AdminService,
+    BundleSubscriber,
     DbTransactionService,
+    ServiceSubscriber,
     ShopSubscriber,
     UserSubscriber,
-    ServiceSubscriber,
-    BundleSubscriber,
-    AdminService,
   ],
   exports: [RedisModule],
 })

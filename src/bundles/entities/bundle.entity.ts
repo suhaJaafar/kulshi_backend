@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { Service } from "../../services/entities/service.entity";
+import { IsBoolean, IsInt, IsNotEmpty, IsString } from "class-validator";
 import {
   AfterLoad,
   Column,
@@ -13,9 +13,9 @@ import {
   RelationId,
   UpdateDateColumn,
 } from "typeorm";
-import { Shop } from "../../shops/entities/shop.entity";
-import { Seed } from "../../database/seeder/entities/seed.entity";
-import { IsBoolean, IsInt, IsNotEmpty, IsString } from "class-validator";
+import { Service } from "@app/entities/service.entity";
+import { Shop } from "@app/entities/shop.entity";
+import { Seed } from "@app/entities/seed.entity";
 
 type Relations = keyof Pick<Bundle, "seed" | "services" | "shop" | "shopId">;
 type PartialRelations = Partial<Pick<Bundle, Relations>>;

@@ -6,10 +6,10 @@ import {
   RemoveEvent,
   UpdateEvent,
 } from "typeorm";
-import { Shop } from "../entities/shop.entity";
-import { SearchIndexService } from "src/search/services/search-index.service";
-import { UserRole } from "src/users/enums";
-import { User } from "src/users/entities/user.entity";
+import { Shop } from "@app/entities/shop.entity";
+import { SearchIndexService } from "@app/services/search-index.service";
+import { UserRole } from "@app/enums";
+import { User } from "@app/entities/user.entity";
 import { Logger } from "@nestjs/common";
 
 @EventSubscriber()

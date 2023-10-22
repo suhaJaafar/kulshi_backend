@@ -10,11 +10,6 @@ import {
   RelationId,
   UpdateDateColumn,
 } from "typeorm";
-import { KulUnit } from "../../units/entities/unit.entity";
-import { KulImage } from "../../images/entities/kul-image.entity";
-import { Shop } from "../../shops/entities/shop.entity";
-import { Category } from "../../categories/entities/category.entity";
-import { Seed } from "../../database/seeder/entities/seed.entity";
 import {
   IsBoolean,
   IsInt,
@@ -23,10 +18,12 @@ import {
   IsString,
 } from "class-validator";
 import { Transform } from "class-transformer";
-import {
-  parseStringBoolean,
-  parseStringInt,
-} from "../../common/utils/parsers.util";
+import { KulUnit } from "@app/entities/unit.entity";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { Shop } from "@app/entities/shop.entity";
+import { Category } from "@app/entities/category.entity";
+import { Seed } from "@app/entities/seed.entity";
+import { parseStringBoolean, parseStringInt } from "@app/utils";
 
 type Relations = keyof Pick<
   Service,

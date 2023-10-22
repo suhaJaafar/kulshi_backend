@@ -1,8 +1,8 @@
-import { Archive } from "../entities/archive.entity";
-import { ApiProperty } from "@nestjs/swagger";
-import { PaginationQueryDto } from "../../common/dto/pagination-query.dto/pagination-query.dto";
 import { IsIn, IsOptional, IsString } from "class-validator";
-import { findManyDto } from "../../common/dto/find-many.dto";
+import { ApiProperty } from "@nestjs/swagger";
+import { Archive } from "@app/entities/archive.entity";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { findManyDto } from "@app/dto/find-many.dto";
 
 const OrderProps: Array<keyof Archive> = [
   "id",

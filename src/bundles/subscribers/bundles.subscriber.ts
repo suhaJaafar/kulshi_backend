@@ -6,8 +6,8 @@ import {
   RemoveEvent,
   UpdateEvent,
 } from "typeorm";
-import { Bundle } from "../entities/bundle.entity";
-import { SearchIndexService } from "../../search/services/search-index.service";
+import { Bundle } from "@app/entities/bundle.entity";
+import { SearchIndexService } from "@app/services/search-index.service";
 import { Logger } from "@nestjs/common";
 
 @EventSubscriber()

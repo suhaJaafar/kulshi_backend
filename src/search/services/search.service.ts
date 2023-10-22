@@ -1,17 +1,17 @@
 import { Injectable } from "@nestjs/common";
 import { SearchIndex } from "algoliasearch";
-import { Shop } from "src/shops/entities/shop.entity";
 import { In } from "typeorm";
-import { Service } from "src/services/entities/service.entity";
-import { Bundle } from "src/bundles/entities/bundle.entity";
-import { FindManyBundlesDto } from "src/bundles/dto/find-bundles-query.dto";
-import { FindManyShopsDto } from "src/shops/dto/find-shops-query.dto";
-import { FindManyServicesDto } from "src/services/dto/find-services-query.dto";
-import { SearchQueryDto } from "../dto/search-query.dto";
-import { AlgoliaService } from "../../external-vendors/algolia/algolia.service";
-import { ShopsService } from "../../shops/shops.service";
-import { ServicesService } from "../../services/services.service";
-import { BundlesService } from "../../bundles/bundles.service";
+import { Shop } from "@app/entities/shop.entity";
+import { Service } from "@app/entities/service.entity";
+import { Bundle } from "@app/entities/bundle.entity";
+import { FindManyBundlesDto } from "@app/dto/find-bundles-query.dto";
+import { FindManyShopsDto } from "@app/dto/find-shops-query.dto";
+import { FindManyServicesDto } from "@app/dto/find-services-query.dto";
+import { SearchQueryDto } from "@app/dto/search-query.dto";
+import { AlgoliaService } from "@app/vendors/algolia";
+import { ShopsService } from "@app/services/shops.service";
+import { ServicesService } from "@app/services/services.service";
+import { BundlesService } from "@app/services/bundles.service";
 
 @Injectable()
 export class SearchService {

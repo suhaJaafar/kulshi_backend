@@ -4,10 +4,10 @@ import {
   EventSubscriber,
   RemoveEvent,
 } from "typeorm";
-import { User } from "../entities/user.entity";
-import { Shop } from "../../shops/entities/shop.entity";
-import { SearchIndexService } from "../../search/services/search-index.service";
 import { Logger } from "@nestjs/common";
+import { User } from "@app/entities/user.entity";
+import { Shop } from "@app/entities/shop.entity";
+import { SearchIndexService } from "@app/services/search-index.service";
 
 @EventSubscriber()
 export class UserSubscriber implements EntitySubscriberInterface<User> {

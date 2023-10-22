@@ -5,14 +5,13 @@ import {
   Query,
   Render,
 } from "@nestjs/common";
-import { Auth } from "./iam/decorators/auth.decorator";
-import { AuthType } from "./iam/enums";
-import { ArchivesService } from "./archives/archives.service";
 import { marked } from "marked";
 import { gfmHeadingId } from "marked-gfm-heading-id";
 import { mangle } from "marked-mangle";
-import { SupportedLanguages } from "./common/enums";
 import { ApiExcludeController } from "@nestjs/swagger";
+import { Auth } from "@app/decorators";
+import { AuthType, SupportedLanguages } from "@app/enums";
+import { ArchivesService } from "@app/services/archives.service";
 
 marked.use(gfmHeadingId());
 marked.use(mangle());

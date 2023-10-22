@@ -1,35 +1,37 @@
 import { Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
-import jwtConfig from "./configs/jwt.config";
-import { AuthenticationService } from "./authentication/authentication.service";
-import { HashingService } from "./hashing/hashing.service";
-import { BcryptService } from "./hashing/bcrypt.service";
 import { ConfigModule } from "@nestjs/config";
-import { GoogleAuthenticationService } from "./authentication/google/google-authentication.service";
-import { GoogleAuthenticationController } from "./authentication/google/google-authentication.controller";
-import { IdentityService } from "./identity/identity.service";
-import { RefreshTokenIdsStorage } from "./authentication/refresh-token-ids.storage/refresh-token-ids.storage";
 import { APP_GUARD } from "@nestjs/core";
-import { AuthenticationGuard } from "./authentication/guards/authentication/authentication.guard";
-import { AccessTokenGuard } from "./guards/access-token/access-token.guard";
-import { CookieAuthGuard } from "./guards/cookie-auth/cookie-auth.guard";
-import { AuthenticationController } from "./authentication/authentication.controller";
-import { RolesGuard } from "./authorization/guards/roles/roles.guard";
-import { DbTransactionService } from "../common/services/db-transaction";
+import { jwtConfig } from "@app/configs";
+import { AuthenticationService } from "@app/services/authentication.service";
+import { HashingService } from "@app/services/hashing.service";
+import { BcryptService } from "@app/services/bcrypt.service";
+import { GoogleAuthenticationService } from "@app/services/google-authentication.service";
+import { IdentityService } from "@app/services/identity.service";
+import {
+  AccessTokenGuard,
+  AuthenticationGuard,
+  CookieAuthGuard,
+  RolesGuard,
+} from "@app/guards";
+import { DbTransactionService } from "@app/services/db-transaction.service";
+import { PhoneAuthenticationService } from "@app/services/phone-authentication.service";
+import { OtpService } from "@app/services/otp.service";
+import { FacebookAuthenticationService } from "@app/services/facebook-authentication.service";
+import { FacebookModule } from "@app/vendors/facebook";
+import { TwilioModule } from "@app/vendors/twilio";
+import { RedisModule } from "@app/vendors/redis";
+import { GoogleModule } from "@app/vendors/google";
 import { UsersModule } from "../users/users.module";
-import { GoogleAccountsModule } from "./accounts/google-accounts/google-accounts.module";
-import { PhoneAuthenticationController } from "./authentication/phone/phone-authentication.controller";
-import { PhoneAuthenticationService } from "./authentication/phone/phone-authentication.service";
 import { PhoneNumbersModule } from "../phone-numbers/phone-numbers.module";
-import { OtpService } from "./identity/otp.service";
-import { FacebookAccountsModule } from "./accounts/facebook-accounts/facebook-accounts.module";
-import { FacebookAuthenticationController } from "./authentication/facebook/facebook-authentication.controller";
-import { FacebookAuthenticationService } from "./authentication/facebook/facebook-authentication.service";
-import { AccountsController } from "./accounts/accounts.controller";
-import { FacebookModule } from "../external-vendors/facebook";
-import { TwilioModule } from "../external-vendors/twilio/twilio.module";
-import { RedisModule } from "../external-vendors/redis/redis.module";
-import { GoogleModule } from "../external-vendors/google/google.module";
+import { GoogleAccountsModule } from "../accounts/google-accounts.module";
+import { FacebookAccountsModule } from "../accounts/facebook-accounts.module";
+import { RefreshTokenIdsStorage } from "./storage/refresh-token-ids.storage";
+import { GoogleAuthenticationController } from "./controllers/google-authentication.controller";
+import { PhoneAuthenticationController } from "./controllers/phone-authentication.controller";
+import { AuthenticationController } from "./controllers/authentication.controller";
+import { FacebookAuthenticationController } from "./controllers/facebook-authentication.controller";
+import { AccountsController } from "../accounts/controllers/accounts.controller";
 
 @Module({
   imports: [

@@ -1,10 +1,10 @@
-import { PaginationQueryDto } from "../../common/dto/pagination-query.dto/pagination-query.dto";
 import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
-import { ApiProperty } from "@nestjs/swagger";
-import { Bundle } from "../entities/bundle.entity";
-import { findManyDto } from "src/common/dto/find-many.dto";
 import { Transform } from "class-transformer";
-import { parseStringBoolean } from "../../common/utils/parsers.util";
+import { ApiProperty } from "@nestjs/swagger";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { Bundle } from "@app/entities/bundle.entity";
+import { findManyDto } from "@app/dto/find-many.dto";
+import { parseStringBoolean } from "@app/utils";
 
 const OrderProps: Array<keyof Bundle> = [
   "id",

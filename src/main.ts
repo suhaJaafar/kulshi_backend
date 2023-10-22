@@ -6,7 +6,7 @@ import {
   VersioningType,
 } from "@nestjs/common";
 import { AppModule } from "./app.module";
-import { setupSwagger } from "./utils/setup-swagger.util";
+import { setupSwagger } from "@app/configs";
 import * as cookieParser from "cookie-parser";
 import { NestExpressApplication } from "@nestjs/platform-express";
 import { ConfigService } from "@nestjs/config";

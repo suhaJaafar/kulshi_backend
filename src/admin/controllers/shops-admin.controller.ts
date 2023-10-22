@@ -10,11 +10,6 @@ import {
   Post,
   UseInterceptors,
 } from "@nestjs/common";
-import { ShopsService } from "../../shops/shops.service";
-import { Auth } from "../../iam/decorators/auth.decorator";
-import { AuthType } from "../../iam/enums";
-import { Roles } from "../../iam/authorization/decorators/roles/roles.decorator";
-import { UserRole } from "../../users/enums";
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -27,16 +22,19 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { CreateShopDto } from "../../shops/dto/create-shop.dto";
-import { Shop } from "../../shops/entities/shop.entity";
+import { ShopsService } from "@app/services/shops.service";
+import { AuthType, UserRole } from "@app/enums";
+import { CreateShopDto } from "@app/dto/create-shop.dto";
+import { Shop } from "@app/entities/shop.entity";
 import { FilesInterceptor } from "@nestjs/platform-express";
-import { UpdateShopDto } from "../../shops/dto/update-shop.dto";
+import { UpdateShopDto } from "@app/dto/update-shop.dto";
+import { Auth, Roles } from "@app/decorators";
 
 @Controller("admin/shops")
 @Roles(UserRole.ADMIN)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiUnauthorizedResponse()
-@ApiTags("Shops Admin")
+@ApiTags("Shops")
 export class ShopsAdminController {
   constructor(private readonly shopsService: ShopsService) {}
 

@@ -1,6 +1,4 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { Shop } from "../../shops/entities/shop.entity";
-import { User } from "../../users/entities/user.entity";
 import {
   Column,
   CreateDateColumn,
@@ -12,8 +10,10 @@ import {
   Unique,
   UpdateDateColumn,
 } from "typeorm";
-import { Seed } from "../../database/seeder/entities/seed.entity";
 import { IsInt, IsMobilePhone, IsPositive } from "class-validator";
+import { Shop } from "@app/entities/shop.entity";
+import { User } from "@app/entities/user.entity";
+import { Seed } from "@app/entities/seed.entity";
 
 type Relations = keyof Pick<PhoneNumber, "shop" | "user" | "seed">;
 type PartialRelations = Partial<Pick<PhoneNumber, Relations>>;

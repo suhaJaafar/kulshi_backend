@@ -1,14 +1,14 @@
 import { Module } from "@nestjs/common";
-import { UsersService } from "./users.service";
-import { UsersController } from "./users.controller";
-import { TypeOrmModule } from "@nestjs/typeorm";
-import { User } from "./entities/user.entity";
-import { CloudinaryModule } from "../external-vendors/cloudinary/cloudinary.module";
 import { ConfigService } from "@nestjs/config";
-import { DbTransactionService } from "../common/services/db-transaction";
-import { Service } from "../services/entities/service.entity";
-import { PhoneNumber } from "../phone-numbers/entities/phone-number.entity";
-import { KulGeolocation } from "src/geolocation/entities/kul-geolocation.entity";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { UsersService } from "@app/services/users.service";
+import { User } from "@app/entities/user.entity";
+import { CloudinaryModule } from "@app/vendors/cloudinary";
+import { DbTransactionService } from "@app/services/db-transaction.service";
+import { Service } from "@app/entities/service.entity";
+import { PhoneNumber } from "@app/entities/phone-number.entity";
+import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
+import { UsersController } from "./controllers/users.controller";
 
 @Module({
   imports: [

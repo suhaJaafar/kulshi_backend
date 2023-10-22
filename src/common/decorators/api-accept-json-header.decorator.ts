@@ -1,5 +1,5 @@
 import { ApiHeader } from "@nestjs/swagger";
-import { HeaderAcceptOptions } from "../enums";
+import { HeaderAcceptOptions } from "@app/enums";
 
 export const ApiAcceptJSONHeader =
   (): MethodDecorator => (target, propertyKey, descriptor) => {

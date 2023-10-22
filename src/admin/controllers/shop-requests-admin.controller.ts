@@ -10,10 +10,7 @@ import {
   Post,
   Query,
 } from "@nestjs/common";
-import { Auth } from "../../iam/decorators/auth.decorator";
-import { AuthType } from "../../iam/enums";
-import { Roles } from "../../iam/authorization/decorators/roles/roles.decorator";
-import { UserRole } from "../../users/enums";
+import { AuthType, UserRole } from "@app/enums";
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -24,19 +21,20 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { ReviewShopRequestDto } from "../dto/review-shop-request.dto";
-import { ShopRequest } from "../../shop-request/entities/shop-request.entity";
-import { ShopRequestsService } from "../../shop-request/shop-requests.service";
+import { ReviewShopRequestDto } from "@app/dto/review-shop-request.dto";
+import { ShopRequest } from "@app/entities/shop-request.entity";
+import { ShopRequestsService } from "@app/services/shop-requests.service";
 import {
   FindManyShopRequestsDto,
   FindShopRequestsQueryDto,
-} from "../dto/find-shop-requests-query.dto";
-import { UpdateShopRequestDto } from "../../shop-request/dto/update-shop-request.dto";
+} from "@app/dto/find-shop-requests-query.dto";
+import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
+import { Auth, Roles } from "@app/decorators";
 
 @Controller("admin/shop-requests")
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiTags("Shop Requests Admin")
+@ApiTags("Shop Requests")
 @ApiUnauthorizedResponse()
 export class ShopRequestsAdminController {
   constructor(private readonly shopRequestsService: ShopRequestsService) {}

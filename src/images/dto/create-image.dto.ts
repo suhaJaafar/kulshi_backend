@@ -1,6 +1,6 @@
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Express } from "express";
-import { KulImage } from "../entities/kul-image.entity";
+import { KulImage } from "@app/entities/kul-image.entity";
 
 export class CreateImageDto extends PickType(KulImage, [
   "alt",

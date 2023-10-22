@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
-import { ImagesService } from "./images.service";
-import { ImagesController } from "./images.controller";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { KulImage } from "./entities/kul-image.entity";
-import { CloudinaryModule } from "../external-vendors/cloudinary/cloudinary.module";
+import { ImagesService } from "@app/services/images.service";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { CloudinaryModule } from "@app/vendors/cloudinary";
+import { ImagesController } from "./controllers/images.controller";
 
 @Module({
   imports: [TypeOrmModule.forFeature([KulImage]), CloudinaryModule],

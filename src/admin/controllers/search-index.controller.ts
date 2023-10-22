@@ -4,14 +4,12 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { Auth } from "../../iam/decorators/auth.decorator";
-import { AuthType } from "../../iam/enums";
-import { Roles } from "../../iam/authorization/decorators/roles/roles.decorator";
-import { UserRole } from "../../users/enums";
-import { SearchIndexService } from "../../search/services/search-index.service";
+import { AuthType, UserRole } from "@app/enums";
+import { SearchIndexService } from "@app/services/search-index.service";
+import { Auth, Roles } from "@app/decorators";
 
 @Controller("admin/search/index")
-@ApiTags("Search Admin")
+@ApiTags("Search")
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiUnauthorizedResponse()

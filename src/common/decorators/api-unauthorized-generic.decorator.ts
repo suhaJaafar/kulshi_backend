@@ -1,15 +1,30 @@
 import { ApiUnauthorizedResponse } from "@nestjs/swagger";
-import { UnauthorizedErrorDto } from "../dto/errors/UnauthorizedError.dto";
+import { UnauthorizedErrorDto } from "@app/dto/unauthorized-error.dto";
 
 interface Options {
   description?: string;
 }
 
-export const ApiUnauthorizedGenericResponse =
-  ({ description }: Options = {}): MethodDecorator =>
-  (target, propertyKey, descriptor) => {
-    ApiUnauthorizedResponse({
-      type: UnauthorizedErrorDto,
-      description: description ?? "Unauthorized",
-    })(target, propertyKey, descriptor);
+export function ApiUnauthorizedGenericResponse({
+  description,
+}: Options = {}): MethodDecorator & ClassDecorator {
+  return (
+    target: object,
+    key?: string | symbol,
+    descriptor: TypedPropertyDescriptor<any> = {},
+  ) => {
+    if (key) {
+      // Method
+      ApiUnauthorizedResponse({
+        type: UnauthorizedErrorDto,
+        description: description ?? "Unauthorized",
+      })(target, key, descriptor);
+    } else {
+      // Class
+      ApiUnauthorizedResponse({
+        type: UnauthorizedErrorDto,
+        description: description ?? "Unauthorized",
+      })(target as any);
+    }
   };
+}

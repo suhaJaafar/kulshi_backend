@@ -7,7 +7,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { Category } from "../enum";
+import { FaqCategory } from "@app/enums";
 
 @Entity()
 export class Faq {
@@ -27,11 +27,11 @@ export class Faq {
   @ApiProperty({ example: "Answer" })
   answer: string;
 
-  @Column({ type: "enum", enum: Category })
+  @Column({ type: "enum", enum: FaqCategory })
   @IsOptional()
-  @IsEnum(Category)
-  @ApiProperty({ enum: Category })
-  category: Category;
+  @IsEnum(FaqCategory)
+  @ApiProperty({ enum: FaqCategory })
+  category: FaqCategory;
 
   @CreateDateColumn()
   @ApiProperty()

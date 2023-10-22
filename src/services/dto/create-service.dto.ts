@@ -1,8 +1,8 @@
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { IsNotEmpty, IsNumber } from "class-validator";
 import { Transform } from "class-transformer";
-import { parseStringInt } from "../../common/utils/parsers.util";
-import { Service } from "../entities/service.entity";
+import { parseStringInt } from "@app/utils";
+import { Service } from "@app/entities/service.entity";
 
 export class CreateServiceDto extends PickType(Service, [
   "name",

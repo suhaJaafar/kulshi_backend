@@ -10,7 +10,7 @@ import {
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
 import { IsEnum, IsNotEmpty, IsString } from "class-validator";
-import { SupportedLanguages } from "../../common/enums";
+import { SupportedLanguages } from "@app/enums";
 
 export type ArchiveRequiredFields = keyof Pick<
   Archive,

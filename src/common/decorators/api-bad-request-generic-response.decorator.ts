@@ -6,9 +6,9 @@ import {
   ApiResponseSchemaHost,
   getSchemaPath,
 } from "@nestjs/swagger";
-import { BadRequestValidationErrorDto } from "../dto/errors/BadRequestValidationError.dto";
-import { BadRequestParamsErrorDto } from "../dto/errors/BadRequestParamsErrorDto";
 import { ReferenceObject } from "@nestjs/swagger/dist/interfaces/open-api-spec.interface";
+import { BadRequestValidationErrorDto } from "@app/dto/bad-request-validation-error.dto";
+import { BadRequestParamsErrorDto } from "@app/dto/bad-request-params-error-dto";
 
 type ErrorIn = "body" | "params";
 

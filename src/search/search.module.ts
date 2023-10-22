@@ -1,19 +1,19 @@
 import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { Shop } from "src/shops/entities/shop.entity";
+import { Shop } from "@app/entities/shop.entity";
+import { Service } from "@app/entities/service.entity";
+import { Bundle } from "@app/entities/bundle.entity";
+import { SearchIndexService } from "@app/services/search-index.service";
+import { AlgoliaModule } from "@app/vendors/algolia";
+import { SearchService } from "@app/services/search.service";
 import { ShopSubscriber } from "src/shops/subscribers/shops.subscriber";
-import { Service } from "src/services/entities/service.entity";
 import { ServiceSubscriber } from "src/services/subscribers/services.subscriber";
-import { Bundle } from "src/bundles/entities/bundle.entity";
 import { BundleSubscriber } from "src/bundles/subscribers/bundles.subscriber";
-import { SearchIndexService } from "./services/search-index.service";
-import { SearchService } from "./services/search.service";
-import { SearchController } from "./search.controller";
-import { AlgoliaModule } from "../external-vendors/algolia/algolia.module";
-import { ShopsModule } from "../shops/shops.module";
-import { ServicesModule } from "../services/services.module";
-import { BundlesModule } from "../bundles/bundles.module";
+import { ShopsModule } from "src/shops/shops.module";
+import { ServicesModule } from "src/services/services.module";
+import { BundlesModule } from "src/bundles/bundles.module";
+import { SearchController } from "./controllers/search.controller";
 
 @Module({
   imports: [

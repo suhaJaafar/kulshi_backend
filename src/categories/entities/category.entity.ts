@@ -9,11 +9,11 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { ApiProperty } from "@nestjs/swagger";
-import { KulImage } from "../../images/entities/kul-image.entity";
-import { Service } from "../../services/entities/service.entity";
-import { Seed } from "../../database/seeder/entities/seed.entity";
 import { IsNotEmpty, IsString } from "class-validator";
+import { ApiProperty } from "@nestjs/swagger";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { Service } from "@app/entities/service.entity";
+import { Seed } from "@app/entities/seed.entity";
 
 type Relations = keyof Pick<Category, "image" | "services" | "seed">;
 type PartialRelations = Partial<Pick<Category, Relations>>;

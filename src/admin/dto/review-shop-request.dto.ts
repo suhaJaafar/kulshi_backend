@@ -1,6 +1,6 @@
 import { IsEnum } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
-import { ShopRequestReviewDecision } from "../../shop-request/enums";
+import { ShopRequestReviewDecision } from "@app/enums";
 
 export class ReviewShopRequestDto {
   @IsEnum(ShopRequestReviewDecision)

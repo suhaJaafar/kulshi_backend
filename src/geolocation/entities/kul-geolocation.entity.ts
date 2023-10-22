@@ -1,6 +1,4 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { Shop } from "src/shops/entities/shop.entity";
-import { User } from "src/users/entities/user.entity";
 import {
   Column,
   CreateDateColumn,
@@ -10,7 +8,6 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { Seed } from "../../database/seeder/entities/seed.entity";
 import {
   IsInt,
   IsLatitude,
@@ -19,6 +16,9 @@ import {
   IsOptional,
   IsString,
 } from "class-validator";
+import { Shop } from "@app/entities/shop.entity";
+import { User } from "@app/entities/user.entity";
+import { Seed } from "@app/entities/seed.entity";
 
 type Relations = keyof Pick<KulGeolocation, "user" | "shop" | "seed">;
 type PartialRelations = Partial<Pick<KulGeolocation, Relations>>;

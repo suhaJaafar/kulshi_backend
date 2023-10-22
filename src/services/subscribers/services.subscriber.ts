@@ -6,9 +6,9 @@ import {
   RemoveEvent,
   UpdateEvent,
 } from "typeorm";
-import { Service } from "../entities/service.entity";
-import { SearchIndexService } from "../../search/services/search-index.service";
 import { Logger } from "@nestjs/common";
+import { Service } from "@app/entities/service.entity";
+import { SearchIndexService } from "@app/services/search-index.service";
 
 // @Catch(QueryFailedError, EntityNotFoundError)
 @EventSubscriber()

@@ -1,10 +1,10 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { PaginationQueryDto } from "../../common/dto/pagination-query.dto/pagination-query.dto";
-import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
-import { findManyDto } from "../../common/dto/find-many.dto";
-import { Banner } from "../entities/banner.entity";
 import { Transform } from "class-transformer";
-import { parseStringBoolean } from "../../common/utils/parsers.util";
+import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { findManyDto } from "@app/dto/find-many.dto";
+import { Banner } from "@app/entities/banner.entity";
+import { parseStringBoolean } from "@app/utils";
 
 const OrderProps: Array<keyof Banner> = [
   "id",

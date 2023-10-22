@@ -1,5 +1,4 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { Shop } from "../../shops/entities/shop.entity";
 import {
   Column,
   CreateDateColumn,
@@ -9,11 +8,12 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { Weekday } from "../enums";
 import { IsDate, IsEnum } from "class-validator";
-import { Seed } from "../../database/seeder/entities/seed.entity";
 import { Transform } from "class-transformer";
-import { parseStringDate } from "../../common/utils/parsers.util";
+import { Shop } from "@app/entities/shop.entity";
+import { Weekday } from "@app/enums";
+import { Seed } from "@app/entities/seed.entity";
+import { parseStringDate } from "@app/utils";
 
 type Relations = keyof Pick<OpeningHour, "shop" | "seed">;
 type PartialRelations = Partial<Pick<OpeningHour, Relations>>;

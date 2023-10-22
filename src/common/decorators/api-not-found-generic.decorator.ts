@@ -1,5 +1,5 @@
 import { ApiNotFoundResponse } from "@nestjs/swagger";
-import { NotFoundErrorDto } from "../dto/errors/NotFoundError.dto";
+import { NotFoundErrorDto } from "@app/dto/not-found-error.dto";
 
 interface Options {
   description?: string;

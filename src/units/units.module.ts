@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
-import { UnitsService } from "./units.service";
-import { UnitsController } from "./units.controller";
-import { KulUnit } from "./entities/unit.entity";
-import { Service } from "../services/entities/service.entity";
 import { TypeOrmModule } from "@nestjs/typeorm";
+import { UnitsService } from "@app/services/units.service";
+import { KulUnit } from "@app/entities/unit.entity";
+import { Service } from "@app/entities/service.entity";
+import { UnitsController } from "./controllers/units.controller";
 
 @Module({
   imports: [TypeOrmModule.forFeature([KulUnit, Service])],

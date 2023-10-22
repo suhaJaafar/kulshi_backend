@@ -1,11 +1,11 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { Banner } from "./entities/banner.entity";
-import { KulImage } from "../images/entities/kul-image.entity";
-import { BannersController } from "./banners.controller";
-import { BannersService } from "./banners.service";
-import { CloudinaryModule } from "../external-vendors/cloudinary/cloudinary.module";
-import { DbTransactionService } from "../common/services/db-transaction";
+import { Banner } from "@app/entities/banner.entity";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { BannersService } from "@app/services/banners.service";
+import { CloudinaryModule } from "@app/vendors/cloudinary";
+import { DbTransactionService } from "@app/services/db-transaction.service";
+import { BannersController } from "./controllers/banners.controller";
 import { ImagesModule } from "../images/images.module";
 
 @Module({

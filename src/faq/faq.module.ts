@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
-import { FaqService } from "./faq.service";
-import { FaqController } from "./faq.controller";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { Faq } from "./entities/faq.entity";
+import { FaqService } from "@app/services/faq.service";
+import { Faq } from "@app/entities/faq.entity";
+import { FaqController } from "./controllers/faq.controller";
 
 @Module({
   imports: [TypeOrmModule.forFeature([Faq])],

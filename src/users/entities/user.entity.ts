@@ -10,14 +10,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { Gender, UserRole } from "../enums";
 import { ApiProperty } from "@nestjs/swagger";
-import { KulImage } from "../../images/entities/kul-image.entity";
-import { GoogleAccount } from "../../iam/accounts/google-accounts/entities/google-account.entity";
-import { Shop } from "../../shops/entities/shop.entity";
-import { PhoneNumber } from "../../phone-numbers/entities/phone-number.entity";
-import { KulGeolocation } from "src/geolocation/entities/kul-geolocation.entity";
-import { Seed } from "../../database/seeder/entities/seed.entity";
 import {
   IsEmail,
   IsEnum,
@@ -25,8 +18,15 @@ import {
   IsOptional,
   IsString,
 } from "class-validator";
-import { ShopRequest } from "../../shop-request/entities/shop-request.entity";
-import { FacebookAccount } from "../../iam/accounts/facebook-accounts/entities/facebook-account.entity";
+import { Gender, UserRole } from "@app/enums";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { GoogleAccount } from "@app/entities/google-account.entity";
+import { Shop } from "@app/entities/shop.entity";
+import { PhoneNumber } from "@app/entities/phone-number.entity";
+import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
+import { Seed } from "@app/entities/seed.entity";
+import { ShopRequest } from "@app/entities/shop-request.entity";
+import { FacebookAccount } from "@app/entities/facebook-account.entity";
 
 type Relations = keyof Pick<
   User,

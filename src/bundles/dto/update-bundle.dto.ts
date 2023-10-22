@@ -4,7 +4,7 @@ import {
   PartialType,
   PickType,
 } from "@nestjs/swagger";
-import { CreateBundleDto } from "./create-bundle.dto";
+import { CreateBundleDto } from "@app/dto/create-bundle.dto";
 
 export class UpdateBundleDto extends PartialType(
   OmitType(CreateBundleDto, ["shopId"]),

@@ -1,6 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { User } from "../../users/entities/user.entity";
-import { KulImage } from "../../images/entities/kul-image.entity";
+import { IsInt, IsNotEmpty, IsString } from "class-validator";
 import {
   AfterLoad,
   Column,
@@ -14,14 +13,15 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { PhoneNumber } from "../../phone-numbers/entities/phone-number.entity";
-import { OpeningHour } from "../../opening-hours/entities/opening-hour.entity";
-import { Bundle } from "../../bundles/entities/bundle.entity";
-import { Service } from "../../services/entities/service.entity";
-import { Category } from "../../categories/entities/category.entity";
-import { Seed } from "../../database/seeder/entities/seed.entity";
-import { KulGeolocation } from "src/geolocation/entities/kul-geolocation.entity";
-import { IsInt, IsNotEmpty, IsString } from "class-validator";
+import { User } from "@app/entities/user.entity";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { PhoneNumber } from "@app/entities/phone-number.entity";
+import { OpeningHour } from "@app/entities/opening-hour.entity";
+import { Bundle } from "@app/entities/bundle.entity";
+import { Service } from "@app/entities/service.entity";
+import { Category } from "@app/entities/category.entity";
+import { Seed } from "@app/entities/seed.entity";
+import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 
 type Relations = keyof Pick<
   Shop,

@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
-import { Bundle } from "../../bundles/entities/bundle.entity";
-import { Service } from "../../services/entities/service.entity";
-import { Shop } from "../../shops/entities/shop.entity";
 import { SearchIndex } from "algoliasearch";
-import { AlgoliaService } from "../../external-vendors/algolia/algolia.service";
-import { ShopsService } from "../../shops/shops.service";
-import { ServicesService } from "../../services/services.service";
-import { BundlesService } from "../../bundles/bundles.service";
+import { Bundle } from "@app/entities/bundle.entity";
+import { Service } from "@app/entities/service.entity";
+import { Shop } from "@app/entities/shop.entity";
+import { AlgoliaService } from "@app/vendors/algolia";
+import { ShopsService } from "@app/services/shops.service";
+import { ServicesService } from "@app/services/services.service";
+import { BundlesService } from "@app/services/bundles.service";
 
 @Injectable()
 export class SearchIndexService {

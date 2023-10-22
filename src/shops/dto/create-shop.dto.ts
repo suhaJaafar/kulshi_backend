@@ -1,6 +1,6 @@
 import { IsInt, IsNotEmpty, IsUUID } from "class-validator";
 import { ApiProperty, PickType } from "@nestjs/swagger";
-import { Shop } from "../entities/shop.entity";
+import { Shop } from "@app/entities/shop.entity";
 
 export class CreateShopDto extends PickType(Shop, [
   "name",
