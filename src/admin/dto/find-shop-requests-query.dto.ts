@@ -7,8 +7,6 @@ import { ShopRequest } from '../../shop-request/entities/shop-request.entity';
 const OrderProps: Array<keyof ShopRequest> = [
   'id',
   'name',
-  'lng',
-  'lat',
   'country',
   'state',
   'countryCode',

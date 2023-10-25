@@ -40,6 +40,7 @@ import { ApiFiles } from 'src/common/decorators/api-file.decorator';
 import { AddShopImagesDto } from './dto/add-shop-images.dto';
 import {
   FindManyShopsDto,
+  FindNearShopsQueryDto,
   FindShopsQueryDto,
 } from './dto/find-shops-query.dto';
 
@@ -80,6 +81,21 @@ export class ShopsController {
     const shop = await this.shopsService.findOneByUserId(user.sub);
     if (!shop) throw new NotFoundException();
     return shop;
+  }
+
+  @Get('/near')
+  @Roles(UserRole.USER)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: 'Get all near shops',
+    operationId: 'getNearbyShops',
+  })
+  @ApiOkResponse({ type: FindManyShopsDto })
+  async getNearbyShops(
+    @Query() params: FindNearShopsQueryDto = {},
+  ): Promise<Shop[]> {
+    const nearbyShops = await this.shopsService.findNearbyShops(params);
+    return nearbyShops;
   }
 
   @Get()

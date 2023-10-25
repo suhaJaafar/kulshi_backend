@@ -73,8 +73,10 @@ export class SeederService {
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             seed: Seed.create(),
-            lng: +faker.location.longitude(),
-            lat: +faker.location.latitude(),
+            coordinates: {
+              type: 'Point',
+              coordinates: [],
+            },
           }),
           favoriteShops: [],
         });
@@ -168,8 +170,10 @@ export class SeederService {
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             seed: Seed.create(),
-            lng: +faker.location.longitude(),
-            lat: +faker.location.latitude(),
+            coordinates: {
+              type: 'Point',
+              coordinates: [],
+            },
           }),
           categories: shopCategories,
           seed: Seed.create(),

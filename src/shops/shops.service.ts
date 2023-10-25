@@ -19,7 +19,10 @@ import { UpdateShopDto } from './dto/update-shop.dto';
 import { KulImage } from '../images/entities/kul-image.entity';
 import { PhoneNumber } from '../phone-numbers/entities/phone-number.entity';
 import { User } from '../users/entities/user.entity';
-import { FindShopsQueryDto } from './dto/find-shops-query.dto';
+import {
+  FindNearShopsQueryDto,
+  FindShopsQueryDto,
+} from './dto/find-shops-query.dto';
 import { getPaginationResult } from '../common/utils/pagination.util';
 import { ActiveUserData } from 'src/iam/interfaces/active-user-data.interface';
 import { CategoriesService } from '../categories/categories.service';
@@ -81,6 +84,32 @@ export class ShopsService {
       this.logger.error(err);
       throw new InternalServerErrorException('Failed to create shop');
     }
+  }
+
+  async findNearbyShops(params: FindNearShopsQueryDto = {}): Promise<Shop[]> {
+    const { lat, lng, maxDistance } = params;
+
+    const defaultLat = 12.37287323;
+    const defaultLng = 0.237848734;
+    const defaultMaxDistance = 10000;
+
+    const finalLat = lat || defaultLat;
+    const finalLng = lng || defaultLng;
+    const finalMaxDistance = maxDistance || defaultMaxDistance;
+
+    const nearbyShops = await this.shopRepository
+      .createQueryBuilder('shop')
+      .innerJoin('shop.location', 'geolocation')
+      .where(
+        `ST_DWithin(geolocation.coordinates, ST_GeogFromText(:point), :distance)`,
+        {
+          point: `POINT(${finalLng} ${finalLat})`,
+          distance: finalMaxDistance,
+        },
+      )
+      .getMany();
+
+    return nearbyShops;
   }
 
   async findAll(

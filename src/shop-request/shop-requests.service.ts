@@ -66,8 +66,13 @@ export class ShopRequestsService {
             ...dto,
             country: 'Iraq',
             state,
-            lat: cityCoordinatesForSelectedCity.lat,
-            lng: cityCoordinatesForSelectedCity.lng,
+            coordinates: {
+              type: 'Point',
+              coordinates: [
+                cityCoordinatesForSelectedCity.lng,
+                cityCoordinatesForSelectedCity.lat,
+              ],
+            },
           });
 
           newShopRequest.user = user;
@@ -109,8 +114,13 @@ export class ShopRequestsService {
           );
           if (state && cityCoordinatesForSelectedCity) {
             updatedShopRequest.state = state;
-            updatedShopRequest.lat = cityCoordinatesForSelectedCity.lat;
-            updatedShopRequest.lng = cityCoordinatesForSelectedCity.lng;
+            updatedShopRequest.coordinates = {
+              type: 'Point',
+              coordinates: [
+                cityCoordinatesForSelectedCity.lng,
+                cityCoordinatesForSelectedCity.lat,
+              ],
+            };
           }
 
           return await queryRunner.manager.save(updatedShopRequest);
@@ -166,23 +176,25 @@ export class ShopRequestsService {
               user,
               location: KulGeolocation.create({
                 state: shopRequest.state,
-                lat: shopRequest.lat,
-                lng: shopRequest.lng,
                 country: shopRequest.country,
+                coordinates: {
+                  type: 'Point',
+                  coordinates: [
+                    shopRequest.coordinates.coordinates[0],
+                    shopRequest.coordinates.coordinates[1],
+                  ],
+                },
               }),
               active: false,
               approvedAt: new Date(),
               requestedAt: shopRequest.createdAt,
             });
-            // Add shop role to the user
             user.roles.push(UserRole.SHOP);
-            // Save the changes
             await queryRunner.manager.save(User, user);
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
             return;
           case 'REJECTED':
-            // Permanently delete the request apply for future reference
             await queryRunner.manager.remove(ShopRequest, shopRequest);
             return;
           default:

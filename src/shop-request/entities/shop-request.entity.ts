@@ -17,6 +17,7 @@ import {
   Entity,
   JoinColumn,
   OneToOne,
+  Point,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
@@ -82,25 +83,11 @@ export class ShopRequest {
   @ApiProperty({ enum: IraqiStates, example: 'BAGHDAD' })
   state: IraqiStates;
 
-  @Column({
-    type: 'decimal',
-    precision: 10,
-    scale: 8,
-    transformer: { to: (val) => val, from: (val) => parseFloat(val) },
+  @Column('geography', { spatialFeatureType: 'Point', srid: 4326 })
+  @ApiProperty({
+    example: { type: 'Point', coordinates: [12.37287323, 0.237848734] },
   })
-  @IsLatitude()
-  @ApiProperty({ type: Number, example: 0.237848734 })
-  lat: number;
-
-  @Column({
-    type: 'decimal',
-    precision: 11,
-    scale: 8,
-    transformer: { to: (val) => val, from: (val) => parseFloat(val) },
-  })
-  @IsLongitude()
-  @ApiProperty({ type: Number, example: 12.37287323 })
-  lng: number;
+  coordinates: Point;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.shopRequest, {
