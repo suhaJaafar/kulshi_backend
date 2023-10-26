@@ -63,7 +63,7 @@ export class KulGeolocation {
   @ApiProperty({
     example: { type: 'Point', coordinates: [12.37287323, 0.237848734] },
   })
-  coordinates: Point;
+  coordinates?: Point;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {

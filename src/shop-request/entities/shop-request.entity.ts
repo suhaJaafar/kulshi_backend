@@ -3,8 +3,6 @@ import {
   IsEmail,
   IsEnum,
   IsInt,
-  IsLatitude,
-  IsLongitude,
   IsMobilePhone,
   IsNotEmpty,
   IsPositive,

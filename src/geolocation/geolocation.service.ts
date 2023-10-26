@@ -12,7 +12,7 @@ import { UsersService } from '../users/users.service';
 import { ActiveUserData } from '../iam/interfaces/active-user-data.interface';
 import { DbTransactionService } from '../common/services/db-transaction';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, Point } from 'typeorm';
 import { Shop } from '../shops/entities/shop.entity';
 import { User } from '../users/entities/user.entity';
 import { UpdateGeolocationDto } from './dto/update-geolocation.dto';
@@ -38,7 +38,16 @@ export class GeolocationService {
     if (!shop) throw new NotFoundException();
     if (shop.location) throw new ConflictException();
 
-    shop.location = KulGeolocation.create(dto);
+    // Create a new Point using lat and lng
+    const locationPoint: Point = {
+      type: 'Point',
+      coordinates: [dto.lng, dto.lat],
+    };
+
+    shop.location = KulGeolocation.create({
+      ...dto,
+      coordinates: locationPoint,
+    });
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const updatedShop = await runner.manager.save(Shop, shop);
@@ -57,7 +66,13 @@ export class GeolocationService {
     if (!shop) throw new NotFoundException();
     if (!shop.location) throw new NotFoundException();
 
-    shop.location = this.locationRepo.merge(shop.location, dto);
+    // Update the coordinates using lat and lng
+    if (dto.lat !== undefined && dto.lng !== undefined) {
+      shop.location.coordinates = {
+        type: 'Point',
+        coordinates: [dto.lng, dto.lat],
+      };
+    }
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const updatedShop = await runner.manager.save(Shop, shop);
@@ -76,7 +91,16 @@ export class GeolocationService {
     if (!user) throw new ForbiddenException();
     if (user.location) throw new ConflictException();
 
-    user.location = KulGeolocation.create(dto);
+    // Create a new Point using lat and lng
+    const locationPoint: Point = {
+      type: 'Point',
+      coordinates: [dto.lng, dto.lat],
+    };
+    // Set the Point in the user's location
+    user.location = KulGeolocation.create({
+      ...dto,
+      coordinates: locationPoint,
+    });
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
       await runner.manager.save(User, user);
@@ -92,8 +116,13 @@ export class GeolocationService {
     if (!user) throw new ForbiddenException();
     if (!user.location) throw new NotFoundException();
 
-    user.location = this.locationRepo.merge(user.location, dto);
-
+    // Update the coordinates using lat and lng
+    if (dto.lat !== undefined && dto.lng !== undefined) {
+      user.location.coordinates = {
+        type: 'Point',
+        coordinates: [dto.lng, dto.lat],
+      };
+    }
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const updatedUser = await runner.manager.save(User, user);
       return updatedUser.location!;

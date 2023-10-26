@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class AddedPostgis1698273974227 implements MigrationInterface {
-    name = 'AddedPostgis1698273974227'
+export class AddedPostGis1698357767337 implements MigrationInterface {
+    name = 'AddedPostGis1698357767337'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`ALTER TABLE "geolocation" DROP COLUMN "lat"`);
