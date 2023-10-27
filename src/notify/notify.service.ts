@@ -1,11 +1,11 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import * as nodemailer from 'nodemailer';
-import { EMAIL_PROVIDER } from './email.provider';
-import * as handlebars from 'handlebars';
-import * as fs from 'fs';
-import { ConfigService } from '@nestjs/config';
-import { Twilio } from 'twilio';
-import { TWILIO_NOTIFT_PROVIDER } from 'src/iam/providers/twilio/twilio.provider';
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import * as nodemailer from "nodemailer";
+import { EMAIL_PROVIDER } from "./email.provider";
+import * as handlebars from "handlebars";
+import * as fs from "fs";
+import { ConfigService } from "@nestjs/config";
+import { Twilio } from "twilio";
+import { TWILIO_NOTIFT_PROVIDER } from "src/iam/providers/twilio/twilio.provider";
 
 @Injectable()
 export class NotifyService {
@@ -23,8 +23,8 @@ export class NotifyService {
 
   async sendApprovalEmail(userEmail: string, shopName: string) {
     const template = fs.readFileSync(
-      'src/notify/templates/approved.hbs',
-      'utf8',
+      "src/notify/templates/approved.hbs",
+      "utf8",
     );
 
     const compiledTemplate = handlebars.compile(template);
@@ -33,23 +33,23 @@ export class NotifyService {
     });
 
     const mailOptions = {
-      from: this.configService.get<string>('MAIL_USER'),
+      from: this.configService.get<string>("MAIL_USER"),
       to: userEmail,
-      subject: 'تم قبول طلبك لأضافة محل  ',
+      subject: "تم قبول طلبك لأضافة محل  ",
       html: emailContent,
     };
 
     try {
       await this.transporter.sendMail(mailOptions);
     } catch (error) {
-      this.logger.error('Error sending approval email:', error);
+      this.logger.error("Error sending approval email:", error);
     }
   }
 
   async sendRejectEmail(userEmail: string, shopName: string) {
     const template = fs.readFileSync(
-      'src/notify/templates/rejected.hbs',
-      'utf8',
+      "src/notify/templates/rejected.hbs",
+      "utf8",
     );
 
     const compiledTemplate = handlebars.compile(template);
@@ -58,21 +58,21 @@ export class NotifyService {
     });
 
     const mailOptions = {
-      from: this.configService.get<string>('MAIL_USER'),
+      from: this.configService.get<string>("MAIL_USER"),
       to: userEmail,
-      subject: 'تم رفض طلبك لأضافة محل محل ',
+      subject: "تم رفض طلبك لأضافة محل محل ",
       html: emailContent,
     };
 
     try {
       await this.transporter.sendMail(mailOptions);
     } catch (error) {
-      this.logger.error('Error sending Rejected email:', error);
+      this.logger.error("Error sending Rejected email:", error);
     }
   }
 
   async sendSMS(phoneNumber: string, message: string, countryCode: string) {
-    if (!countryCode.startsWith('+')) {
+    if (!countryCode.startsWith("+")) {
       countryCode = `+${countryCode}`;
     }
 
@@ -83,14 +83,14 @@ export class NotifyService {
     try {
       await this.twilioClient.messages.create({
         body: message,
-        from: '+16789741329',
+        from: "+16789741329",
         to: formattedPhoneNumber,
       });
     } catch (error) {
-      this.logger.error('Error sending SMS:', error);
+      this.logger.error("Error sending SMS:", error);
       this.logger.log(`Sending SMS to: ${formattedPhoneNumber}`);
 
-      throw new Error('Failed to send SMS');
+      throw new Error("Failed to send SMS");
     }
   }
 }

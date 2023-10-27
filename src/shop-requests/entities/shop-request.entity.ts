@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from "@nestjs/swagger";
 import {
   IsEmail,
   IsEnum,
@@ -9,7 +9,7 @@ import {
   IsNotEmpty,
   IsPositive,
   IsString,
-} from 'class-validator';
+} from "class-validator";
 import {
   Column,
   CreateDateColumn,
@@ -19,11 +19,11 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { IraqiStates } from '@app/enums';
-import { User } from '@app/entities/user.entity';
+} from "typeorm";
+import { IraqiStates } from "@app/enums";
+import { User } from "@app/entities/user.entity";
 
-type Relations = keyof Pick<ShopRequest, 'user'>;
+type Relations = keyof Pick<ShopRequest, "user">;
 type PartialRelations = Partial<Pick<ShopRequest, Relations>>;
 
 @Entity()
@@ -35,19 +35,19 @@ export class ShopRequest {
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Shop Name' })
+  @ApiProperty({ example: "Shop Name" })
   name: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: "text" })
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Shop Bio' })
+  @ApiProperty({ example: "Shop Bio" })
   bio: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: "text" })
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Shop Description' })
+  @ApiProperty({ example: "Shop Description" })
   description: string;
 
   @Column()
@@ -60,33 +60,33 @@ export class ShopRequest {
   @Column()
   @IsMobilePhone()
   @IsNotEmpty()
-  @ApiProperty({ example: '770123456' })
+  @ApiProperty({ example: "770123456" })
   phoneNumber: string;
 
   @Column()
   @IsEmail()
   @IsNotEmpty()
-  @ApiProperty({ example: 'example@gmail.com' })
+  @ApiProperty({ example: "example@gmail.com" })
   email: string;
 
   @Column({ nullable: true })
   @IsString()
-  @ApiProperty({ example: 'You message', nullable: true })
+  @ApiProperty({ example: "You message", nullable: true })
   message?: string;
 
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Iraq' })
+  @ApiProperty({ example: "Iraq" })
   country: string;
 
-  @Column({ type: 'enum', enum: IraqiStates })
+  @Column({ type: "enum", enum: IraqiStates })
   @IsEnum(IraqiStates)
-  @ApiProperty({ enum: IraqiStates, example: 'BAGHDAD' })
+  @ApiProperty({ enum: IraqiStates, example: "BAGHDAD" })
   state: IraqiStates;
 
   @Column({
-    type: 'decimal',
+    type: "decimal",
     precision: 10,
     scale: 8,
     transformer: { to: (val) => val, from: (val) => parseFloat(val) },
@@ -96,7 +96,7 @@ export class ShopRequest {
   lat: number;
 
   @Column({
-    type: 'decimal',
+    type: "decimal",
     precision: 11,
     scale: 8,
     transformer: { to: (val) => val, from: (val) => parseFloat(val) },
@@ -107,8 +107,8 @@ export class ShopRequest {
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.shopRequest, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
     nullable: true,
   })
   @ApiProperty({ type: () => User })
@@ -122,7 +122,7 @@ export class ShopRequest {
   @ApiProperty()
   updatedAt: Date;
 
-  @DeleteDateColumn({ name: 'deleted_at', type: 'timestamp', default: null })
+  @DeleteDateColumn({ name: "deleted_at", type: "timestamp", default: null })
   deletedAt: Date | null;
 
   static create(
