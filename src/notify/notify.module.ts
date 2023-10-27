@@ -2,10 +2,15 @@ import { ConfigService } from "@nestjs/config";
 import { EmailProvider } from "./email.provider";
 import { NotifyService } from "./notify.service";
 import { Module } from "@nestjs/common";
-import { TwilioProvider } from "src/iam/providers/twilio/twilio.provider";
+import { TwilioNotifyProvider } from "src/iam/providers/twilio/twilio.provider";
 
 @Module({
-  providers: [ConfigService, NotifyService, EmailProvider, TwilioProvider],
-  exports: [NotifyService, EmailProvider, TwilioProvider],
+  providers: [
+    ConfigService,
+    NotifyService,
+    EmailProvider,
+    TwilioNotifyProvider,
+  ],
+  exports: [NotifyService, EmailProvider, TwilioNotifyProvider],
 })
 export class NotifyModule {}

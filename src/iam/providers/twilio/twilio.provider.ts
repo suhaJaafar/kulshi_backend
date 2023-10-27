@@ -34,7 +34,7 @@ export const TwilioMessagingProvider: Provider = {
   },
 };
 
-export const TwilioProvider: Provider = {
+export const TwilioNotifyProvider: Provider = {
   provide: TWILIO_NOTIFT_PROVIDER,
   useFactory: (configService: ConfigService) => {
     const twilioClient = new Twilio(
