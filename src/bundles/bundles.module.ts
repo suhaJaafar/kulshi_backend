@@ -1,11 +1,11 @@
-import { Module } from '@nestjs/common';
-import { BundlesService } from './bundles.service';
-import { BundlesController } from './bundles.controller';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { Bundle } from './entities/bundle.entity';
-import { DbTransactionService } from '../common/services/db-transaction';
-import { ShopsModule } from '../shops/shops.module';
-import { ServicesModule } from '../services/services.module';
+import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { BundlesService } from "@app/services/bundles.service";
+import { Bundle } from "@app/entities/bundle.entity";
+import { DbTransactionService } from "@app/services/db-transaction.service";
+import { BundlesController } from "./controllers/bundles.controller";
+import { ShopsModule } from "../shops/shops.module";
+import { ServicesModule } from "../services/services.module";
 
 @Module({
   imports: [TypeOrmModule.forFeature([Bundle]), ShopsModule, ServicesModule],

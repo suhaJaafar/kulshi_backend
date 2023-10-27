@@ -1,0 +1,46 @@
+import { Controller, Get, Query } from "@nestjs/common";
+import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { SearchService } from "@app/services/search.service";
+import { Auth } from "@app/decorators";
+import { AuthType } from "@app/enums";
+import { FindManyShopsDto } from "@app/dto/find-shops-query.dto";
+import { FindManyServicesDto } from "@app/dto/find-services-query.dto";
+import { FindManyBundlesDto } from "@app/dto/find-bundles-query.dto";
+import { SearchQueryDto } from "@app/dto/search-query.dto";
+
+@Controller("search")
+@ApiTags("Search")
+@Auth(AuthType.None)
+export class SearchController {
+  constructor(private readonly searchService: SearchService) {}
+
+  @Get("shop")
+  @ApiOperation({
+    summary: "Get all shops matching the provided query",
+    operationId: "searchShops",
+  })
+  @ApiOkResponse({ type: FindManyShopsDto })
+  async searchShopsV1(@Query() params: SearchQueryDto) {
+    return this.searchService.searchShops(params);
+  }
+
+  @Get("service")
+  @ApiOperation({
+    summary: "Get all services matching the provided query",
+    operationId: "searchServices",
+  })
+  @ApiOkResponse({ type: FindManyServicesDto })
+  async searchServices(@Query() params: SearchQueryDto) {
+    return this.searchService.searchServices(params);
+  }
+
+  @Get("bundle")
+  @ApiOperation({
+    summary: "Get all bundle matching the provided query",
+    operationId: "searchBundles",
+  })
+  @ApiOkResponse({ type: FindManyBundlesDto })
+  async searchBundles(@Query() params: SearchQueryDto) {
+    return this.searchService.searchBundles(params);
+  }
+}

@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { SearchIndexController } from './search-index.controller';
+import { Test, TestingModule } from "@nestjs/testing";
+import { SearchIndexController } from "./search-index.controller";
 
-describe('SearchIndexController', () => {
+describe("SearchIndexController", () => {
   let controller: SearchIndexController;
 
   beforeEach(async () => {
@@ -12,7 +12,7 @@ describe('SearchIndexController', () => {
     controller = module.get<SearchIndexController>(SearchIndexController);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(controller).toBeDefined();
   });
 });
