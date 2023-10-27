@@ -1,18 +1,18 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsOptional, IsString } from 'class-validator';
-import { PaginationQueryDto } from '@app/dto/pagination-query.dto';
-import { findManyDto } from '@app/dto/find-many.dto';
-import { ShopRequest } from '@app/entities/shop-request.entity';
+import { ApiProperty } from "@nestjs/swagger";
+import { IsIn, IsOptional, IsString } from "class-validator";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { findManyDto } from "@app/dto/find-many.dto";
+import { ShopRequest } from "@app/entities/shop-request.entity";
 
 const OrderProps: Array<keyof ShopRequest> = [
-  'id',
-  'name',
-  'country',
-  'state',
-  'countryCode',
-  'createdAt',
-  'updatedAt',
-  'deletedAt',
+  "id",
+  "name",
+  "country",
+  "state",
+  "countryCode",
+  "createdAt",
+  "updatedAt",
+  "deletedAt",
 ];
 
 export class FindShopRequestsQueryDto extends PaginationQueryDto {

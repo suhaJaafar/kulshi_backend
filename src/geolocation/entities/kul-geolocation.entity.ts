@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty } from "@nestjs/swagger";
 import {
   Column,
   CreateDateColumn,
@@ -8,16 +8,16 @@ import {
   Point,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { IsInt, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { Shop } from '@app/entities/shop.entity';
-import { User } from '@app/entities/user.entity';
-import { Seed } from '@app/entities/seed.entity';
+} from "typeorm";
+import { IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { Shop } from "@app/entities/shop.entity";
+import { User } from "@app/entities/user.entity";
+import { Seed } from "@app/entities/seed.entity";
 
-type Relations = keyof Pick<KulGeolocation, 'user' | 'shop' | 'seed'>;
+type Relations = keyof Pick<KulGeolocation, "user" | "shop" | "seed">;
 type PartialRelations = Partial<Pick<KulGeolocation, Relations>>;
 
-@Entity('geolocation')
+@Entity("geolocation")
 export class KulGeolocation {
   @PrimaryGeneratedColumn()
   @ApiProperty()
@@ -26,7 +26,7 @@ export class KulGeolocation {
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Iraq' })
+  @ApiProperty({ example: "Iraq" })
   country: string;
 
   @Column({ nullable: true })
@@ -38,13 +38,13 @@ export class KulGeolocation {
   @Column()
   @IsNotEmpty()
   @IsString()
-  @ApiProperty({ example: 'Baghdad' })
+  @ApiProperty({ example: "Baghdad" })
   state: string;
 
   @Column({ nullable: true })
   @IsOptional()
   @IsString()
-  @ApiProperty({ example: 'Haifa street', nullable: true })
+  @ApiProperty({ example: "Haifa street", nullable: true })
   street?: string;
 
   @Column({ nullable: true })
@@ -56,27 +56,27 @@ export class KulGeolocation {
   @Column({ nullable: true })
   @IsOptional()
   @IsString()
-  @ApiProperty({ example: 'Next to City Haul tower', nullable: true })
+  @ApiProperty({ example: "Next to City Haul tower", nullable: true })
   extraInfo?: string;
 
-  @Column('geography', { spatialFeatureType: 'Point', srid: 4326 })
+  @Column("geography", { spatialFeatureType: "Point", srid: 4326 })
   @ApiProperty({
-    example: { type: 'Point', coordinates: [12.37287323, 0.237848734] },
+    example: { type: "Point", coordinates: [12.37287323, 0.237848734] },
   })
   coordinates?: Point;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
     nullable: true,
   })
   shop?: Shop;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.location, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
     nullable: true,
   })
   user?: User;

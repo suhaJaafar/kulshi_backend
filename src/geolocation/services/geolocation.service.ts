@@ -4,17 +4,17 @@ import {
   Injectable,
   NotAcceptableException,
   NotFoundException,
-} from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Point, Repository } from 'typeorm';
-import { KulGeolocation } from '@app/entities/kul-geolocation.entity';
-import { CreateGeolocationDto } from '@app/dto/create-geolocation.dto';
-import { ShopsService } from '@app/services/shops.service';
-import { UsersService } from '@app/services/users.service';
-import { Shop } from '@app/entities/shop.entity';
-import { User } from '@app/entities/user.entity';
-import { UpdateGeolocationDto } from '@app/dto/update-geolocation.dto';
-import { DbTransactionService } from '@app/services/db-transaction.service';
+} from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Point, Repository } from "typeorm";
+import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
+import { CreateGeolocationDto } from "@app/dto/create-geolocation.dto";
+import { ShopsService } from "@app/services/shops.service";
+import { UsersService } from "@app/services/users.service";
+import { Shop } from "@app/entities/shop.entity";
+import { User } from "@app/entities/user.entity";
+import { UpdateGeolocationDto } from "@app/dto/update-geolocation.dto";
+import { DbTransactionService } from "@app/services/db-transaction.service";
 
 @Injectable()
 export class GeolocationService {
@@ -32,14 +32,14 @@ export class GeolocationService {
   ): Promise<KulGeolocation> {
     const shop = await this.shopsService.findOneByUserId(activeUser.sub, {
       loadEagerRelations: false,
-      relations: ['location'],
+      relations: ["location"],
     });
     if (!shop) throw new NotFoundException();
     if (shop.location) throw new ConflictException();
 
     // Create a new Point using lat and lng
     const locationPoint: Point = {
-      type: 'Point',
+      type: "Point",
       coordinates: [dto.lng, dto.lat],
     };
 
@@ -60,7 +60,7 @@ export class GeolocationService {
   ): Promise<KulGeolocation> {
     const shop = await this.shopsService.findOneByUserId(activeUser.sub, {
       loadEagerRelations: false,
-      relations: ['location'],
+      relations: ["location"],
     });
     if (!shop) throw new NotFoundException();
     if (!shop.location) throw new NotFoundException();
@@ -68,7 +68,7 @@ export class GeolocationService {
     // Update the coordinates using lat and lng
     if (dto.lat !== undefined && dto.lng !== undefined) {
       shop.location.coordinates = {
-        type: 'Point',
+        type: "Point",
         coordinates: [dto.lng, dto.lat],
       };
     }
@@ -85,14 +85,14 @@ export class GeolocationService {
   ): Promise<KulGeolocation> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       loadEagerRelations: false,
-      relations: ['location'],
+      relations: ["location"],
     });
     if (!user) throw new ForbiddenException();
     if (user.location) throw new ConflictException();
 
     // Create a new Point using lat and lng
     const locationPoint: Point = {
-      type: 'Point',
+      type: "Point",
       coordinates: [dto.lng, dto.lat],
     };
     // Set the Point in the user's location
@@ -118,7 +118,7 @@ export class GeolocationService {
     // Update the coordinates using lat and lng
     if (dto.lat !== undefined && dto.lng !== undefined) {
       user.location.coordinates = {
-        type: 'Point',
+        type: "Point",
         coordinates: [dto.lng, dto.lat],
       };
     }

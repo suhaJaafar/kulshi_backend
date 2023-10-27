@@ -71,7 +71,7 @@ export class SeederService {
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             seed: Seed.create(),
             coordinates: {
-              type: 'Point',
+              type: "Point",
               coordinates: [],
             },
           }),
@@ -176,7 +176,7 @@ export class SeederService {
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             seed: Seed.create(),
             coordinates: {
-              type: 'Point',
+              type: "Point",
               coordinates: [],
             },
           }),

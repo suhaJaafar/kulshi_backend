@@ -76,12 +76,12 @@ export class ShopsController {
     return shop;
   }
 
-  @Get('/near')
+  @Get("/near")
   @Roles(UserRole.USER)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
-    summary: 'Get all near shops',
-    operationId: 'getNearbyShops',
+    summary: "Get all near shops",
+    operationId: "getNearbyShops",
   })
   @ApiOkResponse({ type: FindManyShopsDto })
   async getNearbyShops(
