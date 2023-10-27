@@ -1,13 +1,10 @@
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagination-query.dto';
+import { Transform } from 'class-transformer';
 import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
-import { Shop } from '../entities/shop.entity';
-import { findManyDto } from '../../common/dto/find-many.dto';
-import { Transform } from 'class-transformer';
-import {
-  parseStringInt,
-  parseStringIntArray,
-} from '../../common/utils/parsers.util';
+import { PaginationQueryDto } from '@app/dto/pagination-query.dto';
+import { Shop } from '@app/entities/shop.entity';
+import { findManyDto } from '@app/dto/find-many.dto';
+import { parseStringInt, parseStringIntArray } from '@app/utils';
 
 const OrderProps: Array<keyof Shop> = [
   'id',

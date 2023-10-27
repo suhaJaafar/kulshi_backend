@@ -1,14 +1,14 @@
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagination-query.dto';
-import { IsIn, IsOptional, IsString } from 'class-validator';
-import { ApiProperty } from '@nestjs/swagger';
-import { KulUnit } from '../entities/unit.entity';
-import { findManyDto } from 'src/common/dto/find-many.dto';
+import { IsIn, IsOptional, IsString } from "class-validator";
+import { ApiProperty } from "@nestjs/swagger";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { KulUnit } from "@app/entities/unit.entity";
+import { findManyDto } from "@app/dto/find-many.dto";
 
 const OrderProps: Array<keyof KulUnit> = [
-  'id',
-  'name',
-  'createdAt',
-  'updatedAt',
+  "id",
+  "name",
+  "createdAt",
+  "updatedAt",
 ];
 
 export class FindUnitsQueryDto extends PaginationQueryDto {

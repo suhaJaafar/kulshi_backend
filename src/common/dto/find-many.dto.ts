@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Type } from '@nestjs/common';
+import { ApiProperty } from "@nestjs/swagger";
+import { Type } from "@nestjs/common";
 
 export function findManyDto<T>(classRef: Type<T>) {
   class FindManyDto implements FindManyResponse<T> {

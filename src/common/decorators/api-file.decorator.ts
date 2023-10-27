@@ -1,4 +1,4 @@
-import { ApiBody, ApiConsumes, ApiProperty } from '@nestjs/swagger';
+import { ApiBody, ApiConsumes, ApiProperty } from "@nestjs/swagger";
 
 interface ApiFileOptions {
   description?: string;
@@ -14,27 +14,27 @@ export const ApiFile =
   ) => {
     class FileUploadDto {
       @ApiProperty({
-        type: 'string',
-        format: 'binary',
-        description: description ?? 'File to upload',
+        type: "string",
+        format: "binary",
+        description: description ?? "File to upload",
       })
       file: Express.Multer.File;
     }
 
-    ApiConsumes('multipart/form-data')(target, propertyKey, descriptor);
+    ApiConsumes("multipart/form-data")(target, propertyKey, descriptor);
     ApiBody({ type: FileUploadDto })(target, propertyKey, descriptor);
     ApiBody({
-      type: 'multipart/form-data',
+      type: "multipart/form-data",
       schema: {
-        type: 'object',
+        type: "object",
         properties: {
           file: {
-            type: 'string',
-            format: 'binary',
+            type: "string",
+            format: "binary",
             description,
           },
         },
-        required: [required ? 'file' : ''].filter(Boolean),
+        required: [required ? "file" : ""].filter(Boolean),
       },
     })(target, propertyKey, descriptor);
   };
@@ -48,33 +48,33 @@ export const ApiFiles =
   ) => {
     class FileUploadDto {
       @ApiProperty({
-        type: 'array',
+        type: "array",
         items: {
-          type: 'string',
-          format: 'binary',
+          type: "string",
+          format: "binary",
         },
-        description: description ?? 'Files to upload',
+        description: description ?? "Files to upload",
       })
       files: Express.Multer.File[];
     }
 
-    ApiConsumes('multipart/form-data')(target, propertyKey, descriptor);
+    ApiConsumes("multipart/form-data")(target, propertyKey, descriptor);
     ApiBody({ type: FileUploadDto })(target, propertyKey, descriptor);
     ApiBody({
-      type: 'multipart/form-data',
+      type: "multipart/form-data",
       schema: {
-        type: 'object',
+        type: "object",
         properties: {
           files: {
-            type: 'array',
+            type: "array",
             items: {
-              type: 'string',
-              format: 'binary',
+              type: "string",
+              format: "binary",
             },
             description,
           },
         },
-        required: [required ? 'files' : ''].filter(Boolean),
+        required: [required ? "files" : ""].filter(Boolean),
       },
     })(target, propertyKey, descriptor);
   };

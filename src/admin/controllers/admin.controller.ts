@@ -1,31 +1,35 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get } from "@nestjs/common";
 import {
+  ApiBearerAuth,
+  ApiCookieAuth,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
-  ApiUnauthorizedResponse,
-} from '@nestjs/swagger';
-import { Auth } from '../../iam/decorators/auth.decorator';
-import { AuthType } from '../../iam/enums';
-import { Roles } from '../../iam/authorization/decorators/roles/roles.decorator';
-import { UserRole } from '../../users/enums';
-import { DbTransactionService } from '../../common/services/db-transaction';
-import { FacetsDto } from '../dto/facets.dto';
+} from "@nestjs/swagger";
+import { ApiUnauthorizedGenericResponse, Auth, Roles } from "@app/decorators";
+import { AuthType, UserRole } from "@app/enums";
+import { FacetsDto } from "@app/dto/facets.dto";
+import { DbTransactionService } from "@app/services/db-transaction.service";
 
-@Controller('admin')
-@ApiTags('Admin')
+@Controller("admin")
+@ApiTags("Admin")
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiUnauthorizedResponse()
+@ApiCookieAuth()
+@ApiBearerAuth()
+@ApiUnauthorizedGenericResponse()
 export class AdminController {
   constructor(private readonly dbTransactionService: DbTransactionService) {}
 
-  @Get('facets')
+  @Get("facets")
   @ApiOperation({
-    summary: 'Get facets',
-    operationId: 'facets',
+    summary: "Get facets",
+    operationId: "facets",
   })
-  @ApiOkResponse({ type: FacetsDto })
+  @ApiOkResponse({
+    description: "Facets representing statistics of the system",
+    type: FacetsDto,
+  })
   async facets() {
     return this.dbTransactionService.runInTransaction(async (runner) => {
       return runner.manager

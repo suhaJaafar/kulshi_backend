@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { ShopRequestsAdminController } from './shop-requests-admin.controller';
+import { Test, TestingModule } from "@nestjs/testing";
+import { ShopRequestsAdminController } from "./shop-requests-admin.controller";
 
-describe('ShopRequestsAdminController', () => {
+describe("ShopRequestsAdminController", () => {
   let controller: ShopRequestsAdminController;
 
   beforeEach(async () => {
@@ -14,7 +14,7 @@ describe('ShopRequestsAdminController', () => {
     );
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(controller).toBeDefined();
   });
 });

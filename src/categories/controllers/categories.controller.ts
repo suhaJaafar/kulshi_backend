@@ -1,0 +1,125 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+} from "@nestjs/common";
+import {
+  ApiBadRequestResponse,
+  ApiBody,
+  ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+  ApiUnauthorizedResponse,
+} from "@nestjs/swagger";
+import { CategoriesService } from "@app/services/categories.service";
+import { CreateCategoryDto } from "@app/dto/create-category.dto";
+import { UpdateCategoryDto } from "@app/dto/update-category.dto";
+import { Category } from "@app/entities/category.entity";
+import { AuthType, UserRole } from "@app/enums";
+import {
+  FindCategoriesQueryDto,
+  FindManyCategoriesDto,
+} from "@app/dto/find-categories-query.dto";
+import { Auth, Roles } from "@app/decorators";
+
+@Controller("categories")
+@ApiTags("Categories")
+export class CategoriesController {
+  constructor(private readonly categoriesService: CategoriesService) {}
+
+  @Get()
+  @Auth(AuthType.None)
+  @ApiOperation({ summary: "Get all categories", operationId: "getCategories" })
+  @ApiOkResponse({ type: FindManyCategoriesDto })
+  getCategories(
+    @Query() params?: FindCategoriesQueryDto,
+  ): Promise<FindManyResponse<Category>> {
+    return this.categoriesService.findAll(params);
+  }
+
+  @Get("by-id/:id")
+  @Auth(AuthType.None)
+  @ApiOperation({
+    summary: "Get category by ID",
+    operationId: "getCategoryById",
+  })
+  @ApiParam({ name: "id", type: Number })
+  @ApiOkResponse({ type: Category })
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  async getCategoryById(
+    @Param("id", ParseIntPipe) id: number,
+  ): Promise<Category> {
+    const category = await this.categoriesService.findOneById(id);
+    if (!category) throw new NotFoundException();
+    return category;
+  }
+
+  @Post()
+  @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Create category",
+    operationId: "createCategory",
+  })
+  @ApiBody({ type: CreateCategoryDto })
+  @ApiCreatedResponse({ type: Category })
+  @ApiUnauthorizedResponse()
+  @ApiBadRequestResponse()
+  createCategory(
+    @Body() createCategoryDto: CreateCategoryDto,
+  ): Promise<Category> {
+    return this.categoriesService.create(createCategoryDto);
+  }
+
+  @Patch("by-id/:id")
+  @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Update category by ID",
+    operationId: "updateCategory",
+  })
+  @ApiParam({ name: "id", type: Number })
+  @ApiBody({ type: UpdateCategoryDto })
+  @ApiOkResponse({ type: Category })
+  @ApiUnauthorizedResponse()
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  updateCategory(
+    @Param("id", ParseIntPipe) id: number,
+    @Body() updateCategoryDto: UpdateCategoryDto,
+  ): Promise<Category> {
+    return this.categoriesService.updateById(id, updateCategoryDto);
+  }
+
+  @Delete("by-id/:id")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Remove category by ID",
+    operationId: "removeCategory",
+  })
+  @ApiParam({ name: "id", type: Number })
+  @ApiNoContentResponse()
+  @ApiUnauthorizedResponse()
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
+  async removeCategory(@Param("id", ParseIntPipe) id: number): Promise<void> {
+    await this.categoriesService.removeById(id);
+    return;
+  }
+}
