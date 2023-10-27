@@ -1,17 +1,22 @@
-import { Module } from '@nestjs/common';
-import { PhoneNumbersService } from './phone-numbers.service';
-import { PhoneNumbersController } from './phone-numbers.controller';
-import { PhoneNumber } from './entities/phone-number.entity';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { UsersModule } from '../users/users.module';
-import { OtpService } from '../iam/identity/otp.service';
-import { TwilioVerifyProvider } from '../iam/providers/twilio/twilio.provider';
-import { ConfigModule } from '@nestjs/config';
+import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { PhoneNumbersService } from "@app/services/phone-numbers.service";
+import { PhoneNumber } from "@app/entities/phone-number.entity";
+import { OtpService } from "@app/services/otp.service";
+import { ConfigModule } from "@nestjs/config";
+import { TwilioModule } from "@app/vendors/twilio";
+import { PhoneNumbersController } from "./controllers/phone-numbers.controller";
+import { UsersModule } from "../users/users.module";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([PhoneNumber]), UsersModule, ConfigModule],
+  imports: [
+    TypeOrmModule.forFeature([PhoneNumber]),
+    UsersModule,
+    ConfigModule,
+    TwilioModule,
+  ],
   controllers: [PhoneNumbersController],
-  providers: [PhoneNumbersService, TwilioVerifyProvider, OtpService],
+  providers: [PhoneNumbersService, OtpService],
   exports: [PhoneNumbersService],
 })
 export class PhoneNumbersModule {}

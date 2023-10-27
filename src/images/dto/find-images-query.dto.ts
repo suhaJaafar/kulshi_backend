@@ -1,17 +1,17 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto/pagination-query.dto';
-import { IsEnum, IsIn, IsOptional, IsString } from 'class-validator';
-import { findManyDto } from '../../common/dto/find-many.dto';
-import { KulImage } from '../entities/kul-image.entity';
-import { ImageOwnerType } from '../enums';
+import { ApiProperty } from "@nestjs/swagger";
+import { IsEnum, IsIn, IsOptional, IsString } from "class-validator";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { findManyDto } from "@app/dto/find-many.dto";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { ImageOwnerType } from "@app/enums";
 
 const OrderProps: Array<keyof KulImage> = [
-  'id',
-  'alt',
-  'publicId',
-  'url',
-  'createdAt',
-  'updatedAt',
+  "id",
+  "alt",
+  "publicId",
+  "url",
+  "createdAt",
+  "updatedAt",
 ];
 
 export class FindImagesQueryDto extends PaginationQueryDto {

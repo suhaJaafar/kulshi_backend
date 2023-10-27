@@ -1,16 +1,16 @@
-import { IsIn, IsOptional, IsString } from 'class-validator';
-import { Faq } from '../entities/faq.entity';
-import { ApiProperty } from '@nestjs/swagger';
-import { PaginationQueryDto } from 'src/common/dto/pagination-query.dto/pagination-query.dto';
-import { findManyDto } from 'src/common/dto/find-many.dto';
+import { IsIn, IsOptional, IsString } from "class-validator";
+import { Faq } from "@app/entities/faq.entity";
+import { ApiProperty } from "@nestjs/swagger";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { findManyDto } from "@app/dto/find-many.dto";
 
 const OrderProps: Array<keyof Faq> = [
-  'id',
-  'question',
-  'answer',
-  'category',
-  'createdAt',
-  'updatedAt',
+  "id",
+  "question",
+  "answer",
+  "category",
+  "createdAt",
+  "updatedAt",
 ];
 
 export class FindFaqsQueryDto extends PaginationQueryDto {

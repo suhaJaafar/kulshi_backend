@@ -1,9 +1,9 @@
-import { Module } from '@nestjs/common';
-import { CategoriesService } from './categories.service';
-import { CategoriesController } from './categories.controller';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { Category } from './entities/category.entity';
-import { KulImage } from '../images/entities/kul-image.entity';
+import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { CategoriesService } from "@app/services/categories.service";
+import { Category } from "@app/entities/category.entity";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { CategoriesController } from "./controllers/categories.controller";
 
 @Module({
   imports: [TypeOrmModule.forFeature([Category, KulImage])],
