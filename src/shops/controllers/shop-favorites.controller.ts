@@ -49,7 +49,7 @@ export class ShopFavoritesController {
   }
 
   @Get()
-  @Roles(UserRole.USER, UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.USER)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiNotFoundResponse()
   @ApiBadRequestResponse()
