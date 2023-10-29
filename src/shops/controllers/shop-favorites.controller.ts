@@ -49,6 +49,10 @@ export class ShopFavoritesController {
   }
 
   @Get()
+  @Roles(UserRole.USER, UserRole.SHOP, UserRole.ADMIN)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiNotFoundResponse()
+  @ApiBadRequestResponse()
   @ApiOperation({
     summary: "Get favorite shops",
     operationId: "getFavoriteShops",
