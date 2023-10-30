@@ -15,6 +15,7 @@ import { OpeningHour } from "@app/entities/opening-hour.entity";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { KulUnit } from "@app/entities/unit.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
+import { Order } from "src/orders/entities/order.entity";
 
 @Entity()
 export class Seed {
@@ -100,6 +101,14 @@ export class Seed {
     orphanedRowAction: "delete",
   })
   location?: KulGeolocation;
+
+  @JoinColumn()
+  @OneToOne(() => Order, (order) => order.seed, {
+    nullable: true,
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
+  })
+  order?: Order;
 
   @CreateDateColumn()
   createdAt: Date;

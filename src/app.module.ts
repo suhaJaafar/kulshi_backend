@@ -38,6 +38,7 @@ import { ShopSubscriber } from "./shops/subscribers/shops.subscriber";
 import { UserSubscriber } from "./users/subscribers/users.subscriber";
 import { SearchController } from "./search/controllers/search.controller";
 import { AdminController } from "./admin/controllers/admin.controller";
+import { OrdersModule } from './orders/orders.module';
 
 @Module({
   imports: [
@@ -73,6 +74,7 @@ import { AdminController } from "./admin/controllers/admin.controller";
     }),
     UnitsModule,
     UsersModule,
+    OrdersModule,
   ],
   controllers: [AdminController, AppController, SearchController],
   providers: [

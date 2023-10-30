@@ -24,6 +24,7 @@ import { Shop } from "@app/entities/shop.entity";
 import { Category } from "@app/entities/category.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { parseStringBoolean, parseStringInt } from "@app/utils";
+import { Order } from "src/orders/entities/order.entity";
 
 type Relations = keyof Pick<
   Service,
@@ -101,6 +102,13 @@ export class Service {
     nullable: true,
   })
   seed?: Seed;
+
+  @OneToOne(() => Order, (order) => order.service, {
+    nullable: true,
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
+  })
+  order?: Order;
 
   @CreateDateColumn()
   @ApiProperty()
