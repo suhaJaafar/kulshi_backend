@@ -5,6 +5,7 @@ import {
   Entity,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   RelationId,
@@ -103,12 +104,13 @@ export class Service {
   })
   seed?: Seed;
 
-  @OneToOne(() => Order, (order) => order.service, {
+  @OneToMany(() => Order, (order) => order.services, {
     nullable: true,
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
   })
-  order?: Order;
+  @ApiProperty({ type: () => [Order], nullable: true })
+  order?: Order[];
 
   @CreateDateColumn()
   @ApiProperty()

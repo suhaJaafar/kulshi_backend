@@ -8,6 +8,7 @@ import {
   JoinTable,
   ManyToMany,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   RelationId,
@@ -16,6 +17,7 @@ import {
 import { Service } from "@app/entities/service.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { Seed } from "@app/entities/seed.entity";
+import { Order } from "src/orders/entities/order.entity";
 
 type Relations = keyof Pick<Bundle, "seed" | "services" | "shop" | "shopId">;
 type PartialRelations = Partial<Pick<Bundle, Relations>>;
@@ -71,6 +73,14 @@ export class Bundle {
     nullable: true,
   })
   seed?: Seed;
+
+  @OneToMany(() => Order, (order) => order.bundles, {
+    nullable: true,
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
+  })
+  @ApiProperty({ type: () => [Order], nullable: true })
+  order?: Order[];
 
   @CreateDateColumn()
   @ApiProperty()

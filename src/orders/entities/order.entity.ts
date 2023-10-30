@@ -1,8 +1,11 @@
 import { ApiProperty } from "@nestjs/swagger";
 import {
+  Column,
   CreateDateColumn,
   Entity,
   JoinColumn,
+  JoinTable,
+  ManyToMany,
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -11,8 +14,11 @@ import {
 import { Seed } from "@app/entities/seed.entity";
 import { User } from "@app/entities/user.entity";
 import { Service } from "@app/entities/service.entity";
+import { Bundle } from "@app/entities/bundle.entity";
+import { OrderStatus } from "src/common/enums/orders.enum";
+import { IsEnum, IsNotEmpty, IsNumber } from "class-validator";
 
-type Relations = keyof Pick<Order, "user" | "service" | "seed">;
+type Relations = keyof Pick<Order, "users" | "services" | "bundles" | "seed">;
 type PartialRelations = Partial<Pick<Order, Relations>>;
 
 @Entity()
@@ -21,20 +27,42 @@ export class Order {
   @ApiProperty()
   id: number;
 
+  @Column()
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ example: 15000 })
+  totalPrice: number;
+
+  @Column({ type: "enum", enum: OrderStatus })
+  @IsEnum(OrderStatus)
+  @ApiProperty({ enum: OrderStatus, example: "PENDING" })
+  status: OrderStatus;
+
   @JoinColumn()
-  @OneToOne(() => Service, {
+  @ManyToOne(() => Service, {
     cascade: true,
     nullable: true,
     eager: true,
   })
-  @ApiProperty({ type: () => Service, nullable: true })
-  service?: Service;
+  @ApiProperty({ type: () => Service, isArray: true, nullable: true })
+  services?: Service[];
 
-  @ManyToOne(() => User, (user) => user.order, {
-    onDelete: "CASCADE",
-    orphanedRowAction: "delete",
+  @JoinColumn()
+  @ManyToOne(() => Bundle, {
+    cascade: true,
+    nullable: true,
+    eager: true,
   })
-  user: User;
+  @ApiProperty({ type: () => Bundle, isArray: true, nullable: true })
+  bundles?: Bundle[];
+
+  @JoinTable()
+  @ManyToMany(() => User, {
+    cascade: true,
+    eager: true,
+  })
+  @ApiProperty({ type: () => User, isArray: true })
+  users: User[];
 
   @OneToOne(() => Seed, (seed) => seed.order, {
     cascade: true,
