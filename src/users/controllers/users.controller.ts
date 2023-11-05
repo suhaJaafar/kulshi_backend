@@ -7,7 +7,6 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -15,23 +14,29 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { UsersService } from "@app/services/users.service";
 import { CreateUserDto } from "@app/dto/create-user.dto";
 import { UpdateUserDto } from "@app/dto/update-user.dto";
-import { ActiveUser, ApiFile, Auth, Roles } from "@app/decorators";
-import { AuthType, UserRole } from "@app/enums";
+import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiFile,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import {
   FindManyUsersDto,
@@ -39,12 +44,13 @@ import {
 } from "@app/dto/find-users-query.dto";
 import { FileValidatorInterceptor } from "@app/interceptors";
 import { UploadUserImageDto } from "@app/dto/upload-user-image.dto";
-import { ParseFilePipe } from "@app/pipes";
+import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
 
 @Controller("users")
-@ApiTags("Users")
+@ApiTags(Tag.Users)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiUnauthorizedResponse()
+@ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
@@ -78,7 +84,7 @@ export class UsersController {
     operationId: "updateProfile",
   })
   @ApiOkResponse({ type: User })
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   updateProfile(
     @ActiveUser() activeUser: ActiveUserData,
     @Body() updateUserDto: UpdateUserDto,
@@ -96,9 +102,9 @@ export class UsersController {
     operationId: "updateProfileImage",
   })
   @ApiCreatedResponse({ type: User })
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   updateProfileImage(
-    @UploadedFile(ParseFilePipe) file: Express.Multer.File,
+    @UploadedFile(ParseFileGenericPipe) file: Express.Multer.File,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<User> {
     return this.usersService.updateSelfProfileImage(activeUser, file);
@@ -109,8 +115,10 @@ export class UsersController {
   @ApiOperation({ summary: "Get a user by ID", operationId: "getUserById" })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
-  @ApiNotFoundResponse()
-  async getUserById(@Param("id", ParseUUIDPipe) id: string): Promise<User> {
+  @ApiNotFoundGenericResponse()
+  async getUserById(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<User> {
     const user = await this.usersService.findOneById(id);
     if (!user) throw new NotFoundException();
     return user;
@@ -121,7 +129,7 @@ export class UsersController {
   @ApiOperation({ summary: "Create a new user", operationId: "createUser" })
   @ApiBody({ type: CreateUserDto })
   @ApiCreatedResponse({ type: User })
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   createUser(@Body() createUserDto: CreateUserDto): Promise<User> {
     return this.usersService.create(createUserDto);
   }
@@ -134,9 +142,9 @@ export class UsersController {
   })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
-  @ApiNotFoundResponse()
+  @ApiNotFoundGenericResponse()
   updateUserById(
-    @Param("id", ParseUUIDPipe) id: string,
+    @Param("id", ParseUUIDGenericPipe) id: string,
     @Body() updateUserDto: UpdateUserDto,
   ) {
     if (!updateUserDto.gender) {
@@ -153,9 +161,11 @@ export class UsersController {
     operationId: "removeUserById",
   })
   @ApiParam({ name: "id", format: "uuid" })
-  @ApiNoContentResponse()
-  @ApiNotFoundResponse()
-  async removeUserById(@Param("id", ParseUUIDPipe) id: string): Promise<void> {
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
+  async removeUserById(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<void> {
     await this.usersService.remove(id);
     return;
   }
@@ -169,8 +179,8 @@ export class UsersController {
   })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
-  @ApiNotFoundResponse()
-  promoteUserById(@Param("id", ParseUUIDPipe) id: string) {
+  @ApiNotFoundGenericResponse()
+  promoteUserById(@Param("id", ParseUUIDGenericPipe) id: string) {
     return this.usersService.promoteToAdmin(id);
   }
 
@@ -183,8 +193,8 @@ export class UsersController {
   })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
-  @ApiNotFoundResponse()
-  demoteUserById(@Param("id", ParseUUIDPipe) id: string) {
+  @ApiNotFoundGenericResponse()
+  demoteUserById(@Param("id", ParseUUIDGenericPipe) id: string) {
     return this.usersService.demoteUser(id);
   }
 }

@@ -32,4 +32,5 @@ export enum ValidationConstraint {
   IsNumber = IS_NUMBER,
   IsJwt = IS_JWT,
   IsMobilePhone = IS_MOBILE_PHONE,
+  IsFile = "isFile",
 }

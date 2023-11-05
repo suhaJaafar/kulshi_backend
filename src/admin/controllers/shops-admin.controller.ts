@@ -5,36 +5,41 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseUUIDPipe,
   Patch,
   Post,
   UseInterceptors,
 } from "@nestjs/common";
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { ShopsService } from "@app/services/shops.service";
-import { AuthType, UserRole } from "@app/enums";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { CreateShopDto } from "@app/dto/create-shop.dto";
 import { Shop } from "@app/entities/shop.entity";
 import { FilesInterceptor } from "@nestjs/platform-express";
 import { UpdateShopDto } from "@app/dto/update-shop.dto";
-import { Auth, Roles } from "@app/decorators";
+import {
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { ParseUUIDGenericPipe } from "@app/pipes";
 
 @Controller("admin/shops")
 @Roles(UserRole.ADMIN)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiUnauthorizedResponse()
-@ApiTags("Shops")
+@ApiTags(Tag.Shops, Tag.Admin)
+@ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class ShopsAdminController {
   constructor(private readonly shopsService: ShopsService) {}
 
@@ -42,7 +47,7 @@ export class ShopsAdminController {
   @ApiOperation({ summary: "Create shop", operationId: "createShop" })
   @ApiBody({ type: CreateShopDto })
   @ApiCreatedResponse({ type: Shop })
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   @UseInterceptors(FilesInterceptor("imageFiles"))
   async createShop(@Body() createShopDto: CreateShopDto) {
     return await this.shopsService.create(createShopDto);
@@ -53,8 +58,8 @@ export class ShopsAdminController {
   @ApiParam({ name: "id", type: String })
   @ApiBody({ type: UpdateShopDto })
   @ApiOkResponse({ type: Shop })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async updateById(
     @Param("id") id: string,
     @Body() dto: UpdateShopDto,
@@ -69,10 +74,12 @@ export class ShopsAdminController {
     operationId: "removeShop",
   })
   @ApiParam({ name: "id", type: String, format: "uuid" })
-  @ApiNoContentResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  async removeShop(@Param("id", ParseUUIDPipe) id: string): Promise<void> {
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  async removeShop(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<void> {
     await this.shopsService.remove(id);
     return;
   }

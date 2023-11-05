@@ -3,23 +3,22 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   NotFoundException,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
 } from "@nestjs/common";
-import { AuthType, UserRole } from "@app/enums";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import {
-  ApiBadRequestResponse,
   ApiBody,
+  ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
-  ApiResponse,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { ReviewShopRequestDto } from "@app/dto/review-shop-request.dto";
 import { ShopRequest } from "@app/entities/shop-request.entity";
@@ -29,13 +28,22 @@ import {
   FindShopRequestsQueryDto,
 } from "@app/dto/find-shop-requests-query.dto";
 import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
-import { Auth, Roles } from "@app/decorators";
+import {
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { ParseIntGenericPipe } from "@app/pipes";
 
 @Controller("admin/shop-requests")
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiTags("Shop Requests")
-@ApiUnauthorizedResponse()
+@ApiTags(Tag.ShopRequests, Tag.Admin)
+@ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class ShopRequestsAdminController {
   constructor(private readonly shopRequestsService: ShopRequestsService) {}
 
@@ -46,11 +54,11 @@ export class ShopRequestsAdminController {
     operationId: "reviewShopRequest",
   })
   @ApiBody({ type: ReviewShopRequestDto })
-  @ApiResponse({ type: ShopRequest })
+  @ApiCreatedResponse({ type: ShopRequest })
   @ApiParam({ name: "id", type: Number })
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   async reviewShopRequest(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() dto: ReviewShopRequestDto,
   ): Promise<void> {
     return this.shopRequestsService.reviewShopRequest(id, dto);
@@ -61,11 +69,11 @@ export class ShopRequestsAdminController {
     summary: "Update shop request as admin",
     operationId: "updateShopRequestAsAdmin",
   })
-  @ApiResponse({ type: ShopRequest })
+  @ApiOkResponse({ type: ShopRequest })
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateShopRequestDto })
   async updateShopRequestAsAdmin(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() dto: UpdateShopRequestDto,
   ): Promise<ShopRequest> {
     return this.shopRequestsService.update(id, dto);
@@ -88,11 +96,11 @@ export class ShopRequestsAdminController {
     summary: "Get shop request by ID",
     operationId: "getShopRequestById",
   })
-  @ApiResponse({ type: ShopRequest })
+  @ApiOkResponse({ type: ShopRequest })
   @ApiParam({ name: "id", type: Number })
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   async getShopRequestById(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<ShopRequest> {
     const shopRequest = await this.shopRequestsService.findOneById(id);
     if (!shopRequest) throw new NotFoundException();
@@ -100,16 +108,18 @@ export class ShopRequestsAdminController {
   }
 
   @Delete(":id")
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Delete shop request by ID",
     operationId: "deleteShopRequestById",
   })
-  @ApiResponse({ type: ShopRequest })
+  @ApiNoContentGenericResponse()
   @ApiParam({ name: "id", type: Number })
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   async deleteShopRequestById(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<void> {
-    return this.shopRequestsService.delete(id);
+    await this.shopRequestsService.delete(id);
+    return;
   }
 }

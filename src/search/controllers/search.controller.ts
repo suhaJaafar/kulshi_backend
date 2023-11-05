@@ -1,16 +1,17 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { SearchService } from "@app/services/search.service";
-import { Auth } from "@app/decorators";
-import { AuthType } from "@app/enums";
+import { ApiInternalServerErrorGenericResponse, Auth } from "@app/decorators";
+import { AuthType, Tag } from "@app/enums";
 import { FindManyShopsDto } from "@app/dto/find-shops-query.dto";
 import { FindManyServicesDto } from "@app/dto/find-services-query.dto";
 import { FindManyBundlesDto } from "@app/dto/find-bundles-query.dto";
 import { SearchQueryDto } from "@app/dto/search-query.dto";
 
 @Controller("search")
-@ApiTags("Search")
+@ApiTags(Tag.Search)
 @Auth(AuthType.None)
+@ApiInternalServerErrorGenericResponse()
 export class SearchController {
   constructor(private readonly searchService: SearchService) {}
 

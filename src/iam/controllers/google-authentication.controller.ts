@@ -11,20 +11,24 @@ import {
 import { GoogleAuthenticationService } from "@app/services/google-authentication.service";
 import { TokenDto } from "../dto/token.dto";
 import {
-  ApiAcceptedResponse,
-  ApiBadRequestResponse,
   ApiBody,
-  ApiConflictResponse,
   ApiHeader,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { Request, Response } from "express";
 import { ConfigService } from "@nestjs/config";
-import { ActiveUser, Auth, Roles } from "@app/decorators";
-import { AuthType, HeaderAcceptOptions, UserRole } from "@app/enums";
+import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiConflictGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { AuthType, HeaderAcceptOptions, Tag, UserRole } from "@app/enums";
 import {
   getRestrictedRoles,
   restrictUserAccessToRoles,
@@ -35,7 +39,8 @@ import { AuthenticationService } from "@app/services/authentication.service";
 
 @Auth(AuthType.None)
 @Controller("authentication/google")
-@ApiTags("Authentication")
+@ApiTags(Tag.Authentication)
+@ApiInternalServerErrorGenericResponse()
 export class GoogleAuthenticationController {
   private readonly adminPanelURL: string;
   private readonly backendURL: string;
@@ -55,9 +60,9 @@ export class GoogleAuthenticationController {
     operationId: "signupWithGoogle",
   })
   @ApiOkResponse({ type: AuthTokensDto })
-  @ApiBadRequestResponse()
-  @ApiConflictResponse()
-  @ApiUnauthorizedResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiConflictGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   @ApiBody({ type: TokenDto })
   @ApiHeader({
     name: "accept",
@@ -94,9 +99,9 @@ export class GoogleAuthenticationController {
     operationId: "loginWithGoogle",
   })
   @ApiOkResponse({ type: AuthTokensDto })
-  @ApiBadRequestResponse()
-  @ApiConflictResponse()
-  @ApiUnauthorizedResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiConflictGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   @ApiBody({ type: TokenDto })
   @ApiHeader({
     name: "accept",
@@ -122,7 +127,6 @@ export class GoogleAuthenticationController {
     return returnTokensInPreferredFormat(accept, tokens, response);
   }
 
-  @HttpCode(HttpStatus.ACCEPTED)
   @Post("link")
   @Auth(AuthType.Bearer, AuthType.Cookie)
   @Roles(UserRole.USER)
@@ -130,9 +134,10 @@ export class GoogleAuthenticationController {
     summary: "Link Google account",
     operationId: "linkGoogle",
   })
-  @ApiAcceptedResponse()
-  @ApiBadRequestResponse()
-  @ApiConflictResponse()
+  @ApiOkResponse({ description: "Google account linked successfully" })
+  @ApiBadRequestGenericResponse()
+  @ApiConflictGenericResponse()
+  @ApiInternalServerErrorGenericResponse()
   async linkGoogle(
     @Body() tokenDto: TokenDto,
     @ActiveUser() activeUser: ActiveUserData,
@@ -142,7 +147,6 @@ export class GoogleAuthenticationController {
     return;
   }
 
-  @HttpCode(HttpStatus.ACCEPTED)
   @Post("unlink")
   @Auth(AuthType.Bearer, AuthType.Cookie)
   @Roles(UserRole.USER)
@@ -150,9 +154,9 @@ export class GoogleAuthenticationController {
     summary: "Unlink Google account",
     operationId: "unlinkGoogle",
   })
-  @ApiAcceptedResponse()
-  @ApiBadRequestResponse()
-  @ApiConflictResponse()
+  @ApiOkResponse({ description: "Google account unlinked successfully" })
+  @ApiBadRequestGenericResponse()
+  @ApiConflictGenericResponse()
   async unlinkGoogle(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.googleAuthService.unlinkGoogleFromUser(activeUser);
 

@@ -1,6 +1,7 @@
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { INestApplication } from "@nestjs/common";
 import { config } from "dotenv";
+import { Tag } from "@app/enums";
 
 config();
 
@@ -22,35 +23,42 @@ export function setupSwagger(app: INestApplication) {
     .addBearerAuth()
     .addCookieAuth();
 
-  const tags: [string, string][] = [
-    ["Accounts", "User accounts used to authenticate"],
-    ["Archives", "Archives holding public documents such as terms of service"],
-    ["Authentication", "Authentication APIs"],
-    ["Banners", "Banners displayed on the platform"],
-    ["Bundles", "Bundles of services"],
-    ["Categories", "Categorifes for grouping services and shops"],
-    ["Faq", "FAQ of the platform"],
-    ["Opening Hours", "Opening Hours for shops of the platform"],
-    ["Phone Numbers", "Phone Numbers for users and shops of the platform"],
-    ["Search", "Platform search engine"],
-    ["Services", "Services for shop"],
-    ["Favorites", "Shop Favorites of the platform"],
-    ["Shop Requests", "Shop Request APIs"],
-    ["Shops", "Shops registered on the platform"],
-    ["Units", "Units of the platform"],
-    ["Users", "Users of the platform"],
-  ];
-  if (isDev) {
-    tags.push(
-      ["Admin", "Admin APIs"],
-      ["Geolocation", "Geolocation of users and shops"],
-      ["Images", "Images uploaded to the platform"],
-      ["Seeder", "Database seeder of the platform"],
-    );
+  const tags: Record<Tag, string> = {
+    [Tag.Accounts]: "User accounts used to authenticate",
+    [Tag.Archives]:
+      "Archives holding public documents such as terms of service",
+    [Tag.Authentication]: "Authentication APIs",
+    [Tag.Banners]: "Banners displayed on the platform",
+    [Tag.Bundles]: "Bundles of services",
+    [Tag.Categories]: "Categorifes for grouping services and shops",
+    [Tag.Faq]: "FAQ of the platform",
+    [Tag.OpeningHours]: "Opening Hours for shops of the platform",
+    [Tag.PhoneNumbers]: "Phone Numbers for users and shops of the platform",
+    [Tag.Search]: "Platform search engine",
+    [Tag.Services]: "Services for shop",
+    [Tag.Favorites]: "Shop Favorites of the platform",
+    [Tag.ShopRequests]: "Shop Request APIs",
+    [Tag.Shops]: "Shops registered on the platform",
+    [Tag.Units]: "Units of the platform",
+    [Tag.Users]: "Users of the platform",
+    [Tag.Admin]: "Admin APIs",
+    [Tag.Geolocation]: "Geolocation of users and shops",
+    [Tag.Images]: "Images uploaded to the platform",
+    [Tag.Seeder]: "Database seeder of the platform",
+  };
+
+  if (!isDev) {
+    // Hide admin APIs in production
+    tags[Tag.Admin] = "";
+    tags[Tag.Images] = "";
+    tags[Tag.Seeder] = "";
   }
 
-  tags
+  Object.entries(tags)
+    // Sort tags alphabetically
     .sort((a, b) => a[0].localeCompare(b[0]))
+    // Remove empty tags
+    .filter(([_name, val]) => !!val)
     .forEach(([name, description]) => config.addTag(name, description));
 
   const document = SwaggerModule.createDocument(app, config.build());
