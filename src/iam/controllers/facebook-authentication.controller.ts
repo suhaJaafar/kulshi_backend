@@ -60,7 +60,6 @@ export class FacebookAuthenticationController {
   @ApiBody({ type: TokenDto })
   @ApiHeader({
     name: "accept",
-    enum: HeaderAcceptOptions,
     required: false,
     description: "Using `application/json` will return the tokens in the body",
   })
@@ -101,7 +100,6 @@ export class FacebookAuthenticationController {
   @ApiBody({ type: TokenDto })
   @ApiHeader({
     name: "accept",
-    enum: HeaderAcceptOptions,
     required: false,
     description: "Using `application/json` will return the tokens in the body",
   })

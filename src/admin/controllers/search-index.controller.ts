@@ -10,7 +10,7 @@ import {
 } from "@app/decorators";
 
 @Controller("admin/search/index")
-@ApiTags(Tag.Search, Tag.Admin)
+@ApiTags(Tag.Admin)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
 @ApiUnauthorizedGenericResponse()

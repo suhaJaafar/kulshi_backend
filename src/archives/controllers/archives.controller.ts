@@ -140,7 +140,7 @@ export class ArchivesController {
     summary: "Update an archive by ID",
     operationId: "updateArchiveById",
   })
-  @ApiParam({ name: "id", type: String })
+  @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateArchiveDto })
   @ApiOkResponse({ type: Archive, description: "Updated Archive" })
   @ApiBadRequestGenericResponse()

@@ -37,7 +37,7 @@ import { ParseUUIDGenericPipe } from "@app/pipes";
 @Controller("admin/shops")
 @Roles(UserRole.ADMIN)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiTags(Tag.Shops, Tag.Admin)
+@ApiTags(Tag.Admin)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class ShopsAdminController {

@@ -35,7 +35,7 @@ import { ParseIntGenericPipe } from "@app/pipes";
 @Controller("admin/bundles")
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiTags(Tag.Bundles, Tag.Admin)
+@ApiTags(Tag.Admin)
 @ApiInternalServerErrorGenericResponse()
 export class BundlesAdminController {
   constructor(private readonly bundlesService: BundlesService) {}

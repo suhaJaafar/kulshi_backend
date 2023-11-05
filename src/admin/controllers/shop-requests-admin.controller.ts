@@ -41,7 +41,7 @@ import { ParseIntGenericPipe } from "@app/pipes";
 @Controller("admin/shop-requests")
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiTags(Tag.ShopRequests, Tag.Admin)
+@ApiTags(Tag.Admin)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class ShopRequestsAdminController {

@@ -166,7 +166,6 @@ export class PhoneAuthenticationController {
   @ApiBody({ type: VerifyOtpDto })
   @ApiHeader({
     name: "accept",
-    enum: HeaderAcceptOptions,
     required: false,
     description: "Use this header to receive tokens in JSON format",
   })
