@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Service } from '../../services/entities/service.entity';
+import { ApiProperty } from "@nestjs/swagger";
+import { IsBoolean, IsInt, IsNotEmpty, IsString } from "class-validator";
 import {
   AfterLoad,
   Column,
@@ -13,13 +13,13 @@ import {
   PrimaryGeneratedColumn,
   RelationId,
   UpdateDateColumn,
-} from 'typeorm';
-import { Shop } from '../../shops/entities/shop.entity';
-import { Seed } from '../../database/seeder/entities/seed.entity';
-import { IsBoolean, IsInt, IsNotEmpty, IsString } from 'class-validator';
-import { View } from 'src/views/entities/view.entity';
+} from "typeorm";
+import { Service } from "@app/entities/service.entity";
+import { Shop } from "@app/entities/shop.entity";
+import { Seed } from "@app/entities/seed.entity";
+import { PlatformView } from "src/views/entities/view.entity";
 
-type Relations = keyof Pick<Bundle, 'seed' | 'services' | 'shop' | 'shopId'>;
+type Relations = keyof Pick<Bundle, "seed" | "services" | "shop" | "shopId">;
 type PartialRelations = Partial<Pick<Bundle, Relations>>;
 
 @Entity()
@@ -31,13 +31,13 @@ export class Bundle {
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Holiday bundle' })
+  @ApiProperty({ example: "Holiday bundle" })
   name: string;
 
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'A bundle for the holidays' })
+  @ApiProperty({ example: "A bundle for the holidays" })
   description: string;
 
   @Column()
@@ -51,8 +51,8 @@ export class Bundle {
   active: boolean;
 
   @ManyToOne(() => Shop, (shop) => shop.bundles, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
   })
   shop: Shop;
 
@@ -74,11 +74,11 @@ export class Bundle {
   })
   seed?: Seed;
 
-  @OneToMany(() => View, (view) => view.bundle, {
+  @OneToMany(() => PlatformView, (view) => view.bundle, {
     cascade: true,
     nullable: true,
   })
-  view?: View[];
+  view?: PlatformView[];
 
   @CreateDateColumn()
   @ApiProperty()

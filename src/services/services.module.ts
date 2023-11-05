@@ -1,15 +1,15 @@
-import { Module } from '@nestjs/common';
-import { ServicesService } from './services.service';
-import { ServicesController } from './services.controller';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { Service } from './entities/service.entity';
-import { CloudinaryModule } from '../cloudinary/cloudinary.module';
-import { DbTransactionService } from '../common/services/db-transaction';
-import { ImagesModule } from '../images/images.module';
-import { UnitsModule } from '../units/units.module';
-import { ShopsModule } from '../shops/shops.module';
-import { IamModule } from '../iam/iam.module';
-import { ViewsModule } from 'src/views/views.module';
+import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { ServicesService } from "@app/services/services.service";
+import { Service } from "@app/entities/service.entity";
+import { CloudinaryModule } from "@app/vendors/cloudinary";
+import { DbTransactionService } from "@app/services/db-transaction.service";
+import { ImagesModule } from "../images/images.module";
+import { UnitsModule } from "../units/units.module";
+import { ShopsModule } from "../shops/shops.module";
+import { IamModule } from "../iam/iam.module";
+import { ServicesController } from "./controllers/services.controller";
+import { ViewsModule } from "../views/views.module";
 
 @Module({
   imports: [

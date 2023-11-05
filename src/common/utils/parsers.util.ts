@@ -16,17 +16,17 @@ export function parseStringIntArray({
   if (value === undefined) return undefined;
   if (value === null) return null;
   if (Array.isArray(value)) return value.map((v) => parseInt(v, 10));
-  if (typeof value === 'number') return [value];
+  if (typeof value === "number") return [value];
   return [parseInt(value, 10)];
 }
 
 export function parseStringBoolean({ value }: TransformParams) {
   switch (true) {
-    case typeof value === 'boolean':
+    case typeof value === "boolean":
       return value;
-    case typeof value === 'string':
-      if (value === 'true') return true;
-      if (value === 'false') return false;
+    case typeof value === "string":
+      if (value === "true") return true;
+      if (value === "false") return false;
       else return value;
     default:
       return value;
@@ -40,10 +40,10 @@ export function parseStringDate({ value }: TransformParams) {
 }
 
 export function parseUserRoles({ value }: TransformParams) {
-  if (typeof value === 'string') {
+  if (typeof value === "string") {
     return [value];
   } else if (Array.isArray(value)) {
-    if (value.every((v) => typeof v === 'string')) {
+    if (value.every((v) => typeof v === "string")) {
       return value;
     }
   }
@@ -51,7 +51,7 @@ export function parseUserRoles({ value }: TransformParams) {
 }
 
 export function parseSimpleArray({ value }: TransformParams) {
-  if (typeof value === 'string') return value.split(',');
+  if (typeof value === "string") return value.split(",");
   else if (Array.isArray(value)) return value;
   else return [];
 }

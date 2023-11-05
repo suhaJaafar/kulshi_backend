@@ -1,16 +1,16 @@
-import { Module } from '@nestjs/common';
-import { ShopsService } from './shops.service';
-import { ShopsController } from './shops.controller';
-import { Shop } from './entities/shop.entity';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { UsersService } from '../users/users.service';
-import { DbTransactionService } from '../common/services/db-transaction';
-import { CloudinaryModule } from '../cloudinary/cloudinary.module';
-import { CategoriesModule } from '../categories/categories.module';
-import { ImagesModule } from '../images/images.module';
-import { User } from '../users/entities/user.entity';
-import { ViewsModule } from 'src/views/views.module';
-import { ShopFavoritesController } from './controllers/shop-favorites.controller';
+import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { ShopsService } from "@app/services/shops.service";
+import { Shop } from "@app/entities/shop.entity";
+import { UsersService } from "@app/services/users.service";
+import { DbTransactionService } from "@app/services/db-transaction.service";
+import { User } from "@app/entities/user.entity";
+import { CloudinaryModule } from "@app/vendors/cloudinary";
+import { CategoriesModule } from "../categories/categories.module";
+import { ImagesModule } from "../images/images.module";
+import { ShopsController } from "./controllers/shops.controller";
+import { ShopFavoritesController } from "./controllers/shop-favorites.controller";
+import { ViewsModule } from "../views/views.module";
 
 @Module({
   imports: [

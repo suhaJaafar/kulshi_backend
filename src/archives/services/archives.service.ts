@@ -1,0 +1,67 @@
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { CreateArchiveDto } from "@app/dto/create-archive.dto";
+import { UpdateArchiveDto } from "@app/dto/update-archive.dto";
+import { Archive } from "@app/entities/archive.entity";
+import { SupportedLanguages } from "@app/enums";
+import { FindArchivesQueryDto } from "@app/dto/find-archives-query.dto";
+import { getPaginationResult } from "@app/utils";
+
+@Injectable()
+export class ArchivesService {
+  constructor(
+    @InjectRepository(Archive)
+    private readonly archiveRepository: Repository<Archive>,
+  ) {}
+
+  create(createArchiveDto: CreateArchiveDto): Promise<Archive> {
+    const newArchive = Archive.create(createArchiveDto);
+    return this.archiveRepository.save(newArchive);
+  }
+
+  async findAll(
+    params: FindArchivesQueryDto = {},
+  ): Promise<FindManyResponse<Archive>> {
+    const { offset = 0, limit = 10 } = params;
+
+    const [data, total] = await getPaginationResult<Archive>({
+      repo: this.archiveRepository,
+      params,
+      queryFields: ["name", "slug"],
+    });
+
+    return { data, total, offset, limit };
+  }
+
+  findOneById(id: number): Promise<Archive | null> {
+    return this.archiveRepository.findOneBy({ id });
+  }
+
+  findOneBySlug(
+    slug: string,
+    lang: SupportedLanguages,
+  ): Promise<Archive | null> {
+    return this.archiveRepository.findOneBy({ slug, lang });
+  }
+
+  async update(
+    id: number,
+    updateArchiveDto: UpdateArchiveDto,
+  ): Promise<Archive> {
+    const archive = await this.findOneById(id);
+    if (!archive) throw new NotFoundException();
+    const updatedArchive = this.archiveRepository.merge(
+      archive,
+      updateArchiveDto,
+    );
+    return this.archiveRepository.save(updatedArchive);
+  }
+
+  async remove(id: number): Promise<void> {
+    const archive = await this.findOneById(id);
+    if (!archive) throw new NotFoundException();
+    await this.archiveRepository.delete(id);
+    return;
+  }
+}

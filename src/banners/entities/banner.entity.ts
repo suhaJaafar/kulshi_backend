@@ -6,22 +6,19 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { ApiProperty } from '@nestjs/swagger';
-import { KulImage } from '../../images/entities/kul-image.entity';
-import { IsBoolean, IsDate, IsNotEmpty, IsString } from 'class-validator';
-import { Transform } from 'class-transformer';
-import {
-  parseStringBoolean,
-  parseStringDate,
-} from '../../common/utils/parsers.util';
+} from "typeorm";
+import { ApiProperty } from "@nestjs/swagger";
+import { IsBoolean, IsDate, IsNotEmpty, IsString } from "class-validator";
+import { Transform } from "class-transformer";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { parseStringBoolean, parseStringDate } from "@app/utils";
 
 export type BannerRequiredFields = keyof Pick<
   Banner,
-  'title' | 'summary' | 'content' | 'startAt' | 'expireAt'
+  "title" | "summary" | "content" | "startAt" | "expireAt"
 >;
 
-type Relations = keyof Pick<Banner, 'cover'>;
+type Relations = keyof Pick<Banner, "cover">;
 type PartialRelations = Partial<Pick<Banner, Relations>>;
 
 @Entity()
@@ -33,19 +30,19 @@ export class Banner {
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Banner title' })
+  @ApiProperty({ example: "Banner title" })
   title: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: "text" })
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Banner summary' })
+  @ApiProperty({ example: "Banner summary" })
   summary: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: "text" })
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Banner content' })
+  @ApiProperty({ example: "Banner content" })
   content: string;
 
   @Column({ default: false })

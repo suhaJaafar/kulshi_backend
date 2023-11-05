@@ -1,14 +1,14 @@
-import { Module } from '@nestjs/common';
-import { ViewService } from './views.service';
-import { ViewController } from './views.controller';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { View } from './entities/view.entity';
+import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { ViewsService } from "./services/views.service";
+import { PlatformViewsController } from "./controllers/views.controller";
+import { PlatformView } from "./entities/view.entity";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([View])],
+  imports: [TypeOrmModule.forFeature([PlatformView])],
 
-  controllers: [ViewController],
-  providers: [ViewService],
-  exports: [ViewService],
+  controllers: [PlatformViewsController],
+  providers: [ViewsService],
+  exports: [ViewsService],
 })
 export class ViewsModule {}

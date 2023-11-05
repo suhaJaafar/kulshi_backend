@@ -8,15 +8,15 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { ApiProperty } from '@nestjs/swagger';
-import { KulImage } from '../../images/entities/kul-image.entity';
-import { Service } from '../../services/entities/service.entity';
-import { Seed } from '../../database/seeder/entities/seed.entity';
-import { IsNotEmpty, IsString } from 'class-validator';
-import { View } from 'src/views/entities/view.entity';
+} from "typeorm";
+import { IsNotEmpty, IsString } from "class-validator";
+import { ApiProperty } from "@nestjs/swagger";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { Service } from "@app/entities/service.entity";
+import { Seed } from "@app/entities/seed.entity";
+import { PlatformView } from "@app/entities/view.entity";
 
-type Relations = keyof Pick<Category, 'image' | 'services' | 'seed'>;
+type Relations = keyof Pick<Category, "image" | "services" | "seed">;
 type PartialRelations = Partial<Pick<Category, Relations>>;
 
 @Entity()
@@ -28,16 +28,16 @@ export class Category {
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Category name' })
+  @ApiProperty({ example: "Category name" })
   name: string;
 
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Category description' })
+  @ApiProperty({ example: "Category description" })
   description: string;
 
-  @Column({ type: 'simple-array', nullable: true })
+  @Column({ type: "simple-array", nullable: true })
   @IsString({ each: true })
   @IsNotEmpty()
   @ApiProperty({ type: String, isArray: true })
@@ -59,11 +59,11 @@ export class Category {
   })
   seed?: Seed;
 
-  @OneToMany(() => View, (view) => view.category, {
+  @OneToMany(() => PlatformView, (view) => view.category, {
     cascade: true,
     nullable: true,
   })
-  view?: View[];
+  view?: PlatformView[];
 
   @CreateDateColumn()
   @ApiProperty()

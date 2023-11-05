@@ -1,15 +1,17 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { SearchClient, SearchIndex } from 'algoliasearch';
-import { Shop } from 'src/shops/entities/shop.entity';
-import { ALGOLIA_PROVIDER } from '../search.provider';
-import { In, Repository } from 'typeorm';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Service } from 'src/services/entities/service.entity';
-import { Bundle } from 'src/bundles/entities/bundle.entity';
-import { FindManyBundlesDto } from 'src/bundles/dto/find-bundles-query.dto';
-import { FindManyShopsDto } from 'src/shops/dto/find-shops-query.dto';
-import { FindManyServicesDto } from 'src/services/dto/find-services-query.dto';
-import { SearchQueryDto } from '../dto/search-query.dto';
+import { Injectable } from "@nestjs/common";
+import { SearchIndex } from "algoliasearch";
+import { In } from "typeorm";
+import { Shop } from "@app/entities/shop.entity";
+import { Service } from "@app/entities/service.entity";
+import { Bundle } from "@app/entities/bundle.entity";
+import { FindManyBundlesDto } from "@app/dto/find-bundles-query.dto";
+import { FindManyShopsDto } from "@app/dto/find-shops-query.dto";
+import { FindManyServicesDto } from "@app/dto/find-services-query.dto";
+import { SearchQueryDto } from "@app/dto/search-query.dto";
+import { AlgoliaService } from "@app/vendors/algolia";
+import { ShopsService } from "@app/services/shops.service";
+import { ServicesService } from "@app/services/services.service";
+import { BundlesService } from "@app/services/bundles.service";
 
 @Injectable()
 export class SearchService {
@@ -18,17 +20,14 @@ export class SearchService {
   private bundlesIndex: SearchIndex;
 
   constructor(
-    @Inject(ALGOLIA_PROVIDER) algoliaClient: SearchClient,
-    @InjectRepository(Shop)
-    private readonly shopRepository: Repository<Shop>,
-    @InjectRepository(Service)
-    private readonly serviceRepository: Repository<Service>,
-    @InjectRepository(Bundle)
-    private readonly bundleRepository: Repository<Bundle>,
+    private readonly algoliaService: AlgoliaService,
+    private readonly shopsService: ShopsService,
+    private readonly servicesService: ServicesService,
+    private readonly bundlesService: BundlesService,
   ) {
-    this.shopsIndex = algoliaClient.initIndex('shops');
-    this.servicesIndex = algoliaClient.initIndex('services');
-    this.bundlesIndex = algoliaClient.initIndex('bundles');
+    this.shopsIndex = algoliaService.initIndex("shops");
+    this.servicesIndex = algoliaService.initIndex("services");
+    this.bundlesIndex = algoliaService.initIndex("bundles");
   }
 
   async searchShops({
@@ -44,7 +43,7 @@ export class SearchService {
 
     const listOfIDs = result.hits.map((hit) => hit.objectID);
 
-    const data = await this.shopRepository.find({
+    const data = await this.shopsService.find({
       where: { id: In(listOfIDs) },
     });
 
@@ -77,9 +76,9 @@ export class SearchService {
 
     const listOfIDs = result.hits.map((hit) => hit.objectID);
 
-    const data = await this.serviceRepository.find({
+    const data = await this.servicesService.find({
       where: { id: In(listOfIDs) },
-      relations: ['unit'],
+      relations: ["unit"],
     });
 
     if (!data.length) {
@@ -111,7 +110,7 @@ export class SearchService {
 
     const listOfIDs = result.hits.map((hit) => hit.objectID);
 
-    const data = await this.bundleRepository.find({
+    const data = await this.bundlesService.find({
       where: { id: In(listOfIDs) },
     });
 

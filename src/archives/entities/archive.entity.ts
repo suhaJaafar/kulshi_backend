@@ -7,18 +7,18 @@ import {
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
-} from 'typeorm';
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsString } from 'class-validator';
-import { SupportedLanguages } from '../../common/enums';
+} from "typeorm";
+import { ApiProperty } from "@nestjs/swagger";
+import { IsEnum, IsNotEmpty, IsString } from "class-validator";
+import { SupportedLanguages } from "@app/enums";
 
 export type ArchiveRequiredFields = keyof Pick<
   Archive,
-  'name' | 'content' | 'lang'
+  "name" | "content" | "lang"
 >;
 
 @Entity()
-@Unique(['slug', 'lang'])
+@Unique(["slug", "lang"])
 export class Archive {
   @PrimaryGeneratedColumn()
   @ApiProperty()
@@ -27,17 +27,17 @@ export class Archive {
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'About us' })
+  @ApiProperty({ example: "About us" })
   name: string;
 
-  @Column({ type: 'text' })
+  @Column({ type: "text" })
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Archive content' })
+  @ApiProperty({ example: "Archive content" })
   content: string;
 
   @Column()
-  @ApiProperty({ example: 'about-us' })
+  @ApiProperty({ example: "about-us" })
   slug: string;
 
   @Column({
@@ -47,7 +47,7 @@ export class Archive {
   @IsEnum(SupportedLanguages)
   @ApiProperty({
     enum: SupportedLanguages,
-    enumName: 'SupportedLanguages',
+    enumName: "SupportedLanguages",
     default: SupportedLanguages.AR,
   })
   lang: SupportedLanguages;
@@ -63,7 +63,7 @@ export class Archive {
   @BeforeInsert()
   @BeforeUpdate()
   prepare() {
-    this.slug = this.name.trim().toLowerCase().replace(/\s+/g, '-');
+    this.slug = this.name.trim().toLowerCase().replace(/\s+/g, "-");
   }
 
   static create(data: Pick<Archive, ArchiveRequiredFields>): Archive {

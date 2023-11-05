@@ -1,6 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Shop } from 'src/shops/entities/shop.entity';
-import { User } from 'src/users/entities/user.entity';
+import { ApiProperty } from "@nestjs/swagger";
 import {
   Column,
   CreateDateColumn,
@@ -9,8 +7,7 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
-} from 'typeorm';
-import { Seed } from '../../database/seeder/entities/seed.entity';
+} from "typeorm";
 import {
   IsInt,
   IsLatitude,
@@ -18,9 +15,12 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-} from 'class-validator';
+} from "class-validator";
+import { Shop } from "@app/entities/shop.entity";
+import { User } from "@app/entities/user.entity";
+import { Seed } from "@app/entities/seed.entity";
 
-type Relations = keyof Pick<KulGeolocation, 'user' | 'shop' | 'seed'>;
+type Relations = keyof Pick<KulGeolocation, "user" | "shop" | "seed">;
 type PartialRelations = Partial<Pick<KulGeolocation, Relations>>;
 
 // Transforms string decimal to number
@@ -33,7 +33,7 @@ const transformer = {
   },
 };
 
-@Entity('geolocation')
+@Entity("geolocation")
 export class KulGeolocation {
   @PrimaryGeneratedColumn()
   @ApiProperty()
@@ -42,7 +42,7 @@ export class KulGeolocation {
   @Column()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: 'Iraq' })
+  @ApiProperty({ example: "Iraq" })
   country: string;
 
   @Column({ nullable: true })
@@ -54,13 +54,13 @@ export class KulGeolocation {
   @Column()
   @IsNotEmpty()
   @IsString()
-  @ApiProperty({ example: 'Baghdad' })
+  @ApiProperty({ example: "Baghdad" })
   state: string;
 
   @Column({ nullable: true })
   @IsOptional()
   @IsString()
-  @ApiProperty({ example: 'Haifa street', nullable: true })
+  @ApiProperty({ example: "Haifa street", nullable: true })
   street?: string;
 
   @Column({ nullable: true })
@@ -72,31 +72,31 @@ export class KulGeolocation {
   @Column({ nullable: true })
   @IsOptional()
   @IsString()
-  @ApiProperty({ example: 'Next to City Haul tower', nullable: true })
+  @ApiProperty({ example: "Next to City Haul tower", nullable: true })
   extraInfo?: string;
 
-  @Column('decimal', { precision: 10, scale: 6, transformer })
+  @Column("decimal", { precision: 10, scale: 6, transformer })
   @IsLatitude()
   @ApiProperty({ example: 0.237848734 })
   lat: number;
 
-  @Column('decimal', { precision: 10, scale: 6, transformer })
+  @Column("decimal", { precision: 10, scale: 6, transformer })
   @IsLongitude()
   @ApiProperty({ example: 12.37287323 })
   lng: number;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
     nullable: true,
   })
   shop?: Shop;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.location, {
-    onDelete: 'CASCADE',
-    orphanedRowAction: 'delete',
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
     nullable: true,
   })
   user?: User;
