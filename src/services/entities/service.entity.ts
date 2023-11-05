@@ -6,6 +6,7 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   RelationId,
@@ -25,6 +26,7 @@ import { Shop } from "@app/entities/shop.entity";
 import { Category } from "@app/entities/category.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { parseStringBoolean, parseStringInt } from "@app/utils";
+import { PlatformView } from "src/views/entities/view.entity";
 
 type Relations = keyof Pick<
   Service,
@@ -105,6 +107,12 @@ export class Service {
     nullable: true,
   })
   seed?: Seed;
+
+  @OneToMany(() => PlatformView, (view) => view.service, {
+    cascade: true,
+    nullable: true,
+  })
+  view?: PlatformView[];
 
   @CreateDateColumn()
   @ApiProperty()

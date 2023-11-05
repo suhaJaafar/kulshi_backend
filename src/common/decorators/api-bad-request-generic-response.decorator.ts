@@ -1,4 +1,4 @@
-import { ApiBadRequestResponse, ApiResponseOptions } from "@nestjs/swagger";
+import { ApiBadRequestResponse } from "@nestjs/swagger";
 import { ValidationErrorDto } from "@app/dto/validation-error.dto";
 
 interface Options {
@@ -7,13 +7,24 @@ interface Options {
 
 export function ApiBadRequestGenericResponse({
   description,
-}: Options = {}): MethodDecorator {
-  return (target, propertyKey, descriptor) => {
-    const options: ApiResponseOptions = {
-      description: description ?? "Invalid request",
-      type: ValidationErrorDto,
-    };
-
-    ApiBadRequestResponse(options)(target, propertyKey, descriptor);
+}: Options = {}): MethodDecorator & ClassDecorator {
+  return (
+    target: object,
+    key?: string | symbol,
+    descriptor: TypedPropertyDescriptor<any> = {},
+  ) => {
+    if (key) {
+      // Method
+      ApiBadRequestResponse({
+        type: ValidationErrorDto,
+        description: description ?? "Bad request",
+      })(target, key, descriptor);
+    } else {
+      // Class
+      ApiBadRequestResponse({
+        type: ValidationErrorDto,
+        description: description ?? "Bad request",
+      })(target as any);
+    }
   };
 }

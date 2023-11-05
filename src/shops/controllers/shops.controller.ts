@@ -42,12 +42,18 @@ import {
   FindShopsQueryDto,
 } from "@app/dto/find-shops-query.dto";
 import { ParseUUIDGenericPipe } from "@app/pipes";
+import { ViewsService } from "@app/services/views.service";
+import { CategoriesService } from "@app/services/categories.service";
 
 @Controller("shops")
 @ApiTags(Tag.Shops)
 @ApiInternalServerErrorGenericResponse()
 export class ShopsController {
-  constructor(private readonly shopsService: ShopsService) {}
+  constructor(
+    private readonly shopsService: ShopsService,
+    private readonly viewsService: ViewsService,
+    private readonly categoriesService: CategoriesService,
+  ) {}
 
   @Post("images")
   @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -86,9 +92,19 @@ export class ShopsController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get all shops", operationId: "getShops" })
   @ApiOkResponse({ type: FindManyShopsDto })
-  getShops(
+  async getShops(
     @Query() params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
+    if (params.categoriesIds) {
+      const categories = await this.categoriesService.findAllByIds(
+        params.categoriesIds,
+      );
+
+      if (categories?.length > 0) {
+        await this.viewsService.recordViewOf(categories);
+      }
+    }
+
     return this.shopsService.findAll(params);
   }
 
@@ -107,6 +123,7 @@ export class ShopsController {
   ): Promise<Shop> {
     const shop = await this.shopsService.findOneById(id);
     if (!shop) throw new NotFoundException();
+    await this.viewsService.recordViewOf([shop]);
     return shop;
   }
 

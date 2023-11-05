@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -13,7 +12,6 @@ import {
   Post,
   Query,
 } from "@nestjs/common";
-import { isEnum } from "class-validator";
 import {
   ApiBody,
   ApiOkResponse,
@@ -24,13 +22,7 @@ import {
 import { ArchivesService } from "@app/services/archives.service";
 import { CreateArchiveDto } from "@app/dto/create-archive.dto";
 import { UpdateArchiveDto } from "@app/dto/update-archive.dto";
-import {
-  AuthType,
-  SupportedLanguages,
-  Tag,
-  UserRole,
-  ValidationPropertyPlace,
-} from "@app/enums";
+import { AuthType, SupportedLanguages, Tag, UserRole } from "@app/enums";
 import { Archive } from "@app/entities/archive.entity";
 import {
   FindArchivesQueryDto,
@@ -117,17 +109,11 @@ export class ArchivesController {
     @Headers("accept-language")
     headerLang: SupportedLanguages = SupportedLanguages.AR,
   ): Promise<Archive> {
-    const lang: SupportedLanguages = (await new ParseEnumGenericPipe(
-      SupportedLanguages,
-      { propertyPlace: ValidationPropertyPlace.Headers },
-    ).transform(headerLang as any, {
+    const pipe = new ParseEnumGenericPipe(SupportedLanguages);
+    const lang = await pipe.transform(headerLang, {
       data: "accept-language",
       type: "custom",
-    })) as any;
-
-    if (!isEnum(lang, SupportedLanguages)) {
-      throw new BadRequestException("Language not supported");
-    }
+    });
 
     const archive = await this.archivesService.findOneBySlug(slug, lang);
     if (!archive) throw new NotFoundException();

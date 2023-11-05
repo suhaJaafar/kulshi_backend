@@ -14,6 +14,7 @@ import { ApiProperty } from "@nestjs/swagger";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { Service } from "@app/entities/service.entity";
 import { Seed } from "@app/entities/seed.entity";
+import { PlatformView } from "@app/entities/view.entity";
 
 type Relations = keyof Pick<Category, "image" | "services" | "seed">;
 type PartialRelations = Partial<Pick<Category, Relations>>;
@@ -57,6 +58,12 @@ export class Category {
     nullable: true,
   })
   seed?: Seed;
+
+  @OneToMany(() => PlatformView, (view) => view.category, {
+    cascade: true,
+    nullable: true,
+  })
+  view?: PlatformView[];
 
   @CreateDateColumn()
   @ApiProperty()

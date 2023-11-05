@@ -44,12 +44,16 @@ import {
 } from "@app/dto/find-services-query.dto";
 import { FileValidatorInterceptor } from "@app/interceptors";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { ViewsService } from "@app/services/views.service";
 
 @Controller("services")
 @ApiTags(Tag.Services)
 @ApiInternalServerErrorGenericResponse()
 export class ServicesController {
-  constructor(private readonly servicesService: ServicesService) {}
+  constructor(
+    private readonly servicesService: ServicesService,
+    private readonly viewsService: ViewsService,
+  ) {}
 
   @Post()
   @Roles(UserRole.SHOP)
@@ -98,6 +102,7 @@ export class ServicesController {
   ): Promise<Service> {
     const service = await this.servicesService.findOneById(id);
     if (!service) throw new NotFoundException();
+    await this.viewsService.recordViewOf([service]);
     return service;
   }
 

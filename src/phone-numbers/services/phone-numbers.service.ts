@@ -42,7 +42,6 @@ export class PhoneNumbersService {
     params: FindPhoneNumbersQueryDto = {},
   ): Promise<FindManyResponse<PhoneNumber>> {
     const { offset = 0, limit = 10 } = params;
-
     const [data, total] = await getPaginationResult<PhoneNumber>({
       repo: this.phoneNumberRepository,
       params,

@@ -88,7 +88,6 @@ export class ShopsService {
     params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
     const { offset = 0, limit = 10 } = params;
-
     const [data, total] = await getPaginationResult<Shop>({
       repo: this.repo,
       params,

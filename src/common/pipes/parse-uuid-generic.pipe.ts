@@ -1,6 +1,6 @@
 import { ArgumentMetadata, ParseUUIDPipe } from "@nestjs/common";
-import { makeGenericError } from "@app/utils";
-import { ValidationConstraint, ValidationPropertyPlace } from "@app/enums";
+import { getPropertyPlace, makeGenericError } from "@app/utils";
+import { ValidationConstraint } from "@app/enums";
 
 export class ParseUUIDGenericPipe extends ParseUUIDPipe {
   transform(value: string, metadata: ArgumentMetadata): Promise<string> {
@@ -14,7 +14,7 @@ export class ParseUUIDGenericPipe extends ParseUUIDPipe {
             },
           },
         ],
-        ValidationPropertyPlace.Params,
+        getPropertyPlace(metadata.type),
       );
     return super.transform(value, metadata);
   }

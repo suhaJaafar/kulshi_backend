@@ -27,7 +27,7 @@ export class ParseFileGenericPipe extends ParseFilePipe {
             },
           },
         ],
-        ValidationPropertyPlace.Params,
+        ValidationPropertyPlace.Body,
       );
     return super.transform(value);
   }

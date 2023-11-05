@@ -30,7 +30,7 @@ export function setupSwagger(app: INestApplication) {
     [Tag.Authentication]: "Authentication APIs",
     [Tag.Banners]: "Banners displayed on the platform",
     [Tag.Bundles]: "Bundles of services",
-    [Tag.Categories]: "Categorifes for grouping services and shops",
+    [Tag.Categories]: "Categories for grouping services and shops",
     [Tag.Faq]: "FAQ of the platform",
     [Tag.OpeningHours]: "Opening Hours for shops of the platform",
     [Tag.PhoneNumbers]: "Phone Numbers for users and shops of the platform",
@@ -45,6 +45,7 @@ export function setupSwagger(app: INestApplication) {
     [Tag.Geolocation]: "Geolocation of users and shops",
     [Tag.Images]: "Images uploaded to the platform",
     [Tag.Seeder]: "Database seeder of the platform",
+    [Tag.PlatformViews]: "Platform views",
   };
 
   if (!isDev) {
