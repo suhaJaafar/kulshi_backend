@@ -3,6 +3,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   OneToOne,
@@ -38,18 +39,21 @@ export class Service {
   id: number;
 
   @Column()
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: "Service Name" })
   name: string;
 
   @Column()
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: "Short summary" })
   summary: string;
 
   @Column()
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: "Text content (Supports Markdown)" })

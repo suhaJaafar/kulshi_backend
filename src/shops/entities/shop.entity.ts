@@ -5,6 +5,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   JoinTable,
   ManyToMany,
@@ -44,12 +45,14 @@ export class Shop {
   id: string;
 
   @Column()
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: "Shop Name" })
   name: string;
 
   @Column({ type: "text" })
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: "Shop Bio" })
@@ -57,11 +60,13 @@ export class Shop {
 
   @Column({ type: "text" })
   @IsString()
+  @Index()
   @IsNotEmpty()
   @ApiProperty({ example: "Shop Description" })
   description: string;
 
   @Column({ default: false })
+  @Index()
   @ApiProperty({ default: false })
   active: boolean;
 
@@ -71,6 +76,7 @@ export class Shop {
   coverId?: number;
 
   @JoinColumn()
+  @Index("idx_user", ["user"])
   @OneToOne(() => User, (user) => user.shop, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
