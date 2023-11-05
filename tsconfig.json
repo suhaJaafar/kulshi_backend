@@ -21,6 +21,13 @@
       "@app/constants": ["src/common/constants/index"],
       "@app/decorators": ["src/common/decorators/index"],
       "@app/guards": ["src/common/guards/index"],
+      "@app/enums": ["src/common/enums/index"],
+      "@app/interceptors": ["src/common/interceptors/index"],
+      "@app/middlewares": ["src/common/middlewares/index"],
+      "@app/pipes": ["src/common/pipes/index"],
+      "@app/configs": ["src/common/configs/index"],
+      "@app/utils": ["src/common/utils/index"],
+      "@app/vendors/*": ["src/common/vendors/*"],
       "@app/dto/*": [
         "src/accounts/dto/*",
         "src/admin/dto/*",
@@ -41,12 +48,9 @@
         "src/shop-requests/dto/*",
         "src/shops/dto/*",
         "src/units/dto/*",
-        "src/users/dto/*"
+        "src/users/dto/*",
+        "src/views/dto/*"
       ],
-      "@app/enums": ["src/common/enums/index"],
-      "@app/interceptors": ["src/common/interceptors/index"],
-      "@app/middlewares": ["src/common/middlewares/index"],
-      "@app/pipes": ["src/common/pipes/index"],
       "@app/services/*": [
         "src/accounts/services/*",
         "src/admin/services/*",
@@ -67,7 +71,8 @@
         "src/shop-requests/services/*",
         "src/shops/services/*",
         "src/units/services/*",
-        "src/users/services/*"
+        "src/users/services/*",
+        "src/views/services/*"
       ],
       "@app/entities/*": [
         "src/accounts/entities/*",
@@ -88,11 +93,9 @@
         "src/shop-requests/entities/*",
         "src/shops/entities/*",
         "src/units/entities/*",
-        "src/users/entities/*"
-      ],
-      "@app/configs": ["src/common/configs/index"],
-      "@app/utils": ["src/common/utils/index"],
-      "@app/vendors/*": ["src/common/vendors/*"]
+        "src/users/entities/*",
+        "src/views/entities/*"
+      ]
     }
   }
 }

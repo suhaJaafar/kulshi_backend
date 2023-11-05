@@ -1,0 +1,15 @@
+import { ApiProperty } from "@nestjs/swagger";
+
+export class ConflictErrorDto {
+  @ApiProperty({ default: "Conflict" })
+  message: string;
+
+  @ApiProperty({
+    description: "The error details",
+    nullable: true,
+  })
+  error?: string;
+
+  @ApiProperty({ default: 409 })
+  statusCode: number;
+}

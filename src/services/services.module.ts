@@ -9,6 +9,7 @@ import { UnitsModule } from "../units/units.module";
 import { ShopsModule } from "../shops/shops.module";
 import { IamModule } from "../iam/iam.module";
 import { ServicesController } from "./controllers/services.controller";
+import { ViewsModule } from "../views/views.module";
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ServicesController } from "./controllers/services.controller";
     UnitsModule,
     ShopsModule,
     IamModule,
+    ViewsModule,
   ],
   controllers: [ServicesController],
   providers: [ServicesService, DbTransactionService],

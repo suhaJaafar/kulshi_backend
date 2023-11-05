@@ -7,36 +7,41 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
 } from "@nestjs/common";
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { FaqService } from "@app/services/faq.service";
 import { CreateFaqDto } from "@app/dto/create-faq.dto";
 import { UpdateFaqDto } from "@app/dto/update-faq.dto";
-import { AuthType, UserRole } from "@app/enums";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { Faq } from "@app/entities/faq.entity";
 import {
   FindFaqsQueryDto,
   FindManyFaqsDto,
 } from "@app/dto/find-faqs-query.dto";
-import { Auth, Roles } from "@app/decorators";
+import {
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { ParseIntGenericPipe } from "@app/pipes";
 
 @Controller("faq")
-@ApiTags("Faq")
+@ApiTags(Tag.Faq)
+@ApiInternalServerErrorGenericResponse()
 export class FaqController {
   constructor(private readonly faqService: FaqService) {}
 
@@ -46,8 +51,8 @@ export class FaqController {
   @ApiOperation({ summary: "Create faq", operationId: "createFaq" })
   @ApiBody({ type: CreateFaqDto })
   @ApiCreatedResponse({ type: Faq })
-  @ApiBadRequestResponse()
-  @ApiUnauthorizedResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   create(@Body() { ...createFaqDto }: CreateFaqDto) {
     return this.faqService.create(createFaqDto);
   }
@@ -56,7 +61,7 @@ export class FaqController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get faqs", operationId: "getFaqs" })
   @ApiOkResponse({ type: FindManyFaqsDto })
-  @ApiUnauthorizedResponse()
+  @ApiUnauthorizedGenericResponse()
   async findAll(
     @Query() params?: FindFaqsQueryDto,
   ): Promise<FindManyResponse<Faq>> {
@@ -67,9 +72,11 @@ export class FaqController {
   @ApiOperation({ summary: "Get a faq by ID", operationId: "getFaqById" })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Faq })
-  @ApiNotFoundResponse()
-  @ApiUnauthorizedResponse()
-  async findOneById(@Param("id", ParseIntPipe) id: number): Promise<Faq> {
+  @ApiNotFoundGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  async findOneById(
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<Faq> {
     const faq = await this.faqService.findOneById(id);
     if (!faq) throw new NotFoundException();
     return faq;
@@ -86,11 +93,11 @@ export class FaqController {
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateFaqDto })
   @ApiOkResponse({ type: Faq })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  @ApiUnauthorizedResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   update(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateFaqDto: UpdateFaqDto,
   ): Promise<Faq> {
     return this.faqService.updateById(id, updateFaqDto);
@@ -105,11 +112,11 @@ export class FaqController {
     operationId: "removeFaq",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiNoContentResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  @ApiUnauthorizedResponse()
-  async delete(@Param("id", ParseIntPipe) id: number): Promise<void> {
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  async delete(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
     await this.faqService.deleteFaq(id);
     return;
   }

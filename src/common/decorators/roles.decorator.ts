@@ -2,6 +2,7 @@ import { SetMetadata } from "@nestjs/common";
 import { UserRole } from "@app/enums";
 import { ApiExcludeController, ApiExcludeEndpoint } from "@nestjs/swagger";
 import { config } from "dotenv";
+import { ApiPrivate } from "./api-private.decorator";
 
 config();
 
@@ -17,16 +18,19 @@ export function Roles(...roles: UserRole[]): MethodDecorator & ClassDecorator {
   ) => {
     // Development environment is allowed to generate admin panel APIs
     const isDev = process.env.NODE_ENV === "development";
-    // Restricted if there are no roles for users and shops
+    // Restricted for admins if there are no roles for users and shops
     const isRestricted = !(
       roles.includes(UserRole.USER) || roles.includes(UserRole.SHOP)
     );
+    const isPrivate = !!roles.length;
     // Check if the target is a controller or a method
     if (key) {
       // It's a method, so check if roles include ADMIN and apply ApiExcludeEndpoint
       if (!isDev && isRestricted) {
         ApiExcludeEndpoint()(target, key, descriptor);
       }
+      // Private routes are only accessible by authenticated users
+      if (isPrivate) ApiPrivate()(target, key, descriptor);
 
       // Apply the metadata
       metadata(target, key, descriptor);
@@ -35,6 +39,7 @@ export function Roles(...roles: UserRole[]): MethodDecorator & ClassDecorator {
       if (!isDev && isRestricted) {
         ApiExcludeController()(target as any);
       }
+      if (isPrivate) ApiPrivate()(target as any);
 
       // Apply the metadata to the whole controller
       metadata(target as any);

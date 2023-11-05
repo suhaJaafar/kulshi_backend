@@ -7,31 +7,37 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
 } from "@nestjs/common";
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { OpeningHoursService } from "@app/services/opening-hours.service";
 import { CreateOpeningHourDto } from "@app/dto/create-opening-hour.dto";
 import { UpdateOpeningHourDto } from "@app/dto/update-opening-hour.dto";
-import { ActiveUser, Auth, Roles } from "@app/decorators";
-import { AuthType, UserRole } from "@app/enums";
+import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { OpeningHour } from "@app/entities/opening-hour.entity";
+import { ParseIntGenericPipe } from "@app/pipes";
 
 @Controller("opening-hours")
-@ApiTags("Opening Hours")
+@ApiTags(Tag.OpeningHours)
+@ApiInternalServerErrorGenericResponse()
 export class OpeningHoursController {
   constructor(private readonly openingHoursService: OpeningHoursService) {}
 
@@ -44,8 +50,8 @@ export class OpeningHoursController {
   })
   @ApiBody({ type: CreateOpeningHourDto })
   @ApiCreatedResponse({ type: OpeningHour })
-  @ApiUnauthorizedResponse()
-  @ApiBadRequestResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiBadRequestGenericResponse()
   create(
     @Body() dto: CreateOpeningHourDto,
     @ActiveUser() user: ActiveUserData,
@@ -66,8 +72,7 @@ export class OpeningHoursController {
     example: "ebf4068a-09b3-45ff-ab1a-bdf1c8de0e07",
   })
   @ApiOkResponse({ type: [OpeningHour] })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   async getOpeningHoursByShopId(
     @Param("shopId") shopId: string,
   ): Promise<OpeningHour[]> {
@@ -77,14 +82,14 @@ export class OpeningHoursController {
   @Get("by-id/:id")
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiUnauthorizedResponse({ description: "Unauthorized" })
+  @ApiUnauthorizedGenericResponse({ description: "Unauthorized" })
   @ApiOperation({
     summary: "Get Opening Hour by ID",
     operationId: "getOpeningHourById",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async getOpeningHourById(
     @Param("id") id: number,
     @ActiveUser() user: ActiveUserData,
@@ -106,9 +111,9 @@ export class OpeningHoursController {
   })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: OpeningHour })
-  @ApiNotFoundResponse()
+  @ApiNotFoundGenericResponse()
   async update(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateOpeningHourDto: UpdateOpeningHourDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<OpeningHour> {
@@ -128,12 +133,12 @@ export class OpeningHoursController {
     operationId: "removeOpeningHour",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiNoContentResponse()
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNoContentGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async removeOpeningHour(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
     await this.openingHoursService.removeOneAsShopOwner(id, user);

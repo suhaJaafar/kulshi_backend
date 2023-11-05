@@ -1,23 +1,21 @@
 import { Controller, Get } from "@nestjs/common";
+import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import {
-  ApiBearerAuth,
-  ApiCookieAuth,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
-import { ApiUnauthorizedGenericResponse, Auth, Roles } from "@app/decorators";
-import { AuthType, UserRole } from "@app/enums";
+  ApiInternalServerErrorGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { FacetsDto } from "@app/dto/facets.dto";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 
 @Controller("admin")
-@ApiTags("Admin")
+@ApiTags(Tag.Admin)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiCookieAuth()
-@ApiBearerAuth()
 @ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class AdminController {
   constructor(private readonly dbTransactionService: DbTransactionService) {}
 

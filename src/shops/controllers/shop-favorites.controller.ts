@@ -8,39 +8,45 @@ import {
   Post,
 } from "@nestjs/common";
 import {
-  ApiAcceptedResponse,
-  ApiBadRequestResponse,
   ApiBody,
-  ApiNotFoundResponse,
+  ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { AuthType, UserRole } from "@app/enums";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { ShopsService } from "@app/services/shops.service";
-import { ActiveUser, Auth, Roles } from "@app/decorators";
+import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
 import { ShopFavoriteDto } from "@app/dto/create-shop.dto";
 import { Shop } from "@app/entities/shop.entity";
 
 @Controller("shops/favorites")
-@ApiTags("Favorites")
+@ApiTags(Tag.Favorites)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.USER)
-@ApiUnauthorizedResponse()
+@ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class ShopFavoritesController {
   constructor(private readonly shopsService: ShopsService) {}
 
   @Post()
-  @HttpCode(HttpStatus.ACCEPTED)
   @ApiBody({ type: ShopFavoriteDto })
   @ApiOperation({
     summary: "Add shop to favorites",
     operationId: "addShopToFavorites",
   })
-  @ApiAcceptedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiCreatedResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async addFavoriteShop(
     @Body() shopFavoriteDto: ShopFavoriteDto,
     @ActiveUser() activeUser: ActiveUserData,
@@ -49,6 +55,10 @@ export class ShopFavoritesController {
   }
 
   @Get()
+  @Roles(UserRole.USER)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   @ApiOperation({
     summary: "Get favorite shops",
     operationId: "getFavoriteShops",
@@ -61,13 +71,13 @@ export class ShopFavoritesController {
   }
 
   @Delete()
-  @HttpCode(HttpStatus.ACCEPTED)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Remove shop from favorites",
     operationId: "removeShopFromFavorites",
   })
-  @ApiAcceptedResponse()
-  @ApiNotFoundResponse()
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
   async removeFavoriteShop(
     @Body() shopFavoriteDto: ShopFavoriteDto,
     @ActiveUser() activeUser: ActiveUserData,

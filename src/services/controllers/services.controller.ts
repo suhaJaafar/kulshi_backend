@@ -7,7 +7,6 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -16,33 +15,45 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { ServicesService } from "@app/services/services.service";
 import { CreateServiceDto } from "@app/dto/create-service.dto";
 import { UpdateServiceDto } from "@app/dto/update-service.dto";
-import { AuthType, UserRole } from "@app/enums";
-import { ActiveUser, ApiFile, Auth, Roles } from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
+import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiFile,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
 import { Service } from "@app/entities/service.entity";
 import {
   FindManyServicesDto,
   FindServicesQueryDto,
 } from "@app/dto/find-services-query.dto";
 import { FileValidatorInterceptor } from "@app/interceptors";
+import { ParseIntGenericPipe } from "@app/pipes";
+import { ViewsService } from "@app/services/views.service";
 
 @Controller("services")
-@ApiTags("Services")
+@ApiTags(Tag.Services)
+@ApiInternalServerErrorGenericResponse()
 export class ServicesController {
-  constructor(private readonly servicesService: ServicesService) {}
+  constructor(
+    private readonly servicesService: ServicesService,
+    private readonly viewsService: ViewsService,
+  ) {}
 
   @Post()
   @Roles(UserRole.SHOP)
@@ -55,8 +66,8 @@ export class ServicesController {
   @ApiBody({ type: CreateServiceDto })
   @ApiOperation({ summary: "Create a service", operationId: "createService" })
   @ApiCreatedResponse({ type: Service })
-  @ApiUnauthorizedResponse()
-  @ApiBadRequestResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiBadRequestGenericResponse()
   create(
     @UploadedFile() file: Express.Multer.File,
     @Body() { file: _, ...dto }: CreateServiceDto,
@@ -85,12 +96,13 @@ export class ServicesController {
   })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Service })
-  @ApiNotFoundResponse()
+  @ApiNotFoundGenericResponse()
   async getServiceById(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<Service> {
     const service = await this.servicesService.findOneById(id);
     if (!service) throw new NotFoundException();
+    await this.viewsService.recordViewOf([service]);
     return service;
   }
 
@@ -109,11 +121,11 @@ export class ServicesController {
   })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Service })
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async update(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() { file: _, ...dto }: UpdateServiceDto,
     @UploadedFile() file: Express.Multer.File,
     @ActiveUser() user: ActiveUserData,
@@ -131,12 +143,12 @@ export class ServicesController {
   })
   @ApiParam({ name: "id", type: Number })
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiNoContentResponse()
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNoContentGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async removeServiceById(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
     await this.servicesService.removeAsShopOwner(id, user);
@@ -153,12 +165,12 @@ export class ServicesController {
   })
   @ApiParam({ name: "id", type: Number })
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiNoContentResponse()
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNoContentGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async removeServiceCoverById(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {
     await this.servicesService.removeCoverAsShopOwner(id, user);

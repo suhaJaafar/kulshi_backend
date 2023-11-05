@@ -7,36 +7,41 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
 } from "@nestjs/common";
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { CategoriesService } from "@app/services/categories.service";
 import { CreateCategoryDto } from "@app/dto/create-category.dto";
 import { UpdateCategoryDto } from "@app/dto/update-category.dto";
 import { Category } from "@app/entities/category.entity";
-import { AuthType, UserRole } from "@app/enums";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import {
   FindCategoriesQueryDto,
   FindManyCategoriesDto,
 } from "@app/dto/find-categories-query.dto";
-import { Auth, Roles } from "@app/decorators";
+import {
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { ParseIntGenericPipe } from "@app/pipes";
 
 @Controller("categories")
-@ApiTags("Categories")
+@ApiTags(Tag.Categories)
+@ApiInternalServerErrorGenericResponse()
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
 
@@ -58,10 +63,10 @@ export class CategoriesController {
   })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Category })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async getCategoryById(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<Category> {
     const category = await this.categoriesService.findOneById(id);
     if (!category) throw new NotFoundException();
@@ -77,8 +82,8 @@ export class CategoriesController {
   })
   @ApiBody({ type: CreateCategoryDto })
   @ApiCreatedResponse({ type: Category })
-  @ApiUnauthorizedResponse()
-  @ApiBadRequestResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiBadRequestGenericResponse()
   createCategory(
     @Body() createCategoryDto: CreateCategoryDto,
   ): Promise<Category> {
@@ -95,11 +100,11 @@ export class CategoriesController {
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateCategoryDto })
   @ApiOkResponse({ type: Category })
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   updateCategory(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateCategoryDto: UpdateCategoryDto,
   ): Promise<Category> {
     return this.categoriesService.updateById(id, updateCategoryDto);
@@ -114,11 +119,13 @@ export class CategoriesController {
     operationId: "removeCategory",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiNoContentResponse()
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  async removeCategory(@Param("id", ParseIntPipe) id: number): Promise<void> {
+  @ApiNoContentGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  async removeCategory(
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<void> {
     await this.categoriesService.removeById(id);
     return;
   }

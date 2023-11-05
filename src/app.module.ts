@@ -38,6 +38,7 @@ import { ShopSubscriber } from "./shops/subscribers/shops.subscriber";
 import { UserSubscriber } from "./users/subscribers/users.subscriber";
 import { SearchController } from "./search/controllers/search.controller";
 import { AdminController } from "./admin/controllers/admin.controller";
+import { ViewsModule } from "./views/views.module";
 import { EmailProvider } from "./notify/email.provider";
 import { NotifyModule } from "./notify/notify.module";
 
@@ -75,6 +76,8 @@ import { NotifyModule } from "./notify/notify.module";
     }),
     UnitsModule,
     UsersModule,
+    AdminModule,
+    ViewsModule,
     NotifyModule,
   ],
   controllers: [AdminController, AppController, SearchController],

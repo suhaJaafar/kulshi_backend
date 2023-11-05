@@ -8,17 +8,12 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
 } from "@nestjs/common";
-import { isEnum } from "class-validator";
 import {
-  ApiBearerAuth,
   ApiBody,
-  ApiCookieAuth,
-  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -27,7 +22,7 @@ import {
 import { ArchivesService } from "@app/services/archives.service";
 import { CreateArchiveDto } from "@app/dto/create-archive.dto";
 import { UpdateArchiveDto } from "@app/dto/update-archive.dto";
-import { AuthType, SupportedLanguages, UserRole } from "@app/enums";
+import { AuthType, SupportedLanguages, Tag, UserRole } from "@app/enums";
 import { Archive } from "@app/entities/archive.entity";
 import {
   FindArchivesQueryDto,
@@ -37,22 +32,24 @@ import {
   ApiAcceptLanguageHeader,
   ApiBadRequestGenericResponse,
   ApiCreatedGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
   ApiNotFoundGenericResponse,
   ApiUnauthorizedGenericResponse,
   Auth,
   Roles,
 } from "@app/decorators";
+import { ParseEnumGenericPipe, ParseIntGenericPipe } from "@app/pipes";
 
 @Controller("archives")
 @Auth(AuthType.Bearer, AuthType.Cookie)
-@ApiTags("Archives")
+@ApiTags(Tag.Archives)
+@ApiInternalServerErrorGenericResponse()
 export class ArchivesController {
   constructor(private readonly archivesService: ArchivesService) {}
 
   @Post()
   @Roles(UserRole.ADMIN)
-  @ApiCookieAuth()
-  @ApiBearerAuth()
   @ApiOperation({
     summary: "Create an archive",
     operationId: "createArchive",
@@ -67,31 +64,30 @@ export class ArchivesController {
 
   @Get()
   @Roles(UserRole.ADMIN)
-  @ApiCookieAuth()
-  @ApiBearerAuth()
   @ApiOperation({
     summary: "Get all archives",
     operationId: "getArchives",
   })
   @ApiOkResponse({ type: FindManyArchivesDto, description: "Archives found" })
-  @ApiBadRequestGenericResponse({ in: ["params"] })
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   findAll(@Query() params: FindArchivesQueryDto): Promise<FindManyArchivesDto> {
     return this.archivesService.findAll(params);
   }
 
   @Get("by-id/:id")
   @Roles(UserRole.ADMIN)
-  @ApiCookieAuth()
-  @ApiBearerAuth()
   @ApiOperation({
     summary: "Get an archive by ID",
     operationId: "getArchiveById",
   })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Archive, description: "Archive found" })
-  @ApiBadRequestGenericResponse({ in: ["params"] })
+  @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
-  async findOne(@Param("id", ParseIntPipe) id: number): Promise<Archive> {
+  async findOne(
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<Archive> {
     const archive = await this.archivesService.findOneById(+id);
     if (!archive) throw new NotFoundException();
     return archive;
@@ -106,14 +102,18 @@ export class ArchivesController {
   @ApiParam({ name: "slug", type: String, example: "privacy-policy" })
   @ApiAcceptLanguageHeader()
   @ApiOkResponse({ type: Archive, description: "Found Archive" })
+  @ApiBadRequestGenericResponse({ description: "Language not supported" })
   @ApiNotFoundGenericResponse()
   async findOneBySlug(
     @Param("slug") slug: string,
-    @Headers("accept-language") lang: SupportedLanguages,
+    @Headers("accept-language")
+    headerLang: SupportedLanguages = SupportedLanguages.AR,
   ): Promise<Archive> {
-    if (!isEnum(lang, SupportedLanguages)) {
-      throw new NotFoundException("Language not supported");
-    }
+    const pipe = new ParseEnumGenericPipe(SupportedLanguages);
+    const lang = await pipe.transform(headerLang, {
+      data: "accept-language",
+      type: "custom",
+    });
 
     const archive = await this.archivesService.findOneBySlug(slug, lang);
     if (!archive) throw new NotFoundException();
@@ -122,8 +122,6 @@ export class ArchivesController {
 
   @Patch("by-id/:id")
   @Roles(UserRole.ADMIN)
-  @ApiCookieAuth()
-  @ApiBearerAuth()
   @ApiOperation({
     summary: "Update an archive by ID",
     operationId: "updateArchiveById",
@@ -131,10 +129,11 @@ export class ArchivesController {
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateArchiveDto })
   @ApiOkResponse({ type: Archive, description: "Updated Archive" })
-  @ApiBadRequestGenericResponse({ in: ["body", "params"] })
+  @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
+  @ApiNotFoundGenericResponse()
   update(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateArchiveDto: UpdateArchiveDto,
   ): Promise<Archive> {
     return this.archivesService.update(id, updateArchiveDto);
@@ -143,17 +142,15 @@ export class ArchivesController {
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.ADMIN)
-  @ApiCookieAuth()
-  @ApiBearerAuth()
   @ApiOperation({
     summary: "Delete an archive by ID",
     operationId: "deleteArchiveById",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiNoContentResponse()
-  @ApiBadRequestGenericResponse({ in: ["params"] })
+  @ApiNoContentGenericResponse()
+  @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  async remove(@Param("id", ParseIntPipe) id: number): Promise<void> {
+  async remove(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
     await this.archivesService.remove(id);
     return;
   }
