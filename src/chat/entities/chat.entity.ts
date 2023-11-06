@@ -1,0 +1,34 @@
+import { User } from "@app/entities/user.entity";
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from "typeorm";
+
+@Entity()
+export class Chat {
+  @PrimaryGeneratedColumn()
+  id: string;
+
+  @Column()
+  message: string;
+
+  @ManyToOne(() => User, (user) => user.sender, {
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
+    eager: true,
+  })
+  sender: User;
+
+  @ManyToOne(() => User, (user) => user.receiver, {
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
+    eager: true,
+  })
+  receiver: User;
+
+  @CreateDateColumn()
+  createdAt: Date;
+}
