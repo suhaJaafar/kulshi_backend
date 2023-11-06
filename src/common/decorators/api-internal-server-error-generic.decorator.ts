@@ -1,4 +1,4 @@
-import { ApiInternalServerErrorResponse } from "@nestjs/swagger";
+import { ApiInternalServerErrorResponse, ApiResponse } from "@nestjs/swagger";
 import { InternalErrorDto } from "@app/dto/internal-error.dto";
 
 interface Options {
@@ -19,9 +19,17 @@ export function ApiInternalServerErrorGenericResponse({
         type: InternalErrorDto,
         description: description ?? "Internal server error",
       })(target, key, descriptor);
+      ApiResponse({
+        type: InternalErrorDto,
+        description: description ?? "Internal server error",
+      })(target, key, descriptor);
     } else {
       // Class
       ApiInternalServerErrorResponse({
+        type: InternalErrorDto,
+        description: description ?? "Internal server error",
+      })(target as any);
+      ApiResponse({
         type: InternalErrorDto,
         description: description ?? "Internal server error",
       })(target as any);
