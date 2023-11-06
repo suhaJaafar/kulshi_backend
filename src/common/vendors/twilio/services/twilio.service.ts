@@ -4,7 +4,7 @@ import {
   TWILIO_VERIFY_PROVIDER,
 } from "@app/constants";
 import { ServiceContext as VerifyingService } from "twilio/lib/rest/verify/v2/service";
-import { MessageContext as MessagingService } from "twilio/lib/rest/api/v2010/account/message";
+import { MessageListInstance } from "twilio/lib/rest/api/v2010/account/message";
 import { VerificationInstance } from "twilio/lib/rest/verify/v2/service/verification";
 import { VerificationCheckInstance } from "twilio/lib/rest/verify/v2/service/verificationCheck";
 import { PhoneDto } from "@app/dto/phone.dto";
@@ -17,7 +17,7 @@ export class TwilioService {
     @Inject(TWILIO_VERIFY_PROVIDER)
     private readonly twilioVerify: VerifyingService,
     @Inject(TWILIO_MESSAGING_PROVIDER)
-    private readonly twilioMessage: MessagingService,
+    private readonly twilioMessage: MessageListInstance,
   ) {}
 
   sendOtpVerification(phoneDto: PhoneDto): Promise<VerificationInstance> {
@@ -36,6 +36,19 @@ export class TwilioService {
     return this.twilioVerify.verificationChecks.create({
       to: phone,
       code: verifyOtpDto.otp,
+    });
+  }
+
+  async sendMessage(
+    { phoneNumber, countryCode, channel }: PhoneDto,
+    message: string,
+  ) {
+    const phone = `+${countryCode}${phoneNumber}`;
+    const prefix = channel === PhoneChannel.WhatsApp ? "whatsapp:" : "";
+    return this.twilioMessage.create({
+      body: prefix + message,
+      from: prefix + process.env.TWILIO_PHONE_NUMBER,
+      to: phone,
     });
   }
 }

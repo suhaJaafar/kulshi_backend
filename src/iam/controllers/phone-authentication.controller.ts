@@ -38,7 +38,6 @@ import {
 } from "@app/enums";
 import { PhoneDto } from "@app/dto/phone.dto";
 import { VerifyOtpDto } from "@app/dto/verify-otp-dto";
-import { OtpService } from "@app/services/otp.service";
 import { PhoneAuthenticationService } from "@app/services/phone-authentication.service";
 import {
   getRestrictedRoles,
@@ -48,6 +47,7 @@ import {
 import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { PhoneAcceptedDto } from "@app/dto/phone-accepted.dto";
 import { RedisService } from "@app/vendors/redis";
+import { MessagingService } from "@app/services/messaging.service";
 
 @Auth(AuthType.None)
 @Controller("authentication/phone")
@@ -57,7 +57,7 @@ export class PhoneAuthenticationController {
   private readonly logger = new Logger(PhoneAuthenticationController.name);
   constructor(
     private readonly phoneAuthenticationService: PhoneAuthenticationService,
-    private readonly otpService: OtpService,
+    private readonly messagingService: MessagingService,
     private readonly configService: ConfigService,
     private readonly redisService: RedisService,
   ) {}
@@ -89,7 +89,7 @@ export class PhoneAuthenticationController {
     // Send OTP
     let result: VerificationInstance | undefined;
     try {
-      result = await this.otpService.sendVerifyOtp(phoneDto);
+      result = await this.messagingService.sendVerifyOtp(phoneDto);
     } catch (error) {
       this.logger.error(error);
       throw new InternalServerErrorException(
@@ -136,7 +136,7 @@ export class PhoneAuthenticationController {
     // Send OTP
     let result: VerificationInstance | undefined;
     try {
-      result = await this.otpService.sendVerifyOtp(phoneDto);
+      result = await this.messagingService.sendVerifyOtp(phoneDto);
     } catch (error) {
       this.logger.error(error);
       throw new InternalServerErrorException(
@@ -182,7 +182,7 @@ export class PhoneAuthenticationController {
     // Verify phone number with OTP
     let result: VerificationCheckInstance | undefined;
     try {
-      result = await this.otpService.verifyOtp(verifyOtpDto);
+      result = await this.messagingService.verifyOtp(verifyOtpDto);
     } catch (error) {
       this.logger.error(error);
       throw new BadRequestException("Verification expired");

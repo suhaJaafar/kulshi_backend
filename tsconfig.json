@@ -63,6 +63,8 @@
         "src/geolocation/services/*",
         "src/iam/services/*",
         "src/images/services/*",
+        "src/mailing/services/*",
+        "src/messaging/services/*",
         "src/opening-hours/services/*",
         "src/phone-numbers/services/*",
         "src/search/services/*",

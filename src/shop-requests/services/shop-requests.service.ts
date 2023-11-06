@@ -21,7 +21,7 @@ import { getPaginationResult } from "@app/utils";
 import { FindShopRequestsQueryDto } from "@app/dto/find-shop-requests-query.dto";
 import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
 import { cityCoordinates } from "../constants";
-import { NotifyService } from "src/notify/notify.service";
+import { NotifyService } from "../../notify/services/notify.service";
 
 @Injectable()
 export class ShopRequestsService {
@@ -181,30 +181,62 @@ export class ShopRequestsService {
             await queryRunner.manager.save(User, user);
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
-            await this.notifyService.sendApprovalEmail(
-              shopRequest.email,
-              shopRequest.name,
-            );
-            await this.notifyService.sendSMS(
-              shopRequest.phoneNumber,
-              'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، مبروك لقد تم قبول طلبك لأضافة محل . ',
-              shopRequest.countryCode.toString(),
-            );
+            try {
+              await this.notifyService.sendApprovalEmail(
+                shopRequest.email,
+                shopRequest.name,
+              );
+            } catch (error) {
+              this.logger.error(
+                `Failed to send email acceptance notification to ${shopRequest.email}`,
+                error,
+              );
+            }
+            try {
+              await this.notifyService.sendMessage(
+                {
+                  phoneNumber: shopRequest.phoneNumber,
+                  countryCode: shopRequest.countryCode,
+                },
+                'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، مبروك لقد تم قبول طلبك لأضافة محل . ',
+              );
+            } catch (error) {
+              this.logger.error(
+                `Failed to send SMS acceptance notification to ${shopRequest.phoneNumber}`,
+                error,
+              );
+            }
 
             return;
           case "REJECTED":
             // Permanently delete the request apply for future reference
             await queryRunner.manager.remove(ShopRequest, shopRequest);
 
-            await this.notifyService.sendRejectEmail(
-              shopRequest.email,
-              shopRequest.name,
-            );
-            await this.notifyService.sendSMS(
-              shopRequest.phoneNumber,
-              'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، نعتذر لقد تم رفض طلبك لأضافة محل . ',
-              shopRequest.countryCode.toString(),
-            );
+            try {
+              await this.notifyService.sendRejectEmail(
+                shopRequest.email,
+                shopRequest.name,
+              );
+            } catch (error) {
+              this.logger.error(
+                `Failed to send email rejection notification to ${shopRequest.email}`,
+                error,
+              );
+            }
+            try {
+              await this.notifyService.sendMessage(
+                {
+                  phoneNumber: shopRequest.phoneNumber,
+                  countryCode: shopRequest.countryCode,
+                },
+                'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، نعتذر لقد تم رفض طلبك لأضافة محل . ',
+              );
+            } catch (error) {
+              this.logger.error(
+                `Failed to send SMS rejection notification to ${shopRequest.phoneNumber}`,
+                error,
+              );
+            }
 
             return;
           default:

@@ -39,8 +39,9 @@ import { UserSubscriber } from "./users/subscribers/users.subscriber";
 import { SearchController } from "./search/controllers/search.controller";
 import { AdminController } from "./admin/controllers/admin.controller";
 import { ViewsModule } from "./views/views.module";
-import { EmailProvider } from "./notify/email.provider";
 import { NotifyModule } from "./notify/notify.module";
+import { MessagingModule } from "./messaging/messaging.module";
+import { MailingModule } from "./mailing/mailing.module";
 
 @Module({
   imports: [
@@ -79,6 +80,8 @@ import { NotifyModule } from "./notify/notify.module";
     AdminModule,
     ViewsModule,
     NotifyModule,
+    MessagingModule,
+    MailingModule,
   ],
   controllers: [AdminController, AppController, SearchController],
   providers: [
@@ -88,7 +91,6 @@ import { NotifyModule } from "./notify/notify.module";
     ServiceSubscriber,
     ShopSubscriber,
     UserSubscriber,
-    EmailProvider,
   ],
   exports: [RedisModule],
 })
