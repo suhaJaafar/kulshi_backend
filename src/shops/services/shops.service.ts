@@ -256,8 +256,6 @@ export class ShopsService {
   async removeImageById(id: number, user: ActiveUserData): Promise<void> {
     const shop = await this.repo.findOne({
       where: { user: { id: user.sub } },
-      relations: ["images"],
-      loadEagerRelations: false,
     });
 
     if (!shop) {
