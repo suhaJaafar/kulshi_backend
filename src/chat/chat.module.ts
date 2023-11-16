@@ -9,11 +9,13 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 import { CloudinaryModule } from "@app/vendors/cloudinary";
 import { UsersModule } from "src/users/users.module";
 import { AccessTokenGuard, CookieAuthGuard } from "@app/guards";
-import { JwtModule } from "@nestjs/jwt";
+import { JwtModule, JwtService } from "@nestjs/jwt";
 import { jwtConfig } from "@app/configs";
 import { APP_GUARD } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
 import { WebSocketAuthenticationGuard } from "../common/guards/websocket-authentication.guard";
+import { AuthenticationService } from "@app/services/authentication.service";
+import { IamModule } from "src/iam/iam.module";
 @Module({
   imports: [
     JwtModule.registerAsync(jwtConfig.asProvider()),
@@ -26,6 +28,7 @@ import { WebSocketAuthenticationGuard } from "../common/guards/websocket-authent
     ChatGateway,
     ChatService,
     UsersService,
+    JwtService,
     DbTransactionService,
     { provide: APP_GUARD, useClass: WebSocketAuthenticationGuard },
     AccessTokenGuard,

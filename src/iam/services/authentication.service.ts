@@ -93,4 +93,25 @@ export class AuthenticationService {
       },
     );
   }
+
+  async getUserFromAuthenticationToken(authToken: string): Promise<User> {
+    try {
+      const { sub } = await this.jwtService.verifyAsync(authToken, {
+        secret: this.jwtConfig.secret,
+        audience: this.jwtConfig.audience,
+        issuer: this.jwtConfig.issuer,
+      });
+
+      const user = await this.usersService.findOneById(sub);
+
+      if (!user) {
+        throw new UnauthorizedException('User not found');
+      }
+
+      return user;
+    } catch (err) {
+      this.logger.error(err);
+      throw new UnauthorizedException('Invalid token');
+    }
+  }
 }

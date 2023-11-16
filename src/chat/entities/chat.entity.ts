@@ -6,28 +6,29 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
+import { UUID } from "typeorm/driver/mongodb/bson.typings";
 
 @Entity()
 export class Chat {
   @PrimaryGeneratedColumn()
-  id: string;
+  id: number;
 
   @Column()
   message: string;
 
-  @ManyToOne(() => User, (user) => user.sender, {
+  @ManyToOne(() => User, (user) => user.chats, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
     eager: true,
   })
-  sender: User;
+  user: User;
 
-  @ManyToOne(() => User, (user) => user.receiver, {
-    onDelete: "CASCADE",
-    orphanedRowAction: "delete",
-    eager: true,
-  })
-  receiver: User;
+  // @ManyToOne(() => User, (user) => user.receiver, {
+  //   onDelete: "CASCADE",
+  //   orphanedRowAction: "delete",
+  //   eager: true,
+  // })
+  // receiver: User;
 
   @CreateDateColumn()
   createdAt: Date;
