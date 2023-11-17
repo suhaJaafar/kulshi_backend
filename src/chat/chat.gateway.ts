@@ -59,10 +59,10 @@ export class ChatGateway implements OnGatewayConnection {
 
   @SubscribeMessage('sendChat')
   handleSendChat(client: Socket, payload: CreateChatDto) {
-  const { userId, receiverId, message } = payload;
+  const { senderId, receiverId, message } = payload;
   const receiverSocket = this.userSockets.get(receiverId);
   if (receiverSocket) {
-    receiverSocket.emit('newChat', { message, senderId: userId });
+    receiverSocket.emit('newChat', { message, senderId: senderId });
   } else {
     // Handle case where the receiver is not online
   }

@@ -21,9 +21,9 @@ export class Chat {
     orphanedRowAction: "delete",
     eager: true,
   })
-  user: User;
+  sender: User;
 
-  @ManyToOne(() => User, (user) => user.message, {
+  @ManyToOne(() => User, (user) => user.receiver, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
     eager: true,

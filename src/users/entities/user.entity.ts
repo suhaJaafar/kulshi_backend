@@ -150,19 +150,19 @@ export class User {
   @ManyToMany(() => Shop, { nullable: true })
   favoriteShops?: Shop[];
 
-  @OneToMany(() => Chat, (chat) => chat.user, {
+  @OneToMany(() => Chat, (chat) => chat.sender, {
     cascade: true,
     nullable: true,
   })
   @ApiProperty({ type: () => [Chat], nullable: true })
   chats?: Chat[];
 
-  @OneToMany(() => Chat, (chat) => chat.user, {
+  @OneToMany(() => Chat, (chat) => chat.receiver, {
     cascade: true,
     nullable: true,
   })
   @ApiProperty({ type: () => [Chat], nullable: true })
-  message?: Chat[];
+  receiver?: Chat[];
 
 
   @CreateDateColumn()
