@@ -6,4 +6,7 @@ export class CreateChatDto {
 
   @IsUUID()
   userId: string;
+
+  @IsUUID()
+  receiverId: string;
 }

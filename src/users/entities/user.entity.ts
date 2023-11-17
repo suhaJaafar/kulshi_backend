@@ -157,6 +157,13 @@ export class User {
   @ApiProperty({ type: () => [Chat], nullable: true })
   chats?: Chat[];
 
+  @OneToMany(() => Chat, (chat) => chat.user, {
+    cascade: true,
+    nullable: true,
+  })
+  @ApiProperty({ type: () => [Chat], nullable: true })
+  message?: Chat[];
+
 
   @CreateDateColumn()
   @ApiProperty()

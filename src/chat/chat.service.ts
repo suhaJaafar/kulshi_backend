@@ -15,51 +15,31 @@ import { UsersService } from "@app/services/users.service";
 import { Socket } from "socket.io";
 import { WsException } from "@nestjs/websockets";
 import { User } from "@app/entities/user.entity";
-import { ActiveUser } from "@app/decorators";
-// import { AuthenticationService } from "@app/services/authentication.service";
 import { JwtService } from "@nestjs/jwt";
 import { ConfigType } from "@nestjs/config";
 import { jwtConfig as jwtConfiguration } from "@app/configs";
+import { ActiveUser } from "@app/decorators";
 
 @Injectable()
 export class ChatService {
+  private userSockets = new Map<string, Socket>();
+
   private readonly logger = new Logger(ChatService.name);
   constructor(
     @InjectRepository(Chat) private readonly chatRepository: Repository<Chat>,
-    // @Inject(jwtConfiguration.KEY)
-    // private readonly jwtConfig: ConfigType<typeof jwtConfiguration>,
     private readonly dbTransactionService: DbTransactionService,
     private readonly usersService: UsersService,
-    // private readonly authService: AuthenticationService,
-    // private readonly jwtService: JwtService,
-
-
   ) {}
 
-  async getUserFromSocket(socket: Socket, @ActiveUser() activeUser: ActiveUserData) {
-    let auth_token = socket.handshake.headers.authorization;
-    auth_token = auth_token?.split(' ')[1];
+  async saveChat(createChatDto: CreateChatDto): Promise<Chat> {
+    const chat = this.chatRepository.create(createChatDto);
+    return this.chatRepository.save(chat);
+  }
 
-    if (!auth_token) {
-        throw new WsException('Authorization token not provided.');
-    }
+  async getChatsForUser(userId: string) {
+    // return this.chatRepository.find({ where: { userId }, order: { createdAt: 'DESC' } });
+  }
 
-    try {
-        if (!activeUser || !activeUser.sub) {
-            throw new WsException('Invalid or missing user information.');
-        }
-
-        const user = await this.usersService.findOneById(activeUser.sub);
-
-        if (!user) {
-            throw new WsException('User not found or invalid credentials.');
-        }
-
-        return user;
-    } catch (error) {
-        throw new WsException(`Error fetching user: ${error.message}`);
-    }
-}
 
 // async getUserFromSocket(socket: Socket, id: userId) {
 //   let auth_token = socket.handshake.headers.authorization;
@@ -141,35 +121,62 @@ export class ChatService {
 //   await newMessage.save
 //  return newMessage
 // }
-async getAllMessages() {
- return this.chatRepository.find({ relations: ["user"] });
-}
+
+// async getAllMessages() {
+//  return this.chatRepository.find({ relations: ["user"] });
+// }
+
+// sendMessage(sender: string, recipient: string, message: string): void {
+//   // Implement your logic to send a message to the recipient
+//   // You can use this.userSockets to get the recipient's socket
+//   const recipientSocket = this.userSockets.get(recipient);
+//   if (recipientSocket) {
+//     recipientSocket.emit('message', { sender, message });
+//   }
+// }
+
+// // Method to associate a user with their WebSocket connection
+// setUserSocket(userId: string, socket: Socket): void {
+//   this.userSockets.set(userId, socket);
+// }
+
+// // Method to remove a user's WebSocket connection
+// removeUserSocket(userId: string): void {
+//   this.userSockets.delete(userId);
+// }
 
 
-async createMessage(createChatDto: CreateChatDto, userId: string): Promise<Chat> {
-  const { message } = createChatDto;
 
-  try {
-    return await this.dbTransactionService.runInTransaction(async (queryRunner) => {
-      // const user = await queryRunner.manager.findOne(User, userId);
-      const user = await this.usersService.findOneById(userId);
+// async createMessage(createChatDto: CreateChatDto, userId: string): Promise<Chat> {
+//   const { message } = createChatDto;
 
-      if (!user) {
-        throw new NotFoundException(`User with ID ${userId} not found`);
-      }
+//   try {
+//     console.log('Creating message for user ID:', userId);
 
-      const newChat = this.chatRepository.create({
-        message,
-        user,
-      });
+//     return await this.dbTransactionService.runInTransaction(async (queryRunner) => {
+//       const user = await this.usersService.findOneById(userId);
 
-      return await queryRunner.manager.save(newChat);
-    });
-  } catch (err) {
-    this.logger.error(err);
-    throw new InternalServerErrorException("Failed to create Chat");
-  }
-}
+//       if (!user) {
+//         throw new NotFoundException(`User with ID ${userId} not found`);
+//       }
+
+//       const newChat = this.chatRepository.create({
+//         message,
+//         // receiverId,
+//         user,
+//       });
+
+//       console.log('New chat:', newChat);
+
+//       return await queryRunner.manager.save(newChat);
+//     });
+//   } catch (err) {
+//     this.logger.error(err);
+//     console.error('Error creating message:', err);
+//     throw new InternalServerErrorException("Failed to create Chat");
+//   }
+// }
+
 
 
   // async getMessages(): Promise<Chat[]> {

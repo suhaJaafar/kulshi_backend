@@ -23,12 +23,12 @@ export class Chat {
   })
   user: User;
 
-  // @ManyToOne(() => User, (user) => user.receiver, {
-  //   onDelete: "CASCADE",
-  //   orphanedRowAction: "delete",
-  //   eager: true,
-  // })
-  // receiver: User;
+  @ManyToOne(() => User, (user) => user.message, {
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
+    eager: true,
+  })
+  receiver: User;
 
   @CreateDateColumn()
   createdAt: Date;
