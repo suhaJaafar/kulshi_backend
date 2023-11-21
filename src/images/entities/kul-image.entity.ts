@@ -24,10 +24,11 @@ import { CloudinaryService } from "@app/vendors/cloudinary";
 import { ConfigService } from "@nestjs/config";
 import { Seed } from "@app/entities/seed.entity";
 import { parseSimpleArray } from "@app/utils";
+import { ChatMessage } from "@app/entities/chat-message.entity";
 
 type Relations = keyof Pick<
   KulImage,
-  "seed" | "user" | "shop" | "banner" | "categories" | "service"
+  "user" | "categories" | "shop" | "banner" | "service" | "chatMessage" | "seed"
 >;
 type PartialRelations = Partial<Pick<KulImage, Relations>>;
 
@@ -95,6 +96,13 @@ export class KulImage {
     orphanedRowAction: "delete",
   })
   service?: Service;
+
+  @ManyToOne(() => ChatMessage, (chatMessage) => chatMessage.images, {
+    nullable: true,
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
+  })
+  chatMessage?: ChatMessage;
 
   @OneToOne(() => Seed, (seed) => seed.image, { cascade: true, nullable: true })
   seed?: Seed;

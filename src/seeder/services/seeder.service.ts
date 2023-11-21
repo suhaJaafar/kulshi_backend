@@ -126,10 +126,13 @@ export class SeederService {
         const user = users[i];
 
         // Randomly pick 2 categories for each shop
-        const randomIndex = faker.number.int({
-          min: 0,
-          max: categories.length - 2,
-        });
+        let randomIndex = 0;
+        if (categories.length >= 2) {
+          randomIndex = faker.number.int({
+            min: 0,
+            max: categories.length - 2,
+          });
+        }
         const shopCategories: Category[] = categories.slice(
           randomIndex,
           randomIndex + 2,

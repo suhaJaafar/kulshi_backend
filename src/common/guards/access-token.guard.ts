@@ -20,8 +20,8 @@ export class AccessTokenGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const isHttp = context.getType() === 'http';
-    const isWs = context.getType() === 'ws';
+    const isHttp = context.getType() === "http";
+    const isWs = context.getType() === "ws";
 
     if (isHttp) {
       return this.handleHttp(context);
@@ -62,7 +62,8 @@ export class AccessTokenGuard implements CanActivate {
     }
 
     try {
-      client.getData()[WS_REQUEST_USER_KEY] = await this.jwtService.verifyAsync(accessToken);
+      client.getData()[WS_REQUEST_USER_KEY] =
+        await this.jwtService.verifyAsync(accessToken);
     } catch {
       throw new UnauthorizedException();
     }
@@ -70,4 +71,3 @@ export class AccessTokenGuard implements CanActivate {
     return true;
   }
 }
-

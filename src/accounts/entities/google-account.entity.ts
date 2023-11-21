@@ -17,12 +17,13 @@ import {
   IsString,
 } from "class-validator";
 import { User } from "@app/entities/user.entity";
+import { Tag } from "@app/enums";
 
 type Relations = keyof Pick<GoogleAccount, "user">;
 type PartialRelations = Partial<Pick<GoogleAccount, Relations>>;
 
 @Entity()
-@ApiTags("Google Accounts")
+@ApiTags(Tag.Accounts)
 @Unique(["googleId", "email"])
 export class GoogleAccount {
   @PrimaryGeneratedColumn("uuid")

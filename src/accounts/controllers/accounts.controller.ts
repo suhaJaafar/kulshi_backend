@@ -1,28 +1,22 @@
 import { Controller, Get, UnauthorizedException } from "@nestjs/common";
 import {
   ActiveUser,
+  ApiInternalServerErrorGenericResponse,
   ApiUnauthorizedGenericResponse,
   Auth,
   Roles,
 } from "@app/decorators";
-import { AuthType, UserRole } from "@app/enums";
-import {
-  ApiBearerAuth,
-  ApiCookieAuth,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
+import { AuthType, Tag, UserRole } from "@app/enums";
+import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { UsersService } from "@app/services/users.service";
 import { AccountsDto } from "@app/dto/accounts.dto";
 
 @Controller("accounts")
-@ApiTags("Accounts")
+@ApiTags(Tag.Accounts)
 @Auth(AuthType.Bearer, AuthType.Cookie)
 @Roles(UserRole.USER)
-@ApiCookieAuth()
-@ApiBearerAuth()
 @ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class AccountsController {
   constructor(private readonly usersService: UsersService) {}
 

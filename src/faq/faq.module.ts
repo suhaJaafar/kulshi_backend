@@ -8,5 +8,6 @@ import { FaqController } from "./controllers/faq.controller";
   imports: [TypeOrmModule.forFeature([Faq])],
   controllers: [FaqController],
   providers: [FaqService],
+  exports: [FaqService],
 })
 export class FaqModule {}

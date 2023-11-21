@@ -22,3 +22,10 @@ export enum Weekday {
   SATURDAY = "SATURDAY",
   SUNDAY = "SUNDAY",
 }
+
+export enum ValidationPropertyPlace {
+  Body = "BODY",
+  Params = "PARAMS",
+  Query = "QUERY",
+  Headers = "HEADERS",
+}

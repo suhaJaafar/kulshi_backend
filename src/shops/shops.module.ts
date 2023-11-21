@@ -10,6 +10,7 @@ import { CategoriesModule } from "../categories/categories.module";
 import { ImagesModule } from "../images/images.module";
 import { ShopsController } from "./controllers/shops.controller";
 import { ShopFavoritesController } from "./controllers/shop-favorites.controller";
+import { ViewsModule } from "../views/views.module";
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { ShopFavoritesController } from "./controllers/shop-favorites.controller
     CloudinaryModule,
     CategoriesModule,
     ImagesModule,
+    ViewsModule,
   ],
   controllers: [ShopsController, ShopFavoritesController],
   providers: [ShopsService, UsersService, DbTransactionService],

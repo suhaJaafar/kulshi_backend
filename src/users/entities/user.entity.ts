@@ -28,7 +28,7 @@ import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { ShopRequest } from "@app/entities/shop-request.entity";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
-import { Chat } from "src/chat/entities/chat.entity";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
 
 type Relations = keyof Pick<
   User,
@@ -150,20 +150,19 @@ export class User {
   @ManyToMany(() => Shop, { nullable: true })
   favoriteShops?: Shop[];
 
-  @OneToMany(() => Chat, (chat) => chat.sender, {
+  @OneToMany(() => ChatConversation, (chat) => chat.user, {
     cascade: true,
     nullable: true,
   })
-  @ApiProperty({ type: () => [Chat], nullable: true })
-  chats?: Chat[];
+  @ApiProperty({ type: () => [ChatConversation], nullable: true })
+  chatConversations?: ChatConversation[];
 
-  @OneToMany(() => Chat, (chat) => chat.receiver, {
+  @OneToMany(() => ChatConversation, (chat) => chat.shopOwner, {
     cascade: true,
     nullable: true,
   })
-  @ApiProperty({ type: () => [Chat], nullable: true })
-  receiver?: Chat[];
-
+  @ApiProperty({ type: () => [ChatConversation], nullable: true })
+  receiver?: ChatConversation[];
 
   @CreateDateColumn()
   @ApiProperty()

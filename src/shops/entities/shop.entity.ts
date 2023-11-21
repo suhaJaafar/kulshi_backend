@@ -5,6 +5,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   JoinTable,
   ManyToMany,
@@ -22,6 +23,7 @@ import { Service } from "@app/entities/service.entity";
 import { Category } from "@app/entities/category.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
+import { PlatformView } from "@app/entities/view.entity";
 
 type Relations = keyof Pick<
   Shop,
@@ -44,12 +46,14 @@ export class Shop {
   id: string;
 
   @Column()
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: "Shop Name" })
   name: string;
 
   @Column({ type: "text" })
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: "Shop Bio" })
@@ -57,11 +61,13 @@ export class Shop {
 
   @Column({ type: "text" })
   @IsString()
+  @Index()
   @IsNotEmpty()
   @ApiProperty({ example: "Shop Description" })
   description: string;
 
   @Column({ default: false })
+  @Index()
   @ApiProperty({ default: false })
   active: boolean;
 
@@ -71,6 +77,7 @@ export class Shop {
   coverId?: number;
 
   @JoinColumn()
+  @Index("idx_user", ["user"])
   @OneToOne(() => User, (user) => user.shop, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
@@ -134,6 +141,12 @@ export class Shop {
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
+
+  @OneToMany(() => PlatformView, (view) => view.shop, {
+    cascade: true,
+    nullable: true,
+  })
+  view?: PlatformView[];
 
   @Column({ nullable: true })
   @ApiProperty({ nullable: true })

@@ -38,6 +38,10 @@ import { ShopSubscriber } from "./shops/subscribers/shops.subscriber";
 import { UserSubscriber } from "./users/subscribers/users.subscriber";
 import { SearchController } from "./search/controllers/search.controller";
 import { AdminController } from "./admin/controllers/admin.controller";
+import { ViewsModule } from "./views/views.module";
+import { NotifyModule } from "./notify/notify.module";
+import { MessagingModule } from "./messaging/messaging.module";
+import { MailingModule } from "./mailing/mailing.module";
 import { ChatModule } from "./chat/chat.module";
 
 @Module({
@@ -74,6 +78,11 @@ import { ChatModule } from "./chat/chat.module";
     }),
     UnitsModule,
     UsersModule,
+    AdminModule,
+    ViewsModule,
+    NotifyModule,
+    MessagingModule,
+    MailingModule,
     ChatModule,
   ],
   controllers: [AdminController, AppController, SearchController],

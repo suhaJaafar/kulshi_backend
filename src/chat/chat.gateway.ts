@@ -1,77 +1,82 @@
 import {
-  WebSocketGateway,
-  SubscribeMessage,
-  WebSocketServer,
   ConnectedSocket,
-  OnGatewayConnection,
   MessageBody,
+  OnGatewayConnection,
+  SubscribeMessage,
+  WebSocketGateway,
+  WebSocketServer,
   WsException,
+  WsResponse,
 } from "@nestjs/websockets";
-import { ChatService } from "./chat.service";
-import { CreateChatDto } from "./dto/create-chat.dto";
+import { ChatService } from "./services/chat.service";
 import { Server, Socket } from "socket.io";
 import { UsersService } from "@app/services/users.service";
-import { Logger, NotFoundException, UseGuards } from "@nestjs/common";
+import { Logger, UseGuards } from "@nestjs/common";
 import { Auth, Roles } from "@app/decorators";
-import { WebSocketAuthenticationGuard } from "src/common/guards/websocket-authentication.guard";
 import { AuthType, UserRole } from "@app/enums";
+import { AuthenticationGuard } from "@app/guards";
+import { WsMessageDto } from "@app/dto/ws-message.dto";
+import { AuthenticationService } from "@app/services/authentication.service";
+import { User } from "@app/entities/user.entity";
 
-
-@UseGuards(WebSocketAuthenticationGuard)
-@Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.USER)
+// @UseGuards(WebSocketAuthenticationGuard)
+// @Auth(AuthType.Cookie, AuthType.Bearer)
+// @Roles(UserRole.USER)
 @WebSocketGateway({
   cors: {
     origin: "*",
     methods: ["GET", "POST"],
-    transports: ['websocket', 'polling'],
-    credentials: true
+    transports: ["websocket", "polling"],
+    credentials: true,
   },
-  allowEIO3: true
+  allowEIO3: true,
 })
-
 export class ChatGateway implements OnGatewayConnection {
-  @WebSocketServer()
-  server: Server;
-  private logger: Logger = new Logger('ChatGateway');
+  @WebSocketServer() server: Server;
+  private logger: Logger = new Logger("ChatGateway");
+  private users = new Map<string, { socket: Socket; user: User }>();
 
   constructor(
     private readonly chatService: ChatService,
     private readonly usersService: UsersService,
+    private readonly authService: AuthenticationService,
   ) {}
+
   private userSockets = new Map<string, Socket>();
 
-  handleConnection(client: Socket, ...args: any[]) {
-    const userSub = client.handshake.headers.authorization?.split(' ')[1];
-    client.data = { user: { sub: userSub } };
-    if (userSub) {
-      this.userSockets.set(userSub, client);
-    }    
-    console.log(userSub);
+  @UseGuards(AuthenticationGuard)
+  @Roles(UserRole.USER)
+  async handleConnection(@ConnectedSocket() client: Socket) {
+    const token = client.handshake.headers.authorization;
+    if (!token) throw new WsException("Unauthorized");
+
+    const payload = await this.authService.verifyToken(token);
+    const user = await this.usersService.findOneById(payload.sub);
+
+    if (!user) throw new WsException("Unauthorized");
+    this.users.set(client.id, { socket: client, user });
   }
 
-  // handleDisconnect(client: Socket) {
-  //   const userSub = client.data.user?.sub;
-  //   if (userSub) {
-  //     this.userSockets.delete(userSub);
-  //   }
-  // }
-
-  @SubscribeMessage('sendChat')
-  handleSendChat(client: Socket, payload: CreateChatDto) {
-  const { senderId, receiverId, message } = payload;
-  const receiverSocket = this.userSockets.get(receiverId);
-  if (receiverSocket) {
-    receiverSocket.emit('newChat', { message, senderId: senderId });
-  } else {
-    // Handle case where the receiver is not online
+  handleDisconnect(@ConnectedSocket() client: Socket): void {
+    console.log("Disconnected");
+    this.users.delete(client.id);
   }
-  this.chatService.saveChat(payload);
-}
 
-@SubscribeMessage('getChats')
-handleGetChats(client: Socket, payload: { userId: string }) {
-  const chats = this.chatService.getChatsForUser(payload.userId);
-  client.emit('chats', chats);
-}
+  @Auth(AuthType.None)
+  @UseGuards(AuthenticationGuard)
+  @SubscribeMessage("message")
+  @Roles(UserRole.USER)
+  handleEvent(
+    @ConnectedSocket() client: Socket,
+    @MessageBody() payload: WsMessageDto,
+  ): WsResponse<WsMessageDto> {
+    return {
+      event: "message",
+      data: {
+        senderId: payload.senderId,
+        receiverId: payload.receiverId,
+        message: payload.message,
+      },
+    };
+  }
 }

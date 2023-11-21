@@ -20,6 +20,7 @@ export class CookieAuthGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
+    console.log("CookieAuthGuard Called");
     const request = context.switchToHttp().getRequest();
     const accessToken = this.extractTokenFromCookie(request);
     if (!accessToken) throw new UnauthorizedException();
