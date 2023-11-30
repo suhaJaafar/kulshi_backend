@@ -1,13 +1,6 @@
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Order } from "../entities/order.entity";
-import {
-  IsArray,
-  IsInt,
-  IsNotEmpty,
-  IsObject,
-  IsOptional,
-  IsUUID,
-} from "class-validator";
+import { IsArray, IsNotEmpty, IsObject, IsUUID } from "class-validator";
 
 export class CreateOrderDto extends PickType(Order, ["status", "totalPrice"]) {
   @IsNotEmpty()

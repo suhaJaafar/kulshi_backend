@@ -3,17 +3,19 @@ import { OrdersService } from "./orders.service";
 import { OrdersController } from "./orders.controller";
 import { Order } from "./entities/order.entity";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { DbTransactionService } from "@app/services/db-transaction.service";
-import { CloudinaryModule } from "@app/vendors/cloudinary";
-import { UsersService } from "@app/services/users.service";
-import { User } from "@app/entities/user.entity";
 import { ServicesModule } from "src/services/services.module";
 import { BundlesModule } from "src/bundles/bundles.module";
+import { UsersModule } from "src/users/users.module";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Order, User]), CloudinaryModule, ServicesModule, BundlesModule],
+  imports: [
+    TypeOrmModule.forFeature([Order]),
+    ServicesModule,
+    BundlesModule,
+    UsersModule,
+  ],
   controllers: [OrdersController],
-  providers: [OrdersService, DbTransactionService, UsersService],
+  providers: [OrdersService],
   exports: [OrdersService],
 })
 export class OrdersModule {}

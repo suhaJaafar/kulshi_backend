@@ -3,10 +3,8 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinColumn,
   JoinTable,
   ManyToMany,
-  ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -76,7 +74,7 @@ export class Order {
   @ApiProperty({ type: () => User, isArray: true })
   users: User[];
 
-  @Column({ type: 'jsonb', nullable: true })
+  @Column({ type: "jsonb", nullable: true })
   snapshotDetails?: any;
 
   @OneToOne(() => Seed, (seed) => seed.order, {
