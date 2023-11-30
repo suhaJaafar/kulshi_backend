@@ -16,7 +16,7 @@ import { User } from "@app/entities/user.entity";
 import { Service } from "@app/entities/service.entity";
 import { Bundle } from "@app/entities/bundle.entity";
 import { OrderStatus } from "src/common/enums/orders.enum";
-import { IsEnum, IsNotEmpty, IsNumber } from "class-validator";
+import { IsEnum, IsNotEmpty, IsNumber, IsOptional } from "class-validator";
 
 type Relations = keyof Pick<Order, "users" | "services" | "bundles" | "seed">;
 type PartialRelations = Partial<Pick<Order, Relations>>;
@@ -29,6 +29,18 @@ export class Order {
 
   @Column()
   @IsNumber()
+  @IsOptional()
+  @ApiProperty({ example: 1000 })
+  servicePrice: number;
+
+  @Column()
+  @IsNumber()
+  @IsOptional()
+  @ApiProperty({ example: 5000 })
+  bundlePrice: number;
+
+  @Column()
+  @IsNumber()
   @IsNotEmpty()
   @ApiProperty({ example: 15000 })
   totalPrice: number;
@@ -38,8 +50,8 @@ export class Order {
   @ApiProperty({ enum: OrderStatus, example: "PENDING" })
   status: OrderStatus;
 
-  @JoinColumn()
-  @ManyToOne(() => Service, {
+  @JoinTable()
+  @ManyToMany(() => Service, {
     cascade: true,
     nullable: true,
     eager: true,
@@ -47,8 +59,8 @@ export class Order {
   @ApiProperty({ type: () => Service, isArray: true, nullable: true })
   services?: Service[];
 
-  @JoinColumn()
-  @ManyToOne(() => Bundle, {
+  @JoinTable()
+  @ManyToMany(() => Bundle, {
     cascade: true,
     nullable: true,
     eager: true,
@@ -63,6 +75,9 @@ export class Order {
   })
   @ApiProperty({ type: () => User, isArray: true })
   users: User[];
+
+  @Column({ type: 'jsonb', nullable: true })
+  snapshotDetails?: any;
 
   @OneToOne(() => Seed, (seed) => seed.order, {
     cascade: true,

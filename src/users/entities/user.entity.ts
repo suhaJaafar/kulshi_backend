@@ -150,10 +150,8 @@ export class User {
   @ManyToMany(() => Shop, { nullable: true })
   favoriteShops?: Shop[];
 
-  @OneToMany(() => Order, (order) => order.user, {
-    cascade: true,
+  @OneToMany(() => Order, (order) => order.users, {
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [Order], nullable: true })
   order?: Order[];

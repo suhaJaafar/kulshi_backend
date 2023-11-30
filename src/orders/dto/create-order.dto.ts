@@ -4,6 +4,7 @@ import {
   IsArray,
   IsInt,
   IsNotEmpty,
+  IsObject,
   IsOptional,
   IsUUID,
 } from "class-validator";
@@ -15,14 +16,20 @@ export class CreateOrderDto extends PickType(Order, ["status", "totalPrice"]) {
   userId: string;
 
   @IsArray()
-  @IsInt({ each: true })
-  @IsOptional()
-  @ApiProperty({ type: Number, isArray: true })
-  servicesIds: number[];
+  @IsObject({ each: true })
+  @ApiProperty({
+    type: [{ serviceId: Number, quantity: Number }],
+    isArray: true,
+    example: [{ serviceId: 1, quantity: 2 }],
+  })
+  services: { serviceId: number; quantity: number }[];
 
   @IsArray()
-  @IsInt({ each: true })
-  @IsOptional()
-  @ApiProperty({ type: Number, isArray: true })
-  bundlesIds: number[];
+  @IsObject({ each: true })
+  @ApiProperty({
+    type: [{ bundleId: Number, quantity: Number }],
+    isArray: true,
+    example: [{ bundleId: 1, quantity: 1 }],
+  })
+  bundles: { bundleId: number; quantity: number }[];
 }

@@ -20,7 +20,7 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.USER)
   @ApiOperation({ summary: "Create orders", operationId: "createOrder" })
   @ApiBody({ type: CreateOrderDto })
   @ApiCreatedResponse({ type: Order })
