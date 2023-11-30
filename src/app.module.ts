@@ -42,7 +42,6 @@ import { ViewsModule } from "./views/views.module";
 import { NotifyModule } from "./notify/notify.module";
 import { MessagingModule } from "./messaging/messaging.module";
 import { MailingModule } from "./mailing/mailing.module";
-import { ChatModule } from "./chat/chat.module";
 
 @Module({
   imports: [
@@ -83,7 +82,6 @@ import { ChatModule } from "./chat/chat.module";
     NotifyModule,
     MessagingModule,
     MailingModule,
-    ChatModule,
   ],
   controllers: [AdminController, AppController, SearchController],
   providers: [

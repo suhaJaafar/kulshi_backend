@@ -6,7 +6,6 @@ import {
   Entity,
   JoinTable,
   ManyToMany,
-  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -28,7 +27,6 @@ import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { ShopRequest } from "@app/entities/shop-request.entity";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
-import { ChatConversation } from "@app/entities/chat-conversation.entity";
 
 type Relations = keyof Pick<
   User,
@@ -149,20 +147,6 @@ export class User {
   @JoinTable({ name: "favorite_shops" })
   @ManyToMany(() => Shop, { nullable: true })
   favoriteShops?: Shop[];
-
-  @OneToMany(() => ChatConversation, (chat) => chat.user, {
-    cascade: true,
-    nullable: true,
-  })
-  @ApiProperty({ type: () => [ChatConversation], nullable: true })
-  chatConversations?: ChatConversation[];
-
-  @OneToMany(() => ChatConversation, (chat) => chat.shopOwner, {
-    cascade: true,
-    nullable: true,
-  })
-  @ApiProperty({ type: () => [ChatConversation], nullable: true })
-  receiver?: ChatConversation[];
 
   @CreateDateColumn()
   @ApiProperty()
