@@ -1,13 +1,15 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsNotEmpty, IsString } from "class-validator";
 import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
+  OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { FaqCategory } from "@app/enums";
+import { Category } from "@app/entities/category.entity";
 
 @Entity()
 export class Faq {
@@ -27,11 +29,13 @@ export class Faq {
   @ApiProperty({ example: "Answer" })
   answer: string;
 
-  @Column({ type: "enum", enum: FaqCategory })
-  @IsOptional()
-  @IsEnum(FaqCategory)
-  @ApiProperty({ enum: FaqCategory })
-  category: FaqCategory;
+  @OneToOne(() => Category, (category) => category.faq, {
+    nullable: true,
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
+  })
+  @JoinColumn()
+  category?: Category;
 
   @CreateDateColumn()
   @ApiProperty()

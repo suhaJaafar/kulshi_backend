@@ -9,12 +9,14 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsEnum, IsNotEmpty, IsString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { Service } from "@app/entities/service.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { PlatformView } from "@app/entities/view.entity";
+import { CategoryOwnerType } from "../category.enum";
+import { Faq } from "@app/entities/faq.entity";
 
 type Relations = keyof Pick<Category, "image" | "services" | "seed">;
 type PartialRelations = Partial<Pick<Category, Relations>>;
@@ -43,6 +45,12 @@ export class Category {
   @ApiProperty({ type: String, isArray: true })
   keywords: string[];
 
+  @Column({ enum: CategoryOwnerType, default: CategoryOwnerType.SHOP })
+  @IsEnum(CategoryOwnerType)
+  @IsNotEmpty()
+  @ApiProperty({ enum: CategoryOwnerType, default: CategoryOwnerType.SHOP })
+  ownerType: CategoryOwnerType;
+
   @ManyToOne(() => KulImage, (image) => image.categories, {
     cascade: true,
     eager: true,
@@ -64,6 +72,12 @@ export class Category {
     nullable: true,
   })
   view?: PlatformView[];
+
+  @OneToOne(() => Faq, (faq) => faq.category, {
+    cascade: true,
+    nullable: true,
+  })
+  faq?: Faq;
 
   @CreateDateColumn()
   @ApiProperty()
