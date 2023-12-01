@@ -19,5 +19,10 @@ export class FindFaqsQueryDto extends PaginationQueryDto {
   @IsIn(OrderProps)
   @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof Faq;
+
+  @IsOptional()
+  @IsString()
+  @ApiProperty({ required: false })
+  categoryIds?: string[];
 }
 export class FindManyFaqsDto extends findManyDto<Faq>(Faq) {}
