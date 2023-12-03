@@ -15,7 +15,7 @@ import { KulImage } from "@app/entities/kul-image.entity";
 import { Service } from "@app/entities/service.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { PlatformView } from "@app/entities/view.entity";
-import { CategoryOwnerType } from "../category.enum";
+import { CategoryUses } from "../category.enum";
 import { Faq } from "@app/entities/faq.entity";
 
 type Relations = keyof Pick<Category, "image" | "services" | "seed">;
@@ -45,11 +45,11 @@ export class Category {
   @ApiProperty({ type: String, isArray: true })
   keywords: string[];
 
-  @Column({ enum: CategoryOwnerType, default: CategoryOwnerType.SHOP })
-  @IsEnum(CategoryOwnerType)
+  @Column({ enum: CategoryUses, default: CategoryUses.SHOP })
+  @IsEnum(CategoryUses)
   @IsNotEmpty()
-  @ApiProperty({ enum: CategoryOwnerType, default: CategoryOwnerType.SHOP })
-  ownerType: CategoryOwnerType;
+  @ApiProperty({ enum: CategoryUses, default: CategoryUses.SHOP })
+  usedFor: CategoryUses;
 
   @ManyToOne(() => KulImage, (image) => image.categories, {
     cascade: true,

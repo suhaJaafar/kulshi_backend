@@ -3,13 +3,13 @@ import { ApiProperty } from "@nestjs/swagger";
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { Category } from "@app/entities/category.entity";
 import { findManyDto } from "@app/dto/find-many.dto";
-import { CategoryOwnerType } from "../category.enum";
+import { CategoryUses } from "../category.enum";
 
 const OrderProps: Array<keyof Category> = [
   "id",
   "name",
   "description",
-  "ownerType",
+  "usedFor",
   "createdAt",
   "updatedAt",
 ];
@@ -22,13 +22,13 @@ export class FindCategoriesQueryDto extends PaginationQueryDto {
   orderBy?: keyof Category;
 
   @IsOptional()
-  @IsEnum(CategoryOwnerType)
+  @IsEnum(CategoryUses)
   @ApiProperty({
     required: false,
-    enum: CategoryOwnerType,
-    default: CategoryOwnerType.SHOP,
+    enum: CategoryUses,
+    default: CategoryUses.SHOP,
   })
-  type?: CategoryOwnerType;
+  usedFor?: CategoryUses;
 }
 
 export class FindManyCategoriesDto extends findManyDto<Category>(Category) {}

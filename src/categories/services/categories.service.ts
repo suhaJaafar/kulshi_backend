@@ -49,7 +49,7 @@ export class CategoriesService {
 
   /** Find one category by name */
   async create(createCategoryDto: CreateCategoryDto): Promise<Category> {
-    const { imageId, ownerType, ...rest } = createCategoryDto;
+    const { imageId, usedFor, ...rest } = createCategoryDto;
 
     // Get and verify image
     const image = await this.imageRepository.findOne({
@@ -60,7 +60,7 @@ export class CategoriesService {
     const newCategory = Category.create({
       ...rest,
       image,
-      ownerType,
+      usedFor,
     });
 
     try {
