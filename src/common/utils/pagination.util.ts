@@ -8,7 +8,7 @@ import {
 } from "typeorm";
 
 interface Options<T extends ObjectLiteral> {
-  repo: Repository<T>;
+  repo: Repository<T> | SelectQueryBuilder<T>;
   params: PaginationQueryDto;
   queryFields: Array<keyof T>;
   filters?: Partial<Record<keyof T, any>>;
@@ -22,7 +22,8 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
   filters,
   customQuery,
 }: Options<T>): Promise<[T[], number]> {
-  const query = repo.createQueryBuilder("query");
+  const query =
+    repo instanceof Repository ? repo.createQueryBuilder("query") : repo;
   const metadata = query.expressionMap.mainAlias!.metadata;
   FindOptionsUtils.joinEagerRelations(query, query.alias, metadata);
 
@@ -53,6 +54,13 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
         });
       }
     }
+  }
+
+  // Handle category filter
+  if (params.category !== undefined) {
+    query.andWhere("query.categoryId = :categoryId", {
+      categoryId: params.category,
+    });
   }
 
   if (customQuery) {

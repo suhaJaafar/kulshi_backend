@@ -57,4 +57,13 @@ export class PaginationQueryDto {
     required: false,
   })
   query?: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Transform(parseStringInt)
+  @ApiProperty({
+    description: "Category ID",
+    required: false,
+  })
+  category?: number;
 }

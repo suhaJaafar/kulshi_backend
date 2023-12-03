@@ -3,6 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import {
   Injectable,
   InternalServerErrorException,
+  Logger,
   NotFoundException,
 } from "@nestjs/common";
 import { CreateFaqDto } from "@app/dto/create-faq.dto";
@@ -10,26 +11,38 @@ import { UpdateFaqDto } from "@app/dto/update-faq.dto";
 import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { Faq } from "@app/entities/faq.entity";
 import { FindFaqsQueryDto } from "@app/dto/find-faqs-query.dto";
+import { CategoriesService } from "@app/services/categories.service";
 
 @Injectable()
 export class FaqService {
+  private readonly logger = new Logger(FaqService.name);
+
   constructor(
     @InjectRepository(Faq)
     private readonly faqRepository: Repository<Faq>,
+    private readonly categoriesService: CategoriesService,
   ) {}
 
-  async create({ question, answer, category }: CreateFaqDto): Promise<Faq> {
-    const faq = Faq.create({
-      question: question,
-      answer: answer,
-      category: category,
+  async create(createFaqDto: CreateFaqDto): Promise<Faq> {
+    const { categoryId, ...faqData } = createFaqDto;
+
+    // Fetch the category from the database
+    const category = await this.categoriesService.findOneById(categoryId);
+
+    if (!category) {
+      throw new NotFoundException(`Category with ID ${categoryId} not found`);
+    }
+
+    const faq = this.faqRepository.create({
+      ...faqData,
+      category,
     });
 
     try {
       return await this.faqRepository.save(faq);
     } catch (err) {
-      conflictBoundary(err);
-      throw new InternalServerErrorException(err);
+      this.logger.error(err);
+      throw new InternalServerErrorException("Failed to create faq");
     }
   }
 
@@ -39,7 +52,10 @@ export class FaqService {
     const [data, total] = await getPaginationResult<Faq>({
       repo: this.faqRepository,
       params,
-      queryFields: ["question", "answer"],
+      queryFields: ["id", "question", "answer"],
+      filters: {
+        category: params.category,
+      },
     });
 
     return { data, total, offset, limit };
@@ -53,7 +69,20 @@ export class FaqService {
     const faq = await this.findOneById(id);
     if (!faq) throw new NotFoundException();
 
-    const updatedFaq = this.faqRepository.merge(faq, updateFaqDto);
+    const { categoryId, ...restUpdateData } = updateFaqDto;
+
+    if (categoryId !== undefined) {
+      const category = await this.categoriesService.findOneById(categoryId);
+
+      // If the category is not found, throw a NotFoundException
+      if (!category) {
+        throw new NotFoundException(`Category with ID ${categoryId} not found`);
+      }
+      faq.category = category;
+    }
+
+    const updatedFaq = this.faqRepository.merge(faq, restUpdateData);
+
     try {
       return await this.faqRepository.save(updatedFaq);
     } catch (err) {

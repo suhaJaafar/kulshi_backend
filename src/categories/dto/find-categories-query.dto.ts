@@ -23,8 +23,12 @@ export class FindCategoriesQueryDto extends PaginationQueryDto {
 
   @IsOptional()
   @IsEnum(CategoryOwnerType)
-  @ApiProperty({ required: false, enum: CategoryOwnerType })
-  ownerType?: CategoryOwnerType;
+  @ApiProperty({
+    required: false,
+    enum: CategoryOwnerType,
+    default: CategoryOwnerType.SHOP,
+  })
+  type?: CategoryOwnerType;
 }
 
 export class FindManyCategoriesDto extends findManyDto<Category>(Category) {}

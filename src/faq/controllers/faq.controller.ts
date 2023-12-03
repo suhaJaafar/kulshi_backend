@@ -83,7 +83,6 @@ export class FaqController {
   }
 
   @Patch("by-id/:id")
-  @Auth(AuthType.None)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.ADMIN)
   @ApiOperation({

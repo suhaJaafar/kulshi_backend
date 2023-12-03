@@ -73,11 +73,12 @@ export class Category {
   })
   view?: PlatformView[];
 
-  @OneToOne(() => Faq, (faq) => faq.category, {
+  @OneToMany(() => Service, (service) => service.shop, {
     cascade: true,
     nullable: true,
   })
-  faq?: Faq;
+  @ApiProperty({ type: () => [Faq], nullable: true })
+  faqs?: Faq[];
 
   @CreateDateColumn()
   @ApiProperty()
