@@ -1,4 +1,4 @@
 export enum CategoryUses {
-  Shop = "SHOP",
   Faq = "FAQ",
+  Shop = "SHOP",
 }

@@ -45,10 +45,10 @@ export class Category {
   @ApiProperty({ type: String, isArray: true })
   keywords: string[];
 
-  @Column({ enum: CategoryUses, default: CategoryUses.SHOP })
+  @Column({ enum: CategoryUses, default: CategoryUses.Shop })
   @IsEnum(CategoryUses)
   @IsNotEmpty()
-  @ApiProperty({ enum: CategoryUses, default: CategoryUses.SHOP })
+  @ApiProperty({ enum: CategoryUses, default: CategoryUses.Shop })
   usedFor: CategoryUses;
 
   @ManyToOne(() => KulImage, (image) => image.categories, {

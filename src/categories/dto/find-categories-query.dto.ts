@@ -26,7 +26,7 @@ export class FindCategoriesQueryDto extends PaginationQueryDto {
   @ApiProperty({
     required: false,
     enum: CategoryUses,
-    default: CategoryUses.SHOP,
+    default: CategoryUses.Shop,
   })
   usedFor?: CategoryUses;
 }

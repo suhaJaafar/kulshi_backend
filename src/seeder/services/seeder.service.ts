@@ -337,7 +337,7 @@ export class SeederService {
             .map(() => ArabicLorem.word()),
           image: images.data[faker.number.int(images.data.length - 1)],
           seed: Seed.create(),
-          usedFor: CategoryUses.SHOP,
+          usedFor: CategoryUses.Shop,
         }),
       );
     return await this.dbTransactionService.runInTransaction((runner) => {
