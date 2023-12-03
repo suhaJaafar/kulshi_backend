@@ -63,7 +63,7 @@ export class FaqController {
   @ApiOkResponse({ type: FindManyFaqsDto })
   @ApiUnauthorizedGenericResponse()
   async findAll(
-    @Query() params?: FindFaqsQueryDto,
+    @Query() params: FindFaqsQueryDto = {},
   ): Promise<FindManyResponse<Faq>> {
     return this.faqService.findAll(params);
   }

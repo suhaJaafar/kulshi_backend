@@ -26,7 +26,6 @@ export class FaqService {
   async create(createFaqDto: CreateFaqDto): Promise<Faq> {
     const { categoryId, ...faqData } = createFaqDto;
 
-    // Fetch the category from the database
     const category = await this.categoriesService.findOneById(categoryId);
 
     if (!category) {
@@ -46,7 +45,7 @@ export class FaqService {
     }
   }
 
-  async findAll(params: FindFaqsQueryDto = {}): Promise<FindManyResponse<Faq>> {
+  async findAll(params: FindFaqsQueryDto): Promise<FindManyResponse<Faq>> {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<Faq>({
@@ -55,6 +54,13 @@ export class FaqService {
       queryFields: ["id", "question", "answer"],
       filters: {
         category: params.category,
+      },
+      customQuery: (query) => {
+        if (params.category) {
+          query.andWhere("query.categoryId = :categoryId", {
+            categoryId: params.category,
+          });
+        }
       },
     });
 
@@ -74,7 +80,6 @@ export class FaqService {
     if (categoryId !== undefined) {
       const category = await this.categoriesService.findOneById(categoryId);
 
-      // If the category is not found, throw a NotFoundException
       if (!category) {
         throw new NotFoundException(`Category with ID ${categoryId} not found`);
       }
