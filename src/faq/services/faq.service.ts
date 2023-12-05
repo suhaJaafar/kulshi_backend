@@ -1,6 +1,7 @@
 import { Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -27,9 +28,10 @@ export class FaqService {
     const { categoryId, ...faqData } = createFaqDto;
 
     const category = await this.categoriesService.findOneById(categoryId);
-
     if (!category) {
-      throw new NotFoundException(`Category with ID ${categoryId} not found`);
+      throw new BadRequestException(
+        `No category found matching the ID: ${categoryId}`,
+      );
     }
 
     const faq = this.faqRepository.create({
@@ -37,12 +39,7 @@ export class FaqService {
       category,
     });
 
-    try {
-      return await this.faqRepository.save(faq);
-    } catch (err) {
-      this.logger.error(err);
-      throw new InternalServerErrorException("Failed to create faq");
-    }
+    return await this.faqRepository.save(faq);
   }
 
   async findAll(params: FindFaqsQueryDto): Promise<FindManyResponse<Faq>> {
@@ -53,12 +50,12 @@ export class FaqService {
       params,
       queryFields: ["id", "question", "answer"],
       filters: {
-        category: params.category,
+        category: params.categoryId,
       },
       customQuery: (query) => {
-        if (params.category) {
+        if (params.categoryId) {
           query.andWhere("query.categoryId = :categoryId", {
-            categoryId: params.category,
+            categoryId: params.categoryId,
           });
         }
       },
@@ -81,7 +78,9 @@ export class FaqService {
       const category = await this.categoriesService.findOneById(categoryId);
 
       if (!category) {
-        throw new NotFoundException(`Category with ID ${categoryId} not found`);
+        throw new BadRequestException(
+          `No category found matching the ID: ${categoryId}`,
+        );
       }
       faq.category = category;
     }

@@ -29,6 +29,6 @@ export class FindFaqsQueryDto extends PaginationQueryDto {
     description: "Category ID",
     required: false,
   })
-  category?: number;
+  categoryId?: number;
 }
 export class FindManyFaqsDto extends findManyDto<Faq>(Faq) {}

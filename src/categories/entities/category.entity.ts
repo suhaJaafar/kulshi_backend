@@ -74,7 +74,6 @@ export class Category {
   view?: PlatformView[];
 
   @OneToMany(() => Service, (service) => service.shop, {
-    cascade: true,
     nullable: true,
   })
   @ApiProperty({ type: () => [Faq], nullable: true })
