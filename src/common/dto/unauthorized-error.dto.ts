@@ -4,6 +4,12 @@ export class UnauthorizedErrorDto {
   @ApiProperty({ default: "Unauthorized" })
   message: string;
 
-  @ApiProperty({ default: 400 })
+  @ApiProperty({
+    description: "The error details",
+    nullable: true,
+  })
+  error?: string;
+
+  @ApiProperty({ default: 401 })
   statusCode: number;
 }

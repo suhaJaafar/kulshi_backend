@@ -1,12 +1,20 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { ValidationConstraint } from "@app/enums";
+import { ValidationConstraint, ValidationPropertyPlace } from "@app/enums";
 
-class ValidationError {
+export class GenericValidationError {
   @ApiProperty({
     description: "The name of the invalid property",
     example: "name",
   })
   property: string;
+
+  @ApiProperty({
+    description: "The place of the invalid property",
+    enum: ValidationPropertyPlace,
+    enumName: "ValidationPropertyPlaceEnum",
+    example: ValidationPropertyPlace.Body,
+  })
+  propertyPlace: ValidationPropertyPlace;
 
   @ApiProperty({
     description: "Validation error in English",
@@ -23,18 +31,18 @@ class ValidationError {
   constraint: ValidationConstraint;
 }
 
-export class BadRequestValidationErrorDto {
+export class ValidationErrorDto {
   @ApiProperty({
-    type: [ValidationError],
+    type: [GenericValidationError],
     description: "An array of validation errors",
   })
-  message: ValidationError[];
+  message: GenericValidationError[];
 
   @ApiProperty({
-    default: "VALIDATION_ERROR",
-    description: "The error type",
+    description: "The error details",
+    nullable: true,
   })
-  error: string;
+  error?: string;
 
   @ApiProperty({
     default: 400,

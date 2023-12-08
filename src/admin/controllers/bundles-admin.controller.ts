@@ -5,33 +5,38 @@ import {
   HttpCode,
   HttpStatus,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
 } from "@nestjs/common";
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { CreateBundleDto } from "@app/dto/create-bundle.dto";
 import { Bundle } from "@app/entities/bundle.entity";
-import { AuthType, UserRole } from "@app/enums";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { BundlesService } from "@app/services/bundles.service";
 import { UpdateBundleAsAdminDto } from "@app/dto/update-bundle.dto";
-import { Auth, Roles } from "@app/decorators";
+import {
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { ParseIntGenericPipe } from "@app/pipes";
 
 @Controller("admin/bundles")
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiTags("Bundles")
+@ApiTags(Tag.Admin)
+@ApiInternalServerErrorGenericResponse()
 export class BundlesAdminController {
   constructor(private readonly bundlesService: BundlesService) {}
 
@@ -42,8 +47,8 @@ export class BundlesAdminController {
   })
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: Bundle })
-  @ApiBadRequestResponse()
-  @ApiUnauthorizedResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   async createBundleAdmin(@Body() dto: CreateBundleDto): Promise<Bundle> {
     return this.bundlesService.create(dto);
   }
@@ -56,11 +61,11 @@ export class BundlesAdminController {
   @ApiParam({ name: "id", description: "Bundle ID" })
   @ApiBody({ type: UpdateBundleAsAdminDto })
   @ApiOkResponse({ type: Bundle })
-  @ApiBadRequestResponse()
-  @ApiNotFoundResponse()
-  @ApiUnauthorizedResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   async updateBundle(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() dto: UpdateBundleAsAdminDto,
   ): Promise<Bundle> {
     return this.bundlesService.updateBundleAsAdmin(id, dto);
@@ -73,11 +78,13 @@ export class BundlesAdminController {
     operationId: "removeBundleAsAdmin",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiNoContentResponse()
-  @ApiNotFoundResponse({ description: "Bundle not found" })
-  @ApiBadRequestResponse({ description: "Invalid ID in request" })
-  @ApiUnauthorizedResponse({ description: "Unauthorized" })
-  async deleteBundle(@Param("id", ParseIntPipe) id: number): Promise<void> {
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse({ description: "Invalid ID in request" })
+  @ApiUnauthorizedGenericResponse({ description: "Unauthorized" })
+  async deleteBundle(
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<void> {
     await this.bundlesService.delete(id);
     return;
   }

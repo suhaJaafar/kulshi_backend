@@ -1,10 +1,12 @@
 import { Provider } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import * as twilio from "twilio";
+import { Twilio } from "twilio";
 import { ServiceContext as VerifyingService } from "twilio/lib/rest/verify/v2/service";
 import { MessageListInstance } from "twilio/lib/rest/api/v2010/account/message";
 import {
   TWILIO_MESSAGING_PROVIDER,
+  TWILIO_NOTIFY_PROVIDER,
   TWILIO_VERIFY_PROVIDER,
 } from "@app/constants";
 
@@ -31,4 +33,15 @@ export const TwilioMessagingProvider: Provider = {
 
     return twilioClient.messages;
   },
+};
+
+export const TwilioNotifyProvider: Provider = {
+  provide: TWILIO_NOTIFY_PROVIDER,
+  useFactory: (configService: ConfigService) => {
+    return new Twilio(
+      configService.get("TWILIO_ACCOUNT_SID"),
+      configService.get("TWILIO_AUTH_TOKEN"),
+    );
+  },
+  inject: [ConfigService],
 };

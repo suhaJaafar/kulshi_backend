@@ -6,32 +6,38 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseUUIDPipe,
   Query,
 } from "@nestjs/common";
 import { FacebookAccountsService } from "@app/services/facebook-accounts.service";
 import {
-  ApiBadRequestResponse,
-  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { Auth, Roles } from "@app/decorators";
-import { AuthType, UserRole } from "@app/enums";
+import {
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
 import {
   FindFacebookAccountsQueryDto,
   FindManyFacebookAccountsDto,
 } from "@app/dto/find-facebook-accounts-query.dto";
+import { ParseUUIDGenericPipe } from "@app/pipes";
 
 @Controller("accounts/facebook")
-@ApiTags("Accounts")
+@ApiTags(Tag.Accounts)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiUnauthorizedResponse({ description: "Unauthorized" })
+@ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class FacebookAccountsController {
   constructor(
     private readonly facebookAccountsService: FacebookAccountsService,
@@ -43,6 +49,7 @@ export class FacebookAccountsController {
     operationId: "getFacebookAccounts",
   })
   @ApiOkResponse({ type: FindManyFacebookAccountsDto })
+  @ApiBadRequestGenericResponse()
   getFacebookAccounts(
     @Query() params?: FindFacebookAccountsQueryDto,
   ): Promise<FindManyResponse<FacebookAccount>> {
@@ -54,11 +61,12 @@ export class FacebookAccountsController {
     summary: "Get a Facebook account by ID",
     operationId: "getFacebookAccountById",
   })
-  @ApiOkResponse({ type: FacebookAccount })
-  @ApiBadRequestResponse({ description: "Invalid request param" })
   @ApiParam({ name: "id", type: "string", format: "uuid" })
+  @ApiOkResponse({ type: FacebookAccount })
+  @ApiBadRequestGenericResponse()
+  @ApiNotFoundGenericResponse()
   async getFacebookAccountById(
-    @Param("id", ParseUUIDPipe) id: string,
+    @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<FacebookAccount> {
     const account = await this.facebookAccountsService.findOneById(id);
     if (!account) throw new NotFoundException();
@@ -71,11 +79,12 @@ export class FacebookAccountsController {
     summary: "Remove a Facebook account by ID",
     operationId: "removeFacebookAccount",
   })
-  @ApiNoContentResponse()
-  @ApiBadRequestResponse({ description: "Invalid request param" })
   @ApiParam({ name: "id", type: "string", format: "uuid" })
+  @ApiNoContentGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiNotFoundGenericResponse()
   async removeFacebookAccount(
-    @Param("id", ParseUUIDPipe) id: string,
+    @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<void> {
     await this.facebookAccountsService.remove(id);
     return;

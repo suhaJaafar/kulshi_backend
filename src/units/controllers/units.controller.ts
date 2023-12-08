@@ -7,37 +7,42 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
 } from "@nestjs/common";
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { UnitsService } from "@app/services/units.service";
 import { CreateUnitDto } from "@app/dto/create-unit.dto";
 import { UpdateUnitDto } from "@app/dto/update-unit.dto";
 import { KulUnit } from "@app/entities/unit.entity";
-import { AuthType, UserRole } from "@app/enums";
-import { Auth, Roles } from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
+import {
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
 import {
   FindManyUnitsDto,
   FindUnitsQueryDto,
 } from "@app/dto/find-units-query.dto";
+import { ParseIntGenericPipe } from "@app/pipes";
 
 @Controller("units")
-@ApiTags("Units")
+@ApiTags(Tag.Units)
 @Auth(AuthType.Cookie, AuthType.Bearer)
+@ApiInternalServerErrorGenericResponse()
 export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
@@ -46,8 +51,8 @@ export class UnitsController {
   @ApiOperation({ summary: "Create units", operationId: "createUnit" })
   @ApiBody({ type: CreateUnitDto })
   @ApiCreatedResponse({ type: KulUnit })
-  @ApiBadRequestResponse()
-  @ApiUnauthorizedResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   create(@Body() createUnitDto: CreateUnitDto) {
     return this.unitsService.create(createUnitDto);
   }
@@ -56,7 +61,7 @@ export class UnitsController {
   @Roles(UserRole.ADMIN, UserRole.SHOP)
   @ApiOperation({ summary: "Get units", operationId: "getUnits" })
   @ApiOkResponse({ type: FindManyUnitsDto })
-  @ApiUnauthorizedResponse()
+  @ApiUnauthorizedGenericResponse()
   async findAll(
     @Query() params?: FindUnitsQueryDto,
   ): Promise<FindManyResponse<KulUnit>> {
@@ -68,9 +73,11 @@ export class UnitsController {
   @ApiOperation({ summary: "Get a unit by ID", operationId: "getUnitById" })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: KulUnit })
-  @ApiNotFoundResponse()
-  @ApiUnauthorizedResponse()
-  async findOneById(@Param("id", ParseIntPipe) id: number): Promise<KulUnit> {
+  @ApiNotFoundGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  async findOneById(
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<KulUnit> {
     const unit = await this.unitsService.findOneById(id);
     if (!unit) throw new NotFoundException();
     return unit;
@@ -85,11 +92,11 @@ export class UnitsController {
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateUnitDto })
   @ApiOkResponse({ type: KulUnit })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  @ApiUnauthorizedResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   updateUnit(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateUnitDto: UpdateUnitDto,
   ): Promise<KulUnit> {
     return this.unitsService.updateById(id, updateUnitDto);
@@ -103,11 +110,13 @@ export class UnitsController {
     operationId: "removeUnit",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiNoContentResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  @ApiUnauthorizedResponse()
-  async deleteUnit(@Param("id", ParseIntPipe) id: number): Promise<void> {
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  async deleteUnit(
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<void> {
     await this.unitsService.deleteUnit(id);
     return;
   }

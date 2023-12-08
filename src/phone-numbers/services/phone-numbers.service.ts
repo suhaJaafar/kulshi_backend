@@ -14,9 +14,9 @@ import { getPaginationResult } from "@app/utils";
 import { FindPhoneNumbersQueryDto } from "@app/dto/find-phone-numbers-query.dto";
 import { PhoneDto } from "@app/dto/phone.dto";
 import { UsersService } from "@app/services/users.service";
-import { OtpService } from "@app/services/otp.service";
 import { PhoneAcceptedDto } from "@app/dto/phone-accepted.dto";
 import { VerifyOtpDto } from "@app/dto/verify-otp-dto";
+import { MessagingService } from "@app/services/messaging.service";
 
 @Injectable()
 export class PhoneNumbersService {
@@ -25,7 +25,7 @@ export class PhoneNumbersService {
     @InjectRepository(PhoneNumber)
     private readonly phoneNumberRepository: Repository<PhoneNumber>,
     private readonly usersService: UsersService,
-    private readonly otpService: OtpService,
+    private readonly messagingService: MessagingService,
   ) {}
 
   async create(
@@ -42,7 +42,6 @@ export class PhoneNumbersService {
     params: FindPhoneNumbersQueryDto = {},
   ): Promise<FindManyResponse<PhoneNumber>> {
     const { offset = 0, limit = 10 } = params;
-
     const [data, total] = await getPaginationResult<PhoneNumber>({
       repo: this.phoneNumberRepository,
       params,
@@ -84,7 +83,7 @@ export class PhoneNumbersService {
     }
 
     try {
-      const res = await this.otpService.sendVerifyOtp(dto);
+      const res = await this.messagingService.sendVerifyOtp(dto);
       if (res?.status !== "pending") throw new Error();
       return { sid: res.sid };
     } catch (err) {
@@ -97,7 +96,7 @@ export class PhoneNumbersService {
     activeUser: ActiveUserData,
     dto: VerifyOtpDto,
   ) {
-    const res = await this.otpService.verifyOtp(dto);
+    const res = await this.messagingService.verifyOtp(dto);
     if (res?.status !== "approved") throw new Error();
 
     const phoneNumber = PhoneNumber.create({

@@ -49,10 +49,7 @@ export class GeolocationService {
     activeUser: ActiveUserData,
     dto: UpdateGeolocationDto,
   ): Promise<KulGeolocation> {
-    const shop = await this.shopsService.findOneByUserId(activeUser.sub, {
-      loadEagerRelations: false,
-      relations: ["location"],
-    });
+    const shop = await this.shopsService.findOneByUserId(activeUser.sub);
     if (!shop) throw new NotFoundException();
     if (!shop.location) throw new NotFoundException();
 

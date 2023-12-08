@@ -10,30 +10,37 @@ import {
   Post,
 } from "@nestjs/common";
 import {
-  ApiAcceptedResponse,
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
+  ApiOkResponse,
   ApiOperation,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { ActiveUser, Auth, Roles } from "@app/decorators";
-import { AuthType, UserRole } from "@app/enums";
+import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { ShopRequestsService } from "@app/services/shop-requests.service";
 import { CreateShopRequestDto } from "@app/dto/create-shop-request.dto";
 import { ShopRequest } from "@app/entities/shop-request.entity";
 import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
 
 @Controller("shop-requests")
-@ApiTags("Shop Requests")
+@ApiTags(Tag.ShopRequests)
 @Roles(UserRole.USER)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiUnauthorizedResponse()
+@ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class ShopRequestsController {
   constructor(private readonly requestShopService: ShopRequestsService) {}
+
   @Post()
   @ApiOperation({
     summary: "Create shop request",
@@ -41,7 +48,7 @@ export class ShopRequestsController {
   })
   @ApiBody({ type: CreateShopRequestDto })
   @ApiCreatedResponse({ type: ShopRequest })
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   async create(
     @Body() createShopRequestDto: CreateShopRequestDto,
     @ActiveUser() activeUser: ActiveUserData,
@@ -55,8 +62,8 @@ export class ShopRequestsController {
     operationId: "updateShopRequest",
   })
   @ApiBody({ type: UpdateShopRequestDto })
-  @ApiAcceptedResponse({ type: ShopRequest })
-  @ApiBadRequestResponse()
+  @ApiOkResponse({ type: ShopRequest })
+  @ApiBadRequestGenericResponse()
   async update(
     @Body() updateShopRequestDto: UpdateShopRequestDto,
     @ActiveUser() activeUser: ActiveUserData,
@@ -72,8 +79,8 @@ export class ShopRequestsController {
     summary: "Get own shop request",
     operationId: "getOwnShopRequest",
   })
-  @ApiAcceptedResponse({ type: ShopRequest })
-  @ApiBadRequestResponse()
+  @ApiOkResponse({ type: ShopRequest })
+  @ApiBadRequestGenericResponse()
   async getOwnShopRequest(
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<ShopRequest> {
@@ -88,11 +95,12 @@ export class ShopRequestsController {
     summary: "Delete own shop request",
     operationId: "deleteOwnShopRequest",
   })
-  @ApiNoContentResponse()
-  @ApiNotFoundResponse()
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
   async deleteOwnShopRequest(
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
-    return this.requestShopService.deleteOwnShopRequest(activeUser);
+    await this.requestShopService.deleteOwnShopRequest(activeUser);
+    return;
   }
 }

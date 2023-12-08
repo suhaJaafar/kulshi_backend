@@ -5,6 +5,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinTable,
   ManyToMany,
   ManyToOne,
@@ -18,6 +19,7 @@ import { Service } from "@app/entities/service.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { Order } from "src/orders/entities/order.entity";
+import { PlatformView } from "src/views/entities/view.entity";
 
 type Relations = keyof Pick<Bundle, "seed" | "services" | "shop" | "shopId">;
 type PartialRelations = Partial<Pick<Bundle, Relations>>;
@@ -29,12 +31,14 @@ export class Bundle {
   id: number;
 
   @Column()
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: "Holiday bundle" })
   name: string;
 
   @Column()
+  @Index()
   @IsString()
   @IsNotEmpty()
   @ApiProperty({ example: "A bundle for the holidays" })
@@ -81,6 +85,12 @@ export class Bundle {
   })
   @ApiProperty({ type: () => [Order], nullable: true })
   order?: Order[];
+
+  @OneToMany(() => PlatformView, (view) => view.bundle, {
+    cascade: true,
+    nullable: true,
+  })
+  view?: PlatformView[];
 
   @CreateDateColumn()
   @ApiProperty()
