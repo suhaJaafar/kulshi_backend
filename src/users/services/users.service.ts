@@ -200,6 +200,7 @@ export class UsersService {
         user.familyName = "Account";
         user.gender = null;
         user.email = null;
+        user.roles = [];
 
         user.favoriteShops = [];
 
