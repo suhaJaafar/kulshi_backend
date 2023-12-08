@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FindOneOptions, Repository } from "typeorm";
+import { FindOneOptions, QueryRunner, Repository } from "typeorm";
 import { CreateUserDto } from "@app/dto/create-user.dto";
 import { UpdateUserDto } from "@app/dto/update-user.dto";
 import { User } from "@app/entities/user.entity";
@@ -172,6 +172,45 @@ export class UsersService {
         }
         user.phoneNumber = PhoneNumber.create(dto);
         return runner.manager.save(User, user);
+      });
+    } catch (error) {
+      conflictBoundary(error);
+      throw new InternalServerErrorException(error);
+    }
+  }
+
+  async removeRelation(
+    runner: QueryRunner,
+    entity: User,
+    relation: keyof User,
+  ) {
+    if (entity[relation]) {
+      await runner.manager.remove(entity[relation]);
+      entity[relation] = null as any;
+    }
+  }
+
+  async removeSelf(activeUser: ActiveUserData) {
+    const user = await this.findOneById(activeUser.sub);
+    if (!user) throw new NotFoundException();
+
+    try {
+      return this.dbTransactionService.runInTransaction(async (runner) => {
+        user.givenName = "Deleted";
+        user.familyName = "Account";
+        user.gender = null;
+        user.email = null;
+
+        user.favoriteShops = [];
+
+        await this.removeRelation(runner, user, "phoneNumber");
+        await this.removeRelation(runner, user, "shopRequest");
+        await this.removeRelation(runner, user, "googleAccount");
+        await this.removeRelation(runner, user, "image");
+        await this.removeRelation(runner, user, "shop");
+        await this.removeRelation(runner, user, "facebookAccount");
+
+        await runner.manager.save(User, user);
       });
     } catch (error) {
       conflictBoundary(error);

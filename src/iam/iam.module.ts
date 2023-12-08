@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
 import { ConfigModule } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
@@ -36,7 +36,7 @@ import { MessagingModule } from "../messaging/messaging.module";
   imports: [
     JwtModule.registerAsync(jwtConfig.asProvider()),
     ConfigModule.forFeature(jwtConfig),
-    UsersModule,
+    forwardRef(() => UsersModule),
     GoogleAccountsModule,
     PhoneNumbersModule,
     FacebookModule,
@@ -67,6 +67,6 @@ import { MessagingModule } from "../messaging/messaging.module";
     FacebookAuthenticationController,
     AccountsController,
   ],
-  exports: [IdentityService],
+  exports: [IdentityService, AuthenticationService],
 })
 export class IamModule {}

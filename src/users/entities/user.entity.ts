@@ -71,13 +71,13 @@ export class User {
   @IsOptional()
   @IsEnum(Gender)
   @ApiProperty({ enum: Gender, nullable: true })
-  gender?: Gender;
+  gender?: Gender | null;
 
-  @Column({ nullable: true })
+  @Column({ nullable: true, type: "varchar" })
   @IsOptional()
   @IsEmail()
   @ApiProperty({ format: "email", nullable: true })
-  email?: string;
+  email?: string | null;
 
   @Column({
     type: "enum",

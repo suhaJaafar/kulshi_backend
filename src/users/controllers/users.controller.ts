@@ -5,17 +5,23 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   NotFoundException,
   Param,
   Patch,
   Post,
   Query,
+  Req,
+  Res,
   UploadedFile,
   UseInterceptors,
+  forwardRef,
 } from "@nestjs/common";
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -45,6 +51,10 @@ import {
 import { FileValidatorInterceptor } from "@app/interceptors";
 import { UploadUserImageDto } from "@app/dto/upload-user-image.dto";
 import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
+import { ACCESS_TOKEN_COOKIE_NAME } from "@app/constants";
+import { extractTokenFromHeader } from "@app/utils";
+import { AuthenticationService } from "@app/services/authentication.service";
+import { Request, Response } from "express";
 
 @Controller("users")
 @ApiTags(Tag.Users)
@@ -52,7 +62,11 @@ import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    @Inject(forwardRef(() => AuthenticationService))
+    private readonly authService: AuthenticationService,
+  ) {}
 
   @Get()
   @Roles(UserRole.ADMIN)
@@ -168,6 +182,27 @@ export class UsersController {
   ): Promise<void> {
     await this.usersService.remove(id);
     return;
+  }
+
+  @Delete("account")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.USER)
+  @ApiOperation({
+    summary: "Delete user account by self",
+    operationId: "removeUserAccount",
+  })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse()
+  async deleteUser(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<void> {
+    await this.usersService.removeSelf(activeUser);
+    const cookieToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
+    const bearerToken = extractTokenFromHeader(request);
+
+    await this.authService.logout(response, cookieToken, bearerToken);
   }
 
   @Post("promote/:id")
