@@ -8,7 +8,7 @@ import {
 } from "typeorm";
 
 interface Options<T extends ObjectLiteral> {
-  repo: Repository<T> | SelectQueryBuilder<T>;
+  repo: Repository<T>;
   params: PaginationQueryDto;
   queryFields: Array<keyof T>;
   filters?: Partial<Record<keyof T, any>>;
