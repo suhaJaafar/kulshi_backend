@@ -17,7 +17,7 @@ export const dataSourceOptions: DataSourceOptions = {
   username,
   password,
   database,
-  synchronize: nodeEnv === 'development',
+  synchronize: false,
   entities: ['dist/**/*.entity{.ts,.js}'],
   migrations: ['dist/db/migrations/**/*{.ts,.js}'],
 };
