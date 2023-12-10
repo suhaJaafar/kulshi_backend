@@ -1,13 +1,17 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
+import { IsNotEmpty, IsString } from "class-validator";
 import {
   Column,
   CreateDateColumn,
   Entity,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { FaqCategory } from "@app/enums";
+import { Category } from "@app/entities/category.entity";
+
+type Relations = keyof Pick<Faq, "category">;
+type PartialRelations = Partial<Pick<Faq, Relations>>;
 
 @Entity()
 export class Faq {
@@ -27,11 +31,12 @@ export class Faq {
   @ApiProperty({ example: "Answer" })
   answer: string;
 
-  @Column({ type: "enum", enum: FaqCategory })
-  @IsOptional()
-  @IsEnum(FaqCategory)
-  @ApiProperty({ enum: FaqCategory })
-  category: FaqCategory;
+  @ManyToOne(() => Category, (category) => category.faqs, {
+    onDelete: "CASCADE",
+    orphanedRowAction: "delete",
+    eager: true,
+  })
+  category: Category;
 
   @CreateDateColumn()
   @ApiProperty()
@@ -41,7 +46,9 @@ export class Faq {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(data: Omit<Faq, ExcludedEntityFields>) {
+  static create(
+    data: Omit<Faq, ExcludedEntityFields | Relations> & PartialRelations,
+  ): Faq {
     const entity = new Faq();
     Object.assign(entity, data);
     return entity;

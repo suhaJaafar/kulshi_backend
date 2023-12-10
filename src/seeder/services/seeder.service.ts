@@ -23,6 +23,7 @@ import { Bundle } from "@app/entities/bundle.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { unitsNames } from "../constants";
 import { ArabicLorem } from "../utils/arabic-lorem-generator";
+import { CategoryUses } from "src/categories/category.enum";
 
 @Injectable()
 export class SeederService {
@@ -336,6 +337,7 @@ export class SeederService {
             .map(() => ArabicLorem.word()),
           image: images.data[faker.number.int(images.data.length - 1)],
           seed: Seed.create(),
+          usedFor: CategoryUses.Shop,
         }),
       );
     return await this.dbTransactionService.runInTransaction((runner) => {
