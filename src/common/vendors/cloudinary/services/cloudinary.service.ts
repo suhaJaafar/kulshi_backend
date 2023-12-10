@@ -41,4 +41,18 @@ export class CloudinaryService {
       });
     });
   }
+
+  deleteFiles(publicIds: string[]): Promise<CloudinaryResponse> {
+    return new Promise<CloudinaryResponse>(async (resolve, reject) => {
+      await cloudinary.api.delete_resources(
+        publicIds,
+        { resource_type: "image" },
+        (error, result) => {
+          if (error) return reject(error);
+          if (!result) return reject("Unable to delete images");
+          resolve(result);
+        },
+      );
+    });
+  }
 }

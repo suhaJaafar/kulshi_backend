@@ -24,6 +24,7 @@ import { CloudinaryService } from "@app/vendors/cloudinary";
 import { ConfigService } from "@nestjs/config";
 import { Seed } from "@app/entities/seed.entity";
 import { parseSimpleArray } from "@app/utils";
+import { ChatMessage } from "@app/entities/chat-message.entity";
 
 type Relations = keyof Pick<
   KulImage,
@@ -98,6 +99,11 @@ export class KulImage {
 
   @OneToOne(() => Seed, (seed) => seed.image, { cascade: true, nullable: true })
   seed?: Seed;
+
+  @ManyToOne(() => ChatMessage, (chatMessage) => chatMessage.images, {
+    onDelete: "CASCADE",
+  })
+  chatMessage?: ChatMessage;
 
   @CreateDateColumn()
   @ApiProperty()

@@ -6,6 +6,7 @@ import {
   Entity,
   JoinTable,
   ManyToMany,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -27,6 +28,8 @@ import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { ShopRequest } from "@app/entities/shop-request.entity";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { ChatMessage } from "@app/entities/chat-message.entity";
 
 type Relations = keyof Pick<
   User,
@@ -37,6 +40,8 @@ type Relations = keyof Pick<
   | "location"
   | "image"
   | "favoriteShops"
+  | "chatConversations"
+  | "chatMessages"
 >;
 type PartialRelations = Partial<Pick<User, Relations>>;
 type CreateOmittedParams = keyof Pick<
@@ -147,6 +152,18 @@ export class User {
   @JoinTable({ name: "favorite_shops" })
   @ManyToMany(() => Shop, { nullable: true })
   favoriteShops?: Shop[];
+
+  @OneToMany(() => ChatConversation, (conversation) => conversation.user, {
+    nullable: true,
+    cascade: ["remove"],
+  })
+  chatConversations?: ChatConversation[];
+
+  @OneToMany(() => ChatMessage, (message) => message.author, {
+    nullable: true,
+    cascade: ["remove"],
+  })
+  chatMessages: ChatMessage[];
 
   @CreateDateColumn()
   @ApiProperty()

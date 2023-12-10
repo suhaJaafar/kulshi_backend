@@ -14,3 +14,17 @@ export class CreateImageDto extends PickType(KulImage, [
   })
   file: Express.Multer.File;
 }
+
+export class CreateImagesDto extends PickType(KulImage, [
+  "alt",
+  "keywords",
+  "ownerType",
+]) {
+  @ApiProperty({
+    type: "array",
+    items: { type: "string", format: "binary" },
+    required: true,
+    description: "Files to upload",
+  })
+  files: Express.Multer.File[];
+}

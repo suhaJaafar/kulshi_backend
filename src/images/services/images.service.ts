@@ -1,10 +1,14 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  Injectable,
+  InternalServerErrorException,
+  NotFoundException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOneOptions, Repository } from "typeorm";
 import { UpdateImageDto } from "@app/dto/update-image.dto";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { CloudinaryService } from "@app/vendors/cloudinary";
-import { CreateImageDto } from "@app/dto/create-image.dto";
+import { CreateImageDto, CreateImagesDto } from "@app/dto/create-image.dto";
 import {
   FindImagesQueryDto,
   FindManyImagesDto,
@@ -58,6 +62,29 @@ export class ImagesService {
     return this.imageRepository.save(image);
   }
 
+  async createMultiple(createImagesDto: CreateImagesDto): Promise<KulImage[]> {
+    const { files, ...rest } = createImagesDto;
+    const images: KulImage[] = [];
+    try {
+      for (const file of files) {
+        const uploadedImage = await this.cloudinaryService.uploadFile(file);
+        images.push(
+          KulImage.create({
+            url: uploadedImage.url,
+            publicId: uploadedImage.public_id,
+            ...rest,
+          }),
+        );
+      }
+    } catch (err) {
+      if (images.length) {
+        const publicIds = images.map((image) => image.publicId!);
+        await this.removeUploadedFiles(publicIds);
+      }
+    }
+    return this.imageRepository.save(images);
+  }
+
   async update(id: number, updateImageDto: UpdateImageDto): Promise<KulImage> {
     const image = await this.imageRepository.findOneBy({ id });
     if (!image) throw new NotFoundException();
@@ -70,5 +97,13 @@ export class ImagesService {
     if (!image) throw new NotFoundException();
     await this.imageRepository.remove(image);
     return;
+  }
+
+  async removeUploadedFiles(publicIds: string[]): Promise<void> {
+    try {
+      await this.cloudinaryService.deleteFiles(publicIds);
+    } catch (err) {
+      throw new InternalServerErrorException(err);
+    }
   }
 }

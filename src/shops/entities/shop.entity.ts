@@ -24,6 +24,7 @@ import { Category } from "@app/entities/category.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { PlatformView } from "@app/entities/view.entity";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
 
 type Relations = keyof Pick<
   Shop,
@@ -141,6 +142,12 @@ export class Shop {
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
+
+  @OneToMany(() => ChatConversation, (conversation) => conversation.shop, {
+    cascade: true,
+    nullable: true,
+  })
+  chatConversations?: ChatConversation[];
 
   @OneToMany(() => PlatformView, (view) => view.shop, {
     cascade: true,
