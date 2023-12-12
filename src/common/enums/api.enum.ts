@@ -20,4 +20,5 @@ export enum Tag {
   Shops = "Shops",
   Units = "Units",
   Users = "Users",
+  Orders = "Orders",
 }

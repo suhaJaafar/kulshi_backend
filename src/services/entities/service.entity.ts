@@ -26,7 +26,6 @@ import { Shop } from "@app/entities/shop.entity";
 import { Category } from "@app/entities/category.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { parseStringBoolean, parseStringInt } from "@app/utils";
-import { Order } from "src/orders/entities/order.entity";
 import { PlatformView } from "src/views/entities/view.entity";
 
 type Relations = keyof Pick<
@@ -108,14 +107,6 @@ export class Service {
     nullable: true,
   })
   seed?: Seed;
-
-  @OneToMany(() => Order, (order) => order.services, {
-    nullable: true,
-    onDelete: "CASCADE",
-    orphanedRowAction: "delete",
-  })
-  @ApiProperty({ type: () => [Order], nullable: true })
-  order?: Order[];
 
   @OneToMany(() => PlatformView, (view) => view.service, {
     cascade: true,

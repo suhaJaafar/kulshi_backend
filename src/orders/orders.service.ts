@@ -1,222 +1,170 @@
 import {
+  BadRequestException,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  UnauthorizedException,
 } from "@nestjs/common";
-import { Repository } from "typeorm";
+import { FindOneOptions, Repository } from "typeorm";
 import { Order } from "./entities/order.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateOrderDto } from "./dto/create-order.dto";
-// import { DbTransactionService } from "@app/services/db-transaction.service";
-import { Service } from "@app/entities/service.entity";
-import { Bundle } from "@app/entities/bundle.entity";
 import { UsersService } from "@app/services/users.service";
 import { ServicesService } from "@app/services/services.service";
 import { BundlesService } from "@app/services/bundles.service";
+import { ShopsService } from "@app/services/shops.service";
+import { FindOrdersQueryDto } from "./dto/find-orders-query.dto";
+import { getPaginationResult } from "@app/utils";
+
+interface ServiceDetail {
+  serviceId: number;
+  quantity: number;
+}
+
+interface BundleDetail {
+  bundleId: number;
+  quantity: number;
+}
 @Injectable()
 export class OrdersService {
   constructor(
     @InjectRepository(Order)
     private readonly repo: Repository<Order>,
     private readonly usersService: UsersService,
+    private readonly shopService: ShopsService,
     private readonly servicesService: ServicesService,
     private readonly bundlesService: BundlesService,
   ) {}
 
-  async create({
-    userId,
-    services,
-    bundles,
-    ...dto
-  }: CreateOrderDto): Promise<Order> {
-    const user = await this.usersService.findOneById(userId);
-
+  async create(
+    activeUser: ActiveUserData,
+    { shopId, services, bundles, ...dto }: CreateOrderDto,
+  ): Promise<Order> {
+    const user = await this.usersService.findOneById(activeUser.sub);
     if (!user) {
-      throw new NotFoundException(`User with ID ${userId} not found.`);
+      throw new NotFoundException(`User with ID ${activeUser.sub} not found.`);
+    }
+
+    const shop = await this.shopService.findOneById(shopId);
+    if (!shop) {
+      throw new BadRequestException(`No shop found matching the ID: ${shop}`);
     }
 
     try {
-      // Fetch prices
-      const servicePrice = await this.getServicePrice(services);
-      const bundlePrice = await this.getBundlePrice(bundles);
+      // Refactored price calculations
+      const serviceDetails = await this.getServiceDetails(services);
+      const bundleDetails = await this.getBundleDetails(bundles);
 
-      // Create a new order
+      const totalPrice = serviceDetails.totalPrice + bundleDetails.totalPrice;
+
       const newOrder = Order.create({
         ...dto,
-        users: [user],
-        servicePrice,
-        bundlePrice,
+        user: user,
+        shop,
+        totalPrice,
+        snapshot: {
+          user: activeUser.sub,
+          shopId: shop.id,
+          shopName: shop.name,
+          services: serviceDetails.details,
+          bundles: bundleDetails.details,
+          totalPrice,
+        },
       });
 
-      // Map the service and bundle IDs to the newOrder
-      newOrder.services = await Promise.all(
-        services.map(async (s) => {
-          const service = new Service();
-          service.id = s.serviceId;
-          const serviceEntity = await this.servicesService.findOneById(
-            s.serviceId,
-          );
-
-          if (serviceEntity) {
-            service.price = serviceEntity.price;
-          } else {
-            console.error(`Service with ID ${s.serviceId} not found.`);
-          }
-
-          return service;
-        }),
-      );
-
-      newOrder.bundles = await Promise.all(
-        bundles.map(async (b) => {
-          const bundle = new Bundle();
-          bundle.id = b.bundleId;
-          const bundleEntity = await this.bundlesService.findOneById(
-            b.bundleId,
-          );
-
-          if (bundleEntity) {
-            bundle.price = bundleEntity.price;
-          } else {
-            console.error(`Service with ID ${b.bundleId} not found.`);
-          }
-
-          return bundle;
-        }),
-      );
-
-      // Calculate prices and set them in the newOrder
-      newOrder.totalPrice = this.calculateTotalPrice(newOrder);
-      newOrder.servicePrice = this.calculateServicePrice(newOrder, services);
-      newOrder.bundlePrice = this.calculateBundlePrice(newOrder, bundles);
-
-      newOrder.snapshotDetails = {
-        user: userId,
-        services: services,
-        bundles: bundles,
-      };
-
-      // Save the newOrder to the database
-      const savedOrder = await this.repo.save(newOrder);
-      return savedOrder;
+      return await this.repo.save(newOrder);
     } catch (err) {
       throw new InternalServerErrorException(err);
     }
   }
 
-  private async getServicePrice(
-    services: { serviceId: number; quantity: number }[],
-  ): Promise<number> {
-    const servicePrices = await Promise.all(
+  async getServiceDetails(services: ServiceDetail[]) {
+    let totalPrice = 0;
+    const details = await Promise.all(
       services.map(async (s) => {
-        const service = await this.servicesService.findOneById(s.serviceId);
-
-        if (service) {
-          return service.price;
-        }
-
-        throw new NotFoundException(
-          `Service with ID ${s.serviceId} not found.`,
+        const serviceEntity = await this.servicesService.findOneById(
+          s.serviceId,
         );
-      }),
-    );
-
-    return servicePrices.reduce((total, price) => total + price, 0);
-  }
-
-  private async getBundlePrice(
-    bundles: { bundleId: number }[],
-  ): Promise<number> {
-    const bundlePrices = await Promise.all(
-      bundles.map(async (b) => {
-        const bundle = await this.bundlesService.findOneById(b.bundleId);
-
-        if (bundle) {
-          return bundle.price;
-        }
-
-        throw new NotFoundException(`Bundle with ID ${b.bundleId} not found.`);
-      }),
-    );
-
-    return bundlePrices.reduce((total, price) => total + price, 0);
-  }
-
-  private calculateTotalPrice(order: Order): number {
-    const serviceDTOs = (order.services || []).map((service) => ({
-      serviceId: service.id,
-      quantity: 1,
-    }));
-    const bundleDTOs = (order.bundles || []).map((bundle) => ({
-      bundleId: bundle.id,
-      quantity: 1,
-    }));
-
-    const servicePrice = this.calculateServicePrice(order, serviceDTOs);
-    const bundlePrice = this.calculateBundlePrice(order, bundleDTOs);
-
-    return servicePrice + bundlePrice;
-  }
-
-  private calculateServicePrice(
-    order: Order,
-    servicesFromDto: { serviceId: number; quantity: number }[],
-  ): number {
-    const totalPrice = (servicesFromDto || []).reduce(
-      (totalPrice, dtoService) => {
-        const orderService = (order.services || []).find(
-          (s) => s.id === dtoService.serviceId,
-        );
-
-        if (orderService) {
-          const servicePrice = orderService.price;
-          const quantity = dtoService.quantity;
-
-          const subtotal = servicePrice * quantity;
-
-          console.log(
-            `Service ID: ${dtoService.serviceId}, Subtotal: ${subtotal}`,
+        if (!serviceEntity) {
+          throw new BadRequestException(
+            `No service found matching the ID: ${serviceEntity}`,
           );
-          return totalPrice + subtotal;
         }
-
-        return totalPrice;
-      },
-      0,
+        const price = serviceEntity.price * s.quantity;
+        totalPrice += price;
+        return { ...s, price };
+      }),
     );
-
-    return totalPrice;
+    return { totalPrice, details };
   }
 
-  private calculateBundlePrice(
-    order: Order,
-    bundlesFromDto: { bundleId: number; quantity: number }[],
-  ): number {
-    return (bundlesFromDto || []).reduce((totalPrice, dtoBundle) => {
-      const orderBundle = (order.bundles || []).find(
-        (b) => b.id === dtoBundle.bundleId,
+  async getBundleDetails(bundles: BundleDetail[]) {
+    let totalPrice = 0;
+    const details = await Promise.all(
+      bundles.map(async (b) => {
+        const bundleEntity = await this.bundlesService.findOneById(b.bundleId);
+        if (!bundleEntity) {
+          throw new BadRequestException(
+            `No bundle found matching the ID: ${bundleEntity}`,
+          );
+        }
+        const price = bundleEntity.price * b.quantity;
+        totalPrice += price;
+        return { ...b, price };
+      }),
+    );
+    return { totalPrice, details };
+  }
+
+  async findAll(
+    params: FindOrdersQueryDto = {},
+  ): Promise<FindManyResponse<Order>> {
+    const { offset = 0, limit = 10, orderBy } = params;
+
+    const queryFields: Array<keyof Order> = [
+      "id",
+      "totalPrice",
+      "createdAt",
+      "updatedAt",
+    ];
+
+    const [data, total] = await getPaginationResult<Order>({
+      repo: this.repo,
+      params: { offset, limit, orderBy },
+      queryFields,
+      filters: {
+        status: params.status,
+      },
+    });
+
+    return { data, total, offset, limit };
+  }
+
+  findOneById(
+    id: number,
+    options: FindOneOptions<Order> = {},
+  ): Promise<Order | null> {
+    return this.repo.findOne({
+      where: { id },
+      ...options,
+    });
+  }
+
+  async remove(id: number, activeUser: ActiveUserData): Promise<void> {
+    const user = await this.usersService.findOneById(activeUser.sub);
+    if (!user) {
+      throw new NotFoundException(`User with ID ${activeUser.sub} not found.`);
+    }
+    const order = await this.findOneById(id);
+    if (!order) throw new NotFoundException();
+
+    if (order.user.id !== activeUser.sub) {
+      throw new UnauthorizedException(
+        "You are not authorized to delete this order.",
       );
+    }
 
-      if (orderBundle) {
-        const bundlePrice = orderBundle.price || 0;
-        const quantity = dtoBundle.quantity || 1;
-
-        return totalPrice + bundlePrice * quantity;
-      }
-
-      return totalPrice;
-    }, 0);
-  }
-
-  findAll() {
-    return `This action returns all orders`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} order`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} order`;
+    await this.repo.remove(order);
+    return;
   }
 }

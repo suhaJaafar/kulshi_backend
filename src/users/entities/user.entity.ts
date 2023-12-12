@@ -150,11 +150,11 @@ export class User {
   @ManyToMany(() => Shop, { nullable: true })
   favoriteShops?: Shop[];
 
-  @OneToMany(() => Order, (order) => order.users, {
+  @OneToMany(() => Order, (order) => order.user, {
     nullable: true,
   })
-  @ApiProperty({ type: () => [Order], nullable: true })
-  order?: Order[];
+  @ApiProperty({ type: () => [Order], nullable: true, isArray: true })
+  orders?: Order[];
 
   @CreateDateColumn()
   @ApiProperty()

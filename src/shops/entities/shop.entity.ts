@@ -24,6 +24,7 @@ import { Category } from "@app/entities/category.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { PlatformView } from "@app/entities/view.entity";
+import { Order } from "src/orders/entities/order.entity";
 
 type Relations = keyof Pick<
   Shop,
@@ -109,6 +110,10 @@ export class Shop {
   })
   @ApiProperty({ type: () => [Service], nullable: true })
   services?: Service[];
+
+  @OneToMany(() => Order, (order) => order.shop)
+  @ApiProperty({ type: () => [Order], nullable: true })
+  orders?: Order[];
 
   @OneToMany(() => Bundle, (bundle) => bundle.shop, {
     cascade: true,

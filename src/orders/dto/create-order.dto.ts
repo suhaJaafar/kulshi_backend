@@ -4,9 +4,9 @@ import { IsArray, IsNotEmpty, IsObject, IsUUID } from "class-validator";
 
 export class CreateOrderDto extends PickType(Order, ["status", "totalPrice"]) {
   @IsNotEmpty()
-  @IsUUID()
-  @ApiProperty({ type: String, format: "uuid" })
-  userId: string;
+  @IsUUID("all")
+  @ApiProperty({ format: "uuid" })
+  shopId: string;
 
   @IsArray()
   @IsObject({ each: true })
