@@ -15,6 +15,7 @@ import { BundlesService } from "@app/services/bundles.service";
 import { ShopsService } from "@app/services/shops.service";
 import { FindOrdersQueryDto } from "./dto/find-orders-query.dto";
 import { getPaginationResult } from "@app/utils";
+import { OrderStatus } from "src/common/enums/orders.enum";
 
 interface ServiceDetail {
   serviceId: number;
@@ -150,12 +151,15 @@ export class OrdersService {
     });
   }
 
-  async remove(id: number, activeUser: ActiveUserData): Promise<void> {
+  async cancel(id: number, activeUser: ActiveUserData): Promise<void> {
     const user = await this.usersService.findOneById(activeUser.sub);
     if (!user) {
       throw new NotFoundException(`User with ID ${activeUser.sub} not found.`);
     }
-    const order = await this.findOneById(id);
+    const order = await this.repo.findOne({
+      where: { id },
+      relations: ["user"],
+    });
     if (!order) throw new NotFoundException();
 
     if (order.user.id !== activeUser.sub) {
@@ -163,6 +167,21 @@ export class OrdersService {
         "You are not authorized to delete this order.",
       );
     }
+
+    if (order.status !== OrderStatus.Pending) {
+      throw new BadRequestException(
+        `You can cancel your order only if your status was in Pending case`,
+      );
+    }
+
+    await this.repo.remove(order);
+    return;
+  }
+
+  async remove(id: number): Promise<void> {
+    const order = await this.findOneById(id);
+
+    if (!order) throw new NotFoundException();
 
     await this.repo.remove(order);
     return;

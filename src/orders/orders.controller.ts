@@ -41,7 +41,6 @@ import {
 @Controller("orders")
 @ApiTags(Tag.Orders)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.USER)
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
@@ -50,6 +49,7 @@ export class OrdersController {
   @ApiBody({ type: CreateOrderDto })
   @ApiCreatedResponse({ type: Order })
   @ApiBadRequestGenericResponse()
+  @Roles(UserRole.USER)
   @ApiUnauthorizedResponse()
   create(
     @ActiveUser() activeUser: ActiveUserData,
@@ -61,6 +61,7 @@ export class OrdersController {
   @Get()
   @ApiOperation({ summary: "Get all orders", operationId: "getOrders" })
   @ApiOkResponse({ type: FindManyOrdersDto })
+  @Roles(UserRole.USER)
   async getOrders(
     @Query() params: FindOrdersQueryDto = {},
   ): Promise<FindManyResponse<Order>> {
@@ -75,6 +76,7 @@ export class OrdersController {
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Order })
   @ApiNotFoundGenericResponse()
+  @Roles(UserRole.USER)
   @ApiBadRequestGenericResponse()
   async getOrderById(
     @Param("id", ParseIntGenericPipe) id: number,
@@ -82,6 +84,26 @@ export class OrdersController {
     const order = await this.ordersService.findOneById(id);
     if (!order) throw new NotFoundException();
     return order;
+  }
+
+  @Delete("ownerOrder/:id")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: "Cancel Order by owner",
+    operationId: "cancelOrder",
+  })
+  @ApiParam({ name: "id", type: Number })
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  @Roles(UserRole.USER)
+  async deleteUnit(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<void> {
+    await this.ordersService.cancel(id, activeUser);
+    return;
   }
 
   @Delete("by-id/:id")
@@ -94,12 +116,9 @@ export class OrdersController {
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
-  async deleteUnit(
-    @ActiveUser() activeUser: ActiveUserData,
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<void> {
-    await this.ordersService.remove(id, activeUser);
+  @Roles(UserRole.ADMIN, UserRole.SHOP)
+  async delete(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
+    await this.ordersService.remove(id);
     return;
   }
 }
