@@ -1,8 +1,8 @@
-export enum OrderStatus {
-  Accepted = "ACCEPTED",
-  Canceled = "CANCELED",
-  Completed = "COMPLETED",
+export enum OrderStatusTypes {
   Pending = "PENDING",
+  Canceled = "CANCELED",
   Rejected = "REJECTED",
+  Accepted = "ACCEPTED",
   Started = "STARTED",
+  Completed = "COMPLETED",
 }

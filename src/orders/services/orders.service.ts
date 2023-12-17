@@ -3,19 +3,19 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
-  UnauthorizedException,
 } from "@nestjs/common";
 import { FindOneOptions, Repository } from "typeorm";
-import { Order } from "./entities/order.entity";
+import { Order } from "../entities/order.entity";
 import { InjectRepository } from "@nestjs/typeorm";
-import { CreateOrderDto } from "./dto/create-order.dto";
+import { CreateOrderDto } from "../dto/create-order.dto";
 import { UsersService } from "@app/services/users.service";
 import { ServicesService } from "@app/services/services.service";
 import { BundlesService } from "@app/services/bundles.service";
 import { ShopsService } from "@app/services/shops.service";
-import { FindOrdersQueryDto } from "./dto/find-orders-query.dto";
+import { FindOrdersQueryDto } from "../dto/find-orders-query.dto";
 import { getPaginationResult } from "@app/utils";
-import { OrderStatus } from "src/common/enums/orders.enum";
+import { OrderStatusService } from "./orderStatus.service";
+import { CreateOrderStatusDto } from "../dto/create-orderStatus.dto";
 
 interface ServiceDetail {
   serviceId: number;
@@ -32,6 +32,7 @@ export class OrdersService {
     @InjectRepository(Order)
     private readonly repo: Repository<Order>,
     private readonly usersService: UsersService,
+    private readonly orderStatusService: OrderStatusService,
     private readonly shopService: ShopsService,
     private readonly servicesService: ServicesService,
     private readonly bundlesService: BundlesService,
@@ -52,9 +53,12 @@ export class OrdersService {
     }
 
     try {
-      // Refactored price calculations
       const serviceDetails = await this.getServiceDetails(services);
       const bundleDetails = await this.getBundleDetails(bundles);
+
+      const orderStatusDto = new CreateOrderStatusDto();
+      const newOrderStatus =
+        await this.orderStatusService.create(orderStatusDto);
 
       const totalPrice = serviceDetails.totalPrice + bundleDetails.totalPrice;
 
@@ -63,10 +67,12 @@ export class OrdersService {
         user: user,
         shop,
         totalPrice,
+        orderStatus: newOrderStatus,
         snapshot: {
           user: activeUser.sub,
           shopId: shop.id,
           shopName: shop.name,
+          orderStatus: newOrderStatus,
           services: serviceDetails.details,
           bundles: bundleDetails.details,
           totalPrice,
@@ -133,9 +139,9 @@ export class OrdersService {
       repo: this.repo,
       params: { offset, limit, orderBy },
       queryFields,
-      filters: {
-        status: params.status,
-      },
+      // filters: {
+      //   statusOrder: params.status,
+      // },
     });
 
     return { data, total, offset, limit };
@@ -151,32 +157,32 @@ export class OrdersService {
     });
   }
 
-  async cancel(id: number, activeUser: ActiveUserData): Promise<void> {
-    const user = await this.usersService.findOneById(activeUser.sub);
-    if (!user) {
-      throw new NotFoundException(`User with ID ${activeUser.sub} not found.`);
-    }
-    const order = await this.repo.findOne({
-      where: { id },
-      relations: ["user"],
-    });
-    if (!order) throw new NotFoundException();
+  // async cancel(id: number, activeUser: ActiveUserData): Promise<void> {
+  //   const user = await this.usersService.findOneById(activeUser.sub);
+  //   if (!user) {
+  //     throw new NotFoundException(`User with ID ${activeUser.sub} not found.`);
+  //   }
+  //   const order = await this.repo.findOne({
+  //     where: { id },
+  //     relations: ["user"],
+  //   });
+  //   if (!order) throw new NotFoundException();
 
-    if (order.user.id !== activeUser.sub) {
-      throw new UnauthorizedException(
-        "You are not authorized to delete this order.",
-      );
-    }
+  //   if (order.user.id !== activeUser.sub) {
+  //     throw new UnauthorizedException(
+  //       "You are not authorized to delete this order.",
+  //     );
+  //   }
 
-    if (order.status !== OrderStatus.Pending) {
-      throw new BadRequestException(
-        `You can cancel your order only if your status was in Pending case`,
-      );
-    }
+  //   // if (order.orderStatus !== OrderStatusTypes.Pending) {
+  //   //   throw new BadRequestException(
+  //   //     `You can cancel your order only if your status was in Pending case`,
+  //   //   );
+  //   // }
 
-    await this.repo.remove(order);
-    return;
-  }
+  //   await this.repo.remove(order);
+  //   return;
+  // }
 
   async remove(id: number): Promise<void> {
     const order = await this.findOneById(id);

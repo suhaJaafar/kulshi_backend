@@ -10,14 +10,13 @@ import {
   Query,
   HttpStatus,
 } from "@nestjs/common";
-import { OrdersService } from "./orders.service";
+import { OrdersService } from "../services/orders.service";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import {
   ActiveUser,
   ApiBadRequestGenericResponse,
   ApiNoContentGenericResponse,
   ApiNotFoundGenericResponse,
-  ApiUnauthorizedGenericResponse,
   Auth,
   Roles,
 } from "@app/decorators";
@@ -30,13 +29,13 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { CreateOrderDto } from "./dto/create-order.dto";
-import { Order } from "./entities/order.entity";
+import { CreateOrderDto } from "../dto/create-order.dto";
+import { Order } from "../entities/order.entity";
 import { ParseIntGenericPipe } from "@app/pipes";
 import {
   FindManyOrdersDto,
   FindOrdersQueryDto,
-} from "./dto/find-orders-query.dto";
+} from "../dto/find-orders-query.dto";
 
 @Controller("orders")
 @ApiTags(Tag.Orders)
@@ -51,7 +50,7 @@ export class OrdersController {
   @ApiBadRequestGenericResponse()
   @Roles(UserRole.USER)
   @ApiUnauthorizedResponse()
-  create(
+  async create(
     @ActiveUser() activeUser: ActiveUserData,
     @Body() createOrderDto: CreateOrderDto,
   ) {
@@ -86,25 +85,25 @@ export class OrdersController {
     return order;
   }
 
-  @Delete("ownerOrder/:id")
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({
-    summary: "Cancel Order by owner",
-    operationId: "cancelOrder",
-  })
-  @ApiParam({ name: "id", type: Number })
-  @ApiNoContentGenericResponse()
-  @ApiNotFoundGenericResponse()
-  @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
-  @Roles(UserRole.USER)
-  async deleteUnit(
-    @ActiveUser() activeUser: ActiveUserData,
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<void> {
-    await this.ordersService.cancel(id, activeUser);
-    return;
-  }
+  // @Delete("ownerOrder/:id")
+  // @HttpCode(HttpStatus.NO_CONTENT)
+  // @ApiOperation({
+  //   summary: "Cancel Order by owner",
+  //   operationId: "cancelOrder",
+  // })
+  // @ApiParam({ name: "id", type: Number })
+  // @ApiNoContentGenericResponse()
+  // @ApiNotFoundGenericResponse()
+  // @ApiBadRequestGenericResponse()
+  // @ApiUnauthorizedGenericResponse()
+  // @Roles(UserRole.USER)
+  // async deleteUnit(
+  //   @ActiveUser() activeUser: ActiveUserData,
+  //   @Param("id", ParseIntGenericPipe) id: number,
+  // ): Promise<void> {
+  //   await this.ordersService.cancel(id, activeUser);
+  //   return;
+  // }
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)

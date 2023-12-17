@@ -47,6 +47,7 @@ export function setupSwagger(app: INestApplication) {
     [Tag.Seeder]: "Database seeder of the platform",
     [Tag.PlatformViews]: "Platform views",
     [Tag.Orders]: "Order Of Platform",
+    [Tag.OrderStatus]: "Order Status Of Platform",
   };
 
   if (!isDev) {
