@@ -7,7 +7,6 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
@@ -16,21 +15,26 @@ import {
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { BannersService } from "@app/services/banners.service";
 import { Banner } from "@app/entities/banner.entity";
-import { AuthType, UserRole } from "@app/enums";
-import { ApiFile, Auth, Roles } from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
+import {
+  ApiBadRequestGenericResponse,
+  ApiFile,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
 import { UpdateBannerDto } from "@app/dto/update-banner.dto";
 import { FileValidatorInterceptor } from "@app/interceptors";
 import {
@@ -38,10 +42,12 @@ import {
   FindManyBannersDto,
 } from "@app/dto/find-banners-query.dto";
 import { CreateBannerDto } from "@app/dto/create-banner.dto";
+import { ParseIntGenericPipe } from "@app/pipes";
 
 @Controller("banners")
-@ApiTags("Banners")
+@ApiTags(Tag.Banners)
 @Auth(AuthType.Cookie, AuthType.Bearer)
+@ApiInternalServerErrorGenericResponse()
 export class BannersController {
   constructor(private readonly bannersService: BannersService) {}
 
@@ -52,8 +58,8 @@ export class BannersController {
   @ApiBody({ type: CreateBannerDto })
   @ApiOperation({ summary: "Create a banner", operationId: "createBanner" })
   @ApiCreatedResponse({ type: Banner })
-  @ApiUnauthorizedResponse()
-  @ApiBadRequestResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiBadRequestGenericResponse()
   createBanner(
     @UploadedFile() file: Express.Multer.File,
     @Body() { file: _, ...createBannerDto }: CreateBannerDto,
@@ -76,8 +82,11 @@ export class BannersController {
   @ApiOperation({ summary: "Get a banner by ID", operationId: "getBannerById" })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Banner })
-  @ApiNotFoundResponse()
-  async getBannerById(@Param("id", ParseIntPipe) id: number): Promise<Banner> {
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  async getBannerById(
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<Banner> {
     const banner = await this.bannersService.findOneById(id);
     if (!banner) throw new NotFoundException();
     return banner;
@@ -97,12 +106,12 @@ export class BannersController {
   })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Banner })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  @ApiUnauthorizedResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   async updateBannerById(
     @UploadedFile() file: Express.Multer.File,
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() { file: _, ...updateBannerDto }: UpdateBannerDto,
   ): Promise<Banner> {
     return this.bannersService.updateBanner(id, { file, ...updateBannerDto });
@@ -116,11 +125,13 @@ export class BannersController {
     operationId: "deleteBannerById",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiNoContentResponse()
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  async deleteBannerById(@Param("id", ParseIntPipe) id: number): Promise<void> {
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiBadRequestGenericResponse()
+  async deleteBannerById(
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<void> {
     await this.bannersService.deleteBanner(id);
     return;
   }

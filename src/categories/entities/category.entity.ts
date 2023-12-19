@@ -9,11 +9,14 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { IsNotEmpty, IsString } from "class-validator";
+import { IsEnum, IsNotEmpty, IsString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { Service } from "@app/entities/service.entity";
 import { Seed } from "@app/entities/seed.entity";
+import { PlatformView } from "@app/entities/view.entity";
+import { CategoryUses } from "../category.enum";
+import { Faq } from "@app/entities/faq.entity";
 
 type Relations = keyof Pick<Category, "image" | "services" | "seed">;
 type PartialRelations = Partial<Pick<Category, Relations>>;
@@ -42,6 +45,12 @@ export class Category {
   @ApiProperty({ type: String, isArray: true })
   keywords: string[];
 
+  @Column({ enum: CategoryUses, default: CategoryUses.Shop })
+  @IsEnum(CategoryUses)
+  @IsNotEmpty()
+  @ApiProperty({ enum: CategoryUses, default: CategoryUses.Shop })
+  usedFor: CategoryUses;
+
   @ManyToOne(() => KulImage, (image) => image.categories, {
     cascade: true,
     eager: true,
@@ -57,6 +66,18 @@ export class Category {
     nullable: true,
   })
   seed?: Seed;
+
+  @OneToMany(() => PlatformView, (view) => view.category, {
+    cascade: true,
+    nullable: true,
+  })
+  view?: PlatformView[];
+
+  @OneToMany(() => Service, (service) => service.shop, {
+    nullable: true,
+  })
+  @ApiProperty({ type: () => [Faq], nullable: true })
+  faqs?: Faq[];
 
   @CreateDateColumn()
   @ApiProperty()

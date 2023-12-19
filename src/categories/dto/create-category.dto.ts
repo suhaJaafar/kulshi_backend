@@ -6,6 +6,7 @@ export class CreateCategoryDto extends PickType(Category, [
   "name",
   "description",
   "keywords",
+  "usedFor",
 ]) {
   @IsNumber()
   @IsInt()

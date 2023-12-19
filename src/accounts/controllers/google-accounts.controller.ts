@@ -6,32 +6,38 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseUUIDPipe,
   Query,
 } from "@nestjs/common";
 import { GoogleAccountsService } from "@app/services/google-accounts.service";
 import {
-  ApiBadRequestResponse,
-  ApiNoContentResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
-import { Auth, Roles } from "@app/decorators";
-import { AuthType, UserRole } from "@app/enums";
+import {
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import {
   FindGoogleAccountsQueryDto,
   FindManyGoogleAccountsDto,
 } from "@app/dto/find-google-accounts-query.dto";
+import { ParseUUIDGenericPipe } from "@app/pipes";
 
 @Controller("accounts/google")
-@ApiTags("Accounts")
+@ApiTags(Tag.Accounts)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiUnauthorizedResponse({ description: "Unauthorized" })
+@ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class GoogleAccountsController {
   constructor(private readonly googleAccountsService: GoogleAccountsService) {}
 
@@ -41,6 +47,7 @@ export class GoogleAccountsController {
     operationId: "getGoogleAccounts",
   })
   @ApiOkResponse({ type: FindManyGoogleAccountsDto })
+  @ApiBadRequestGenericResponse()
   getGoogleAccounts(
     @Query() params?: FindGoogleAccountsQueryDto,
   ): Promise<FindManyResponse<GoogleAccount>> {
@@ -52,11 +59,12 @@ export class GoogleAccountsController {
     summary: "Get a Google account by ID",
     operationId: "getGoogleAccountById",
   })
-  @ApiOkResponse({ type: GoogleAccount })
-  @ApiBadRequestResponse({ description: "Invalid request param" })
   @ApiParam({ name: "id", type: "string", format: "uuid" })
+  @ApiOkResponse({ type: GoogleAccount })
+  @ApiBadRequestGenericResponse()
+  @ApiNotFoundGenericResponse()
   async getGoogleAccountById(
-    @Param("id", ParseUUIDPipe) id: string,
+    @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<GoogleAccount> {
     const account = await this.googleAccountsService.findOneById(id);
     if (!account) throw new NotFoundException();
@@ -69,11 +77,12 @@ export class GoogleAccountsController {
     summary: "Remove a Google account by ID",
     operationId: "removeGoogleAccount",
   })
-  @ApiNoContentResponse()
-  @ApiBadRequestResponse({ description: "Invalid request param" })
   @ApiParam({ name: "id", type: "string", format: "uuid" })
+  @ApiNoContentGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiNotFoundGenericResponse()
   async removeGoogleAccount(
-    @Param("id", ParseUUIDPipe) id: string,
+    @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<void> {
     await this.googleAccountsService.remove(id);
     return;

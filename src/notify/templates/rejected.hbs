@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="{{#if lang}}{{lang}}{{else}}ar{{/if}}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{#if title}}{{title}}{{else}}اشعار من تطبيق كلشي{{/if}}</title>
+  <style>
+    html[lang=ar] {
+      direction: rtl;
+    }
+
+    .card {
+      box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2);
+      max-width: 90%;
+      margin: 0 auto;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+      border-radius: 20px;
+    }
+
+    h2 {
+      color: #333;
+    }
+
+    p {
+      font-size: 16px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>انت تتلقى هذه الرسالة من تطبيق <b>كُلشي</b></h2>
+
+  <p>تهانينا</p>
+  <p>أهلا <Span style="color:darkcyan;">{{ name }}</Span></p>
+  <p>طلبك لأضافة محل مرفوض ، يرجى التواصل معنا في حال كنت مهتما حول معرفة السبب...</p>
+  <p>شكرا جزيلا لأستخدامك تطبيقنا</p>
+</div>
+</body>
+</html>

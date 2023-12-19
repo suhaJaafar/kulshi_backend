@@ -7,7 +7,6 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseUUIDPipe,
   Patch,
   Post,
   Query,
@@ -15,33 +14,47 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import {
-  ApiBadRequestResponse,
   ApiBody,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { FilesInterceptor } from "@nestjs/platform-express";
 import { ShopsService } from "@app/services/shops.service";
-import { AuthType, UserRole } from "@app/enums";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { Shop } from "@app/entities/shop.entity";
 import { UpdateShopDto } from "@app/dto/update-shop.dto";
-import { ActiveUser, ApiFiles, Auth, Roles } from "@app/decorators";
+import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiFiles,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
 import { AddShopImagesDto } from "@app/dto/add-shop-images.dto";
 import {
   FindManyShopsDto,
   FindNearShopsQueryDto,
   FindShopsQueryDto,
 } from "@app/dto/find-shops-query.dto";
+import { ParseUUIDGenericPipe } from "@app/pipes";
+import { ViewsService } from "@app/services/views.service";
+import { CategoriesService } from "@app/services/categories.service";
 
 @Controller("shops")
-@ApiTags("Shops")
+@ApiTags(Tag.Shops)
+@ApiInternalServerErrorGenericResponse()
 export class ShopsController {
-  constructor(private readonly shopsService: ShopsService) {}
+  constructor(
+    private readonly shopsService: ShopsService,
+    private readonly viewsService: ViewsService,
+    private readonly categoriesService: CategoriesService,
+  ) {}
 
   @Post("images")
   @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -50,9 +63,9 @@ export class ShopsController {
   @ApiFiles({ description: "images to upload", required: false })
   @ApiBody({ type: AddShopImagesDto })
   @ApiOperation({ summary: "Add shop images", operationId: "addShopImages" })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  @ApiUnauthorizedResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   addShopImages(
     @UploadedFiles() images: Express.Multer.File[],
     @ActiveUser() user: ActiveUserData,
@@ -68,8 +81,8 @@ export class ShopsController {
     operationId: "getOwnShop",
   })
   @ApiOkResponse({ type: Shop })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async getOwnShop(@ActiveUser() user: ActiveUserData): Promise<Shop> {
     const shop = await this.shopsService.findOneByUserId(user.sub);
     if (!shop) throw new NotFoundException();
@@ -95,9 +108,19 @@ export class ShopsController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get all shops", operationId: "getShops" })
   @ApiOkResponse({ type: FindManyShopsDto })
-  getShops(
+  async getShops(
     @Query() params: FindShopsQueryDto = {},
   ): Promise<FindManyResponse<Shop>> {
+    if (params.categoriesIds) {
+      const categories = await this.categoriesService.findAllByIds(
+        params.categoriesIds,
+      );
+
+      if (categories?.length > 0) {
+        await this.viewsService.recordViewOf(categories);
+      }
+    }
+
     return this.shopsService.findAll(params);
   }
 
@@ -109,11 +132,14 @@ export class ShopsController {
   })
   @ApiParam({ name: "id", type: String, format: "uuid" })
   @ApiOkResponse({ type: Shop })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
-  async getShopById(@Param("id", ParseUUIDPipe) id: string): Promise<Shop> {
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  async getShopById(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<Shop> {
     const shop = await this.shopsService.findOneById(id);
     if (!shop) throw new NotFoundException();
+    await this.viewsService.recordViewOf([shop]);
     return shop;
   }
 
@@ -123,9 +149,9 @@ export class ShopsController {
   @ApiOperation({ summary: "Update shop", operationId: "updateOwnShop" })
   @ApiBody({ type: UpdateShopDto })
   @ApiOkResponse({ type: Shop })
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async update(
     @Body() dto: UpdateShopDto,
     @ActiveUser() user: ActiveUserData,
@@ -143,10 +169,10 @@ export class ShopsController {
   })
   @ApiParam({ name: "id", type: Number })
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiNoContentResponse()
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNoContentGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async deleteShopImageById(
     @Param("id") id: number,
     @ActiveUser() user: ActiveUserData,

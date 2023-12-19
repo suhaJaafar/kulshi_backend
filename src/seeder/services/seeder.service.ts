@@ -23,6 +23,7 @@ import { Bundle } from "@app/entities/bundle.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { unitsNames } from "../constants";
 import { ArabicLorem } from "../utils/arabic-lorem-generator";
+import { CategoryUses } from "src/categories/category.enum";
 
 @Injectable()
 export class SeederService {
@@ -128,10 +129,13 @@ export class SeederService {
         const user = users[i];
 
         // Randomly pick 2 categories for each shop
-        const randomIndex = faker.number.int({
-          min: 0,
-          max: categories.length - 2,
-        });
+        let randomIndex = 0;
+        if (categories.length >= 2) {
+          randomIndex = faker.number.int({
+            min: 0,
+            max: categories.length - 2,
+          });
+        }
         const shopCategories: Category[] = categories.slice(
           randomIndex,
           randomIndex + 2,
@@ -337,6 +341,7 @@ export class SeederService {
             .map(() => ArabicLorem.word()),
           image: images.data[faker.number.int(images.data.length - 1)],
           seed: Seed.create(),
+          usedFor: CategoryUses.Shop,
         }),
       );
     return await this.dbTransactionService.runInTransaction((runner) => {

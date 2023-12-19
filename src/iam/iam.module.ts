@@ -16,10 +16,8 @@ import {
 } from "@app/guards";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { PhoneAuthenticationService } from "@app/services/phone-authentication.service";
-import { OtpService } from "@app/services/otp.service";
 import { FacebookAuthenticationService } from "@app/services/facebook-authentication.service";
 import { FacebookModule } from "@app/vendors/facebook";
-import { TwilioModule } from "@app/vendors/twilio";
 import { RedisModule } from "@app/vendors/redis";
 import { GoogleModule } from "@app/vendors/google";
 import { UsersModule } from "../users/users.module";
@@ -32,6 +30,7 @@ import { PhoneAuthenticationController } from "./controllers/phone-authenticatio
 import { AuthenticationController } from "./controllers/authentication.controller";
 import { FacebookAuthenticationController } from "./controllers/facebook-authentication.controller";
 import { AccountsController } from "../accounts/controllers/accounts.controller";
+import { MessagingModule } from "../messaging/messaging.module";
 
 @Module({
   imports: [
@@ -42,9 +41,9 @@ import { AccountsController } from "../accounts/controllers/accounts.controller"
     PhoneNumbersModule,
     FacebookModule,
     FacebookAccountsModule,
-    TwilioModule,
     RedisModule,
     GoogleModule,
+    MessagingModule,
   ],
   providers: [
     AuthenticationService,
@@ -59,7 +58,6 @@ import { AccountsController } from "../accounts/controllers/accounts.controller"
     CookieAuthGuard,
     DbTransactionService,
     PhoneAuthenticationService,
-    OtpService,
     FacebookAuthenticationService,
   ],
   controllers: [
@@ -69,6 +67,6 @@ import { AccountsController } from "../accounts/controllers/accounts.controller"
     FacebookAuthenticationController,
     AccountsController,
   ],
-  exports: [IdentityService, OtpService],
+  exports: [IdentityService],
 })
 export class IamModule {}

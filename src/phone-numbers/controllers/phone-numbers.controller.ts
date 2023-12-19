@@ -7,28 +7,32 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
   Query,
 } from "@nestjs/common";
 import {
-  ApiBadRequestResponse,
   ApiBody,
   ApiCreatedResponse,
-  ApiNoContentResponse,
-  ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { PhoneNumbersService } from "@app/services/phone-numbers.service";
 import { UpdatePhoneNumberDto } from "@app/dto/update-phone-number.dto";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
-import { AuthType, UserRole } from "@app/enums";
-import { ActiveUser, Auth, Roles } from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
+import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
 import {
   FindManyPhoneNumbersDto,
   FindPhoneNumbersQueryDto,
@@ -37,11 +41,13 @@ import { PhoneDto } from "@app/dto/phone.dto";
 import { User } from "@app/entities/user.entity";
 import { VerifyOtpDto } from "@app/dto/verify-otp-dto";
 import { PhoneAcceptedDto } from "@app/dto/phone-accepted.dto";
+import { ParseIntGenericPipe } from "@app/pipes";
 
 @Controller("phone-numbers")
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@ApiTags("Phone Numbers")
-@ApiUnauthorizedResponse()
+@ApiTags(Tag.PhoneNumbers)
+@ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class PhoneNumbersController {
   constructor(private readonly phoneNumbersService: PhoneNumbersService) {}
 
@@ -53,7 +59,7 @@ export class PhoneNumbersController {
   })
   @ApiBody({ type: PhoneDto })
   @ApiCreatedResponse({ type: PhoneAcceptedDto })
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   updateOwnPhone(
     @ActiveUser() activeUser: ActiveUserData,
     @Body() phoneDto: PhoneDto,
@@ -69,7 +75,7 @@ export class PhoneNumbersController {
   })
   @ApiBody({ type: VerifyOtpDto })
   @ApiCreatedResponse({ type: User })
-  @ApiBadRequestResponse()
+  @ApiBadRequestGenericResponse()
   verifyAndCreateOwnPhoneNumber(
     @ActiveUser() activeUser: ActiveUserData,
     @Body() verifyOtpDto: VerifyOtpDto,
@@ -100,10 +106,10 @@ export class PhoneNumbersController {
     operationId: "getPhoneNumberById",
   })
   @ApiOkResponse({ type: PhoneNumber })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async findOneById(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<PhoneNumber> {
     const phoneNumber = await this.phoneNumbersService.findOneById(id);
     if (!phoneNumber) {
@@ -121,10 +127,10 @@ export class PhoneNumbersController {
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdatePhoneNumberDto })
   @ApiOkResponse({ type: PhoneNumber })
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   updatePhoneNumberById(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
     @Body() updatePhoneNumberDto: UpdatePhoneNumberDto,
   ): Promise<PhoneNumber> {
     return this.phoneNumbersService.updateById(id, updatePhoneNumberDto);
@@ -138,11 +144,11 @@ export class PhoneNumbersController {
     operationId: "removePhoneNumberById",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiNoContentResponse()
-  @ApiNotFoundResponse()
-  @ApiBadRequestResponse()
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async deletePhoneNumber(
-    @Param("id", ParseIntPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<void> {
     await this.phoneNumbersService.delete(id);
     return;
@@ -155,8 +161,8 @@ export class PhoneNumbersController {
     summary: "Remove current user phone number",
     operationId: "removeOwnPhoneNumber",
   })
-  @ApiNoContentResponse()
-  @ApiNotFoundResponse()
+  @ApiNoContentGenericResponse()
+  @ApiNotFoundGenericResponse()
   async deleteOwnPhoneNumber(
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {

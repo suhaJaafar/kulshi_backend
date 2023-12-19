@@ -1,18 +1,20 @@
 import { Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
-import {
-  ApiOperation,
-  ApiTags,
-  ApiUnauthorizedResponse,
-} from "@nestjs/swagger";
-import { AuthType, UserRole } from "@app/enums";
+import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import { AuthType, Tag, UserRole } from "@app/enums";
 import { SearchIndexService } from "@app/services/search-index.service";
-import { Auth, Roles } from "@app/decorators";
+import {
+  ApiInternalServerErrorGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
 
 @Controller("admin/search/index")
-@ApiTags("Search")
+@ApiTags(Tag.Admin)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @Roles(UserRole.ADMIN)
-@ApiUnauthorizedResponse()
+@ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class SearchIndexController {
   constructor(private readonly searchIndexService: SearchIndexService) {}
 

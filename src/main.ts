@@ -1,6 +1,5 @@
 import { NestFactory } from "@nestjs/core";
 import {
-  BadRequestException,
   ValidationPipe,
   VERSION_NEUTRAL,
   VersioningType,
@@ -17,6 +16,7 @@ import * as basicAuth from "express-basic-auth";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import * as configureMemoryStore from "memorystore";
+import { makeGenericError } from "@app/utils";
 
 const MemoryStore = configureMemoryStore(session);
 
@@ -58,16 +58,7 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       transform: true,
-      exceptionFactory: (errors) => {
-        const enhancedErrors = errors.map((err) => {
-          return {
-            property: err.property,
-            message: Object.values(err.constraints ?? {})[0],
-            constraint: Object.keys(err.constraints ?? {})[0],
-          };
-        });
-        return new BadRequestException(enhancedErrors, "VALIDATION_ERROR");
-      },
+      exceptionFactory: makeGenericError,
     }),
   );
 

@@ -11,10 +11,8 @@ import {
 } from "@nestjs/common";
 import { CookieOptions, Request, Response } from "express";
 import {
-  ApiBearerAuth,
   ApiBody,
   ApiConsumes,
-  ApiCookieAuth,
   ApiExtraModels,
   ApiOkResponse,
   ApiOperation,
@@ -24,11 +22,12 @@ import { JwtService } from "@nestjs/jwt";
 import {
   ApiAcceptJSONHeader,
   ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
   ApiJsonContentHeader,
   ApiUnauthorizedGenericResponse,
   Auth,
 } from "@app/decorators";
-import { AuthType, HeaderAcceptOptions } from "@app/enums";
+import { AuthType, HeaderAcceptOptions, Tag } from "@app/enums";
 import {
   ACCESS_TOKEN_COOKIE_NAME,
   REFRESH_TOKEN_COOKIE_NAME,
@@ -40,7 +39,8 @@ import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { RefreshTokenIdsStorage } from "../storage/refresh-token-ids.storage";
 
 @Controller("authentication")
-@ApiTags("Authentication")
+@ApiTags(Tag.Authentication)
+@ApiInternalServerErrorGenericResponse()
 export class AuthenticationController {
   cookieOptions: CookieOptions = {
     httpOnly: true,
@@ -63,8 +63,6 @@ export class AuthenticationController {
   @Post("logout")
   @HttpCode(HttpStatus.OK)
   @Auth(AuthType.Bearer, AuthType.Cookie)
-  @ApiCookieAuth()
-  @ApiBearerAuth()
   @ApiOperation({ summary: "Logout", operationId: "logout" })
   @ApiOkResponse({ description: "Logout successful" })
   @ApiUnauthorizedGenericResponse()
@@ -102,7 +100,7 @@ export class AuthenticationController {
   @ApiJsonContentHeader()
   @ApiAcceptJSONHeader()
   @ApiOperation({ summary: "Renew access tokens", operationId: "renewTokens" })
-  @ApiBadRequestGenericResponse({ in: ["params"] })
+  @ApiBadRequestGenericResponse()
   @ApiOkResponse({
     description: "Access tokens renewed",
     content: {

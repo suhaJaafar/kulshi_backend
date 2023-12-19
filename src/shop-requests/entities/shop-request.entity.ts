@@ -52,18 +52,21 @@ export class ShopRequest {
   @Column()
   @IsInt()
   @IsPositive()
+  @IsNotEmpty()
   @ApiProperty({ example: 964 })
   countryCode: number;
 
   @Column()
   @IsMobilePhone()
+  @IsNotEmpty()
   @ApiProperty({ example: "770123456" })
   phoneNumber: string;
 
-  @Column({ nullable: true })
+  @Column()
   @IsEmail()
-  @ApiProperty({ example: "example@email.com", nullable: true })
-  email?: string;
+  @IsNotEmpty()
+  @ApiProperty({ example: "example@gmail.com" })
+  email: string;
 
   @Column({ nullable: true })
   @IsString()
