@@ -6,13 +6,13 @@ import {
   CreateDateColumn,
   Entity,
   Index,
-  OneToMany,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
 import { Order } from "./order.entity";
 
-type Relations = keyof Pick<OrderStatus, "orders">;
+type Relations = keyof Pick<OrderStatus, "order">;
 type PartialRelations = Partial<Pick<OrderStatus, Relations>>;
 
 @Entity()
@@ -27,9 +27,11 @@ export class OrderStatus {
   @ApiProperty({ enum: OrderStatusTypes, example: "PENDING" })
   status: OrderStatusTypes;
 
-  @OneToMany(() => Order, (order) => order.orderStatus)
-  @ApiProperty({ type: () => [Order], default: "PENDING" })
-  orders?: Order[];
+  @ManyToOne(() => Order, (order) => order.orderStatuses, {
+    cascade: true,
+    onDelete: "SET NULL",
+  })
+  order: Order;
 
   @CreateDateColumn()
   @ApiProperty()

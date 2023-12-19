@@ -1,8 +1,10 @@
 import {
   BadRequestException,
+  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  forwardRef,
 } from "@nestjs/common";
 import { FindOneOptions, Repository } from "typeorm";
 import { Order } from "../entities/order.entity";
@@ -31,8 +33,9 @@ export class OrdersService {
   constructor(
     @InjectRepository(Order)
     private readonly repo: Repository<Order>,
-    private readonly usersService: UsersService,
+    @Inject(forwardRef(() => OrderStatusService))
     private readonly orderStatusService: OrderStatusService,
+    private readonly usersService: UsersService,
     private readonly shopService: ShopsService,
     private readonly servicesService: ServicesService,
     private readonly bundlesService: BundlesService,
@@ -67,7 +70,7 @@ export class OrdersService {
         user: user,
         shop,
         totalPrice,
-        orderStatus: newOrderStatus,
+        orderStatuses: [newOrderStatus],
         snapshot: {
           user: activeUser.sub,
           shopId: shop.id,
@@ -153,6 +156,7 @@ export class OrdersService {
   ): Promise<Order | null> {
     return this.repo.findOne({
       where: { id },
+      relations: ["orderStatuses"],
       ...options,
     });
   }
