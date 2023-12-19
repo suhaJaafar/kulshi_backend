@@ -15,7 +15,6 @@ import { ServicesService } from "@app/services/services.service";
 import { BundlesService } from "@app/services/bundles.service";
 import { ShopsService } from "@app/services/shops.service";
 import { FindOrdersQueryDto } from "../dto/find-orders-query.dto";
-import { getPaginationResult } from "@app/utils";
 import { OrderStatusService } from "./orderStatus.service";
 import { CreateOrderStatusDto } from "../dto/create-orderStatus.dto";
 
@@ -131,21 +130,22 @@ export class OrdersService {
   ): Promise<FindManyResponse<Order>> {
     const { offset = 0, limit = 10, orderBy } = params;
 
-    const queryFields: Array<keyof Order> = [
-      "id",
-      "totalPrice",
-      "createdAt",
-      "updatedAt",
-    ];
+    const queryBuilder = this.repo.createQueryBuilder("order");
 
-    const [data, total] = await getPaginationResult<Order>({
-      repo: this.repo,
-      params: { offset, limit, orderBy },
-      queryFields,
-      // filters: {
-      //   statusOrder: params.status,
-      // },
-    });
+    if (params.status) {
+      queryBuilder
+        .innerJoinAndSelect("order.orderStatuses", "orderStatus")
+        .where("orderStatus.status = :status", { status: params.status });
+    }
+
+    if (orderBy) {
+      queryBuilder.orderBy(orderBy);
+    }
+
+    const [data, total] = await queryBuilder
+      .skip(offset)
+      .take(limit)
+      .getManyAndCount();
 
     return { data, total, offset, limit };
   }
@@ -160,33 +160,6 @@ export class OrdersService {
       ...options,
     });
   }
-
-  // async cancel(id: number, activeUser: ActiveUserData): Promise<void> {
-  //   const user = await this.usersService.findOneById(activeUser.sub);
-  //   if (!user) {
-  //     throw new NotFoundException(`User with ID ${activeUser.sub} not found.`);
-  //   }
-  //   const order = await this.repo.findOne({
-  //     where: { id },
-  //     relations: ["user"],
-  //   });
-  //   if (!order) throw new NotFoundException();
-
-  //   if (order.user.id !== activeUser.sub) {
-  //     throw new UnauthorizedException(
-  //       "You are not authorized to delete this order.",
-  //     );
-  //   }
-
-  //   // if (order.orderStatus !== OrderStatusTypes.Pending) {
-  //   //   throw new BadRequestException(
-  //   //     `You can cancel your order only if your status was in Pending case`,
-  //   //   );
-  //   // }
-
-  //   await this.repo.remove(order);
-  //   return;
-  // }
 
   async remove(id: number): Promise<void> {
     const order = await this.findOneById(id);

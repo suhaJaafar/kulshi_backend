@@ -27,7 +27,7 @@ export class OrderStatusController {
   constructor(private readonly orderStatusService: OrderStatusService) {}
 
   @Patch("accept/:id")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.SHOP)
   @ApiOperation({
     summary: "Update Order To Accept by ID",
     operationId: "updateOrderToAccept",
@@ -44,7 +44,7 @@ export class OrderStatusController {
   }
 
   @Patch("start/:id")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.SHOP)
   @ApiOperation({
     summary: "Update Order To Start by ID",
     operationId: "updateOrderToStart",
@@ -61,7 +61,7 @@ export class OrderStatusController {
   }
 
   @Patch("complete/:id")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.SHOP)
   @ApiOperation({
     summary: "Update Order To Complete by ID",
     operationId: "updateOrderToComplete",
@@ -125,22 +125,4 @@ export class OrderStatusController {
     );
   }
 
-  // @Patch("by-id/:id")
-  // @Roles(UserRole.USER)
-  // @ApiOperation({
-  //   summary: "Update Order by ID",
-  //   operationId: "updateOrder",
-  // })
-  // @ApiParam({ name: "id", type: Number })
-  // @ApiBody({ type: CreateOrderStatusDto })
-  // @ApiOkResponse({ type: OrderStatus })
-  // @ApiNotFoundGenericResponse()
-  // @ApiBadRequestGenericResponse()
-  // @ApiUnauthorizedGenericResponse()
-  // update(
-  //   @Param("id", ParseIntGenericPipe) id: number,
-  //   @Body() createOrderStatusDto: CreateOrderStatusDto,
-  // ): Promise<OrderStatus> {
-  //   return this.orderStatusService.updateStatus(id, createOrderStatusDto);
-  // }
 }

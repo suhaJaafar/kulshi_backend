@@ -43,7 +43,7 @@ import { ViewsModule } from "./views/views.module";
 import { NotifyModule } from "./notify/notify.module";
 import { MessagingModule } from "./messaging/messaging.module";
 import { MailingModule } from "./mailing/mailing.module";
-import { OrderStatusController } from './orders/controllers/order-status.controller';
+import { OrderStatusController } from "./orders/controllers/order-status.controller";
 
 @Module({
   imports: [
@@ -86,7 +86,12 @@ import { OrderStatusController } from './orders/controllers/order-status.control
     MessagingModule,
     MailingModule,
   ],
-  controllers: [AdminController, AppController, SearchController, OrderStatusController],
+  controllers: [
+    AdminController,
+    AppController,
+    SearchController,
+    OrderStatusController,
+  ],
   providers: [
     AdminService,
     BundleSubscriber,
