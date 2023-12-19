@@ -5,6 +5,7 @@ import {
   ApiBadRequestGenericResponse,
   ApiUnauthorizedGenericResponse,
   ActiveUser,
+  ApiInternalServerErrorGenericResponse,
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { ParseIntGenericPipe } from "@app/pipes";
@@ -23,6 +24,7 @@ import { OrderStatusService } from "../services/orderStatus.service";
 @Controller("order-status")
 @ApiTags(Tag.OrderStatus)
 @Auth(AuthType.Cookie, AuthType.Bearer)
+@ApiInternalServerErrorGenericResponse()
 export class OrderStatusController {
   constructor(private readonly orderStatusService: OrderStatusService) {}
 
@@ -124,5 +126,4 @@ export class OrderStatusController {
       createStatusMessageDto,
     );
   }
-
 }

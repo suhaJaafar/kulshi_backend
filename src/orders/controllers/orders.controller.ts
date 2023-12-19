@@ -15,8 +15,10 @@ import { AuthType, Tag, UserRole } from "@app/enums";
 import {
   ActiveUser,
   ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
   ApiNoContentGenericResponse,
   ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
   Auth,
   Roles,
 } from "@app/decorators";
@@ -38,18 +40,21 @@ import {
 } from "../dto/find-orders-query.dto";
 
 @Controller("orders")
+@ApiInternalServerErrorGenericResponse()
 @ApiTags(Tag.Orders)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
+  @Roles(UserRole.USER)
   @ApiOperation({ summary: "Create orders", operationId: "createOrder" })
   @ApiBody({ type: CreateOrderDto })
   @ApiCreatedResponse({ type: Order })
   @ApiBadRequestGenericResponse()
-  @Roles(UserRole.USER)
   @ApiUnauthorizedResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   async create(
     @ActiveUser() activeUser: ActiveUserData,
     @Body() createOrderDto: CreateOrderDto,
@@ -58,9 +63,11 @@ export class OrdersController {
   }
 
   @Get()
+  @Roles(UserRole.USER)
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   @ApiOperation({ summary: "Get all orders", operationId: "getOrders" })
   @ApiOkResponse({ type: FindManyOrdersDto })
-  @Roles(UserRole.USER)
   async getOrders(
     @Query() params: FindOrdersQueryDto = {},
   ): Promise<FindManyResponse<Order>> {
@@ -68,6 +75,7 @@ export class OrdersController {
   }
 
   @Get("by-id/:id")
+  @Roles(UserRole.USER)
   @ApiOperation({
     summary: "Get order by ID",
     operationId: "getOrderById",
@@ -75,7 +83,6 @@ export class OrdersController {
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Order })
   @ApiNotFoundGenericResponse()
-  @Roles(UserRole.USER)
   @ApiBadRequestGenericResponse()
   async getOrderById(
     @Param("id", ParseIntGenericPipe) id: number,
@@ -85,28 +92,10 @@ export class OrdersController {
     return order;
   }
 
-  // @Delete("ownerOrder/:id")
-  // @HttpCode(HttpStatus.NO_CONTENT)
-  // @ApiOperation({
-  //   summary: "Cancel Order by owner",
-  //   operationId: "cancelOrder",
-  // })
-  // @ApiParam({ name: "id", type: Number })
-  // @ApiNoContentGenericResponse()
-  // @ApiNotFoundGenericResponse()
-  // @ApiBadRequestGenericResponse()
-  // @ApiUnauthorizedGenericResponse()
-  // @Roles(UserRole.USER)
-  // async deleteUnit(
-  //   @ActiveUser() activeUser: ActiveUserData,
-  //   @Param("id", ParseIntGenericPipe) id: number,
-  // ): Promise<void> {
-  //   await this.ordersService.cancel(id, activeUser);
-  //   return;
-  // }
-
   @Delete("by-id/:id")
+  @Roles(UserRole.ADMIN, UserRole.SHOP)
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiUnauthorizedGenericResponse()
   @ApiOperation({
     summary: "Remove Order by ID",
     operationId: "removeOrder",
@@ -115,7 +104,6 @@ export class OrdersController {
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  @Roles(UserRole.ADMIN, UserRole.SHOP)
   async delete(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
     await this.ordersService.remove(id);
     return;
