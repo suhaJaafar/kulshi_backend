@@ -160,7 +160,7 @@ export class BundlesService {
   }
 
   async findAll(
-    params: FindBundlesQueryDto,
+    params: FindBundlesQueryDto = {},
   ): Promise<FindManyResponse<Bundle>> {
     const { offset = 0, limit = 10 } = params;
 

@@ -40,9 +40,10 @@ export class OrderStatusController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   acceptOrder(
+    @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.acceptOrder(id);
+    return this.orderStatusService.acceptOrder(id, activeUser);
   }
 
   @Patch("start/:id")
@@ -57,9 +58,11 @@ export class OrderStatusController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   startOrder(
+    @ActiveUser() activeUser: ActiveUserData,
+
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.startedOrder(id);
+    return this.orderStatusService.startedOrder(id, activeUser);
   }
 
   @Patch("complete/:id")
@@ -74,9 +77,11 @@ export class OrderStatusController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   completeOrder(
+    @ActiveUser() activeUser: ActiveUserData,
+
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.completedOrder(id);
+    return this.orderStatusService.completedOrder(id, activeUser);
   }
 
   @Patch("cancel/:id")

@@ -46,95 +46,155 @@ export class OrderStatusService {
     return this.repo.findOneBy({ id });
   }
 
-  async acceptOrder(orderId: number): Promise<OrderStatus> {
-    const order = await this.ordersService.findOneById(orderId, {
-      relations: {
-        orderStatuses: true,
-      },
-      select: ["orderStatuses"],
-    });
+  async acceptOrder(
+    orderId: number,
+    activeUser: ActiveUserData,
+  ): Promise<OrderStatus> {
+    try {
+      return await this.dbTransactionService.runInTransaction(
+        async (queryRunner) => {
+          const user = await this.usersService.findOneById(activeUser.sub);
+          if (!user) {
+            throw new NotFoundException(
+              `User with ID ${activeUser.sub} not found.`,
+            );
+          }
 
-    if (!order) throw new NotFoundException("Order not found.");
+          const order = await this.ordersService.findOneById(orderId, {
+            where: {
+              id: orderId,
+              shop: { user: { id: activeUser.sub } },
+            },
+            relations: {
+              orderStatuses: true,
+            },
+            select: {
+              orderStatuses: true,
+            },
+          });
 
-    const latestOrderStatus =
-      order.orderStatuses[order.orderStatuses.length - 1];
-    if (
-      !latestOrderStatus ||
-      latestOrderStatus.status == OrderStatusTypes.Accepted
-    ) {
-      throw new BadRequestException("Your status it already Accepted !");
+          if (!order) throw new NotFoundException("Order not found.");
+
+          const latestOrderStatus =
+            order.orderStatuses[order.orderStatuses.length - 1];
+          if (
+            !latestOrderStatus ||
+            latestOrderStatus.status !== OrderStatusTypes.Pending
+          ) {
+            throw new BadRequestException("Order status is not Pending.");
+          }
+          const newOrderStatus = OrderStatus.create({
+            order,
+            status: OrderStatusTypes.Accepted,
+          });
+          return await queryRunner.manager.save(newOrderStatus);
+        },
+      );
+    } catch (err) {
+      this.logger.error(err);
+      throw new InternalServerErrorException("Failed to cancel order");
     }
-    if (
-      !latestOrderStatus ||
-      latestOrderStatus.status !== OrderStatusTypes.Pending
-    ) {
-      throw new BadRequestException("Order status is not Pending.");
-    }
-
-    const newOrderStatus = new OrderStatus();
-    newOrderStatus.order = order;
-    newOrderStatus.status = OrderStatusTypes.Accepted;
-    return await this.repo.save(newOrderStatus);
   }
 
-  async startedOrder(orderId: number): Promise<OrderStatus> {
-    const order = await this.ordersService.findOneById(orderId, {
-      relations: {
-        orderStatuses: true,
-      },
-      select: ["orderStatuses"],
-    });
-    if (!order) throw new NotFoundException("Order not found.");
+  async startedOrder(
+    orderId: number,
+    activeUser: ActiveUserData,
+  ): Promise<OrderStatus> {
+    try {
+      return await this.dbTransactionService.runInTransaction(
+        async (queryRunner) => {
+          const user = await this.usersService.findOneById(activeUser.sub);
+          if (!user) {
+            throw new NotFoundException(
+              `User with ID ${activeUser.sub} not found.`,
+            );
+          }
 
-    const latestOrderStatus =
-      order.orderStatuses[order.orderStatuses.length - 1];
-    if (
-      !latestOrderStatus ||
-      latestOrderStatus.status == OrderStatusTypes.Started
-    ) {
-      throw new BadRequestException("Your status it already Started !");
-    }
-    if (
-      !latestOrderStatus ||
-      latestOrderStatus.status !== OrderStatusTypes.Accepted
-    ) {
-      throw new BadRequestException("Order status is not Accepted.");
-    }
+          const order = await this.ordersService.findOneById(orderId, {
+            where: {
+              id: orderId,
+              shop: { user: { id: activeUser.sub } },
+            },
+            relations: {
+              orderStatuses: true,
+            },
+            select: {
+              orderStatuses: true,
+            },
+          });
 
-    const newOrderStatus = new OrderStatus();
-    newOrderStatus.order = order;
-    newOrderStatus.status = OrderStatusTypes.Started;
-    return await this.repo.save(newOrderStatus);
+          if (!order) throw new NotFoundException("Order not found.");
+          const latestOrderStatus =
+            order.orderStatuses[order.orderStatuses.length - 1];
+          if (
+            !latestOrderStatus ||
+            latestOrderStatus.status !== OrderStatusTypes.Accepted
+          ) {
+            throw new BadRequestException("Order status is not Accepted.");
+          }
+
+          const newOrderStatus = OrderStatus.create({
+            order,
+            status: OrderStatusTypes.Started,
+          });
+          return await queryRunner.manager.save(newOrderStatus);
+        },
+      );
+    } catch (err) {
+      this.logger.error(err);
+      throw new InternalServerErrorException("Failed to cancel order");
+    }
   }
 
-  async completedOrder(orderId: number): Promise<OrderStatus> {
-    const order = await this.ordersService.findOneById(orderId, {
-      relations: {
-        orderStatuses: true,
-      },
-      select: ["orderStatuses"],
-    });
-    if (!order) throw new NotFoundException("Order not found.");
+  async completedOrder(
+    orderId: number,
+    activeUser: ActiveUserData,
+  ): Promise<OrderStatus> {
+    try {
+      return await this.dbTransactionService.runInTransaction(
+        async (queryRunner) => {
+          const user = await this.usersService.findOneById(activeUser.sub);
+          if (!user) {
+            throw new NotFoundException(
+              `User with ID ${activeUser.sub} not found.`,
+            );
+          }
 
-    const latestOrderStatus =
-      order.orderStatuses[order.orderStatuses.length - 1];
-    if (
-      !latestOrderStatus ||
-      latestOrderStatus.status == OrderStatusTypes.Completed
-    ) {
-      throw new BadRequestException("Your status it already Started !");
-    }
-    if (
-      !latestOrderStatus ||
-      latestOrderStatus.status !== OrderStatusTypes.Started
-    ) {
-      throw new BadRequestException("Order status is not Started.");
-    }
+          const order = await this.ordersService.findOneById(orderId, {
+            where: {
+              id: orderId,
+              shop: { user: { id: activeUser.sub } },
+            },
+            relations: {
+              orderStatuses: true,
+            },
+            select: {
+              orderStatuses: true,
+            },
+          });
 
-    const newOrderStatus = new OrderStatus();
-    newOrderStatus.order = order;
-    newOrderStatus.status = OrderStatusTypes.Completed;
-    return await this.repo.save(newOrderStatus);
+          if (!order) throw new NotFoundException("Order not found.");
+
+          const latestOrderStatus =
+            order.orderStatuses[order.orderStatuses.length - 1];
+          if (
+            !latestOrderStatus ||
+            latestOrderStatus.status !== OrderStatusTypes.Started
+          ) {
+            throw new BadRequestException("Order status is not Started.");
+          }
+
+          const newOrderStatus = OrderStatus.create({
+            order,
+            status: OrderStatusTypes.Completed,
+          });
+          return await queryRunner.manager.save(newOrderStatus);
+        },
+      );
+    } catch (err) {
+      this.logger.error(err);
+      throw new InternalServerErrorException("Failed to cancel order");
+    }
   }
 
   async cancelOrder(
@@ -153,7 +213,12 @@ export class OrderStatusService {
           }
 
           const order = await this.ordersService.findOneById(orderId, {
-            relations: ["orderStatuses"],
+            relations: {
+              orderStatuses: true,
+            },
+            select: {
+              orderStatuses: true,
+            },
           });
           if (!order) throw new NotFoundException("Order not found.");
 
@@ -171,9 +236,10 @@ export class OrderStatusService {
             );
           }
 
-          const newOrderStatus = new OrderStatus();
-          newOrderStatus.order = order;
-          newOrderStatus.status = OrderStatusTypes.Canceled;
+          const newOrderStatus = OrderStatus.create({
+            order,
+            status: OrderStatusTypes.Canceled,
+          });
           order.statusMessage = createStatusMessageDto.statusMessage;
 
           await queryRunner.manager.save(order);
@@ -206,19 +272,18 @@ export class OrderStatusService {
               id: orderId,
               shop: { user: { id: activeUser.sub } },
             },
-            relations: ["orderStatuses"],
+            relations: {
+              orderStatuses: true,
+            },
+            select: {
+              orderStatuses: true,
+            },
           });
 
           if (!order) throw new NotFoundException("Order not found.");
 
           const latestOrderStatus =
             order.orderStatuses[order.orderStatuses.length - 1];
-          if (
-            !latestOrderStatus ||
-            latestOrderStatus.status == OrderStatusTypes.Rejected
-          ) {
-            throw new BadRequestException("Your status it already Rejected !");
-          }
           if (
             !latestOrderStatus ||
             latestOrderStatus.status !== OrderStatusTypes.Pending
@@ -228,9 +293,10 @@ export class OrderStatusService {
             );
           }
 
-          const newOrderStatus = new OrderStatus();
-          newOrderStatus.order = order;
-          newOrderStatus.status = OrderStatusTypes.Rejected;
+          const newOrderStatus = OrderStatus.create({
+            order,
+            status: OrderStatusTypes.Rejected,
+          });
           order.statusMessage = createStatusMessageDto.statusMessage;
           await queryRunner.manager.save(order);
 

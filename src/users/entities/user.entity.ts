@@ -153,7 +153,6 @@ export class User {
   @OneToMany(() => Order, (order) => order.user, {
     nullable: true,
   })
-  @ApiProperty({ type: () => [Order], nullable: true, isArray: true })
   orders?: Order[];
 
   @CreateDateColumn()

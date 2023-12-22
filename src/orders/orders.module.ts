@@ -10,6 +10,7 @@ import { ShopsModule } from "src/shops/shops.module";
 import { OrderStatus } from "./entities/orderStatus.entity";
 import { OrderStatusService } from "./services/orderStatus.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
+import { OrderStatusController } from "./controllers/order-status.controller";
 
 @Module({
   imports: [
@@ -19,7 +20,7 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
     UsersModule,
     ShopsModule,
   ],
-  controllers: [OrdersController],
+  controllers: [OrdersController, OrderStatusController],
   providers: [OrdersService, OrderStatusService, DbTransactionService],
   exports: [OrdersService, OrderStatusService],
 })

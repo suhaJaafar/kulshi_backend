@@ -4,9 +4,10 @@ import {
   Injectable,
   InternalServerErrorException,
   NotFoundException,
+  UnauthorizedException,
   forwardRef,
 } from "@nestjs/common";
-import { FindOneOptions, Repository } from "typeorm";
+import { FindOneOptions, Repository, SelectQueryBuilder } from "typeorm";
 import { Order } from "../entities/order.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateOrderDto } from "../dto/create-order.dto";
@@ -17,6 +18,9 @@ import { ShopsService } from "@app/services/shops.service";
 import { FindOrdersQueryDto } from "../dto/find-orders-query.dto";
 import { OrderStatusService } from "./orderStatus.service";
 import { CreateOrderStatusDto } from "../dto/create-orderStatus.dto";
+import { Service } from "@app/entities/service.entity";
+import { getPaginationResult } from "@app/utils";
+import { OrderStatus } from "../entities/orderStatus.entity";
 
 interface ServiceDetail {
   serviceId: number;
@@ -45,9 +49,7 @@ export class OrdersService {
     { shopId, services, bundles, ...dto }: CreateOrderDto,
   ): Promise<Order> {
     const user = await this.usersService.findOneById(activeUser.sub);
-    if (!user) {
-      throw new NotFoundException(`User with ID ${activeUser.sub} not found.`);
-    }
+    if (!user) throw new UnauthorizedException();
 
     const shop = await this.shopService.findOneById(shopId);
     if (!shop) {
@@ -77,7 +79,6 @@ export class OrdersService {
           orderStatus: newOrderStatus,
           services: serviceDetails.details,
           bundles: bundleDetails.details,
-          totalPrice,
         },
       });
 
@@ -88,65 +89,100 @@ export class OrdersService {
   }
 
   async getServiceDetails(services: ServiceDetail[]) {
-    let totalPrice = 0;
-    const details = await Promise.all(
-      services.map(async (s) => {
-        const serviceEntity = await this.servicesService.findOneById(
-          s.serviceId,
-        );
+    try {
+      const allServicesResponse = await this.servicesService.findAll();
+      const allFetchedServices = allServicesResponse.data;
+
+      let totalPrice = 0;
+      const details = [];
+
+      const serviceMap = new Map(
+        allFetchedServices.map((service) => [service.id, service]),
+      );
+
+      for (const requestedService of services) {
+        const serviceEntity = serviceMap.get(requestedService.serviceId);
+
         if (!serviceEntity) {
           throw new BadRequestException(
-            `No service found matching the ID: ${serviceEntity}`,
+            `No service found matching the ID: ${requestedService.serviceId}`,
           );
         }
-        const price = serviceEntity.price * s.quantity;
+
+        const price = serviceEntity.price * requestedService.quantity;
         totalPrice += price;
-        return { ...s, price };
-      }),
-    );
-    return { totalPrice, details };
+        details.push({ ...requestedService, price });
+      }
+
+      if (services.length !== details.length) {
+        throw new BadRequestException(
+          "Mismatch in the number of requested and available services",
+        );
+      }
+
+      return { totalPrice, details };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
   }
 
   async getBundleDetails(bundles: BundleDetail[]) {
-    let totalPrice = 0;
-    const details = await Promise.all(
-      bundles.map(async (b) => {
-        const bundleEntity = await this.bundlesService.findOneById(b.bundleId);
+    try {
+      const allBundlesResponse = await this.bundlesService.findAll();
+      const allFetchedBundles = allBundlesResponse.data;
+
+      let totalPrice = 0;
+      const details = [];
+
+      const bundleMap = new Map(
+        allFetchedBundles.map((bundle) => [bundle.id, bundle]),
+      );
+
+      for (const requestedBundle of bundles) {
+        const bundleEntity = bundleMap.get(requestedBundle.bundleId);
+
         if (!bundleEntity) {
           throw new BadRequestException(
-            `No bundle found matching the ID: ${bundleEntity}`,
+            `No service found matching the ID: ${requestedBundle.bundleId}`,
           );
         }
-        const price = bundleEntity.price * b.quantity;
+
+        const price = bundleEntity.price * requestedBundle.quantity;
         totalPrice += price;
-        return { ...b, price };
-      }),
-    );
-    return { totalPrice, details };
+        details.push({ ...requestedBundle, price });
+      }
+
+      if (bundles.length !== details.length) {
+        throw new BadRequestException(
+          "Mismatch in the number of requested and available bundles",
+        );
+      }
+
+      return { totalPrice, details };
+    } catch (error) {
+      throw new BadRequestException(error.message);
+    }
   }
 
-  async findAll(
-    params: FindOrdersQueryDto = {},
-  ): Promise<FindManyResponse<Order>> {
-    const { offset = 0, limit = 10, orderBy } = params;
+  async findAll(params: FindOrdersQueryDto): Promise<FindManyResponse<Order>> {
+    const { offset = 0, limit = 10 } = params;
 
-    const queryBuilder = this.repo.createQueryBuilder("order");
+    const customQuery = (query: SelectQueryBuilder<Order>) => {
+      query.leftJoinAndSelect("query.orderStatuses", "orderStatus");
 
-    if (params.status) {
-      queryBuilder
-        .innerJoinAndSelect("order.orderStatuses", "orderStatus")
-        .where("orderStatus.status = :status", { status: params.status });
-    }
+      if (params.status) {
+        query.andWhere("orderStatus.status = :status", {
+          status: params.status,
+        });
+      }
+    };
 
-    if (orderBy) {
-      queryBuilder.orderBy(orderBy);
-    }
-
-    const [data, total] = await queryBuilder
-      .skip(offset)
-      .take(limit)
-      .getManyAndCount();
-
+    const [data, total] = await getPaginationResult<Order>({
+      repo: this.repo,
+      params,
+      queryFields: ["orderStatuses", "totalPrice"],
+      customQuery,
+    });
     return { data, total, offset, limit };
   }
 
@@ -156,7 +192,9 @@ export class OrdersService {
   ): Promise<Order | null> {
     return this.repo.findOne({
       where: { id },
-      relations: ["orderStatuses"],
+      relations: {
+        orderStatuses: true,
+      },
       ...options,
     });
   }

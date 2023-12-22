@@ -112,7 +112,6 @@ export class Shop {
   services?: Service[];
 
   @OneToMany(() => Order, (order) => order.shop)
-  @ApiProperty({ type: () => [Order], nullable: true })
   orders?: Order[];
 
   @OneToMany(() => Bundle, (bundle) => bundle.shop, {
