@@ -18,9 +18,7 @@ import { ShopsService } from "@app/services/shops.service";
 import { FindOrdersQueryDto } from "../dto/find-orders-query.dto";
 import { OrderStatusService } from "./orderStatus.service";
 import { CreateOrderStatusDto } from "../dto/create-orderStatus.dto";
-import { Service } from "@app/entities/service.entity";
 import { getPaginationResult } from "@app/utils";
-import { OrderStatus } from "../entities/orderStatus.entity";
 
 interface ServiceDetail {
   serviceId: number;
