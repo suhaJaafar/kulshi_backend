@@ -37,7 +37,7 @@ import { UpdateGeolocationDto } from "@app/dto/update-geolocation.dto";
 export class GeolocationController {
   constructor(private readonly geolocationService: GeolocationService) {}
 
-  @Post("shop/owned")
+  @Post("shop")
   @Roles(UserRole.SHOP)
   @ApiOperation({
     summary: "Create shop Geolocation",
@@ -53,7 +53,7 @@ export class GeolocationController {
     return this.geolocationService.createShopLocation(activeUser, dto);
   }
 
-  @Patch("shop/owned")
+  @Patch("shop")
   @Roles(UserRole.SHOP)
   @ApiOperation({
     summary: "Update shop Geolocation",
@@ -69,7 +69,7 @@ export class GeolocationController {
     return this.geolocationService.updateShopLocation(activeUser, dto);
   }
 
-  @Post("user/owned")
+  @Post("user")
   @Roles(UserRole.USER)
   @ApiOperation({
     summary: "Create user Geolocation",
@@ -85,7 +85,7 @@ export class GeolocationController {
     return this.geolocationService.createUserLocation(activeUser, dto);
   }
 
-  @Patch("user/owned")
+  @Patch("user")
   @HttpCode(HttpStatus.OK)
   @Roles(UserRole.USER)
   @ApiOperation({
@@ -102,7 +102,7 @@ export class GeolocationController {
     return this.geolocationService.updateUserLocation(activeUser, dto);
   }
 
-  @Delete("shop/owned")
+  @Delete("shop")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
   @ApiOperation({
@@ -118,7 +118,7 @@ export class GeolocationController {
     return;
   }
 
-  @Delete("user/owned")
+  @Delete("user")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.USER)
   @ApiOperation({

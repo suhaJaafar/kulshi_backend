@@ -83,7 +83,7 @@ export class ShopsService {
     }
   }
 
-  async findNearbyShops(params: FindNearShopsQueryDto = {}): Promise<Shop[]> {
+  async findNearbyShops(params: FindNearShopsQueryDto): Promise<Shop[]> {
     const { lat, lng, maxDistance } = params;
 
     const defaultLat = 12.37287323;
@@ -113,9 +113,7 @@ export class ShopsService {
     return this.repo.find(options);
   }
 
-  async findAll(
-    params: FindShopsQueryDto = {},
-  ): Promise<FindManyResponse<Shop>> {
+  async findAll(params: FindShopsQueryDto): Promise<FindManyResponse<Shop>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<Shop>({
       repo: this.repo,

@@ -3,7 +3,7 @@ version: '3'
 services:
   # Postgres DB
   db:
-    image: ${POSTGRES_IMAGE:-postgres}
+    image: ${POSTGRES_IMAGE:-postgis/postgis}
     restart: always
     ports:
       - '${DATABASE_PORT:-5432}:5432'
@@ -21,13 +21,3 @@ services:
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       REDIS_PORT: ${REDIS_PORT}
-
-  # PostGIS DB
-  postgis:
-    image: postgis/postgis
-    restart: always
-    ports:
-      - '5433:5432'
-    environment:
-      POSTGRES_USER: ${DATABASE_USER}
-      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}

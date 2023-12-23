@@ -73,7 +73,7 @@ export class ShopsController {
     return this.shopsService.addImagesAsShopOwner({ images }, user);
   }
 
-  @Get("owned")
+  @Get()
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
@@ -89,7 +89,7 @@ export class ShopsController {
     return shop;
   }
 
-  @Get("/near")
+  @Get("/nearby")
   @Roles(UserRole.USER)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
@@ -98,7 +98,7 @@ export class ShopsController {
   })
   @ApiOkResponse({ type: FindManyShopsDto })
   async getNearbyShops(
-    @Query() params: FindNearShopsQueryDto = {},
+    @Query() params: FindNearShopsQueryDto,
   ): Promise<Shop[]> {
     const nearbyShops = await this.shopsService.findNearbyShops(params);
     return nearbyShops;
@@ -143,7 +143,7 @@ export class ShopsController {
     return shop;
   }
 
-  @Patch("owned")
+  @Patch()
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({ summary: "Update shop", operationId: "updateOwnShop" })
