@@ -17,6 +17,8 @@ import { UpdateSatusMessageDto } from "../dto/update-status-message.dto";
 import { UsersService } from "@app/services/users.service";
 import { OrdersService } from "./orders.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
+import { ShopsService } from "@app/services/shops.service";
+import { Order } from "../entities/order.entity";
 
 @Injectable()
 export class OrderStatusService {
@@ -28,7 +30,6 @@ export class OrderStatusService {
     @Inject(forwardRef(() => OrdersService))
     private readonly ordersService: OrdersService,
     private readonly dbTransactionService: DbTransactionService,
-    private readonly usersService: UsersService,
   ) {}
 
   async create({ status }: CreateOrderStatusDto): Promise<OrderStatus> {
@@ -46,34 +47,26 @@ export class OrderStatusService {
     return this.repo.findOneBy({ id });
   }
 
-  async acceptOrder(
-    orderId: number,
-    activeUser: ActiveUserData,
-  ): Promise<OrderStatus> {
+  async getRequestMatchingOrder(orderId: number): Promise<Order> {
+    const order = await this.ordersService.findOneById(orderId, {
+      relations: {
+        orderStatuses: true,
+      },
+      select: {
+        orderStatuses: true,
+      },
+    });
+
+    if (!order) throw new NotFoundException("Order not found.");
+
+    return order;
+  }
+
+  async acceptOrder(orderId: number): Promise<OrderStatus> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
-          const user = await this.usersService.findOneById(activeUser.sub);
-          if (!user) {
-            throw new NotFoundException(
-              `User with ID ${activeUser.sub} not found.`,
-            );
-          }
-
-          const order = await this.ordersService.findOneById(orderId, {
-            where: {
-              id: orderId,
-              shop: { user: { id: activeUser.sub } },
-            },
-            relations: {
-              orderStatuses: true,
-            },
-            select: {
-              orderStatuses: true,
-            },
-          });
-
-          if (!order) throw new NotFoundException("Order not found.");
+          const order = await this.getRequestMatchingOrder(orderId);
 
           const latestOrderStatus =
             order.orderStatuses[order.orderStatuses.length - 1];
@@ -96,34 +89,12 @@ export class OrderStatusService {
     }
   }
 
-  async startedOrder(
-    orderId: number,
-    activeUser: ActiveUserData,
-  ): Promise<OrderStatus> {
+  async startedOrder(orderId: number): Promise<OrderStatus> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
-          const user = await this.usersService.findOneById(activeUser.sub);
-          if (!user) {
-            throw new NotFoundException(
-              `User with ID ${activeUser.sub} not found.`,
-            );
-          }
+          const order = await this.getRequestMatchingOrder(orderId);
 
-          const order = await this.ordersService.findOneById(orderId, {
-            where: {
-              id: orderId,
-              shop: { user: { id: activeUser.sub } },
-            },
-            relations: {
-              orderStatuses: true,
-            },
-            select: {
-              orderStatuses: true,
-            },
-          });
-
-          if (!order) throw new NotFoundException("Order not found.");
           const latestOrderStatus =
             order.orderStatuses[order.orderStatuses.length - 1];
           if (
@@ -146,34 +117,11 @@ export class OrderStatusService {
     }
   }
 
-  async completedOrder(
-    orderId: number,
-    activeUser: ActiveUserData,
-  ): Promise<OrderStatus> {
+  async completedOrder(orderId: number): Promise<OrderStatus> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
-          const user = await this.usersService.findOneById(activeUser.sub);
-          if (!user) {
-            throw new NotFoundException(
-              `User with ID ${activeUser.sub} not found.`,
-            );
-          }
-
-          const order = await this.ordersService.findOneById(orderId, {
-            where: {
-              id: orderId,
-              shop: { user: { id: activeUser.sub } },
-            },
-            relations: {
-              orderStatuses: true,
-            },
-            select: {
-              orderStatuses: true,
-            },
-          });
-
-          if (!order) throw new NotFoundException("Order not found.");
+          const order = await this.getRequestMatchingOrder(orderId);
 
           const latestOrderStatus =
             order.orderStatuses[order.orderStatuses.length - 1];
@@ -199,28 +147,12 @@ export class OrderStatusService {
 
   async cancelOrder(
     orderId: number,
-    activeUser: ActiveUserData,
     createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
-          const user = await this.usersService.findOneById(activeUser.sub);
-          if (!user) {
-            throw new NotFoundException(
-              `User with ID ${activeUser.sub} not found.`,
-            );
-          }
-
-          const order = await this.ordersService.findOneById(orderId, {
-            relations: {
-              orderStatuses: true,
-            },
-            select: {
-              orderStatuses: true,
-            },
-          });
-          if (!order) throw new NotFoundException("Order not found.");
+          const order = await this.getRequestMatchingOrder(orderId);
 
           const latestOrderStatus =
             order.orderStatuses[order.orderStatuses.length - 1];
@@ -254,33 +186,12 @@ export class OrderStatusService {
 
   async rejectOrder(
     orderId: number,
-    activeUser: ActiveUserData,
     createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
-          const user = await this.usersService.findOneById(activeUser.sub);
-          if (!user) {
-            throw new NotFoundException(
-              `User with ID ${activeUser.sub} not found.`,
-            );
-          }
-
-          const order = await this.ordersService.findOneById(orderId, {
-            where: {
-              id: orderId,
-              shop: { user: { id: activeUser.sub } },
-            },
-            relations: {
-              orderStatuses: true,
-            },
-            select: {
-              orderStatuses: true,
-            },
-          });
-
-          if (!order) throw new NotFoundException("Order not found.");
+          const order = await this.getRequestMatchingOrder(orderId);
 
           const latestOrderStatus =
             order.orderStatuses[order.orderStatuses.length - 1];

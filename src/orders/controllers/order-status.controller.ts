@@ -40,10 +40,9 @@ export class OrderStatusController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   acceptOrder(
-    @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.acceptOrder(id, activeUser);
+    return this.orderStatusService.acceptOrder(id);
   }
 
   @Patch("start/:id")
@@ -58,11 +57,9 @@ export class OrderStatusController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   startOrder(
-    @ActiveUser() activeUser: ActiveUserData,
-
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.startedOrder(id, activeUser);
+    return this.orderStatusService.startedOrder(id);
   }
 
   @Patch("complete/:id")
@@ -77,11 +74,9 @@ export class OrderStatusController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   completeOrder(
-    @ActiveUser() activeUser: ActiveUserData,
-
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.completedOrder(id, activeUser);
+    return this.orderStatusService.completedOrder(id);
   }
 
   @Patch("cancel/:id")
@@ -97,15 +92,10 @@ export class OrderStatusController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   cancelOrder(
-    @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.cancelOrder(
-      id,
-      activeUser,
-      createStatusMessageDto,
-    );
+    return this.orderStatusService.cancelOrder(id, createStatusMessageDto);
   }
 
   @Patch("reject/:id")
@@ -121,14 +111,9 @@ export class OrderStatusController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   rejectOrder(
-    @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.rejectOrder(
-      id,
-      activeUser,
-      createStatusMessageDto,
-    );
+    return this.orderStatusService.rejectOrder(id, createStatusMessageDto);
   }
 }
