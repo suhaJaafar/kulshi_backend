@@ -198,11 +198,24 @@ export class UsersController {
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<void> {
-    await this.usersService.removeSelf(activeUser);
+    await this.usersService.softRemove(activeUser);
     const cookieToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
     const bearerToken = extractTokenFromHeader(request);
 
     await this.authService.logout(response, cookieToken, bearerToken);
+  }
+
+  @Patch("by-id/:id")
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({
+    summary: "Restore a user by ID",
+    operationId: "restoreUserById",
+  })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiOkResponse({ type: User })
+  @ApiNotFoundGenericResponse()
+  restoreUserById(@Param("id", ParseUUIDGenericPipe) id: string) {
+    return this.usersService.restoreUser(id);
   }
 
   @Post("promote/:id")

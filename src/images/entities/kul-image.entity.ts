@@ -3,6 +3,7 @@ import {
   AfterRemove,
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
@@ -63,6 +64,9 @@ export class KulImage {
   @IsString({ each: true })
   @ApiProperty({ type: String, isArray: true, nullable: true })
   keywords?: string[];
+
+  @DeleteDateColumn({ name: "deleted_at", type: "timestamp", default: null })
+  deletedAt: Date | null;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.image, {

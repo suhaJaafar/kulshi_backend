@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FindOneOptions, QueryRunner, Repository } from "typeorm";
+import { FindOneOptions, LessThan, Repository } from "typeorm";
 import { CreateUserDto } from "@app/dto/create-user.dto";
 import { UpdateUserDto } from "@app/dto/update-user.dto";
 import { User } from "@app/entities/user.entity";
@@ -18,6 +18,7 @@ import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { PhoneDto } from "@app/dto/phone.dto";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
+import { DURATION } from "src/common/constants/user.constants";
 
 @Injectable()
 export class UsersService {
@@ -119,6 +120,44 @@ export class UsersService {
     return;
   }
 
+  async softRemove(activeUser: ActiveUserData): Promise<void> {
+    const user = await this.findOneById(activeUser.sub);
+    if (!user) throw new NotFoundException();
+    user.deletedAt = new Date();
+    await this.userRepo.softRemove(user);
+    return;
+  }
+
+  async hardDeleteOld(): Promise<void> {
+    const currentDate = new Date();
+    currentDate.setDate(currentDate.getDate() - DURATION);
+
+    const usersToDelete = await this.userRepo.find({
+      where: {
+        deletedAt: LessThan(currentDate),
+      },
+    });
+
+    for (const user of usersToDelete) {
+      await this.userRepo.delete(user.id);
+    }
+  }
+
+  async restoreUser(userId: string): Promise<void> {
+    // Use Query Builder to find the soft-deleted user
+    const user = await this.userRepo
+      .createQueryBuilder("user")
+      .where("user.id = :id", { id: userId })
+      .andWhere("user.softDeletedAt IS NOT NULL")
+      .getOne();
+
+    if (!user)
+      throw new NotFoundException("User not found or not soft-deleted.");
+
+    // Restore the user
+    user.deletedAt = null;
+    await this.userRepo.save(user);
+  }
   async updateSelfProfileImage(
     activeUser: ActiveUserData,
     file: Express.Multer.File,
@@ -172,46 +211,6 @@ export class UsersService {
         }
         user.phoneNumber = PhoneNumber.create(dto);
         return runner.manager.save(User, user);
-      });
-    } catch (error) {
-      conflictBoundary(error);
-      throw new InternalServerErrorException(error);
-    }
-  }
-
-  async removeRelation(
-    runner: QueryRunner,
-    entity: User,
-    relation: keyof User,
-  ) {
-    if (entity[relation]) {
-      await runner.manager.remove(entity[relation]);
-      entity[relation] = null as any;
-    }
-  }
-
-  async removeSelf(activeUser: ActiveUserData) {
-    const user = await this.findOneById(activeUser.sub);
-    if (!user) throw new NotFoundException();
-
-    try {
-      return this.dbTransactionService.runInTransaction(async (runner) => {
-        user.givenName = "Deleted";
-        user.familyName = "Account";
-        user.gender = null;
-        user.email = null;
-        user.roles = [];
-
-        user.favoriteShops = [];
-
-        await this.removeRelation(runner, user, "phoneNumber");
-        await this.removeRelation(runner, user, "shopRequest");
-        await this.removeRelation(runner, user, "googleAccount");
-        await this.removeRelation(runner, user, "image");
-        await this.removeRelation(runner, user, "shop");
-        await this.removeRelation(runner, user, "facebookAccount");
-
-        await runner.manager.save(User, user);
       });
     } catch (error) {
       conflictBoundary(error);

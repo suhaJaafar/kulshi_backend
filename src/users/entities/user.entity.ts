@@ -3,6 +3,7 @@ import {
   BeforeUpdate,
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   JoinTable,
   ManyToMany,
@@ -73,7 +74,7 @@ export class User {
   @ApiProperty({ enum: Gender, nullable: true })
   gender?: Gender | null;
 
-  @Column({ nullable: true, type: "varchar" })
+  @Column({ nullable: true, type: String })
   @IsOptional()
   @IsEmail()
   @ApiProperty({ format: "email", nullable: true })
@@ -87,6 +88,9 @@ export class User {
   })
   @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.USER] })
   roles: UserRole[];
+
+  @DeleteDateColumn({ name: "deleted_at", type: "timestamp", default: null })
+  deletedAt: Date | null;
 
   @OneToOne(() => GoogleAccount, (googleAccount) => googleAccount.user, {
     cascade: true,
