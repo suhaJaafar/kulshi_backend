@@ -14,10 +14,8 @@ import { CreateOrderStatusDto } from "../dto/create-orderStatus.dto";
 import { conflictBoundary } from "@app/utils";
 import { OrderStatusTypes } from "src/common/enums/orders.enum";
 import { UpdateSatusMessageDto } from "../dto/update-status-message.dto";
-import { UsersService } from "@app/services/users.service";
 import { OrdersService } from "./orders.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
-import { ShopsService } from "@app/services/shops.service";
 import { Order } from "../entities/order.entity";
 
 @Injectable()

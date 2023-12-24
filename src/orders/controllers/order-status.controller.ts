@@ -4,7 +4,6 @@ import {
   ApiNotFoundGenericResponse,
   ApiBadRequestGenericResponse,
   ApiUnauthorizedGenericResponse,
-  ActiveUser,
   ApiInternalServerErrorGenericResponse,
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
