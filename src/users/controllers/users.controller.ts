@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Inject,
+  Logger,
   NotFoundException,
   Param,
   Patch,
@@ -62,6 +63,7 @@ import { Request, Response } from "express";
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class UsersController {
+  private readonly logger = new Logger(UsersController.name);
   constructor(
     private readonly usersService: UsersService,
     @Inject(forwardRef(() => AuthenticationService))
@@ -205,7 +207,18 @@ export class UsersController {
     await this.authService.logout(response, cookieToken, bearerToken);
   }
 
-  @Patch("by-id/:id")
+  @Get("soft-deleted")
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({
+    summary: "Get soft deleted users",
+    operationId: "getSofDeletedUsers",
+  })
+  @ApiOkResponse({ type: FindManyUsersDto })
+  getSoftDeletedUsers() {
+    return this.usersService.getSoftDeletedUsers();
+  }
+
+  @Patch("restore/:id")
   @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: "Restore a user by ID",
@@ -214,8 +227,12 @@ export class UsersController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
   @ApiNotFoundGenericResponse()
-  restoreUserById(@Param("id", ParseUUIDGenericPipe) id: string) {
-    return this.usersService.restoreUser(id);
+  async getSoftDeletedUser(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<User> {
+    const user = await this.usersService.restoreUser(id);
+    if (!user) throw new NotFoundException();
+    return user;
   }
 
   @Post("promote/:id")

@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FindOneOptions, LessThan, Repository } from "typeorm";
+import { FindOneOptions, IsNull, Not, Repository } from "typeorm";
 import { CreateUserDto } from "@app/dto/create-user.dto";
 import { UpdateUserDto } from "@app/dto/update-user.dto";
 import { User } from "@app/entities/user.entity";
@@ -18,7 +18,6 @@ import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { PhoneDto } from "@app/dto/phone.dto";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
-import { DURATION } from "src/common/constants/user.constants";
 
 @Injectable()
 export class UsersService {
@@ -128,14 +127,12 @@ export class UsersService {
     return;
   }
 
-  async hardDeleteOld(): Promise<void> {
-    const currentDate = new Date();
-    currentDate.setDate(currentDate.getDate() - DURATION);
-
+  async hardDeleteUsers(): Promise<void> {
     const usersToDelete = await this.userRepo.find({
       where: {
-        deletedAt: LessThan(currentDate),
+        deletedAt: Not(IsNull()),
       },
+      withDeleted: true,
     });
 
     for (const user of usersToDelete) {
@@ -143,21 +140,28 @@ export class UsersService {
     }
   }
 
-  async restoreUser(userId: string): Promise<void> {
-    // Use Query Builder to find the soft-deleted user
-    const user = await this.userRepo
-      .createQueryBuilder("user")
-      .where("user.id = :id", { id: userId })
-      .andWhere("user.softDeletedAt IS NOT NULL")
-      .getOne();
+  async getSoftDeletedUsers(): Promise<User[]> {
+    return await this.userRepo.find({
+      where: {
+        deletedAt: Not(IsNull()),
+      },
+      withDeleted: true,
+    });
+  }
 
-    if (!user)
+  async restoreUser(id: string): Promise<User | null> {
+    const user = await this.userRepo.findOne({
+      where: { id },
+      withDeleted: true,
+    });
+    if (!user) {
       throw new NotFoundException("User not found or not soft-deleted.");
-
-    // Restore the user
+    }
     user.deletedAt = null;
     await this.userRepo.save(user);
+    return user;
   }
+
   async updateSelfProfileImage(
     activeUser: ActiveUserData,
     file: Express.Multer.File,

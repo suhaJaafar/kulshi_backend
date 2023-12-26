@@ -10,6 +10,7 @@ import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { UsersController } from "./controllers/users.controller";
 import { IamModule } from "src/iam/iam.module";
+import { TasksService } from "./cornjobs/users.task.service";
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { IamModule } from "src/iam/iam.module";
     forwardRef(() => IamModule),
   ],
   controllers: [UsersController],
-  providers: [UsersService, ConfigService, DbTransactionService],
+  providers: [UsersService, ConfigService, DbTransactionService, TasksService],
   exports: [UsersService],
 })
 export class UsersModule {}

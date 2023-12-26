@@ -42,9 +42,11 @@ import { ViewsModule } from "./views/views.module";
 import { NotifyModule } from "./notify/notify.module";
 import { MessagingModule } from "./messaging/messaging.module";
 import { MailingModule } from "./mailing/mailing.module";
+import { ScheduleModule } from "@nestjs/schedule";
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     AccountsModule,
     AdminModule,
     AlgoliaModule,
