@@ -69,6 +69,7 @@ export class FaqController {
   }
 
   @Get("by-id/:id")
+  @Auth(AuthType.None)
   @ApiOperation({ summary: "Get a faq by ID", operationId: "getFaqById" })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: Faq })
