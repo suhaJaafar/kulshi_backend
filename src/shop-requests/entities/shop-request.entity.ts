@@ -20,7 +20,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { IraqiStates } from "@app/enums";
+import { IraqiProvinces } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 
 type Relations = keyof Pick<ShopRequest, "user">;
@@ -80,10 +80,18 @@ export class ShopRequest {
   @ApiProperty({ example: "Iraq" })
   country: string;
 
-  @Column({ type: "enum", enum: IraqiStates })
-  @IsEnum(IraqiStates)
-  @ApiProperty({ enum: IraqiStates, example: "BAGHDAD" })
-  state: IraqiStates;
+  @Column({
+    type: "enum",
+    enum: IraqiProvinces,
+    enumName: "IraqiProvincesEnum",
+  })
+  @IsEnum(IraqiProvinces)
+  @ApiProperty({
+    enum: IraqiProvinces,
+    enumName: "IraqiProvincesEnum",
+    example: "BAGHDAD",
+  })
+  state: IraqiProvinces;
 
   @Column({
     type: "decimal",
