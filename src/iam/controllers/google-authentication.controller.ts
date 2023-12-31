@@ -43,7 +43,6 @@ import { AuthenticationService } from "@app/services/authentication.service";
 @ApiInternalServerErrorGenericResponse()
 export class GoogleAuthenticationController {
   private readonly adminPanelURL: string;
-  private readonly backendURL: string;
 
   constructor(
     private readonly googleAuthService: GoogleAuthenticationService,
@@ -51,7 +50,6 @@ export class GoogleAuthenticationController {
     private readonly authService: AuthenticationService,
   ) {
     this.adminPanelURL = this.configService.getOrThrow("PLATFORM_ADMIN_PANEL");
-    this.backendURL = this.configService.getOrThrow("PLATFORM_BACKEND");
   }
 
   @Post("signup")

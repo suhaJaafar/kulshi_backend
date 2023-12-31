@@ -21,6 +21,7 @@ import { makeGenericError } from "@app/utils";
 const MemoryStore = configureMemoryStore(session);
 
 const isDevelopment = process.env.NODE_ENV === "development";
+const isStaging = process.env.NODE_ENV === "staging";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {

@@ -114,7 +114,8 @@ export class GoogleAuthenticationService implements OnModuleInit {
       ["user"],
     );
 
-    if (!account?.user) throw new UnauthorizedException();
+    if (!account?.user)
+      throw new UnauthorizedException("No user found with this Google account");
     restrictUserAccessToRoles(account.user, restrictToRoles);
 
     return this.authService.generateTokens(account.user);
@@ -185,18 +186,19 @@ export class GoogleAuthenticationService implements OnModuleInit {
    */
   private async extractPayloadFromTicket(token: string): Promise<TokenPayload> {
     try {
-      const idToken = isJWT(token)
-        ? token
-        : await this.googleService
-            .getTokenByCode(token)
-            .then((r) => r.tokens.id_token);
-      if (!idToken) throw new UnauthorizedException("Bingo");
+      let idToken: string = token;
+      if (!isJWT(token)) {
+        idToken = await this.googleService
+          .getTokenByCode(token)
+          .then((r) => r.tokens.id_token ?? "");
+        if (!idToken) throw new UnauthorizedException("Invalid Google code");
+      }
+
       const loginTicket = await this.googleService.verifyIdToken(idToken);
       const payload = loginTicket.getPayload();
       if (!payload) throw new Error();
       return payload;
     } catch (error) {
-      console.log("Captured");
       this.logger.error(JSON.stringify(error.response?.data ?? error));
       throw new UnauthorizedException("Invalid Google token");
     }

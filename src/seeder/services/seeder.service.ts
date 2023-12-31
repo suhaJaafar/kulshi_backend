@@ -67,7 +67,7 @@ export class SeederService {
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             lng: +faker.location.longitude(),
@@ -173,7 +173,7 @@ export class SeederService {
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             lng: +faker.location.longitude(),
