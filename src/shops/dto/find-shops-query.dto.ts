@@ -50,11 +50,7 @@ export class FindNearShopsQueryDto extends FindShopsQueryDto {
   @IsNumber()
   @Transform(parseStringInt)
   @IsOptional()
-  @ApiProperty({
-    required: false,
-    type: "number",
-    default: 10000,
-  })
+  @ApiProperty({ required: false, default: 10000 })
   maxDistance?: number;
 }
 
