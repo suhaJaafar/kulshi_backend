@@ -39,11 +39,11 @@ export class FindShopsQueryDto extends PaginationQueryDto {
 }
 
 export class FindNearShopsQueryDto extends FindShopsQueryDto {
-  @ApiProperty({ type: Decimal128, default: 12.37287323, required: true })
+  @ApiProperty({ example: 12.37287323 })
   @IsNotEmpty()
   lat: number;
 
-  @ApiProperty({ type: Decimal128, default: 0.237848734, required: true })
+  @ApiProperty({ example: 0.237848734 })
   @IsNotEmpty()
   lng: number;
 
