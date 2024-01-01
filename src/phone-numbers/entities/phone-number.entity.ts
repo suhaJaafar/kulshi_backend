@@ -10,7 +10,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from "typeorm";
-import { IsInt, IsMobilePhone, IsPositive } from "class-validator";
+import { IsInt, IsNumberString, IsPositive, MinLength } from "class-validator";
 import { Shop } from "@app/entities/shop.entity";
 import { User } from "@app/entities/user.entity";
 import { Seed } from "@app/entities/seed.entity";
@@ -32,7 +32,8 @@ export class PhoneNumber {
   countryCode: number;
 
   @Column()
-  @IsMobilePhone()
+  @IsNumberString()
+  @MinLength(4)
   @ApiProperty({ example: "770123456" })
   phoneNumber: string;
 

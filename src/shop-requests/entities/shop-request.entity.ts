@@ -5,10 +5,11 @@ import {
   IsInt,
   IsLatitude,
   IsLongitude,
-  IsMobilePhone,
   IsNotEmpty,
+  IsNumberString,
   IsPositive,
   IsString,
+  MinLength,
 } from "class-validator";
 import {
   Column,
@@ -58,7 +59,8 @@ export class ShopRequest {
   countryCode: number;
 
   @Column()
-  @IsMobilePhone()
+  @IsNumberString()
+  @MinLength(4)
   @IsNotEmpty()
   @ApiProperty({ example: "770123456" })
   phoneNumber: string;
