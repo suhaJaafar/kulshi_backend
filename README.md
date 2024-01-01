@@ -7,9 +7,9 @@ Kulshi backend built on [Nest](https://github.com/nestjs/nest) framework.
 You also need to include the following required environment variables in a `.env` file in the root directory
 ```dotenv
 # Platform URLs
-PLATFORM_ADMIN_PANEL=https://localhost:3000
+PLATFORM_FRONTEND=https://localhost:3000
 PLATFORM_BACKEND=https://localhost:3001
-PLATFORM_FRONTEND=https://localhost:3002
+PLATFORM_ADMIN_PANEL=https://localhost:3002
 
 # Database
 DATABASE_USER=postgres

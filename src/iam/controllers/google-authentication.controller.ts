@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  ForbiddenException,
   Headers,
   HttpCode,
   HttpStatus,
@@ -12,6 +13,7 @@ import { GoogleAuthenticationService } from "@app/services/google-authentication
 import { TokenDto } from "../dto/token.dto";
 import {
   ApiBody,
+  ApiForbiddenResponse,
   ApiHeader,
   ApiOkResponse,
   ApiOperation,
@@ -74,9 +76,14 @@ export class GoogleAuthenticationController {
     @Res() response: Response,
   ): Promise<Response> {
     const adminPanelURL = this.adminPanelURL;
+    const origin = request.headers.origin;
+    if (!origin) throw new ForbiddenException("Origin header is missing");
 
     // Create a new user with Google account
-    const user = await this.googleAuthService.signUpWithGoogle(tokenDto.token);
+    const user = await this.googleAuthService.signUpWithGoogle(
+      tokenDto.token,
+      origin,
+    );
 
     // Restrict access to the admin panel
     const restrictedRoles = getRestrictedRoles(request, adminPanelURL);
@@ -112,10 +119,13 @@ export class GoogleAuthenticationController {
     @Res() response: Response,
   ): Promise<Response> {
     const adminPanelURL = this.adminPanelURL;
+    const origin = request.headers.origin;
+    if (!origin) throw new ForbiddenException("Origin header is missing");
 
     // Sign in and generate tokens
     const tokens = await this.googleAuthService.signInWithGoogle(
       tokenDto.token,
+      origin,
       getRestrictedRoles(request, adminPanelURL),
     );
 
@@ -134,11 +144,19 @@ export class GoogleAuthenticationController {
   @ApiBadRequestGenericResponse()
   @ApiConflictGenericResponse()
   @ApiInternalServerErrorGenericResponse()
+  @ApiForbiddenResponse()
   async linkGoogle(
     @Body() tokenDto: TokenDto,
     @ActiveUser() activeUser: ActiveUserData,
+    @Req() request: Request,
   ): Promise<void> {
-    await this.googleAuthService.linkGoogleToUser(tokenDto.token, activeUser);
+    const origin = request.headers.origin;
+    if (!origin) throw new ForbiddenException("Origin header is missing");
+    await this.googleAuthService.linkGoogleToUser(
+      tokenDto.token,
+      activeUser,
+      origin,
+    );
 
     return;
   }

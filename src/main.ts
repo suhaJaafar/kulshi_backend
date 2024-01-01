@@ -25,12 +25,15 @@ const isStaging = process.env.NODE_ENV === "staging";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    httpsOptions: isDevelopment
-      ? {
-          cert: fs.readFileSync("./certs/localhost.crt"),
-          key: fs.readFileSync("./certs/localhost.key"),
-        }
-      : undefined,
+    httpsOptions:
+      isDevelopment || isStaging
+        ? {
+            cert: fs.readFileSync("../kulshi-web/certificates/localhost.pem"),
+            key: fs.readFileSync(
+              "../kulshi-web/certificates/localhost-key.pem",
+            ),
+          }
+        : undefined,
   });
   const config = app.get(ConfigService);
   app.use(cookieParser(config.getOrThrow("JWT_SECRET")));
