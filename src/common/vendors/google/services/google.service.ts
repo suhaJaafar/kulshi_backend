@@ -25,7 +25,7 @@ export class GoogleService {
       this.configService.get<string>("PLATFORM_ADMIN_PANEL"),
     ];
     if (!allowedUrls.includes(frontendUrl)) {
-      throw new ForbiddenException("Invalid frontend url");
+      throw new ForbiddenException(`Invalid frontend url: ${frontendUrl}`);
     }
     return new OAuth2Client(clientId, clientSecret, frontendUrl);
   }
