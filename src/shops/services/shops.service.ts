@@ -281,25 +281,22 @@ export class ShopsService {
     shopId: string,
   ): Promise<void> {
     await this.dbTransactionService.runInTransaction(async (runner) => {
-      const user = await this.usersService.findOneById(activeUser.sub, {
-        relations: ["favoriteShops"],
-      });
-
-      if (!user) {
-        throw new UnauthorizedException("User not found");
-      }
-
       const shop = await this.repo.findOne({
+        loadEagerRelations: false,
         where: { id: shopId },
+        select: { id: true },
       });
 
-      if (!shop) {
-        throw new BadRequestException("Invalid shop ID");
-      }
+      if (!shop) throw new BadRequestException("Invalid shop ID");
 
-      if (!user.favoriteShops) {
-        user.favoriteShops = [];
-      }
+      const user = await this.usersService.findOneById(activeUser.sub, {
+        loadEagerRelations: false,
+        relations: { favoriteShops: true },
+        select: { favoriteShops: true },
+      });
+
+      if (!user) throw new UnauthorizedException();
+      if (!user.favoriteShops) user.favoriteShops = [];
 
       const isShopAlreadyAdded = user.favoriteShops.some(
         (s) => s.id === shop.id,
@@ -317,15 +314,11 @@ export class ShopsService {
 
   async getFavoriteShops(activeUser: ActiveUserData): Promise<Shop[]> {
     const user = await this.usersService.findOneById(activeUser.sub, {
-      relations: {
-        favoriteShops: true,
-      },
-      select: ["favoriteShops"],
+      loadEagerRelations: false,
+      relations: { favoriteShops: true },
+      select: { favoriteShops: true },
     });
-
-    if (!user) {
-      throw new UnauthorizedException("User not found");
-    }
+    if (!user) throw new UnauthorizedException("User not found");
 
     return user.favoriteShops ?? [];
   }
@@ -336,25 +329,19 @@ export class ShopsService {
   ): Promise<void> {
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const user = await this.usersService.findOneById(activeUser.sub, {
-        relations: ["favoriteShops"],
+        loadEagerRelations: false,
+        relations: { favoriteShops: true },
+        select: { favoriteShops: true },
       });
-
-      if (!user) {
-        throw new UnauthorizedException("User not found");
-      }
-
-      const notInListError = "Shop not found in favorites";
-      if (!user.favoriteShops) {
-        throw new BadRequestException(notInListError);
-      }
+      if (!user) throw new UnauthorizedException();
 
       // Find the index of the shop in favoriteShops array
-      const shopIndex = user.favoriteShops.findIndex(
+      const shopIndex = user.favoriteShops?.findIndex(
         (shop) => shop.id === shopId,
       );
 
-      if (shopIndex === -1) {
-        throw new NotFoundException(notInListError);
+      if (!user.favoriteShops || !shopIndex || shopIndex === -1) {
+        throw new NotFoundException("Shop not found in favorites");
       }
 
       user.favoriteShops.splice(shopIndex, 1);
