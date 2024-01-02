@@ -46,7 +46,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
    * @param token Google authentication token
    * @param frontendUrl Frontend URL
    */
-  async signUpWithGoogle(token: string, frontendUrl: string): Promise<User> {
+  async signUpWithGoogle(token: string, frontendUrl?: string): Promise<User> {
     const payload = await this.extractPayloadFromTicket(token, frontendUrl);
 
     const {
@@ -106,7 +106,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
 
   async signInWithGoogle(
     token: string,
-    frontendUrl: string,
+    frontendUrl?: string,
     restrictToRoles?: UserRole[],
   ): Promise<AuthTokensDto> {
     const payload = await this.extractPayloadFromTicket(token, frontendUrl);
@@ -126,7 +126,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
   async linkGoogleToUser(
     token: string,
     activeUser: ActiveUserData,
-    frontendUrl: string,
+    frontendUrl?: string,
   ): Promise<User> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       relations: {
@@ -190,7 +190,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
    */
   private async extractPayloadFromTicket(
     token: string,
-    frontendUrl: string,
+    frontendUrl?: string,
   ): Promise<TokenPayload> {
     try {
       let idToken: string = token;

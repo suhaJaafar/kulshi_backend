@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  ForbiddenException,
   Headers,
   HttpCode,
   HttpStatus,
@@ -76,13 +75,10 @@ export class GoogleAuthenticationController {
     @Res() response: Response,
   ): Promise<Response> {
     const adminPanelURL = this.adminPanelURL;
-    const origin = request.headers.origin;
-    if (!origin) throw new ForbiddenException("Origin header is missing");
-
     // Create a new user with Google account
     const user = await this.googleAuthService.signUpWithGoogle(
       tokenDto.token,
-      origin,
+      request.headers.origin,
     );
 
     // Restrict access to the admin panel
@@ -119,13 +115,11 @@ export class GoogleAuthenticationController {
     @Res() response: Response,
   ): Promise<Response> {
     const adminPanelURL = this.adminPanelURL;
-    const origin = request.headers.origin;
-    if (!origin) throw new ForbiddenException("Origin header is missing");
 
     // Sign in and generate tokens
     const tokens = await this.googleAuthService.signInWithGoogle(
       tokenDto.token,
-      origin,
+      request.headers.origin,
       getRestrictedRoles(request, adminPanelURL),
     );
 
@@ -150,12 +144,10 @@ export class GoogleAuthenticationController {
     @ActiveUser() activeUser: ActiveUserData,
     @Req() request: Request,
   ): Promise<void> {
-    const origin = request.headers.origin;
-    if (!origin) throw new ForbiddenException("Origin header is missing");
     await this.googleAuthService.linkGoogleToUser(
       tokenDto.token,
       activeUser,
-      origin,
+      request.headers.origin,
     );
 
     return;
