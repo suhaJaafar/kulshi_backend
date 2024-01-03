@@ -108,6 +108,30 @@ export class ShopsController {
     return this.shopsService.findAll(params);
   }
 
+  @Get("admin")
+  @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiOperation({
+    summary: "Get all shops as admin",
+    operationId: "getShopsAsAdmin",
+  })
+  @ApiOkResponse({ type: FindManyShopsDto })
+  async getShopsAsAdmin(
+    @Query() params: FindShopsQueryDto = {},
+  ): Promise<FindManyResponse<Shop>> {
+    if (params.categoriesIds) {
+      const categories = await this.categoriesService.findAllByIds(
+        params.categoriesIds,
+      );
+
+      if (categories?.length > 0) {
+        await this.viewsService.recordViewOf(categories);
+      }
+    }
+
+    return this.shopsService.findAll(params, true);
+  }
+
   @Get("by-id/:id")
   @Auth(AuthType.None)
   @ApiOperation({
@@ -122,6 +146,26 @@ export class ShopsController {
     @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<Shop> {
     const shop = await this.shopsService.findOneById(id);
+    if (!shop) throw new NotFoundException();
+    await this.viewsService.recordViewOf([shop]);
+    return shop;
+  }
+
+  @Get("admin/by-id/:id")
+  @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiOperation({
+    summary: "Get shop by ID as admin",
+    operationId: "getShopByIdAsAdmin",
+  })
+  @ApiParam({ name: "id", type: String, format: "uuid" })
+  @ApiOkResponse({ type: Shop })
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  async getShopByIdAsAdmin(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<Shop> {
+    const shop = await this.shopsService.findOneById(id, undefined, true);
     if (!shop) throw new NotFoundException();
     await this.viewsService.recordViewOf([shop]);
     return shop;

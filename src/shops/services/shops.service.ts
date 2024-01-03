@@ -86,6 +86,7 @@ export class ShopsService {
 
   async findAll(
     params: FindShopsQueryDto = {},
+    withInactive?: boolean,
   ): Promise<FindManyResponse<Shop>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<Shop>({
@@ -102,6 +103,9 @@ export class ShopsService {
             .distinct(true);
         }
       },
+      filters: {
+        active: withInactive ? undefined : true,
+      },
     });
 
     return { data, total, offset, limit };
@@ -110,9 +114,10 @@ export class ShopsService {
   findOneById(
     id: string,
     options: FindOneOptions<Shop> = {},
+    withInactive?: boolean,
   ): Promise<Shop | null> {
     return this.repo.findOne({
-      where: { id },
+      where: { id, active: withInactive ? undefined : true },
       ...options,
     });
   }
