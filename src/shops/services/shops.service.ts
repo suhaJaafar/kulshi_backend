@@ -133,10 +133,13 @@ export class ShopsService {
   }
 
   async update(
-    id: string,
+    idOrShop: string | Shop,
     { coverId, categoriesIds, ...dto }: UpdateShopDto,
   ): Promise<Shop> {
-    const shop = await this.findOneById(id);
+    const shop =
+      typeof idOrShop === "string"
+        ? await this.findOneById(idOrShop, undefined, true)
+        : idOrShop;
     if (!shop) throw new NotFoundException();
 
     const updatedShop = this.repo.merge(shop, dto);
@@ -166,7 +169,7 @@ export class ShopsService {
     const shop = await this.findOneByUserId(user.sub);
     if (!shop) throw new NotFoundException();
 
-    return this.update(shop.id, dto);
+    return this.update(shop, dto);
   }
 
   async remove(id: string): Promise<void> {
