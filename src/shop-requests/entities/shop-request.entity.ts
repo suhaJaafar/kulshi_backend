@@ -7,6 +7,7 @@ import {
   IsLongitude,
   IsNotEmpty,
   IsNumberString,
+  IsOptional,
   IsPositive,
   IsString,
   MinLength,
@@ -73,6 +74,7 @@ export class ShopRequest {
 
   @Column({ nullable: true })
   @IsString()
+  @IsOptional()
   @ApiProperty({ example: "You message", nullable: true })
   message?: string;
 
