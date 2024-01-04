@@ -66,11 +66,11 @@ export class ShopRequest {
   @ApiProperty({ example: "770123456" })
   phoneNumber: string;
 
-  @Column()
+  @Column({ nullable: true })
   @IsEmail()
-  @IsNotEmpty()
-  @ApiProperty({ example: "example@gmail.com" })
-  email: string;
+  @IsOptional()
+  @ApiProperty({ nullable: true, example: "example@gmail.com" })
+  email?: string;
 
   @Column({ nullable: true })
   @IsString()

@@ -181,16 +181,18 @@ export class ShopRequestsService {
             await queryRunner.manager.save(User, user);
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
-            try {
-              await this.notifyService.sendApprovalEmail(
-                shopRequest.email,
-                shopRequest.name,
-              );
-            } catch (error) {
-              this.logger.error(
-                `Failed to send email acceptance notification to ${shopRequest.email}`,
-                error,
-              );
+            if (shopRequest.email) {
+              try {
+                await this.notifyService.sendApprovalEmail(
+                  shopRequest.email,
+                  shopRequest.name,
+                );
+              } catch (error) {
+                this.logger.error(
+                  `Failed to send email acceptance notification to ${shopRequest.email}`,
+                  error,
+                );
+              }
             }
             try {
               await this.notifyService.sendMessage(
@@ -212,16 +214,18 @@ export class ShopRequestsService {
             // Permanently delete the request apply for future reference
             await queryRunner.manager.remove(ShopRequest, shopRequest);
 
-            try {
-              await this.notifyService.sendRejectEmail(
-                shopRequest.email,
-                shopRequest.name,
-              );
-            } catch (error) {
-              this.logger.error(
-                `Failed to send email rejection notification to ${shopRequest.email}`,
-                error,
-              );
+            if (shopRequest.email) {
+              try {
+                await this.notifyService.sendRejectEmail(
+                  shopRequest.email,
+                  shopRequest.name,
+                );
+              } catch (error) {
+                this.logger.error(
+                  `Failed to send email rejection notification to ${shopRequest.email}`,
+                  error,
+                );
+              }
             }
             try {
               await this.notifyService.sendMessage(
