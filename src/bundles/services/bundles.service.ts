@@ -29,19 +29,22 @@ export class BundlesService {
     private readonly servicesService: ServicesService,
   ) {}
 
-  async create(
-    { servicesIds, shopId, ...dto }: CreateBundleDto,
-    shopEntity?: Shop,
-  ): Promise<Bundle> {
-    const shop = shopEntity ?? (await this.shopsService.findOneById(shopId));
-    if (!shop) {
+  async create({
+    shop,
+    shopId,
+    servicesIds,
+    ...dto
+  }: CreateBundleDto & { shopId?: string; shop?: Shop }): Promise<Bundle> {
+    if (!shop && !shopId) throw new BadRequestException("No shop provided");
+    const shopToUpdate = shop ?? (await this.shopsService.findOneById(shopId!));
+    if (!shopToUpdate) {
       throw new BadRequestException(`No shop found matching the ID: ${shopId}`);
     }
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
       // Get services
       const services = await this.servicesService.findAllByShopId(
-        shop.id,
+        shopToUpdate.id,
         servicesIds,
       );
 
@@ -59,14 +62,14 @@ export class BundlesService {
       });
 
       // Add bundle to shop
-      if (shop.bundles?.length) {
-        shop.bundles.push(newBundle);
+      if (shopToUpdate.bundles?.length) {
+        shopToUpdate.bundles.push(newBundle);
       } else {
-        shop.bundles = [newBundle];
+        shopToUpdate.bundles = [newBundle];
       }
 
       // Save everything
-      await runner.manager.save(Shop, shop);
+      await runner.manager.save(Shop, shopToUpdate);
       return newBundle;
     });
   }
@@ -81,7 +84,7 @@ export class BundlesService {
         "Could not find a shop linked to the authorized user",
       );
 
-    return await this.create(dto, shop);
+    return await this.create({ ...dto, shop });
   }
 
   async update(
