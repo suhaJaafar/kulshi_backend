@@ -111,18 +111,25 @@ export class ShopsService {
     return { data, total, offset, limit };
   }
 
-  findOneById(
+  async findOneById(
     id: string,
     options: FindOneOptions<Shop> = {},
     withInactive?: boolean,
   ): Promise<Shop | null> {
-    return this.repo.findOne({
+    const shop = await this.repo.findOne({
       where: { id, active: withInactive ? undefined : true },
       ...options,
     });
+
+    if (shop) {
+      shop.services = shop.services?.filter((service) => service.active);
+      shop.bundles = shop.bundles?.filter((bundle) => bundle.active);
+    }
+
+    return shop;
   }
 
-  findOneByUserId(
+  async findOneByUserId(
     userId: string,
     options: FindOneOptions<Shop> = {},
   ): Promise<Shop | null> {
