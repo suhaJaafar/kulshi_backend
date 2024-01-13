@@ -38,6 +38,7 @@ export class SearchService {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
     const result = await this.shopsIndex.search<Shop>(query, {
       page,
+      facetFilters: ["active:true"],
       hitsPerPage: limit,
     });
 
@@ -71,6 +72,7 @@ export class SearchService {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
     const result = await this.servicesIndex.search<Service>(query, {
       page,
+      facetFilters: ["active:true"],
       hitsPerPage: limit,
     });
 
@@ -105,6 +107,7 @@ export class SearchService {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
     const result = await this.bundlesIndex.search<Bundle>(query, {
       page,
+      facetFilters: ["active:true"],
       hitsPerPage: limit,
     });
 

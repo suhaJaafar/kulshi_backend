@@ -25,20 +25,6 @@ export class SearchIndexService {
     this.bundlesIndex = algoliaService.initIndex("bundles");
   }
 
-  async indexShop(shop: Shop): Promise<void> {
-    if (!shop) return;
-    const objectToSave: any = {
-      objectID: shop.id,
-      name: shop.name,
-      description: shop.description,
-      bio: shop.bio,
-    };
-    await this.shopsIndex.setSettings({
-      searchableAttributes: ["name", "description", "bio"],
-    });
-    await this.shopsIndex.saveObject(objectToSave);
-  }
-
   async indexAllShops(): Promise<void> {
     const allShops = await this.shopsService.find();
     const objectsToSave: Shop[] = allShops.map((shop) =>
@@ -47,6 +33,7 @@ export class SearchIndexService {
         name: shop.name,
         description: shop.description,
         bio: shop.bio,
+        active: shop.active,
       }),
     );
 
@@ -61,6 +48,7 @@ export class SearchIndexService {
       name: shop.name,
       description: shop.description,
       bio: shop.bio,
+      active: shop.active,
     };
     await this.shopsIndex.saveObject(objectToSave);
   }
@@ -72,19 +60,6 @@ export class SearchIndexService {
 
   //service search methods
 
-  async indexService(service: Service): Promise<void> {
-    const objectToSave: any = {
-      objectID: service.id.toString(),
-      name: service.name,
-      description: service.description,
-      summary: service.summary,
-    };
-    await this.servicesIndex.setSettings({
-      searchableAttributes: ["name", "description", "summary"],
-    });
-    await this.servicesIndex.saveObject(objectToSave);
-  }
-
   async indexAllServices(): Promise<void> {
     const allServices = await this.servicesService.find();
     const objectsToSave: Service[] = allServices.map((service) =>
@@ -93,6 +68,7 @@ export class SearchIndexService {
         name: service.name,
         description: service.description,
         summary: service.summary,
+        active: service.active,
       }),
     );
 
@@ -106,6 +82,7 @@ export class SearchIndexService {
       name: service.name,
       description: service.description,
       summary: service.summary,
+      active: service.active,
     };
     await this.servicesIndex.saveObject(objectToSave);
   }
@@ -120,19 +97,6 @@ export class SearchIndexService {
     );
   }
 
-  async indexBundle(bundle: Bundle): Promise<void> {
-    const objectToSave: any = {
-      objectID: bundle.id.toString(),
-      name: bundle.name,
-      description: bundle.description,
-      price: bundle.price.toString(),
-    };
-    await this.bundlesIndex.setSettings({
-      searchableAttributes: ["name", "description", "price"],
-    });
-    await this.bundlesIndex.saveObject(objectToSave);
-  }
-
   async indexAllBundles(): Promise<void> {
     const allBundles = await this.bundlesService.find();
     const objectsToSave: Bundle[] = allBundles.map((bundle) =>
@@ -141,6 +105,7 @@ export class SearchIndexService {
         name: bundle.name,
         description: bundle.description,
         price: bundle.price,
+        active: bundle.active,
       }),
     );
 
@@ -154,6 +119,7 @@ export class SearchIndexService {
       name: bundle.name,
       description: bundle.description,
       price: bundle.price,
+      active: bundle.active,
     };
     await this.bundlesIndex.saveObject(objectToSave);
   }

@@ -32,10 +32,6 @@ import { ShopsModule } from "./shops/shops.module";
 import { TwilioModule } from "@app/vendors/twilio/twilio.module";
 import { UnitsModule } from "./units/units.module";
 import { UsersModule } from "./users/users.module";
-import { BundleSubscriber } from "./bundles/subscribers/bundles.subscriber";
-import { ServiceSubscriber } from "./services/subscribers/services.subscriber";
-import { ShopSubscriber } from "./shops/subscribers/shops.subscriber";
-import { UserSubscriber } from "./users/subscribers/users.subscriber";
 import { SearchController } from "./search/controllers/search.controller";
 import { AdminController } from "./admin/controllers/admin.controller";
 import { ViewsModule } from "./views/views.module";
@@ -84,14 +80,7 @@ import { MailingModule } from "./mailing/mailing.module";
     MailingModule,
   ],
   controllers: [AdminController, AppController, SearchController],
-  providers: [
-    AdminService,
-    BundleSubscriber,
-    DbTransactionService,
-    ServiceSubscriber,
-    ShopSubscriber,
-    UserSubscriber,
-  ],
+  providers: [AdminService, DbTransactionService],
   exports: [RedisModule],
 })
 export class AppModule implements NestModule {
