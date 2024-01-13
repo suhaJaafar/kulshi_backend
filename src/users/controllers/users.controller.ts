@@ -52,8 +52,6 @@ import {
 import { FileValidatorInterceptor } from "@app/interceptors";
 import { UploadUserImageDto } from "@app/dto/upload-user-image.dto";
 import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
-import { ACCESS_TOKEN_COOKIE_NAME } from "@app/constants";
-import { extractTokenFromHeader } from "@app/utils";
 import { AuthenticationService } from "@app/services/authentication.service";
 import { Request, Response } from "express";
 
@@ -195,26 +193,24 @@ export class UsersController {
   })
   @ApiNoContentResponse()
   @ApiNotFoundResponse()
+  @ApiNotFoundResponse()
   async deleteUser(
     @ActiveUser() activeUser: ActiveUserData,
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<void> {
     await this.usersService.softRemove(activeUser);
-    const cookieToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
-    const bearerToken = extractTokenFromHeader(request);
-
-    await this.authService.logout(response, cookieToken, bearerToken);
+    await this.authService.logout(request, response);
   }
 
   @Get("soft-deleted")
   @Roles(UserRole.ADMIN)
   @ApiOperation({
-    summary: "Get soft deleted users",
-    operationId: "getSofDeletedUsers",
+    summary: "Get deleted users",
+    operationId: "getDeletedUsers",
   })
   @ApiOkResponse({ type: FindManyUsersDto })
-  getSoftDeletedUsers() {
+  getDeletedUsers() {
     return this.usersService.getSoftDeletedUsers();
   }
 
@@ -227,6 +223,7 @@ export class UsersController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
   @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async getSoftDeletedUser(
     @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<User> {

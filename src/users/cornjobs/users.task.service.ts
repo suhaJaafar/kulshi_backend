@@ -19,8 +19,6 @@ export class TasksService {
     if (now.getTime() - this.lastExecution.getTime() > DURATION) {
       this.lastExecution = new Date();
       this.usersService.hardDeleteUsers();
-    } else {
-      this.logger.log("Not time to execute the method yet.");
     }
   }
 }

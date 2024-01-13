@@ -65,7 +65,7 @@ export class KulImage {
   @ApiProperty({ type: String, isArray: true, nullable: true })
   keywords?: string[];
 
-  @DeleteDateColumn({ name: "deleted_at", type: "timestamp", default: null })
+  @DeleteDateColumn({ default: null })
   deletedAt: Date | null;
 
   @JoinColumn()

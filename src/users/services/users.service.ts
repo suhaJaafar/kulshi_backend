@@ -4,6 +4,7 @@ import {
   Logger,
   NotAcceptableException,
   NotFoundException,
+  UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOneOptions, IsNull, Not, Repository } from "typeorm";
@@ -113,8 +114,9 @@ export class UsersService {
 
   async remove(id: string): Promise<void> {
     const user = await this.findOneById(id);
-    if (!user) throw new NotFoundException();
-
+    if (!user) {
+      throw new UnauthorizedException("User not found");
+    }
     await this.userRepo.remove(user);
     return;
   }

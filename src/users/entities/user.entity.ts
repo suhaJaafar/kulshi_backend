@@ -89,9 +89,6 @@ export class User {
   @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.USER] })
   roles: UserRole[];
 
-  @DeleteDateColumn({ name: "deleted_at", type: "timestamp", default: null })
-  deletedAt: Date | null;
-
   @OneToOne(() => GoogleAccount, (googleAccount) => googleAccount.user, {
     cascade: true,
     nullable: true,
@@ -159,6 +156,9 @@ export class User {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
+
+  @DeleteDateColumn({ default: null })
+  deletedAt: Date | null;
 
   @BeforeInsert()
   @BeforeUpdate()

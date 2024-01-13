@@ -17,7 +17,8 @@ import {
   ACCESS_TOKEN_COOKIE_NAME,
   REFRESH_TOKEN_COOKIE_NAME,
 } from "@app/constants";
-import { CookieOptions, Response } from "express";
+import { extractTokenFromHeader } from "src/common/utils/access-token.util";
+import { Request, Response, CookieOptions } from "express";
 
 @Injectable()
 export class AuthenticationService {
@@ -109,11 +110,11 @@ export class AuthenticationService {
     );
   }
 
-  async logout(
-    response: Response,
-    cookieToken: string,
-    bearerToken: string | undefined,
-  ): Promise<void> {
+  async logout(request: Request, response: Response): Promise<void> {
+    const cookieToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
+
+    const bearerToken = extractTokenFromHeader(request);
+
     const userTicket = this.jwtService.decode(cookieToken ?? bearerToken);
     if (userTicket !== null && typeof userTicket !== "string") {
       await this.refreshTokenIdsStorage.invalidate(userTicket.sub);
