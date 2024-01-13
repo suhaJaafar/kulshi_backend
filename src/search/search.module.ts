@@ -16,15 +16,19 @@ import { BundleSubscriber } from "../bundles/subscribers/bundles.subscriber";
 import { ServiceSubscriber } from "../services/subscribers/services.subscriber";
 import { UserSubscriber } from "../users/subscribers/users.subscriber";
 import { User } from "@app/entities/user.entity";
+import { FAQsSubscriber } from "../faq/subscribers/faqs.subscriber";
+import { Faq } from "@app/entities/faq.entity";
+import { FaqModule } from "../faq/faq.module";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Shop, Service, Bundle, User]),
+    TypeOrmModule.forFeature([Shop, Service, Bundle, User, Faq]),
     ConfigModule,
     AlgoliaModule,
     ShopsModule,
     ServicesModule,
     BundlesModule,
+    FaqModule,
   ],
   providers: [
     ConfigService,
@@ -34,6 +38,7 @@ import { User } from "@app/entities/user.entity";
     BundleSubscriber,
     ServiceSubscriber,
     UserSubscriber,
+    FAQsSubscriber,
   ],
   exports: [SearchService, SearchIndexService],
   controllers: [SearchController],

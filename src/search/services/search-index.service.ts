@@ -7,22 +7,27 @@ import { AlgoliaService } from "@app/vendors/algolia";
 import { ShopsService } from "@app/services/shops.service";
 import { ServicesService } from "@app/services/services.service";
 import { BundlesService } from "@app/services/bundles.service";
+import { FaqService } from "@app/services/faq.service";
+import { Faq } from "@app/entities/faq.entity";
 
 @Injectable()
 export class SearchIndexService {
   private shopsIndex: SearchIndex;
   private servicesIndex: SearchIndex;
   private bundlesIndex: SearchIndex;
+  private faqsIndex: SearchIndex;
 
   constructor(
     private readonly algoliaService: AlgoliaService,
     private readonly shopsService: ShopsService,
     private readonly servicesService: ServicesService,
     private readonly bundlesService: BundlesService,
+    private readonly faqsService: FaqService,
   ) {
     this.shopsIndex = algoliaService.initIndex("shops");
     this.servicesIndex = algoliaService.initIndex("services");
     this.bundlesIndex = algoliaService.initIndex("bundles");
+    this.faqsIndex = algoliaService.initIndex("faqs");
   }
 
   async indexAllShops(): Promise<void> {
@@ -132,5 +137,36 @@ export class SearchIndexService {
     await this.bundlesIndex.deleteObjects(
       bundles.map((bundle) => bundle.id.toString()),
     );
+  }
+
+  async indexAllFAQs(): Promise<void> {
+    const allFAQs = await this.faqsService.find();
+    const objectsToSave: Faq[] = allFAQs.map((faq) =>
+      Object.assign(new Faq(), {
+        objectID: faq.id.toString(),
+        question: faq.question,
+        answer: faq.answer,
+      }),
+    );
+
+    await this.faqsIndex.clearObjects();
+    await this.faqsIndex.saveObjects(objectsToSave);
+  }
+
+  async insertOrUpdateFAQIndex(faq: Faq): Promise<void> {
+    const objectToSave: any = {
+      objectID: faq.id.toString(),
+      question: faq.question,
+      answer: faq.answer,
+    };
+    await this.faqsIndex.saveObject(objectToSave);
+  }
+
+  async removeFAQIndex(faq: Faq): Promise<void> {
+    await this.faqsIndex.deleteObject(faq.id.toString());
+  }
+
+  async removeFAQIndexInBatch(faq: Faq[]): Promise<void> {
+    await this.faqsIndex.deleteObjects(faq.map((faq) => faq.id.toString()));
   }
 }
