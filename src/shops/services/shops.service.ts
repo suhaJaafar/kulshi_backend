@@ -21,7 +21,7 @@ import { KulImage } from "@app/entities/kul-image.entity";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { User } from "@app/entities/user.entity";
 import { FindShopsQueryDto } from "@app/dto/find-shops-query.dto";
-import { getPaginationResult } from "@app/utils";
+import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { CategoriesService } from "@app/services/categories.service";
 import { AddShopImagesDto } from "@app/dto/add-shop-images.dto";
 import { ImagesService } from "@app/services/images.service";
@@ -287,7 +287,13 @@ export class ShopsService {
       shop.phoneNumbers = [newPhoneNumber];
     }
 
-    return this.repo.save(shop);
+    try {
+      return await this.repo.save(shop);
+    } catch (error) {
+      conflictBoundary(error);
+
+      throw new InternalServerErrorException("Failed to add phone number");
+    }
   }
 
   async removePhoneNumber(

@@ -192,6 +192,7 @@ export class ShopRequestsService {
             await queryRunner.manager.save(User, user);
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
+
             if (shopRequest.email) {
               try {
                 const title =
@@ -221,6 +222,7 @@ export class ShopRequestsService {
                 );
               }
             }
+
             try {
               const message =
                 shopRequest.language === SupportedLanguages.English
@@ -274,6 +276,7 @@ export class ShopRequestsService {
                 );
               }
             }
+
             try {
               const message =
                 shopRequest.language === SupportedLanguages.English
