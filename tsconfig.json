@@ -47,6 +47,7 @@
         "src/services/dto/*",
         "src/shop-requests/dto/*",
         "src/shops/dto/*",
+        "src/support/dto/*",
         "src/units/dto/*",
         "src/users/dto/*",
         "src/views/dto/*"
@@ -72,6 +73,7 @@
         "src/services/services/*",
         "src/shop-requests/services/*",
         "src/shops/services/*",
+        "src/support/services/*",
         "src/units/services/*",
         "src/users/services/*",
         "src/views/services/*"

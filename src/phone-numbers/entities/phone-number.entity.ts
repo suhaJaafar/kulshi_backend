@@ -19,7 +19,7 @@ type Relations = keyof Pick<PhoneNumber, "shop" | "user" | "seed">;
 type PartialRelations = Partial<Pick<PhoneNumber, Relations>>;
 
 @Entity()
-@Unique(["countryCode", "phoneNumber"])
+@Unique(["user", "shop", "countryCode", "phoneNumber"])
 export class PhoneNumber {
   @PrimaryGeneratedColumn()
   @ApiProperty()
@@ -37,7 +37,7 @@ export class PhoneNumber {
   @ApiProperty({ example: "770123456" })
   phoneNumber: string;
 
-  @Column()
+  @Column({ nullable: true })
   @ApiProperty({ nullable: true })
   phoneVerified?: Date;
 

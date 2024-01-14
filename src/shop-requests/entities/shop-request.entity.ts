@@ -22,7 +22,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { IraqiProvinces } from "@app/enums";
+import { IraqiProvinces, SupportedLanguages } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 
 type Relations = keyof Pick<ShopRequest, "user">;
@@ -116,6 +116,16 @@ export class ShopRequest {
   @IsLongitude()
   @ApiProperty({ type: Number, example: 12.37287323 })
   lng: number;
+
+  @Column({ nullable: true })
+  @IsEnum(SupportedLanguages)
+  @IsOptional()
+  @ApiProperty({
+    nullable: true,
+    required: false,
+    enum: SupportedLanguages,
+  })
+  language: string;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.shopRequest, {

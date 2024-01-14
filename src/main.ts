@@ -13,6 +13,7 @@ import { join } from "path";
 import * as session from "express-session";
 import * as fs from "fs";
 import * as basicAuth from "express-basic-auth";
+import * as hbs from "handlebars";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import * as configureMemoryStore from "memorystore";
@@ -57,6 +58,14 @@ async function bootstrap() {
       }),
     }),
   );
+
+  const layoutPartial = fs.readFileSync(
+    `${__dirname}/../templates/layout.hbs`,
+    {
+      encoding: "utf-8",
+    },
+  );
+  hbs.registerPartial("layout", layoutPartial);
 
   app.useGlobalPipes(
     new ValidationPipe({

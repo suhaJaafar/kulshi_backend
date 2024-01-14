@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -24,6 +25,9 @@ import { getPaginationResult } from "@app/utils";
 import { CategoriesService } from "@app/services/categories.service";
 import { AddShopImagesDto } from "@app/dto/add-shop-images.dto";
 import { ImagesService } from "@app/services/images.service";
+import { AddShopPhoneNumberDto } from "@app/dto/add-shop-phone-number.dto";
+import { RemoveShopPhoneNumberDto } from "@app/dto/remove-shop-phone-number.dto";
+import { PhoneNumbersService } from "@app/services/phone-numbers.service";
 
 @Injectable()
 export class ShopsService {
@@ -36,6 +40,7 @@ export class ShopsService {
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
     private readonly categoriesService: CategoriesService,
+    private readonly phoneNumbersService: PhoneNumbersService,
   ) {}
 
   async create(createShopDto: CreateShopDto) {
@@ -236,7 +241,7 @@ export class ShopsService {
     user: ActiveUserData,
   ): Promise<Shop> {
     const shop = await this.findOneByUserId(user.sub);
-    if (!shop) throw new NotFoundException();
+    if (!shop) throw new ForbiddenException();
 
     const uploadedImages: CloudinaryResponse[] = [];
     for (const image of images) {
@@ -266,6 +271,49 @@ export class ShopsService {
       }
       throw new InternalServerErrorException("Failed to add images");
     }
+  }
+
+  async addPhoneNumber(
+    dto: AddShopPhoneNumberDto,
+    user: ActiveUserData,
+  ): Promise<Shop> {
+    const shop = await this.findOneByUserId(user.sub);
+    if (!shop) throw new ForbiddenException();
+
+    const newPhoneNumber = PhoneNumber.create(dto);
+    if (shop.phoneNumbers) {
+      shop.phoneNumbers.push(newPhoneNumber);
+    } else {
+      shop.phoneNumbers = [newPhoneNumber];
+    }
+
+    return this.repo.save(shop);
+  }
+
+  async removePhoneNumber(
+    dto: RemoveShopPhoneNumberDto,
+    user: ActiveUserData,
+  ): Promise<void> {
+    const shop = await this.findOneByUserId(user.sub, {
+      loadEagerRelations: false,
+      relations: { phoneNumbers: true },
+      select: { phoneNumbers: true, id: true },
+    });
+    if (!shop) throw new ForbiddenException();
+
+    if (!shop.phoneNumbers?.length) {
+      throw new BadRequestException("Phone number not found");
+    }
+
+    const phoneNumberToRemove = shop.phoneNumbers?.find(
+      (phoneNumber) => phoneNumber.id === dto.id,
+    );
+
+    if (!phoneNumberToRemove) {
+      throw new BadRequestException("Phone number not found");
+    }
+
+    await this.phoneNumbersService.delete(phoneNumberToRemove.id);
   }
 
   async removeImageById(id: number, user: ActiveUserData): Promise<void> {

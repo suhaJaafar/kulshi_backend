@@ -5,12 +5,13 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOneOptions, QueryRunner, Repository } from "typeorm";
 import { UsersService } from "@app/services/users.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
-import { UserRole } from "@app/enums";
+import { SupportedLanguages, UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
@@ -21,7 +22,10 @@ import { getPaginationResult } from "@app/utils";
 import { FindShopRequestsQueryDto } from "@app/dto/find-shop-requests-query.dto";
 import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
 import { cityCoordinates } from "../constants";
-import { NotifyService } from "../../notify/services/notify.service";
+import { PhoneNumber } from "@app/entities/phone-number.entity";
+import { MailerService } from "@nestjs-modules/mailer";
+import * as process from "process";
+import { MessagingService } from "@app/services/messaging.service";
 
 @Injectable()
 export class ShopRequestsService {
@@ -31,21 +35,20 @@ export class ShopRequestsService {
     @InjectRepository(ShopRequest)
     private readonly shopRequestRepo: Repository<ShopRequest>,
     private readonly usersService: UsersService,
-    private readonly notifyService: NotifyService,
     private readonly dbTransactionService: DbTransactionService,
+    private readonly mailerService: MailerService,
+    private readonly messagingService: MessagingService,
   ) {}
 
   async create(
-    createShopRequestDto: CreateShopRequestDto,
+    { state, ...dto }: CreateShopRequestDto,
     activeUser: ActiveUserData,
   ) {
-    const { state, ...dto } = createShopRequestDto;
     const user = await this.usersService.findOneById(activeUser.sub);
-
-    if (!user) throw new NotFoundException("User not found");
+    if (!user) throw new UnauthorizedException();
 
     if (user.roles.includes(UserRole.SHOP)) {
-      throw new ConflictException("User is already a shop");
+      throw new ConflictException("User already has a shop");
     }
 
     const previousRequest = await this.findOneByUserId(user.id);
@@ -83,15 +86,13 @@ export class ShopRequestsService {
 
   async update(
     id: number,
-    updateShopRequestDto: UpdateShopRequestDto,
+    { state, ...dto }: UpdateShopRequestDto,
   ): Promise<ShopRequest> {
     const shopRequest = await this.findOneById(id);
 
     if (!shopRequest) {
       throw new NotFoundException("Shop request not found");
     }
-
-    const { state, ...dto } = updateShopRequestDto;
 
     let cityCoordinatesForSelectedCity: LatLng | undefined;
     if (state) {
@@ -127,7 +128,10 @@ export class ShopRequestsService {
     activeUser: ActiveUserData,
     updateShopRequestDto: UpdateShopRequestDto,
   ): Promise<ShopRequest> {
-    const shopRequest = await this.findSelf(activeUser);
+    const shopRequest = await this.findSelf(activeUser, {
+      loadEagerRelations: false,
+      select: { id: true },
+    });
 
     if (!shopRequest) {
       throw new NotFoundException("Shop request not found");
@@ -138,10 +142,8 @@ export class ShopRequestsService {
 
   async reviewShopRequest(
     id: number,
-    dto: ReviewShopRequestDto,
+    { decision }: ReviewShopRequestDto,
   ): Promise<void> {
-    const { decision } = dto;
-
     const shopRequest = await this.findOneById(id, {
       relations: { user: true },
     });
@@ -171,10 +173,19 @@ export class ShopRequestsService {
                 lng: shopRequest.lng,
                 country: shopRequest.country,
               }),
+              email: shopRequest.email,
               active: false,
               approvedAt: new Date(),
               requestedAt: shopRequest.createdAt,
             });
+            if (shopRequest.phoneNumber && shopRequest.countryCode) {
+              user.shop.phoneNumbers = [
+                PhoneNumber.create({
+                  phoneNumber: shopRequest.phoneNumber,
+                  countryCode: shopRequest.countryCode,
+                }),
+              ];
+            }
             // Add shop role to the user
             user.roles.push(UserRole.SHOP);
             // Save the changes
@@ -183,10 +194,26 @@ export class ShopRequestsService {
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
             if (shopRequest.email) {
               try {
-                await this.notifyService.sendApprovalEmail(
-                  shopRequest.email,
-                  shopRequest.name,
-                );
+                const title =
+                  shopRequest.language === SupportedLanguages.English
+                    ? "Welcome to Kulshi"
+                    : "مرحبا بك في تطبيق كلشي";
+                await this.mailerService.sendMail({
+                  to: shopRequest.email,
+                  subject: title,
+                  template: "shop-request-approved",
+                  context: {
+                    title,
+                    arabic: shopRequest.language !== SupportedLanguages.English,
+                  },
+                  attachments: [
+                    {
+                      filename: "logo.png",
+                      path: process.cwd() + "/public/brand-text.png",
+                      cid: "logo",
+                    },
+                  ],
+                });
               } catch (error) {
                 this.logger.error(
                   `Failed to send email acceptance notification to ${shopRequest.email}`,
@@ -195,12 +222,16 @@ export class ShopRequestsService {
               }
             }
             try {
-              await this.notifyService.sendMessage(
+              const message =
+                shopRequest.language === SupportedLanguages.English
+                  ? "Congratulations! Your application to join Kulshi as a service provider has been accepted. We're excited to welcome you to our community. Please proceed to set up your shop and start showcasing your services. For any assistance, reach us at info@kulshiapp.com. Best wishes from the Kulshi Team."
+                  : "تهانينا! تم قبول طلبك للانضمام إلى كلشي كمقدم خدمة. نحن متحمسون لاستقبالك في مجتمعنا. يرجى الانتقال لإعداد متجرك وبدء عرض خدماتك. لأي مساعدة، تواصل معنا على info@kulshiapp.com. أطيب التمنيات من فريق كلشي.";
+              await this.messagingService.sendMessage(
                 {
                   phoneNumber: shopRequest.phoneNumber,
                   countryCode: shopRequest.countryCode,
                 },
-                'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، مبروك لقد تم قبول طلبك لأضافة محل . ',
+                message,
               );
             } catch (error) {
               this.logger.error(
@@ -216,10 +247,26 @@ export class ShopRequestsService {
 
             if (shopRequest.email) {
               try {
-                await this.notifyService.sendRejectEmail(
-                  shopRequest.email,
-                  shopRequest.name,
-                );
+                const title =
+                  shopRequest.language === SupportedLanguages.English
+                    ? "Kulshi Application Status - Important Information"
+                    : "حالة طلب الانضمام إلى كلشي - معلومات هامة";
+                await this.mailerService.sendMail({
+                  to: shopRequest.email,
+                  subject: title,
+                  template: "shop-request-rejected",
+                  context: {
+                    title,
+                    arabic: shopRequest.language !== SupportedLanguages.English,
+                  },
+                  attachments: [
+                    {
+                      filename: "logo.png",
+                      path: process.cwd() + "/public/brand-text.png",
+                      cid: "logo",
+                    },
+                  ],
+                });
               } catch (error) {
                 this.logger.error(
                   `Failed to send email rejection notification to ${shopRequest.email}`,
@@ -228,12 +275,16 @@ export class ShopRequestsService {
               }
             }
             try {
-              await this.notifyService.sendMessage(
+              const message =
+                shopRequest.language === SupportedLanguages.English
+                  ? "Thank you for your interest in Kulshi. Regrettably, your service provider application has not been accepted. Feel free to reapply in the future. For questions, contact us at info@kulshiapp.com. Best regards, Kulshi Team."
+                  : "شكرًا لاهتمامك بـ كلشي. للأسف، لم يتم قبول طلبك كمقدم خدمة في الوقت الحالي. نشجعك على إعادة التقديم في المستقبل. للأسئلة، تواصل معنا على info@kulshiapp.com. مع أطيب التحيات، فريق كلشي.";
+              await this.messagingService.sendMessage(
                 {
                   phoneNumber: shopRequest.phoneNumber,
                   countryCode: shopRequest.countryCode,
                 },
-                'انت تتلقى هذه الرسالة من تطبيق "كُلشي" ، نعتذر لقد تم رفض طلبك لأضافة محل . ',
+                message,
               );
             } catch (error) {
               this.logger.error(

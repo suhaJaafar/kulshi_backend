@@ -162,6 +162,7 @@ export class SeederService {
               seed: Seed.create(),
             }),
           ),
+          email: faker.internet.email(),
           phoneNumbers: [
             PhoneNumber.create({
               phoneNumber: faker.phone.number("0#########"),
@@ -204,6 +205,7 @@ export class SeederService {
           );
         }
         shop.images = images;
+        shop.coverId = images[0].id;
 
         // // Generate 3 services for each shop
         shop.services = Array(3)

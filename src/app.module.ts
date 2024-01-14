@@ -1,7 +1,11 @@
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { MiddlewareConsumer, Module, NestModule } from "@nestjs/common";
-import { typeORMFactory, validationSchema } from "@app/configs";
+import {
+  mailConfigFactory,
+  typeORMFactory,
+  validationSchema,
+} from "@app/configs";
 import { AdminService } from "@app/services/admin.service";
 import { AlgoliaModule } from "@app/vendors/algolia/algolia.module";
 import { AppLoggerMiddleware } from "@app/middlewares";
@@ -35,9 +39,9 @@ import { UsersModule } from "./users/users.module";
 import { SearchController } from "./search/controllers/search.controller";
 import { AdminController } from "./admin/controllers/admin.controller";
 import { ViewsModule } from "./views/views.module";
-import { NotifyModule } from "./notify/notify.module";
 import { MessagingModule } from "./messaging/messaging.module";
-import { MailingModule } from "./mailing/mailing.module";
+import { SupportModule } from "./support/support.module";
+import { MailerModule } from "@nestjs-modules/mailer";
 
 @Module({
   imports: [
@@ -50,6 +54,11 @@ import { MailingModule } from "./mailing/mailing.module";
     CategoriesModule,
     CloudinaryModule,
     ConfigModule.forRoot({ validationSchema }),
+    MailerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: mailConfigFactory,
+    }),
     FaqModule,
     GeolocationModule,
     GoogleAccountsModule,
@@ -75,9 +84,8 @@ import { MailingModule } from "./mailing/mailing.module";
     UsersModule,
     AdminModule,
     ViewsModule,
-    NotifyModule,
     MessagingModule,
-    MailingModule,
+    SupportModule,
   ],
   controllers: [AdminController, AppController, SearchController],
   providers: [AdminService, DbTransactionService],
