@@ -330,8 +330,8 @@ export class ShopRequestsService {
     options: FindOneOptions<ShopRequest> = {},
   ): Promise<ShopRequest | null> {
     return this.shopRequestRepo.findOne({
-      where: { id },
       ...options,
+      where: { ...options?.where, id },
     });
   }
 
@@ -340,8 +340,8 @@ export class ShopRequestsService {
     options: FindOneOptions<ShopRequest> = {},
   ): Promise<ShopRequest | null> {
     return this.shopRequestRepo.findOne({
-      where: { user: { id: activeUser.sub } },
       ...options,
+      where: { ...options?.where, user: { id: activeUser.sub } },
     });
   }
 
@@ -350,8 +350,8 @@ export class ShopRequestsService {
     options: FindOneOptions<ShopRequest> = {},
   ): Promise<ShopRequest | null> {
     return this.shopRequestRepo.findOne({
-      where: { user: { id: userId } },
       ...options,
+      where: { ...options?.where, user: { id: userId } },
     });
   }
 

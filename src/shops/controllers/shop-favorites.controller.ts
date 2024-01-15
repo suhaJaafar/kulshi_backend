@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
 } from "@nestjs/common";
 import {
@@ -12,6 +13,7 @@ import {
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
 import { AuthType, Tag, UserRole } from "@app/enums";
@@ -28,6 +30,7 @@ import {
 } from "@app/decorators";
 import { ShopFavoriteDto } from "@app/dto/create-shop.dto";
 import { Shop } from "@app/entities/shop.entity";
+import { ParseUUIDGenericPipe } from "@app/pipes";
 
 @Controller("shops/favorites")
 @ApiTags(Tag.Favorites)
@@ -57,7 +60,6 @@ export class ShopFavoritesController {
   @Get()
   @Roles(UserRole.USER)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiOperation({
     summary: "Get favorite shops",
@@ -68,6 +70,23 @@ export class ShopFavoritesController {
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<Shop[]> {
     return this.shopsService.getFavoriteShops(activeUser);
+  }
+
+  @Get("by-id/:id")
+  @Roles(UserRole.USER)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiNotFoundGenericResponse()
+  @ApiOperation({
+    summary: "Check if shop is added to favorites",
+    operationId: "isShopAddedToFavorites",
+  })
+  @ApiParam({ name: "id", type: String, format: "uuid" })
+  @ApiOkResponse({ type: Boolean })
+  async isShopAddedToFavorites(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<boolean> {
+    return this.shopsService.checkShopIsFavorite(activeUser, id);
   }
 
   @Delete()

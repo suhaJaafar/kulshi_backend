@@ -38,7 +38,10 @@ export class ImagesService {
     id: number,
     options?: FindOneOptions<KulImage>,
   ): Promise<KulImage | null> {
-    return this.imageRepository.findOne({ where: { id }, ...options });
+    return this.imageRepository.findOne({
+      ...options,
+      where: { id, ...options?.where },
+    });
   }
 
   findOneByShopId(id: number, shopId: string): Promise<KulImage | null> {

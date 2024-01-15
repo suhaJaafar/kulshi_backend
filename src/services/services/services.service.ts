@@ -140,8 +140,8 @@ export class ServicesService {
     options: FindOneOptions<Service> = {},
   ): Promise<Service | null> {
     return this.repo.findOne({
-      where: { id },
       ...options,
+      where: { ...options?.where, id },
     });
   }
 

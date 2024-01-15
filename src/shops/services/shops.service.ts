@@ -122,8 +122,8 @@ export class ShopsService {
     withInactive?: boolean,
   ): Promise<Shop | null> {
     const shop = await this.repo.findOne({
-      where: { id, active: withInactive ? undefined : true },
       ...options,
+      where: { ...options?.where, id, active: withInactive ? undefined : true },
     });
 
     if (shop) {
@@ -139,8 +139,8 @@ export class ShopsService {
     options: FindOneOptions<Shop> = {},
   ): Promise<Shop | null> {
     return this.repo.findOne({
-      where: { user: { id: userId } },
       ...options,
+      where: { ...options?.where, user: { id: userId } },
     });
   }
 
@@ -391,6 +391,22 @@ export class ShopsService {
     return user.favoriteShops?.filter((s) => s.active) ?? [];
   }
 
+  async checkShopIsFavorite(
+    activeUser: ActiveUserData,
+    id: string,
+  ): Promise<boolean> {
+    const user = await this.usersService.findOneById(activeUser.sub, {
+      loadEagerRelations: false,
+      relations: { favoriteShops: true },
+      select: { favoriteShops: true },
+      where: {
+        favoriteShops: { id, active: true },
+      },
+    });
+
+    return !!user?.favoriteShops?.some((s) => s.id === id);
+  }
+
   async removeFavoriteShop(
     activeUser: ActiveUserData,
     shopId: string,
@@ -400,21 +416,26 @@ export class ShopsService {
         loadEagerRelations: false,
         relations: { favoriteShops: true },
         select: { favoriteShops: true },
+        where: {
+          favoriteShops: { id: shopId, active: true },
+        },
       });
-      if (!user) throw new UnauthorizedException();
+      if (!user) throw new NotFoundException();
 
       // Find the index of the shop in favoriteShops array
-      const shopIndex = user.favoriteShops?.findIndex(
+      const favoriteShop = user.favoriteShops?.find(
         (shop) => shop.id === shopId,
       );
 
-      if (!user.favoriteShops || !shopIndex || shopIndex === -1) {
+      if (!favoriteShop) {
         throw new NotFoundException("Shop not found in favorites");
       }
 
-      user.favoriteShops.splice(shopIndex, 1);
-
-      await runner.manager.save(User, user);
+      await runner.manager
+        .createQueryBuilder()
+        .relation(User, "favoriteShops")
+        .of(user)
+        .remove(favoriteShop);
     });
   }
 }
