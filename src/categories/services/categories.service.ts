@@ -77,15 +77,20 @@ export class CategoriesService {
   /** Update one category by id */
   async updateById(
     id: number,
-    updateCategoryDto: UpdateCategoryDto,
+    { imageId, ...dto }: UpdateCategoryDto,
   ): Promise<Category> {
     const category = await this.findOneById(id);
     if (!category) throw new NotFoundException();
 
-    const updatedCategory = this.categoryRepository.merge(
-      category,
-      updateCategoryDto,
-    );
+    if (imageId !== undefined) {
+      const image = await this.imageRepository.findOne({
+        where: { id: imageId },
+      });
+      if (!image) throw new BadRequestException("Image not found");
+      category.image = image;
+    }
+
+    const updatedCategory = this.categoryRepository.merge(category, dto);
     return this.categoryRepository.save(updatedCategory);
   }
 
