@@ -21,7 +21,7 @@ import { ReviewShopRequestDto } from "@app/dto/review-shop-request.dto";
 import { getPaginationResult } from "@app/utils";
 import { FindShopRequestsQueryDto } from "@app/dto/find-shop-requests-query.dto";
 import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
-import { cityCoordinates } from "../constants";
+import { cityCoordinates, texts } from "../constants";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { MailerService } from "@nestjs-modules/mailer";
 import * as process from "process";
@@ -197,8 +197,8 @@ export class ShopRequestsService {
               try {
                 const title =
                   shopRequest.language === SupportedLanguages.English
-                    ? "Welcome to Kulshi"
-                    : "مرحبا بك في تطبيق كلشي";
+                    ? texts.approved.emailTitle.english
+                    : texts.approved.emailTitle.arabic;
                 await this.mailerService.sendMail({
                   to: shopRequest.email,
                   subject: title,
@@ -226,8 +226,8 @@ export class ShopRequestsService {
             try {
               const message =
                 shopRequest.language === SupportedLanguages.English
-                  ? "Congratulations! Your application to join Kulshi as a service provider has been accepted. We're excited to welcome you to our community. Please proceed to set up your shop and start showcasing your services. For any assistance, reach us at info@kulshiapp.com. Best wishes from the Kulshi Team."
-                  : "تهانينا! تم قبول طلبك للانضمام إلى كلشي كمقدم خدمة. نحن متحمسون لاستقبالك في مجتمعنا. يرجى الانتقال لإعداد متجرك وبدء عرض خدماتك. لأي مساعدة، تواصل معنا على info@kulshiapp.com. أطيب التمنيات من فريق كلشي.";
+                  ? texts.approved.sms.english
+                  : texts.approved.sms.arabic;
               await this.messagingService.sendMessage(
                 {
                   phoneNumber: shopRequest.phoneNumber,
@@ -251,8 +251,8 @@ export class ShopRequestsService {
               try {
                 const title =
                   shopRequest.language === SupportedLanguages.English
-                    ? "Kulshi Application Status - Important Information"
-                    : "حالة طلب الانضمام إلى كلشي - معلومات هامة";
+                    ? texts.rejected.emailTitle.english
+                    : texts.rejected.emailTitle.arabic;
                 await this.mailerService.sendMail({
                   to: shopRequest.email,
                   subject: title,
@@ -280,8 +280,8 @@ export class ShopRequestsService {
             try {
               const message =
                 shopRequest.language === SupportedLanguages.English
-                  ? "Thank you for your interest in Kulshi. Regrettably, your service provider application has not been accepted. Feel free to reapply in the future. For questions, contact us at info@kulshiapp.com. Best regards, Kulshi Team."
-                  : "شكرًا لاهتمامك بـ كلشي. للأسف، لم يتم قبول طلبك كمقدم خدمة في الوقت الحالي. نشجعك على إعادة التقديم في المستقبل. للأسئلة، تواصل معنا على info@kulshiapp.com. مع أطيب التحيات، فريق كلشي.";
+                  ? texts.rejected.sms.english
+                  : texts.rejected.sms.arabic;
               await this.messagingService.sendMessage(
                 {
                   phoneNumber: shopRequest.phoneNumber,

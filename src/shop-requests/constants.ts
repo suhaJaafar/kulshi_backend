@@ -77,3 +77,30 @@ cityCoordinates.set(IraqiProvinces.Halabja, {
   lat: 35.17765196798556,
   lng: 45.9859060935254,
 });
+
+export const texts = {
+  approved: {
+    emailTitle: {
+      english: "Welcome to Kulshi!",
+      arabic: "مرحبا بك في تطبيق كلشي",
+    },
+    sms: {
+      english:
+        "Congratulations! Your application to join Kulshi as a service provider has been accepted. We're excited to welcome you to our community. Please proceed to set up your shop and start showcasing your services. For any assistance, reach us at info@kulshiapp.com. Best wishes from the Kulshi Team.",
+      arabic:
+        "تهانينا! تم قبول طلبك للانضمام إلى كلشي كمقدم خدمة. نحن متحمسون لاستقبالك في مجتمعنا. يرجى الانتقال لإعدادات متجرك وبدء عرض خدماتك. لأي مساعدة، تواصل معنا على info@kulshiapp.com. أطيب التمنيات من فريق كلشي.",
+    },
+  },
+  rejected: {
+    emailTitle: {
+      english: "Kulshi Application Status - Important Information",
+      arabic: "حالة طلب الانضمام إلى كلشي - معلومات هامة",
+    },
+    sms: {
+      english:
+        "Thank you for your interest in Kulshi. Regrettably, your application to become a service provider has been rejected. Feel free to reapply in the future. For questions, contact us at info@kulshiapp.com. Best regards, Kulshi Team.",
+      arabic:
+        "شكرًا لاهتمامك بـ كلشي. للأسف، لم يتم قبول طلبك كمقدم خدمة في الوقت الحالي. نشجعك على إعادة التقديم في المستقبل. للأسئلة، تواصل معنا على info@kulshiapp.com. مع أطيب التحيات، فريق كلشي.",
+    },
+  },
+};
