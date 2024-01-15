@@ -352,10 +352,9 @@ export class ShopsService {
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const shop = await this.repo.findOne({
         loadEagerRelations: false,
-        where: { id: shopId },
+        where: { id: shopId, active: true },
         select: { id: true },
       });
-
       if (!shop) throw new BadRequestException("Invalid shop ID");
 
       const user = await this.usersService.findOneById(activeUser.sub, {
@@ -389,7 +388,7 @@ export class ShopsService {
     });
     if (!user) throw new UnauthorizedException("User not found");
 
-    return user.favoriteShops ?? [];
+    return user.favoriteShops?.filter((s) => s.active) ?? [];
   }
 
   async removeFavoriteShop(
