@@ -12,22 +12,28 @@ import { AlgoliaService } from "@app/vendors/algolia";
 import { ShopsService } from "@app/services/shops.service";
 import { ServicesService } from "@app/services/services.service";
 import { BundlesService } from "@app/services/bundles.service";
+import { FindManyFaqsDto } from "@app/dto/find-faqs-query.dto";
+import { Faq } from "@app/entities/faq.entity";
+import { FaqService } from "@app/services/faq.service";
 
 @Injectable()
 export class SearchService {
   private shopsIndex: SearchIndex;
   private servicesIndex: SearchIndex;
   private bundlesIndex: SearchIndex;
+  private faqsIndex: SearchIndex;
 
   constructor(
     private readonly algoliaService: AlgoliaService,
     private readonly shopsService: ShopsService,
     private readonly servicesService: ServicesService,
     private readonly bundlesService: BundlesService,
+    private readonly faqsService: FaqService,
   ) {
     this.shopsIndex = algoliaService.initIndex("shops");
     this.servicesIndex = algoliaService.initIndex("services");
     this.bundlesIndex = algoliaService.initIndex("bundles");
+    this.faqsIndex = algoliaService.initIndex("faqs");
   }
 
   async searchShops({
@@ -38,6 +44,7 @@ export class SearchService {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
     const result = await this.shopsIndex.search<Shop>(query, {
       page,
+      facetFilters: ["active:true"],
       hitsPerPage: limit,
     });
 
@@ -71,6 +78,7 @@ export class SearchService {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
     const result = await this.servicesIndex.search<Service>(query, {
       page,
+      facetFilters: ["active:true"],
       hitsPerPage: limit,
     });
 
@@ -105,12 +113,46 @@ export class SearchService {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
     const result = await this.bundlesIndex.search<Bundle>(query, {
       page,
+      facetFilters: ["active:true"],
       hitsPerPage: limit,
     });
 
     const listOfIDs = result.hits.map((hit) => hit.objectID);
 
     const data = await this.bundlesService.find({
+      where: { id: In(listOfIDs) },
+    });
+
+    if (!data.length) {
+      return {
+        data: [],
+        total: 0,
+        offset,
+        limit,
+      };
+    }
+    return {
+      data,
+      total: result.nbHits,
+      offset,
+      limit,
+    };
+  }
+
+  async searchFAQs({
+    query,
+    offset = 0,
+    limit = 10,
+  }: SearchQueryDto): Promise<FindManyFaqsDto> {
+    const page = offset < limit ? 0 : Math.floor(offset / limit);
+    const result = await this.faqsIndex.search<Faq>(query, {
+      page,
+      hitsPerPage: limit,
+    });
+
+    const listOfIDs = result.hits.map((hit) => hit.objectID);
+
+    const data = await this.faqsService.find({
       where: { id: In(listOfIDs) },
     });
 

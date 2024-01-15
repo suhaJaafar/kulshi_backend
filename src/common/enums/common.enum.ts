@@ -1,6 +1,6 @@
 export enum SupportedLanguages {
-  EN = "en",
-  AR = "ar",
+  English = "en",
+  Arabic = "ar",
 }
 
 export enum SortOrder {

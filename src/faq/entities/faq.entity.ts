@@ -36,6 +36,7 @@ export class Faq {
     orphanedRowAction: "delete",
     eager: true,
   })
+  @ApiProperty({ type: () => Category })
   category: Category;
 
   @CreateDateColumn()

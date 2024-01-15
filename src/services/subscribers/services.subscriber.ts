@@ -10,7 +10,6 @@ import { Logger } from "@nestjs/common";
 import { Service } from "@app/entities/service.entity";
 import { SearchIndexService } from "@app/services/search-index.service";
 
-// @Catch(QueryFailedError, EntityNotFoundError)
 @EventSubscriber()
 export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
   private readonly logger = new Logger(ServiceSubscriber.name);

@@ -67,7 +67,7 @@ export class SeederService {
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             lng: +faker.location.longitude(),
@@ -120,137 +120,124 @@ export class SeederService {
       units = await this.seedUnits();
     }
 
-    const shops = await this.dbTransactionService.runInTransaction(
-      async (runner) => {
-        const shops: Shop[] = [];
+    return await this.dbTransactionService.runInTransaction(async (runner) => {
+      const shops: Shop[] = [];
 
-        for (let i = 0; i < users.length; i++) {
-          const user = users[i];
+      for (let i = 0; i < users.length; i++) {
+        const user = users[i];
 
-          // Randomly pick 2 categories for each shop
-          let randomIndex = 0;
-          if (categories.length >= 2) {
-            randomIndex = faker.number.int({
-              min: 0,
-              max: categories.length - 2,
-            });
-          }
-          const shopCategories: Category[] = categories.slice(
-            randomIndex,
-            randomIndex + 2,
-          );
+        // Randomly pick 2 categories for each shop
+        let randomIndex = 0;
+        if (categories.length >= 2) {
+          randomIndex = faker.number.int({
+            min: 0,
+            max: categories.length - 2,
+          });
+        }
+        const shopCategories: Category[] = categories.slice(
+          randomIndex,
+          randomIndex + 2,
+        );
 
-          const shop = Shop.create({
-            name: faker.company.name(),
-            bio: ArabicLorem.words(10),
-            description: ArabicLorem.words(20),
-            user,
-            active: faker.datatype.boolean(),
-            approvedAt: faker.datatype.boolean()
-              ? faker.date.past()
-              : undefined,
-            openingHours: [
-              Weekday.MONDAY,
-              Weekday.TUESDAY,
-              Weekday.WEDNESDAY,
-              Weekday.THURSDAY,
-              Weekday.FRIDAY,
-              Weekday.SATURDAY,
-              Weekday.SUNDAY,
-            ].map((day) =>
-              OpeningHour.create({
-                day,
-                openFrom: faker.date.future(),
-                openTo: faker.date.future(),
-                seed: Seed.create(),
-              }),
-            ),
-            phoneNumbers: [
-              PhoneNumber.create({
-                phoneNumber: faker.phone.number("0#########"),
-                countryCode: faker.number.int({ min: 1000, max: 9999 }),
-                phoneVerified: faker.date.past(),
-                seed: Seed.create(),
-              }),
-            ],
-            location: KulGeolocation.create({
-              country: faker.location.country(),
-              state: faker.location.state(),
-              postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
-              street: faker.location.street(),
-              houseNumber: faker.number.int({ min: 1, max: 100 }),
-              lng: +faker.location.longitude(),
-              lat: +faker.location.latitude(),
+        const shop = Shop.create({
+          name: faker.company.name(),
+          bio: ArabicLorem.words(10),
+          description: ArabicLorem.words(20),
+          user,
+          active: faker.datatype.boolean(),
+          approvedAt: faker.datatype.boolean() ? faker.date.past() : undefined,
+          openingHours: [
+            Weekday.MONDAY,
+            Weekday.TUESDAY,
+            Weekday.WEDNESDAY,
+            Weekday.THURSDAY,
+            Weekday.FRIDAY,
+            Weekday.SATURDAY,
+            Weekday.SUNDAY,
+          ].map((day) =>
+            OpeningHour.create({
+              day,
+              openFrom: faker.date.future(),
+              openTo: faker.date.future(),
               seed: Seed.create(),
             }),
-            categories: shopCategories,
+          ),
+          email: faker.internet.email(),
+          phoneNumbers: [
+            PhoneNumber.create({
+              phoneNumber: faker.phone.number("0#########"),
+              countryCode: faker.number.int({ min: 1000, max: 9999 }),
+              phoneVerified: faker.date.past(),
+              seed: Seed.create(),
+            }),
+          ],
+          location: KulGeolocation.create({
+            country: faker.location.country(),
+            state: faker.location.state(),
+            postCode: faker.location.zipCode(),
+            street: faker.location.street(),
+            houseNumber: faker.number.int({ min: 1, max: 100 }),
+            lng: +faker.location.longitude(),
+            lat: +faker.location.latitude(),
             seed: Seed.create(),
-            // To be added below
-            services: [],
-            bundles: [],
-            images: [],
-          });
+          }),
+          categories: shopCategories,
+          seed: Seed.create(),
+          // To be added below
+          services: [],
+          bundles: [],
+          images: [],
+        });
 
-          // Generate 3 images for each shop
-          const images: KulImage[] = [];
-          for (let i = 0; i < 3; i++) {
-            images.push(
-              KulImage.create({
-                url: faker.image.urlLoremFlickr({
-                  width: 300,
-                  height: 200,
-                  category: "business",
-                }),
-                ownerType: ImageOwnerType.SHOP,
-                seed: Seed.create(),
+        // Generate 3 images for each shop
+        const images: KulImage[] = [];
+        for (let i = 0; i < 3; i++) {
+          images.push(
+            KulImage.create({
+              url: faker.image.urlLoremFlickr({
+                width: 300,
+                height: 200,
+                category: "business",
               }),
-            );
-          }
-          shop.images = images;
-          shop.coverId = images[0].id;
+              ownerType: ImageOwnerType.SHOP,
+              seed: Seed.create(),
+            }),
+          );
+        }
+        shop.images = images;
+        shop.coverId = images[0].id;
 
-          // // Generate 3 services for each shop
-          shop.services = Array(3)
-            .fill(1)
-            .map(() =>
-              Service.create({
-                name: ArabicLorem.words(3),
-                summary: ArabicLorem.words(10),
-                description: ArabicLorem.words(20),
-                category: shopCategories[faker.number.int(1)],
-                price: faker.number.int({ min: 1e4, max: 1e6 }),
-                active: faker.datatype.boolean(),
-                unit: units[faker.number.int(units.length - 1)],
-                seed: Seed.create(),
-              }),
-            );
-
-          // // Generate a bundle for each shop
-          shop.bundles = [
-            Bundle.create({
+        // // Generate 3 services for each shop
+        shop.services = Array(3)
+          .fill(1)
+          .map(() =>
+            Service.create({
               name: ArabicLorem.words(3),
-              services: shop.services!,
-              description: ArabicLorem.words(10),
+              summary: ArabicLorem.words(10),
+              description: ArabicLorem.words(20),
+              category: shopCategories[faker.number.int(1)],
               price: faker.number.int({ min: 1e4, max: 1e6 }),
               active: faker.datatype.boolean(),
+              unit: units[faker.number.int(units.length - 1)],
               seed: Seed.create(),
             }),
-          ];
+          );
 
-          shops.push(await runner.manager.save(shop));
-        }
-        return shops;
-      },
-    );
+        // // Generate a bundle for each shop
+        shop.bundles = [
+          Bundle.create({
+            name: ArabicLorem.words(3),
+            services: shop.services!,
+            description: ArabicLorem.words(10),
+            price: faker.number.int({ min: 1e4, max: 1e6 }),
+            active: faker.datatype.boolean(),
+            seed: Seed.create(),
+          }),
+        ];
 
-    return this.dbTransactionService.runInTransaction(async (runner) => {
-      const updatedShopsWithCoverId = shops.map((shop) => {
-        if (shop.images?.length) {
-          shop.coverId = shop.images[0].id;
-        }
-        return shop;
-      });
-      return runner.manager.save(updatedShopsWithCoverId);
+        shops.push(await runner.manager.save(shop));
+      }
+      return shops;
     });
   }
 

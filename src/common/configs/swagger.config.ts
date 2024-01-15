@@ -40,6 +40,7 @@ export function setupSwagger(app: INestApplication) {
     [Tag.Favorites]: "Shop Favorites of the platform",
     [Tag.ShopRequests]: "Shop Request APIs",
     [Tag.Shops]: "Shops registered on the platform",
+    [Tag.Support]: "Support APIs",
     [Tag.Units]: "Units of the platform",
     [Tag.Users]: "Users of the platform",
     [Tag.Admin]: "Admin APIs",

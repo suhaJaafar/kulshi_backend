@@ -10,7 +10,7 @@ import {
   Unique,
   UpdateDateColumn,
 } from "typeorm";
-import { IsInt, IsMobilePhone, IsPositive } from "class-validator";
+import { IsInt, IsNumberString, IsPositive, MinLength } from "class-validator";
 import { Shop } from "@app/entities/shop.entity";
 import { User } from "@app/entities/user.entity";
 import { Seed } from "@app/entities/seed.entity";
@@ -19,7 +19,7 @@ type Relations = keyof Pick<PhoneNumber, "shop" | "user" | "seed">;
 type PartialRelations = Partial<Pick<PhoneNumber, Relations>>;
 
 @Entity()
-@Unique(["countryCode", "phoneNumber"])
+@Unique(["user", "shop", "countryCode", "phoneNumber"])
 export class PhoneNumber {
   @PrimaryGeneratedColumn()
   @ApiProperty()
@@ -32,11 +32,12 @@ export class PhoneNumber {
   countryCode: number;
 
   @Column()
-  @IsMobilePhone()
+  @IsNumberString()
+  @MinLength(4)
   @ApiProperty({ example: "770123456" })
   phoneNumber: string;
 
-  @Column()
+  @Column({ nullable: true })
   @ApiProperty({ nullable: true })
   phoneVerified?: Date;
 

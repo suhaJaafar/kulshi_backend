@@ -44,9 +44,10 @@ export class GoogleAuthenticationService implements OnModuleInit {
   /**
    * Creates a new User and Google account
    * @param token Google authentication token
+   * @param frontendUrl Frontend URL
    */
-  async signUpWithGoogle(token: string): Promise<User> {
-    const payload = await this.extractPayloadFromTicket(token);
+  async signUpWithGoogle(token: string, frontendUrl?: string): Promise<User> {
+    const payload = await this.extractPayloadFromTicket(token, frontendUrl);
 
     const {
       sub: googleId,
@@ -105,16 +106,18 @@ export class GoogleAuthenticationService implements OnModuleInit {
 
   async signInWithGoogle(
     token: string,
+    frontendUrl?: string,
     restrictToRoles?: UserRole[],
   ): Promise<AuthTokensDto> {
-    const payload = await this.extractPayloadFromTicket(token);
+    const payload = await this.extractPayloadFromTicket(token, frontendUrl);
 
     const account = await this.googleAccountsService.findOneByGoogleId(
       payload.sub,
       ["user"],
     );
 
-    if (!account?.user) throw new UnauthorizedException();
+    if (!account?.user)
+      throw new UnauthorizedException("No user found with this Google account");
     restrictUserAccessToRoles(account.user, restrictToRoles);
 
     return this.authService.generateTokens(account.user);
@@ -123,6 +126,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
   async linkGoogleToUser(
     token: string,
     activeUser: ActiveUserData,
+    frontendUrl?: string,
   ): Promise<User> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       relations: {
@@ -136,7 +140,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
       throw new ConflictException("User already has a google account linked");
     }
 
-    const payload = await this.extractPayloadFromTicket(token);
+    const payload = await this.extractPayloadFromTicket(token, frontendUrl);
     const { sub: googleId, email = "", picture } = payload;
 
     return await this.dbTransactionService.runInTransaction(async (runner) => {
@@ -181,22 +185,30 @@ export class GoogleAuthenticationService implements OnModuleInit {
   /**
    * Extracts the payload from the Google token
    * @param {string} token Google token
+   * @param {string} frontendUrl Frontend URL
    * @returns TokenPayload
    */
-  private async extractPayloadFromTicket(token: string): Promise<TokenPayload> {
+  private async extractPayloadFromTicket(
+    token: string,
+    frontendUrl?: string,
+  ): Promise<TokenPayload> {
     try {
-      const idToken = isJWT(token)
-        ? token
-        : await this.googleService
-            .getTokenByCode(token)
-            .then((r) => r.tokens.id_token);
-      if (!idToken) throw new UnauthorizedException("Bingo");
-      const loginTicket = await this.googleService.verifyIdToken(idToken);
+      let idToken: string = token;
+      if (!isJWT(token)) {
+        idToken = await this.googleService
+          .getTokenByCode(token, frontendUrl)
+          .then((r) => r.tokens.id_token ?? "");
+        if (!idToken) throw new UnauthorizedException("Invalid Google code");
+      }
+
+      const loginTicket = await this.googleService.verifyIdToken(
+        idToken,
+        frontendUrl,
+      );
       const payload = loginTicket.getPayload();
       if (!payload) throw new Error();
       return payload;
     } catch (error) {
-      console.log("Captured");
       this.logger.error(JSON.stringify(error.response?.data ?? error));
       throw new UnauthorizedException("Invalid Google token");
     }

@@ -11,6 +11,7 @@ import { ImagesModule } from "../images/images.module";
 import { ShopsController } from "./controllers/shops.controller";
 import { ShopFavoritesController } from "./controllers/shop-favorites.controller";
 import { ViewsModule } from "../views/views.module";
+import { PhoneNumbersModule } from "../phone-numbers/phone-numbers.module";
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { ViewsModule } from "../views/views.module";
     CategoriesModule,
     ImagesModule,
     ViewsModule,
+    PhoneNumbersModule,
   ],
   controllers: [ShopsController, ShopFavoritesController],
   providers: [ShopsService, UsersService, DbTransactionService],

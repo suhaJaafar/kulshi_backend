@@ -47,9 +47,10 @@ export class KulGeolocation {
 
   @Column({ nullable: true })
   @IsOptional()
-  @IsInt()
-  @ApiProperty({ example: 12456, nullable: true })
-  postCode?: number;
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: "12456", nullable: true })
+  postCode?: string;
 
   @Column()
   @IsNotEmpty()

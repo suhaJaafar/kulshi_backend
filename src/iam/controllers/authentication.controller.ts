@@ -83,6 +83,7 @@ export class AuthenticationController {
     if (cookieToken) {
       response.cookie(ACCESS_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
       response.cookie(REFRESH_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
+      response.header("SameSite", "none");
     }
     response.end();
   }

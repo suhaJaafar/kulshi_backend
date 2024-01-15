@@ -31,6 +31,9 @@ export class CategoriesService {
       repo: this.categoryRepository,
       params,
       queryFields: ["name", "description", "keywords"],
+      filters: {
+        usedFor: params.usedFor,
+      },
     });
     return { data, total, offset, limit };
   }

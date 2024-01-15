@@ -1,22 +1,27 @@
-export enum IraqiStates {
-  BAGHDAD = "BAGHDAD",
-  DUHOK = "DUHOK",
-  ZAKHO = "ZAKHO",
-  MOSUL = "MOSUL",
-  ERBIL = "ERBIL",
-  SULAYMANIYAH = "SULAYMANIYAH",
-  KIRKUK = "KIRKUK",
-  TIKRIT = "TIKRIT",
-  SAMARRA = "SAMARRA",
-  AL_FALLUJAH = "AL_FALLUJAH",
-  KARBALA = "KARBALA",
-  HILLAH = "HILLAH",
-  KUT = "KUT",
-  RAMADI = "RAMADI",
-  NAJAF = "NAJAF",
-  NASIRIYAH = "NASIRIYAH",
-  SAMAWAH = "SAMAWAH",
-  BASRAH = "BASRAH",
+/**
+ * @see https://en.wikipedia.org/wiki/Governorates_of_Iraq
+ * @see https://mofa.gov.iq/about-iraq/
+ */
+export enum IraqiProvinces {
+  Baghdad = "BAGHDAD",
+  Ninawa = "NINAWA",
+  Basrah = "BASRAH",
+  SalahAlDin = "SALAH_AL_DIN",
+  Duhok = "DUHOK",
+  Erbil = "ERBIL",
+  Sulaymaniyah = "SULAYMANIYAH",
+  Diyala = "DIYALA",
+  Wasit = "WASIT",
+  Mayssan = "MAYSSAN",
+  ThiQar = "THI_QAR",
+  Muthanna = "MUTHANNA",
+  Babil = "BABIL",
+  Karbala = "KARBALA",
+  Najaf = "NAJAF",
+  AlQadisiyyah = "AL_QADISIYYAH",
+  Anbar = "ANBAR",
+  Kirkuk = "KIRKUK",
+  Halabja = "HALABJA",
 }
 
 export enum ShopRequestReviewDecision {

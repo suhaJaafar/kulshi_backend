@@ -50,4 +50,15 @@ export class SearchIndexController {
     await this.searchIndexService.indexAllBundles();
     return;
   }
+
+  @Post("faq")
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({
+    summary: "Indexing all FAQs",
+    operationId: "indexFAQs",
+  })
+  async indexAllFAQs(): Promise<void> {
+    await this.searchIndexService.indexAllFAQs();
+    return;
+  }
 }

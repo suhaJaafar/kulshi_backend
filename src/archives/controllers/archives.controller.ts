@@ -107,7 +107,7 @@ export class ArchivesController {
   async findOneBySlug(
     @Param("slug") slug: string,
     @Headers("accept-language")
-    headerLang: SupportedLanguages = SupportedLanguages.AR,
+    headerLang: SupportedLanguages = SupportedLanguages.Arabic,
   ): Promise<Archive> {
     const pipe = new ParseEnumGenericPipe(SupportedLanguages);
     const lang = await pipe.transform(headerLang, {

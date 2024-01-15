@@ -5,10 +5,12 @@ import {
   IsInt,
   IsLatitude,
   IsLongitude,
-  IsMobilePhone,
   IsNotEmpty,
+  IsNumberString,
+  IsOptional,
   IsPositive,
   IsString,
+  MinLength,
 } from "class-validator";
 import {
   Column,
@@ -20,7 +22,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { IraqiStates } from "@app/enums";
+import { IraqiProvinces, SupportedLanguages } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 
 type Relations = keyof Pick<ShopRequest, "user">;
@@ -58,19 +60,21 @@ export class ShopRequest {
   countryCode: number;
 
   @Column()
-  @IsMobilePhone()
+  @IsNumberString()
+  @MinLength(4)
   @IsNotEmpty()
   @ApiProperty({ example: "770123456" })
   phoneNumber: string;
 
-  @Column()
+  @Column({ nullable: true })
   @IsEmail()
-  @IsNotEmpty()
-  @ApiProperty({ example: "example@gmail.com" })
-  email: string;
+  @IsOptional()
+  @ApiProperty({ nullable: true, example: "example@gmail.com" })
+  email?: string;
 
   @Column({ nullable: true })
   @IsString()
+  @IsOptional()
   @ApiProperty({ example: "You message", nullable: true })
   message?: string;
 
@@ -80,10 +84,18 @@ export class ShopRequest {
   @ApiProperty({ example: "Iraq" })
   country: string;
 
-  @Column({ type: "enum", enum: IraqiStates })
-  @IsEnum(IraqiStates)
-  @ApiProperty({ enum: IraqiStates, example: "BAGHDAD" })
-  state: IraqiStates;
+  @Column({
+    type: "enum",
+    enum: IraqiProvinces,
+    enumName: "IraqiProvincesEnum",
+  })
+  @IsEnum(IraqiProvinces)
+  @ApiProperty({
+    enum: IraqiProvinces,
+    enumName: "IraqiProvincesEnum",
+    example: "BAGHDAD",
+  })
+  state: IraqiProvinces;
 
   @Column({
     type: "decimal",
@@ -104,6 +116,16 @@ export class ShopRequest {
   @IsLongitude()
   @ApiProperty({ type: Number, example: 12.37287323 })
   lng: number;
+
+  @Column({ nullable: true })
+  @IsEnum(SupportedLanguages)
+  @IsOptional()
+  @ApiProperty({
+    nullable: true,
+    required: false,
+    enum: SupportedLanguages,
+  })
+  language: string;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.shopRequest, {

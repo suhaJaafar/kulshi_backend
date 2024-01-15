@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { FindManyOptions, Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import {
   BadRequestException,
@@ -42,7 +42,7 @@ export class FaqService {
     return await this.faqRepository.save(faq);
   }
 
-  async findAll(params: FindFaqsQueryDto): Promise<FindManyResponse<Faq>> {
+  async findAll(params: FindFaqsQueryDto = {}): Promise<FindManyResponse<Faq>> {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<Faq>({
@@ -62,6 +62,10 @@ export class FaqService {
     });
 
     return { data, total, offset, limit };
+  }
+
+  find(options?: FindManyOptions<Faq>): Promise<Faq[]> {
+    return this.faqRepository.find(options);
   }
 
   findOneById(id: number): Promise<Faq | null> {

@@ -16,7 +16,10 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { CreateBundleDto } from "@app/dto/create-bundle.dto";
+import {
+  CreateBundleAsAdminDto,
+  CreateBundleDto,
+} from "@app/dto/create-bundle.dto";
 import { Bundle } from "@app/entities/bundle.entity";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { BundlesService } from "@app/services/bundles.service";
@@ -42,14 +45,16 @@ export class BundlesAdminController {
 
   @Post()
   @ApiOperation({
-    summary: "Create a bundle by admin",
+    summary: "Create a bundle as admin",
     operationId: "createBundleAsAdmin",
   })
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: Bundle })
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  async createBundleAdmin(@Body() dto: CreateBundleDto): Promise<Bundle> {
+  async createBundleAdmin(
+    @Body() dto: CreateBundleAsAdminDto,
+  ): Promise<Bundle> {
     return this.bundlesService.create(dto);
   }
 
@@ -74,8 +79,8 @@ export class BundlesAdminController {
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary: "Remove Bundle by ID",
-    operationId: "removeBundleAsAdmin",
+    summary: "Delete Bundle by ID",
+    operationId: "deleteBundleAsAdmin",
   })
   @ApiParam({ name: "id", type: Number })
   @ApiNoContentGenericResponse()
