@@ -2,6 +2,16 @@ import { ConfigService } from "@nestjs/config";
 import { MailerOptions } from "@nestjs-modules/mailer";
 import { HandlebarsAdapter } from "@nestjs-modules/mailer/dist/adapters/handlebars.adapter";
 
+/**
+ * In Production the app might be running from `/app` directory while the templates are in `/dist/templates`
+ * Therefore, the path needs to be calculated differently in production.
+ */
+function getTemplatePath() {
+  return process.env.NODE_ENV === "production"
+    ? `${process.cwd()}/dist/templates/`
+    : `${process.cwd()}/templates/`;
+}
+
 export function mailConfigFactory(config: ConfigService): MailerOptions {
   return {
     transport: {
@@ -17,7 +27,7 @@ export function mailConfigFactory(config: ConfigService): MailerOptions {
       from: '"Kulshi App" <info@kulshiapp.com>',
     },
     template: {
-      dir: process.cwd() + "/templates/",
+      dir: getTemplatePath(),
       adapter: new HandlebarsAdapter(),
       options: {
         strict: true,

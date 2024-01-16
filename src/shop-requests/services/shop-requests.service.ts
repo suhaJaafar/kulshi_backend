@@ -215,6 +215,9 @@ export class ShopRequestsService {
                     },
                   ],
                 });
+                this.logger.log(
+                  `Acceptance email sent successfully to: ${shopRequest.email}`,
+                );
               } catch (error) {
                 this.logger.error(
                   `Failed to send email acceptance notification to ${shopRequest.email}`,
@@ -235,6 +238,8 @@ export class ShopRequestsService {
                 },
                 message,
               );
+              const phone = `+${shopRequest.countryCode}${shopRequest.phoneNumber}`;
+              this.logger.log(`Acceptance SMS sent successfully to: ${phone}`);
             } catch (error) {
               this.logger.error(
                 `Failed to send SMS acceptance notification to ${shopRequest.phoneNumber}`,
@@ -269,6 +274,9 @@ export class ShopRequestsService {
                     },
                   ],
                 });
+                this.logger.log(
+                  `Rejection email sent successfully to: ${shopRequest.email}`,
+                );
               } catch (error) {
                 this.logger.error(
                   `Failed to send email rejection notification to ${shopRequest.email}`,
@@ -289,6 +297,8 @@ export class ShopRequestsService {
                 },
                 message,
               );
+              const phone = `+${shopRequest.countryCode}${shopRequest.phoneNumber}`;
+              this.logger.log(`Rejection SMS sent successfully to: ${phone}`);
             } catch (error) {
               this.logger.error(
                 `Failed to send SMS rejection notification to ${shopRequest.phoneNumber}`,
