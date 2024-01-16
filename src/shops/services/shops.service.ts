@@ -169,6 +169,20 @@ export class ShopsService {
         throw new BadRequestException("Some categories were not found");
       }
       updatedShop.categories = categories;
+
+      // Check if services now have a category that is not in the shop's categories
+      if (shop.services) {
+        shop.services = shop.services.map((service) => {
+          const newCategoriesIncludesServiceCategory = categories.some(
+            (category) => category.id === service.category.id,
+          );
+          if (!newCategoriesIncludesServiceCategory) {
+            // Switch to the first category
+            service.category = categories[0];
+          }
+          return service;
+        });
+      }
     }
 
     return this.repo.save(updatedShop);
