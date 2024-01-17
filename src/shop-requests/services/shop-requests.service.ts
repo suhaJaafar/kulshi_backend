@@ -11,7 +11,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { FindOneOptions, QueryRunner, Repository } from "typeorm";
 import { UsersService } from "@app/services/users.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
-import { SupportedLanguages, UserRole } from "@app/enums";
+import { NotificationChannel, ShopRequestStatus, UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
@@ -21,11 +21,10 @@ import { ReviewShopRequestDto } from "@app/dto/review-shop-request.dto";
 import { getPaginationResult } from "@app/utils";
 import { FindShopRequestsQueryDto } from "@app/dto/find-shop-requests-query.dto";
 import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
-import { cityCoordinates, texts } from "../constants";
+import { cityCoordinates } from "../constants";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
-import { MailerService } from "@nestjs-modules/mailer";
-import * as process from "process";
-import { MessagingService } from "@app/services/messaging.service";
+import { ResendShopRequestNotificationDto } from "@app/dto/resend-shop-request-notification.dto";
+import { ShopRequestsNotificationService } from "@app/services/shop-requests-notification.service";
 
 @Injectable()
 export class ShopRequestsService {
@@ -36,8 +35,7 @@ export class ShopRequestsService {
     private readonly shopRequestRepo: Repository<ShopRequest>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
-    private readonly mailerService: MailerService,
-    private readonly messagingService: MessagingService,
+    private readonly notificationService: ShopRequestsNotificationService,
   ) {}
 
   async create(
@@ -160,7 +158,7 @@ export class ShopRequestsService {
     return await this.dbTransactionService.runInTransaction(
       async (queryRunner: QueryRunner) => {
         switch (decision) {
-          case "APPROVED":
+          case ShopRequestStatus.APPROVED:
             // Create a new shop for the user
             user.shop = Shop.create({
               name: shopRequest.name,
@@ -190,119 +188,40 @@ export class ShopRequestsService {
             user.roles.push(UserRole.SHOP);
             // Save the changes
             await queryRunner.manager.save(User, user);
+            // Update the status to approved
+            shopRequest.status = ShopRequestStatus.APPROVED;
+            await queryRunner.manager.save(ShopRequest, shopRequest);
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
 
             if (shopRequest.email) {
-              try {
-                const title =
-                  shopRequest.language === SupportedLanguages.English
-                    ? texts.approved.emailTitle.english
-                    : texts.approved.emailTitle.arabic;
-                await this.mailerService.sendMail({
-                  to: shopRequest.email,
-                  subject: title,
-                  template: "shop-request-approved",
-                  context: {
-                    title,
-                    arabic: shopRequest.language !== SupportedLanguages.English,
-                  },
-                  attachments: [
-                    {
-                      filename: "logo.png",
-                      path: process.cwd() + "/public/brand-text.png",
-                      cid: "logo",
-                    },
-                  ],
-                });
-                this.logger.log(
-                  `Acceptance email sent successfully to: ${shopRequest.email}`,
-                );
-              } catch (error) {
-                this.logger.error(
-                  `Failed to send email acceptance notification to ${shopRequest.email}`,
-                  error,
-                );
-              }
+              await this.notificationService.sendApprovalEmailNotification(
+                shopRequest,
+              );
             }
 
-            try {
-              const message =
-                shopRequest.language === SupportedLanguages.English
-                  ? texts.approved.sms.english
-                  : texts.approved.sms.arabic;
-              await this.messagingService.sendMessage(
-                {
-                  phoneNumber: shopRequest.phoneNumber,
-                  countryCode: shopRequest.countryCode,
-                },
-                message,
-              );
-              const phone = `+${shopRequest.countryCode}${shopRequest.phoneNumber}`;
-              this.logger.log(`Acceptance SMS sent successfully to: ${phone}`);
-            } catch (error) {
-              this.logger.error(
-                `Failed to send SMS acceptance notification to ${shopRequest.phoneNumber}`,
-                error,
+            if (shopRequest.phoneNumber && shopRequest.countryCode) {
+              await this.notificationService.sendApprovalSMSNotification(
+                shopRequest,
               );
             }
 
             return;
-          case "REJECTED":
-            // Permanently delete the request apply for future reference
-            await queryRunner.manager.remove(ShopRequest, shopRequest);
+          case ShopRequestStatus.REJECTED:
+            // Update the status to rejected
+            shopRequest.status = ShopRequestStatus.REJECTED;
+            await queryRunner.manager.save(ShopRequest, shopRequest);
+            await queryRunner.manager.softRemove(ShopRequest, shopRequest);
 
             if (shopRequest.email) {
-              try {
-                const title =
-                  shopRequest.language === SupportedLanguages.English
-                    ? texts.rejected.emailTitle.english
-                    : texts.rejected.emailTitle.arabic;
-                await this.mailerService.sendMail({
-                  to: shopRequest.email,
-                  subject: title,
-                  template: "shop-request-rejected",
-                  context: {
-                    title,
-                    arabic: shopRequest.language !== SupportedLanguages.English,
-                  },
-                  attachments: [
-                    {
-                      filename: "logo.png",
-                      path: process.cwd() + "/public/brand-text.png",
-                      cid: "logo",
-                    },
-                  ],
-                });
-                this.logger.log(
-                  `Rejection email sent successfully to: ${shopRequest.email}`,
-                );
-              } catch (error) {
-                this.logger.error(
-                  `Failed to send email rejection notification to ${shopRequest.email}`,
-                  error,
-                );
-              }
+              await this.notificationService.sendRejectionEmailNotification(
+                shopRequest,
+              );
             }
 
-            try {
-              const message =
-                shopRequest.language === SupportedLanguages.English
-                  ? texts.rejected.sms.english
-                  : texts.rejected.sms.arabic;
-              await this.messagingService.sendMessage(
-                {
-                  phoneNumber: shopRequest.phoneNumber,
-                  countryCode: shopRequest.countryCode,
-                },
-                message,
-              );
-              const phone = `+${shopRequest.countryCode}${shopRequest.phoneNumber}`;
-              this.logger.log(`Rejection SMS sent successfully to: ${phone}`);
-            } catch (error) {
-              this.logger.error(
-                `Failed to send SMS rejection notification to ${shopRequest.phoneNumber}`,
-                error,
+            if (shopRequest.phoneNumber && shopRequest.countryCode) {
+              await this.notificationService.sendRejectionSMSNotification(
+                shopRequest,
               );
             }
 
@@ -321,7 +240,7 @@ export class ShopRequestsService {
   async findAll(
     params: FindShopRequestsQueryDto,
   ): Promise<FindManyResponse<ShopRequest>> {
-    const { offset = 0, limit = 10 } = params;
+    const { offset = 0, limit = 10, includedResolved } = params;
 
     const [data, total] = await getPaginationResult<ShopRequest>({
       repo: this.shopRequestRepo,
@@ -330,6 +249,7 @@ export class ShopRequestsService {
       filters: {
         country: params.country,
       },
+      withDeleted: includedResolved,
     });
 
     return { data, total, offset, limit };
@@ -363,6 +283,40 @@ export class ShopRequestsService {
       ...options,
       where: { ...options?.where, user: { id: userId } },
     });
+  }
+
+  async resendNotification({
+    shopRequestId,
+    channel,
+  }: ResendShopRequestNotificationDto): Promise<void> {
+    const shopRequest = await this.shopRequestRepo.findOne({
+      where: { id: shopRequestId },
+      withDeleted: true,
+    });
+    if (!shopRequest) throw new BadRequestException("Invalid shop request");
+
+    switch (`${shopRequest.status}:${channel}`) {
+      case `${ShopRequestStatus.APPROVED}:${NotificationChannel.Email}`:
+        await this.notificationService.sendApprovalEmailNotification(
+          shopRequest,
+        );
+        return;
+      case `${ShopRequestStatus.APPROVED}:${NotificationChannel.SMS}`:
+        await this.notificationService.sendApprovalSMSNotification(shopRequest);
+        return;
+      case `${ShopRequestStatus.REJECTED}:${NotificationChannel.Email}`:
+        await this.notificationService.sendRejectionEmailNotification(
+          shopRequest,
+        );
+        return;
+      case `${ShopRequestStatus.REJECTED}:${NotificationChannel.SMS}`:
+        await this.notificationService.sendRejectionSMSNotification(
+          shopRequest,
+        );
+        return;
+      default:
+        throw new BadRequestException("Invalid request");
+    }
   }
 
   async delete(id: number): Promise<void> {

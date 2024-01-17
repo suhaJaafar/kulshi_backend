@@ -13,6 +13,7 @@ interface Options<T extends ObjectLiteral> {
   queryFields: Array<keyof T>;
   filters?: Partial<Record<keyof T, any>>;
   customQuery?: (query: SelectQueryBuilder<T>) => void;
+  withDeleted?: boolean;
 }
 
 export function getPaginationResult<T extends ObjectLiteral = any>({
@@ -21,6 +22,7 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
   queryFields,
   filters,
   customQuery,
+  withDeleted,
 }: Options<T>): Promise<[T[], number]> {
   const query = repo.createQueryBuilder("query");
   const metadata = query.expressionMap.mainAlias!.metadata;
@@ -64,6 +66,10 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
 
   if (params.orderBy && params.order) {
     query.orderBy(`query.${params.orderBy}`, params.order);
+  }
+
+  if (withDeleted) {
+    query.withDeleted();
   }
 
   return query.getManyAndCount();

@@ -22,7 +22,11 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { IraqiProvinces, SupportedLanguages } from "@app/enums";
+import {
+  IraqiProvinces,
+  ShopRequestStatus,
+  SupportedLanguages,
+} from "@app/enums";
 import { User } from "@app/entities/user.entity";
 
 type Relations = keyof Pick<ShopRequest, "user">;
@@ -127,6 +131,20 @@ export class ShopRequest {
   })
   language: string;
 
+  @Column({
+    type: "enum",
+    enum: ShopRequestStatus,
+    enumName: "ShopRequestStatusEnum",
+    default: ShopRequestStatus.PENDING,
+  })
+  @IsEnum(ShopRequestStatus)
+  @ApiProperty({
+    enum: ShopRequestStatus,
+    enumName: "ShopRequestStatusEnum",
+    default: ShopRequestStatus.PENDING,
+  })
+  status: ShopRequestStatus;
+
   @JoinColumn()
   @OneToOne(() => User, (user) => user.shopRequest, {
     onDelete: "CASCADE",
@@ -148,7 +166,7 @@ export class ShopRequest {
   deletedAt: Date | null;
 
   static create(
-    data: Omit<ShopRequest, ExcludedEntityFields | Relations> &
+    data: Omit<ShopRequest, ExcludedEntityFields | Relations | "status"> &
       PartialRelations,
   ) {
     const requestShop = new ShopRequest();

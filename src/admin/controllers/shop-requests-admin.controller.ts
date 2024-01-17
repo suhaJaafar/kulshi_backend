@@ -7,6 +7,7 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
+  ParseBoolPipe,
   Patch,
   Post,
   Query,
@@ -18,6 +19,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 import { ReviewShopRequestDto } from "@app/dto/review-shop-request.dto";
@@ -37,6 +39,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { ResendShopRequestNotificationDto } from "@app/dto/resend-shop-request-notification.dto";
 
 @Controller("admin/shop-requests")
 @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -62,6 +65,18 @@ export class ShopRequestsAdminController {
     @Body() dto: ReviewShopRequestDto,
   ): Promise<void> {
     return this.shopRequestsService.reviewShopRequest(id, dto);
+  }
+
+  @Post("resend-notification")
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({
+    summary: "Resend shop request notification",
+    operationId: "resendShopRequestNotification",
+  })
+  @ApiBody({ type: ResendShopRequestNotificationDto })
+  @ApiBadRequestGenericResponse()
+  async resendNotification(@Body() dto: ResendShopRequestNotificationDto) {
+    return this.shopRequestsService.resendNotification(dto);
   }
 
   @Patch(":id")
@@ -98,11 +113,16 @@ export class ShopRequestsAdminController {
   })
   @ApiOkResponse({ type: ShopRequest })
   @ApiParam({ name: "id", type: Number })
+  @ApiQuery({ name: "includeResolved", type: Boolean, required: false })
   @ApiBadRequestGenericResponse()
   async getShopRequestById(
     @Param("id", ParseIntGenericPipe) id: number,
+    @Query("includeResolved", new ParseBoolPipe({ optional: true }))
+    includeResolved?: boolean,
   ): Promise<ShopRequest> {
-    const shopRequest = await this.shopRequestsService.findOneById(id);
+    const shopRequest = await this.shopRequestsService.findOneById(id, {
+      withDeleted: includeResolved,
+    });
     if (!shopRequest) throw new NotFoundException();
     return shopRequest;
   }
