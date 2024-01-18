@@ -26,7 +26,7 @@ export class CategoriesService {
   async findAll(
     params: FindCategoriesQueryDto = {},
   ): Promise<FindManyResponse<Category>> {
-    const { offset = 0, limit = 10 } = params;
+    const { offset = 0, limit } = params;
     const [data, total] = await getPaginationResult<Category>({
       repo: this.categoryRepository,
       params,
@@ -35,7 +35,9 @@ export class CategoriesService {
         usedFor: params.usedFor,
       },
     });
-    return { data, total, offset, limit };
+    const response: FindManyResponse<Category> = { data, total, offset };
+    if (limit) response.limit = limit;
+    return response;
   }
 
   /** Find all categories by ids */

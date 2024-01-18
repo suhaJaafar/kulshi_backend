@@ -32,7 +32,7 @@ export class UnitsService {
   async findAll(
     params: FindUnitsQueryDto = {},
   ): Promise<FindManyResponse<KulUnit>> {
-    const { offset = 0, limit = 10 } = params;
+    const { offset = 0, limit } = params;
 
     const [data, total] = await getPaginationResult<KulUnit>({
       repo: this.unitRepository,
@@ -40,7 +40,10 @@ export class UnitsService {
       queryFields: ["name"],
     });
 
-    return { data, total, offset, limit };
+    const response: FindManyResponse<KulUnit> = { data, total, offset };
+    if (typeof limit === "number") response.limit = limit;
+    console.log("Limit", limit);
+    return response;
   }
 
   findOneById(id: number): Promise<KulUnit | null> {

@@ -62,7 +62,7 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
   }
 
   query.skip(params.offset ?? 0);
-  query.take(params.limit ?? 10);
+  if (typeof params.limit === "number") query.take(params.limit ?? 10);
 
   if (params.orderBy && params.order) {
     query.orderBy(`query.${params.orderBy}`, params.order);
