@@ -102,7 +102,7 @@ export class ShopsService {
         if (params.categoriesIds?.length) {
           query
             .innerJoin("query.categories", "category")
-            .where("category.id IN (:...categoryIds)", {
+            .andWhere("category.id IN (:...categoryIds)", {
               categoryIds: params.categoriesIds,
             })
             .distinct(true);

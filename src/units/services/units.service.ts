@@ -42,7 +42,6 @@ export class UnitsService {
 
     const response: FindManyResponse<KulUnit> = { data, total, offset };
     if (typeof limit === "number") response.limit = limit;
-    console.log("Limit", limit);
     return response;
   }
 

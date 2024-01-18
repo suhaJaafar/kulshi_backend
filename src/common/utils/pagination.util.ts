@@ -6,6 +6,7 @@ import {
   Repository,
   SelectQueryBuilder,
 } from "typeorm";
+import { InternalServerErrorException } from "@nestjs/common";
 
 interface Options<T extends ObjectLiteral> {
   repo: Repository<T>;
@@ -25,7 +26,8 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
   withDeleted,
 }: Options<T>): Promise<[T[], number]> {
   const query = repo.createQueryBuilder("query");
-  const metadata = query.expressionMap.mainAlias!.metadata;
+  if (!query.expressionMap.mainAlias) throw new InternalServerErrorException();
+  const metadata = query.expressionMap.mainAlias.metadata;
   FindOptionsUtils.joinEagerRelations(query, query.alias, metadata);
 
   if (params.query && queryFields.length) {
