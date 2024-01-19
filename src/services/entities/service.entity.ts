@@ -19,6 +19,7 @@ import {
   IsOptional,
   IsPositive,
   IsString,
+  ValidateIf,
 } from "class-validator";
 import { Transform } from "class-transformer";
 import { KulUnit } from "@app/entities/unit.entity";
@@ -70,6 +71,7 @@ export class Service {
   price: number;
 
   @Transform(parseStringInt)
+  @ValidateIf((_, value) => value !== null)
   @Column({ nullable: true })
   @IsInt()
   @IsPositive()
