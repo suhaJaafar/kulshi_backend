@@ -5,9 +5,14 @@ interface TransformParams {
 export function parseStringInt({
   value,
 }: TransformParams): undefined | null | number {
-  if (value === undefined) return undefined;
-  if (value === null) return null;
-  return parseInt(value, 10);
+  let parsedValue: number | undefined | null;
+  try {
+    parsedValue = JSON.parse(value) as number;
+  } catch (err) {}
+  if (parsedValue === undefined) return undefined;
+  if (parsedValue === null) return null;
+  if (isNaN(parsedValue)) return value;
+  return parsedValue;
 }
 
 export function parseStringIntArray({

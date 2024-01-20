@@ -1,5 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import {
+  BeforeInsert,
   Column,
   CreateDateColumn,
   Entity,
@@ -71,11 +72,22 @@ export class PhoneNumber {
   updatedAt: Date;
 
   static create(
-    data: Omit<PhoneNumber, ExcludedEntityFields | Relations> &
+    data: Omit<
+      PhoneNumber,
+      ExcludedEntityFields | Relations | "removeLeadingZeroInPhoneNumber"
+    > &
       PartialRelations,
   ): PhoneNumber {
     const entity = new PhoneNumber();
     Object.assign(entity, data);
     return entity;
+  }
+
+  @BeforeInsert()
+  @BeforeInsert()
+  private removeLeadingZeroInPhoneNumber(): void {
+    if (this.phoneNumber.startsWith("0")) {
+      this.phoneNumber = this.phoneNumber.replace(/^0+/, "");
+    }
   }
 }

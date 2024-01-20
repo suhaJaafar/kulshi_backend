@@ -33,18 +33,32 @@ export class AuthenticationGuard implements CanActivate {
       AUTH_TYPE_KEY,
       [context.getHandler(), context.getClass()],
     ) ?? [AuthenticationGuard.defaultAuthType];
-    const guards = authTypes.map((type) => this.authTypeGuardMap[type]).flat();
+    const allGuards = Object.entries(this.authTypeGuardMap);
     let error = new UnauthorizedException();
 
-    for (const instance of guards) {
-      const canActivate = await Promise.resolve(
-        instance.canActivate(context),
-      ).catch((err) => {
-        error = err;
-      });
-
-      if (canActivate) return true;
+    const canActivate: Record<AuthType, boolean> = {
+      [AuthType.Cookie]: false,
+      [AuthType.Bearer]: false,
+      [AuthType.None]: false,
+    };
+    for (const [authType, guard] of allGuards) {
+      await Promise.resolve((guard as CanActivate).canActivate(context))
+        .then(() => {
+          canActivate[authType as any as AuthType] = true;
+        })
+        .catch((err) => {
+          canActivate[authType as any as AuthType] = false;
+          error = err;
+        });
     }
-    throw error;
+    // The only type is NONE
+    if (authTypes.length === 1 && authTypes[0] === AuthType.None) return true;
+    else {
+      const result = authTypes
+        .filter((t) => t !== AuthType.None)
+        .some((t) => canActivate[t]);
+      if (!result) throw error;
+    }
+    return true;
   }
 }

@@ -188,6 +188,7 @@ export class PhoneAuthenticationController {
       throw new BadRequestException("Verification expired");
     }
     if (!result.valid || result.status !== "approved") {
+      this.logger.log("Twilio Response:", JSON.stringify(result));
       throw new BadRequestException("Invalid OTP");
     }
 

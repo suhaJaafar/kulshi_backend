@@ -23,7 +23,7 @@ export class PhoneNumbersService {
   private readonly logger = new Logger(PhoneNumbersService.name);
   constructor(
     @InjectRepository(PhoneNumber)
-    private readonly phoneNumberRepository: Repository<PhoneNumber>,
+    private readonly repo: Repository<PhoneNumber>,
     private readonly usersService: UsersService,
     private readonly messagingService: MessagingService,
   ) {}
@@ -35,7 +35,7 @@ export class PhoneNumbersService {
     phoneNumber.countryCode = creatPhoneNumberDto.countryCode;
     phoneNumber.phoneNumber = creatPhoneNumberDto.phoneNumber;
 
-    return this.phoneNumberRepository.save(phoneNumber);
+    return this.repo.save(phoneNumber);
   }
 
   async findAll(
@@ -43,7 +43,7 @@ export class PhoneNumbersService {
   ): Promise<FindManyResponse<PhoneNumber>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<PhoneNumber>({
-      repo: this.phoneNumberRepository,
+      repo: this.repo,
       params,
       queryFields: ["countryCode", "phoneNumber"],
     });
@@ -52,7 +52,7 @@ export class PhoneNumbersService {
   }
 
   findOneById(id: number): Promise<PhoneNumber | null> {
-    return this.phoneNumberRepository.findOne({
+    return this.repo.findOne({
       where: { id },
     });
   }
@@ -61,9 +61,10 @@ export class PhoneNumbersService {
     phoneDto: PhoneDto,
     relations?: string[],
   ): Promise<PhoneNumber | null> {
-    return this.phoneNumberRepository.findOne({
+    return this.repo.findOne({
       where: {
-        phoneNumber: phoneDto.phoneNumber,
+        // Remove leading zero from phone number
+        phoneNumber: phoneDto.phoneNumber.replace(/^0+/, ""),
         countryCode: phoneDto.countryCode,
       },
       relations,
@@ -115,28 +116,28 @@ export class PhoneNumbersService {
     const phoneNumber = await this.findOneById(id);
     if (!phoneNumber) throw new NotFoundException();
 
-    const updatePhoneNumber = this.phoneNumberRepository.merge(
+    const updatePhoneNumber = this.repo.merge(
       phoneNumber,
       updatePhoneNumberDto,
     );
-    return this.phoneNumberRepository.save(updatePhoneNumber);
+    return this.repo.save(updatePhoneNumber);
   }
 
   async delete(id: number): Promise<void> {
     const phoneNumber = await this.findOneById(id);
     if (!phoneNumber) throw new NotFoundException();
 
-    await this.phoneNumberRepository.remove(phoneNumber);
+    await this.repo.remove(phoneNumber);
     return;
   }
 
   async deleteOwn(activeUser: ActiveUserData): Promise<void> {
-    const phoneNumber = await this.phoneNumberRepository.findOne({
+    const phoneNumber = await this.repo.findOne({
       where: { user: { id: activeUser.sub } },
     });
     if (!phoneNumber) throw new NotFoundException();
 
-    await this.phoneNumberRepository.remove(phoneNumber);
+    await this.repo.remove(phoneNumber);
     return;
   }
 }

@@ -7,6 +7,7 @@ export class CreateShopRequestDto extends OmitType(ShopRequest, [
   "user",
   "lat",
   "lng",
+  "status",
   "deletedAt",
   "createdAt",
   "updatedAt",

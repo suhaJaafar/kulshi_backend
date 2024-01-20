@@ -29,3 +29,9 @@ export enum ValidationPropertyPlace {
   Query = "QUERY",
   Headers = "HEADERS",
 }
+
+export enum NotificationChannel {
+  Email = "EMAIL",
+  SMS = "SMS",
+  Push = "PUSH",
+}

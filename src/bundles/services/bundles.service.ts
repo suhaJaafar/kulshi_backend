@@ -184,8 +184,8 @@ export class BundlesService {
     options?: FindOneOptions<Bundle>,
   ): Promise<Bundle> {
     const Option: FindOneOptions<Bundle> = {
-      where: { id },
       ...options,
+      where: { ...options?.where, id },
     };
 
     const bundle = await this.repo.findOne(Option);

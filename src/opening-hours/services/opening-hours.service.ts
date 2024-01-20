@@ -166,8 +166,8 @@ export class OpeningHoursService {
     options: FindOneOptions<OpeningHour> = {},
   ): Promise<OpeningHour> {
     const openingHour = await this.openingHourRepository.findOne({
-      where: { id },
       ...options,
+      where: { ...options.where, id },
     });
 
     if (!openingHour) {
@@ -183,11 +183,12 @@ export class OpeningHoursService {
     options?: FindOneOptions<OpeningHour>,
   ): Promise<OpeningHour | null> {
     return this.openingHourRepository.findOne({
+      ...options,
       where: {
+        ...options?.where,
         id,
         shop: { user: { id: user.sub } },
       },
-      ...options,
     });
   }
 
@@ -196,8 +197,8 @@ export class OpeningHoursService {
     options: FindOneOptions<OpeningHour> = {},
   ): Promise<OpeningHour[]> {
     const openingHours = await this.openingHourRepository.find({
-      where: { shop: { id: shopId } },
       ...options,
+      where: { ...options?.where, shop: { id: shopId } },
     });
     if (!openingHours) throw new NotFoundException();
 

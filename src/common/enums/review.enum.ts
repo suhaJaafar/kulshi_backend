@@ -24,7 +24,7 @@ export enum IraqiProvinces {
   Halabja = "HALABJA",
 }
 
-export enum ShopRequestReviewDecision {
+export enum ShopRequestStatus {
   APPROVED = "APPROVED",
   PENDING = "PENDING",
   REJECTED = "REJECTED",

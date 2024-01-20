@@ -16,8 +16,10 @@ import {
   IsBoolean,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsPositive,
   IsString,
+  ValidateIf,
 } from "class-validator";
 import { Transform } from "class-transformer";
 import { KulUnit } from "@app/entities/unit.entity";
@@ -67,6 +69,20 @@ export class Service {
   @IsPositive()
   @ApiProperty({ example: 1e4, description: "Cost Of Service" })
   price: number;
+
+  @Transform(parseStringInt)
+  @ValidateIf((_, value) => value !== null)
+  @Column({ nullable: true })
+  @IsInt()
+  @IsPositive()
+  @IsOptional()
+  @ApiProperty({
+    nullable: true,
+    required: false,
+    example: 2e4,
+    description: "Cost range to",
+  })
+  priceTo?: number;
 
   @Transform(parseStringBoolean)
   @Column({ default: false })
