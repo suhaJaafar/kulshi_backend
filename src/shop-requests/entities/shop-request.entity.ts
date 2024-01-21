@@ -21,6 +21,7 @@ import {
 } from "typeorm";
 import { IraqiStates } from "@app/enums";
 import { User } from "@app/entities/user.entity";
+import { KulGeoLocationPoint } from "@app/dto/point-geolocation.dto";
 
 type Relations = keyof Pick<ShopRequest, "user">;
 type PartialRelations = Partial<Pick<ShopRequest, Relations>>;
@@ -85,9 +86,7 @@ export class ShopRequest {
   state: IraqiStates;
 
   @Column("geography", { spatialFeatureType: "Point", srid: 4326 })
-  @ApiProperty({
-    example: { type: "Point", coordinates: [12.37287323, 0.237848734] },
-  })
+  @ApiProperty({  type: KulGeoLocationPoint })
   coordinates: Point;
 
   @JoinColumn()
