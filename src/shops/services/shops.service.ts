@@ -86,12 +86,10 @@ export class ShopsService {
   async findNearbyShops(params: FindNearShopsQueryDto): Promise<Shop[]> {
     const { lat, lng, maxDistance } = params;
 
-    const defaultLat = 12.37287323;
-    const defaultLng = 0.237848734;
     const defaultMaxDistance = 10000;
 
-    const finalLat = lat || defaultLat;
-    const finalLng = lng || defaultLng;
+    const finalLat = lat;
+    const finalLng = lng;
     const finalMaxDistance = maxDistance || defaultMaxDistance;
 
     const nearbyShops = await this.repo

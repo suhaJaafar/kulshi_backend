@@ -5,7 +5,6 @@ import {
   Entity,
   JoinColumn,
   OneToOne,
-  Point,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
@@ -13,6 +12,7 @@ import { IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import { Shop } from "@app/entities/shop.entity";
 import { User } from "@app/entities/user.entity";
 import { Seed } from "@app/entities/seed.entity";
+import { KulGeoLocationPoint } from "@app/dto/point-geolocation.dto";
 
 type Relations = keyof Pick<KulGeolocation, "user" | "shop" | "seed">;
 type PartialRelations = Partial<Pick<KulGeolocation, Relations>>;
@@ -60,10 +60,7 @@ export class KulGeolocation {
   extraInfo?: string;
 
   @Column("geography", { spatialFeatureType: "Point", srid: 4326 })
-  @ApiProperty({
-    example: { type: "Point", coordinates: [12.37287323, 0.237848734] },
-  })
-  coordinates?: Point;
+  coordinates: KulGeoLocationPoint;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {

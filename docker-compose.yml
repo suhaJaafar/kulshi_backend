@@ -13,7 +13,7 @@ services:
       DATABASE_PORT: ${DATABASE_PORT}
   #  Redis with username and password
   redis:
-    image: ${REDIS_IMAGE:-redis}
+    image: ${REDISa_IMAGE:-redis}
     restart: always
     ports:
       - '${REDIS_PORT:-6379}:6379'

@@ -22,6 +22,7 @@ import { FindShopRequestsQueryDto } from "@app/dto/find-shop-requests-query.dto"
 import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
 import { cityCoordinates } from "../constants";
 import { NotifyService } from "../../notify/services/notify.service";
+import { KulGeoLocationPoint } from "@app/dto/point-geolocation.dto";
 
 @Injectable()
 export class ShopRequestsService {
@@ -178,13 +179,7 @@ export class ShopRequestsService {
               location: KulGeolocation.create({
                 state: shopRequest.state,
                 country: shopRequest.country,
-                coordinates: {
-                  type: "Point",
-                  coordinates: [
-                    shopRequest.coordinates.coordinates[0],
-                    shopRequest.coordinates.coordinates[1],
-                  ],
-                },
+                coordinates: new KulGeoLocationPoint(),
               }),
               active: false,
               approvedAt: new Date(),
