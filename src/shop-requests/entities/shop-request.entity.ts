@@ -86,7 +86,7 @@ export class ShopRequest {
   state: IraqiStates;
 
   @Column("geography", { spatialFeatureType: "Point", srid: 4326 })
-  @ApiProperty({  type: KulGeoLocationPoint })
+  @ApiProperty({ type: KulGeoLocationPoint })
   coordinates: Point;
 
   @JoinColumn()

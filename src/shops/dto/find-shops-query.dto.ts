@@ -11,7 +11,6 @@ import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { Shop } from "@app/entities/shop.entity";
 import { findManyDto } from "@app/dto/find-many.dto";
 import { parseStringInt, parseStringIntArray } from "@app/utils";
-import { Decimal128 } from "typeorm";
 
 const OrderProps: Array<keyof Shop> = [
   "id",
