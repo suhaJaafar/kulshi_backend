@@ -187,6 +187,7 @@ export class SeederService {
           services: [],
           bundles: [],
           images: [],
+          viewCount: 0,
         });
 
         // Generate 3 images for each shop

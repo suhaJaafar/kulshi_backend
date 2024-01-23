@@ -1,5 +1,11 @@
 import { Transform } from "class-transformer";
-import { IsIn, IsNumber, IsOptional, IsString } from "class-validator";
+import {
+  IsBoolean,
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { Shop } from "@app/entities/shop.entity";
@@ -29,6 +35,16 @@ export class FindShopsQueryDto extends PaginationQueryDto {
   @IsNumber({}, { each: true })
   @ApiProperty({ required: false, isArray: true, type: Number })
   categoriesIds?: number[];
+
+  @IsOptional()
+  @Transform(({ value }) => value === "true")
+  @IsBoolean()
+  @ApiProperty({
+    required: false,
+    type: Boolean,
+    description: "Sort shops by view count",
+  })
+  sortByViews?: boolean;
 }
 
 export class FindManyShopsDto extends findManyDto<Shop>(Shop) {}

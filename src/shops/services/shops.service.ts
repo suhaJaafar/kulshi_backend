@@ -93,7 +93,8 @@ export class ShopsService {
     params: FindShopsQueryDto = {},
     withInactive?: boolean,
   ): Promise<FindManyResponse<Shop>> {
-    const { offset = 0, limit = 10 } = params;
+    const { offset = 0, limit = 10, sortByViews } = params;
+
     const [data, total] = await getPaginationResult<Shop>({
       repo: this.repo,
       params,
@@ -101,11 +102,15 @@ export class ShopsService {
       customQuery: (query) => {
         if (params.categoriesIds?.length) {
           query
-            .innerJoin("query.categories", "category")
+            .innerJoinAndSelect("query.categories", "category")
             .andWhere("category.id IN (:...categoryIds)", {
               categoryIds: params.categoriesIds,
             })
             .distinct(true);
+        }
+
+        if (sortByViews) {
+          query.addOrderBy("query.viewCount", "DESC");
         }
       },
       filters: {

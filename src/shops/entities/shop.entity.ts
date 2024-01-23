@@ -168,6 +168,9 @@ export class Shop {
   @ApiProperty({ nullable: true, required: true })
   requestedAt?: Date;
 
+  @Column({ type: "int", default: 0 })
+  viewCount: number;
+
   @CreateDateColumn()
   @ApiProperty()
   createdAt: Date;

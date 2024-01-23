@@ -42,6 +42,7 @@ import { ViewsModule } from "./views/views.module";
 import { MessagingModule } from "./messaging/messaging.module";
 import { SupportModule } from "./support/support.module";
 import { MailerModule } from "@nestjs-modules/mailer";
+import { ScheduleModule } from "@nestjs/schedule";
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { MailerModule } from "@nestjs-modules/mailer";
     CategoriesModule,
     CloudinaryModule,
     ConfigModule.forRoot({ validationSchema }),
+    ScheduleModule.forRoot(),
     MailerModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

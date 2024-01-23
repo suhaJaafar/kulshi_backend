@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { ShopsService } from "@app/services/shops.service";
 import { Shop } from "@app/entities/shop.entity";
@@ -19,7 +19,7 @@ import { PhoneNumbersModule } from "../phone-numbers/phone-numbers.module";
     CloudinaryModule,
     CategoriesModule,
     ImagesModule,
-    ViewsModule,
+    forwardRef(() => ViewsModule),
     PhoneNumbersModule,
   ],
   controllers: [ShopsController, ShopFavoritesController],

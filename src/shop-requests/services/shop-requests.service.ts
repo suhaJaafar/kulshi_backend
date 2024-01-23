@@ -175,6 +175,7 @@ export class ShopRequestsService {
               active: false,
               approvedAt: new Date(),
               requestedAt: shopRequest.createdAt,
+              viewCount: 0,
             });
             if (shopRequest.phoneNumber && shopRequest.countryCode) {
               user.shop.phoneNumbers = [
