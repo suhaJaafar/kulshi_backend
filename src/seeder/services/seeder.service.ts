@@ -341,6 +341,7 @@ export class SeederService {
           image: images.data[faker.number.int(images.data.length - 1)],
           seed: Seed.create(),
           usedFor: CategoryUses.Shop,
+          viewCount: 0,
         }),
       );
     return await this.dbTransactionService.runInTransaction((runner) => {

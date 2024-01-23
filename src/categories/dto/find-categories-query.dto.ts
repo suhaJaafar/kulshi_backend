@@ -1,9 +1,10 @@
-import { IsEnum, IsIn, IsOptional, IsString } from "class-validator";
+import { IsBoolean, IsEnum, IsIn, IsOptional, IsString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { Category } from "@app/entities/category.entity";
 import { findManyDto } from "@app/dto/find-many.dto";
 import { CategoryUses } from "../category.enum";
+import { Transform } from "class-transformer";
 
 const OrderProps: Array<keyof Category> = [
   "id",
@@ -29,6 +30,16 @@ export class FindCategoriesQueryDto extends PaginationQueryDto {
     default: CategoryUses.Shop,
   })
   usedFor?: CategoryUses;
+
+  @IsOptional()
+  @Transform(({ value }) => value === "true")
+  @IsBoolean()
+  @ApiProperty({
+    required: false,
+    type: Boolean,
+    description: "Sort categories by view count",
+  })
+  sortByViews?: boolean;
 }
 
 export class FindManyCategoriesDto extends findManyDto<Category>(Category) {}

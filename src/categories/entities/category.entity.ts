@@ -51,6 +51,9 @@ export class Category {
   @ApiProperty({ enum: CategoryUses, default: CategoryUses.Shop })
   usedFor: CategoryUses;
 
+  @Column({ type: "int", default: 0 })
+  viewCount: number;
+
   @ManyToOne(() => KulImage, (image) => image.categories, {
     cascade: true,
     eager: true,

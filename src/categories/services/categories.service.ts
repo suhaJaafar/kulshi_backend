@@ -26,11 +26,16 @@ export class CategoriesService {
   async findAll(
     params: FindCategoriesQueryDto = {},
   ): Promise<FindManyResponse<Category>> {
-    const { offset = 0, limit } = params;
+    const { offset = 0, limit = 10, sortByViews } = params;
     const [data, total] = await getPaginationResult<Category>({
       repo: this.categoryRepository,
       params,
       queryFields: ["name", "description", "keywords"],
+      customQuery: (query) => {
+        if (sortByViews) {
+          query.addOrderBy("query.viewCount", "DESC");
+        }
+      },
       filters: {
         usedFor: params.usedFor,
       },
@@ -66,6 +71,7 @@ export class CategoriesService {
       ...rest,
       image,
       usedFor,
+      viewCount: 0,
     });
 
     try {

@@ -6,11 +6,14 @@ import { PlatformView } from "./entities/view.entity";
 import { ViewStatusJob } from "./cronjobs/view-status.job";
 import { ShopsModule } from "src/shops/shops.module";
 import { Shop } from "@app/entities/shop.entity";
+import { Category } from "@app/entities/category.entity";
+import { CategoriesModule } from "src/categories/categories.module";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([PlatformView, Shop]),
+    TypeOrmModule.forFeature([PlatformView, Shop, Category]),
     forwardRef(() => ShopsModule),
+    CategoriesModule,
   ],
 
   controllers: [PlatformViewsController],
