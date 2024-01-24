@@ -6,7 +6,7 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 import { UsersModule } from "../users/users.module";
 import { ShopRequestsController } from "./controllers/shop-requests.controller";
 import { MessagingModule } from "../messaging/messaging.module";
-import { ShopRequestsNotificationService } from './services/shop-requests-notification.service';
+import { ShopRequestsNotificationService } from "./services/shop-requests-notification.service";
 
 @Module({
   imports: [
@@ -15,7 +15,11 @@ import { ShopRequestsNotificationService } from './services/shop-requests-notifi
     MessagingModule,
   ],
   controllers: [ShopRequestsController],
-  providers: [ShopRequestsService, DbTransactionService, ShopRequestsNotificationService],
+  providers: [
+    ShopRequestsService,
+    DbTransactionService,
+    ShopRequestsNotificationService,
+  ],
   exports: [ShopRequestsService],
 })
 export class ShopRequestsModule {}
