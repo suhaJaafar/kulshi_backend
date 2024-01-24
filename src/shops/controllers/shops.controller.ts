@@ -15,6 +15,8 @@ import {
 } from "@nestjs/common";
 import {
   ApiBody,
+  ApiCreatedResponse,
+  ApiForbiddenResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -44,6 +46,8 @@ import {
 import { ParseUUIDGenericPipe } from "@app/pipes";
 import { ViewsService } from "@app/services/views.service";
 import { CategoriesService } from "@app/services/categories.service";
+import { AddShopPhoneNumberDto } from "@app/dto/add-shop-phone-number.dto";
+import { RemoveShopPhoneNumberDto } from "@app/dto/remove-shop-phone-number.dto";
 
 @Controller("shops")
 @ApiTags(Tag.Shops)
@@ -70,6 +74,24 @@ export class ShopsController {
     @ActiveUser() user: ActiveUserData,
   ) {
     return this.shopsService.addImagesAsShopOwner({ images }, user);
+  }
+
+  @Post("phone-number")
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.SHOP)
+  @ApiBody({ type: AddShopPhoneNumberDto })
+  @ApiOperation({
+    summary: "Add shop phone number",
+    operationId: "addShopPhoneNumber",
+  })
+  @ApiCreatedResponse({ type: Shop })
+  @ApiUnauthorizedGenericResponse()
+  @ApiBadRequestGenericResponse()
+  addShopPhoneNumber(
+    @Body() dto: AddShopPhoneNumberDto,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<Shop> {
+    return this.shopsService.addPhoneNumber(dto, user);
   }
 
   @Get("owned")
@@ -108,6 +130,30 @@ export class ShopsController {
     return this.shopsService.findAll(params);
   }
 
+  @Get("admin")
+  @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiOperation({
+    summary: "Get all shops as admin",
+    operationId: "getShopsAsAdmin",
+  })
+  @ApiOkResponse({ type: FindManyShopsDto })
+  async getShopsAsAdmin(
+    @Query() params: FindShopsQueryDto = {},
+  ): Promise<FindManyResponse<Shop>> {
+    if (params.categoriesIds) {
+      const categories = await this.categoriesService.findAllByIds(
+        params.categoriesIds,
+      );
+
+      if (categories?.length > 0) {
+        await this.viewsService.recordViewOf(categories);
+      }
+    }
+
+    return this.shopsService.findAll(params, true);
+  }
+
   @Get("by-id/:id")
   @Auth(AuthType.None)
   @ApiOperation({
@@ -127,6 +173,26 @@ export class ShopsController {
     return shop;
   }
 
+  @Get("admin/by-id/:id")
+  @Roles(UserRole.ADMIN)
+  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiOperation({
+    summary: "Get shop by ID as admin",
+    operationId: "getShopByIdAsAdmin",
+  })
+  @ApiParam({ name: "id", type: String, format: "uuid" })
+  @ApiOkResponse({ type: Shop })
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  async getShopByIdAsAdmin(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<Shop> {
+    const shop = await this.shopsService.findOneById(id, undefined, true);
+    if (!shop) throw new NotFoundException();
+    await this.viewsService.recordViewOf([shop]);
+    return shop;
+  }
+
   @Patch("owned")
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -141,6 +207,25 @@ export class ShopsController {
     @ActiveUser() user: ActiveUserData,
   ): Promise<Shop> {
     return this.shopsService.updateAsShopOwner(dto, user);
+  }
+
+  @Delete("phone-number")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Delete shop phone number",
+    operationId: "deleteShopPhoneNumber",
+  })
+  @ApiNoContentGenericResponse()
+  @ApiForbiddenResponse()
+  @ApiUnauthorizedGenericResponse()
+  @ApiBadRequestGenericResponse()
+  async deletePhoneNumber(
+    @Body() dto: RemoveShopPhoneNumberDto,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<void> {
+    await this.shopsService.removePhoneNumber(dto, user);
   }
 
   @Delete("image/by-id/:id")

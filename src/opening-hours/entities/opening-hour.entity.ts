@@ -6,6 +6,7 @@ import {
   ManyToOne,
   OneToOne,
   PrimaryGeneratedColumn,
+  Unique,
   UpdateDateColumn,
 } from "typeorm";
 import { IsDate, IsEnum } from "class-validator";
@@ -19,6 +20,7 @@ type Relations = keyof Pick<OpeningHour, "shop" | "seed">;
 type PartialRelations = Partial<Pick<OpeningHour, Relations>>;
 
 @Entity()
+@Unique(["day", "shop"])
 export class OpeningHour {
   @PrimaryGeneratedColumn()
   @ApiProperty()

@@ -1,5 +1,11 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsInt, IsNotEmpty, IsString } from "class-validator";
+import {
+  IsEmail,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from "class-validator";
 import {
   AfterLoad,
   Column,
@@ -131,6 +137,12 @@ export class Shop {
   @ApiProperty({ type: () => [PhoneNumber], nullable: true })
   phoneNumbers?: PhoneNumber[];
 
+  @Column({ nullable: true })
+  @IsEmail()
+  @IsOptional()
+  @ApiProperty({ nullable: true, format: "email" })
+  email?: string;
+
   @OneToOne(() => Seed, (seed) => seed.shop, { cascade: true, nullable: true })
   seed?: Seed;
 
@@ -164,6 +176,14 @@ export class Shop {
   @ApiProperty()
   updatedAt: Date;
 
+  static create(
+    data: Omit<Shop, ExcludedEntityFields | Relations> & PartialRelations,
+  ) {
+    const shop = new Shop();
+    Object.assign(shop, data);
+    return shop;
+  }
+
   @AfterLoad()
   setDefaultValues() {
     if (!this.images) this.images = [];
@@ -172,13 +192,5 @@ export class Shop {
     if (!this.phoneNumbers) this.phoneNumbers = [];
     if (!this.openingHours) this.openingHours = [];
     if (!this.categories) this.categories = [];
-  }
-
-  static create(
-    data: Omit<Shop, ExcludedEntityFields | Relations> & PartialRelations,
-  ) {
-    const shop = new Shop();
-    Object.assign(shop, data);
-    return shop;
   }
 }

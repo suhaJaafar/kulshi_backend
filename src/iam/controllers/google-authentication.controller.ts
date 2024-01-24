@@ -12,6 +12,7 @@ import { GoogleAuthenticationService } from "@app/services/google-authentication
 import { TokenDto } from "../dto/token.dto";
 import {
   ApiBody,
+  ApiForbiddenResponse,
   ApiHeader,
   ApiOkResponse,
   ApiOperation,
@@ -43,7 +44,6 @@ import { AuthenticationService } from "@app/services/authentication.service";
 @ApiInternalServerErrorGenericResponse()
 export class GoogleAuthenticationController {
   private readonly adminPanelURL: string;
-  private readonly backendURL: string;
 
   constructor(
     private readonly googleAuthService: GoogleAuthenticationService,
@@ -51,7 +51,6 @@ export class GoogleAuthenticationController {
     private readonly authService: AuthenticationService,
   ) {
     this.adminPanelURL = this.configService.getOrThrow("PLATFORM_ADMIN_PANEL");
-    this.backendURL = this.configService.getOrThrow("PLATFORM_BACKEND");
   }
 
   @Post("signup")
@@ -76,9 +75,11 @@ export class GoogleAuthenticationController {
     @Res() response: Response,
   ): Promise<Response> {
     const adminPanelURL = this.adminPanelURL;
-
     // Create a new user with Google account
-    const user = await this.googleAuthService.signUpWithGoogle(tokenDto.token);
+    const user = await this.googleAuthService.signUpWithGoogle(
+      tokenDto.token,
+      request.headers.origin,
+    );
 
     // Restrict access to the admin panel
     const restrictedRoles = getRestrictedRoles(request, adminPanelURL);
@@ -118,6 +119,7 @@ export class GoogleAuthenticationController {
     // Sign in and generate tokens
     const tokens = await this.googleAuthService.signInWithGoogle(
       tokenDto.token,
+      request.headers.origin,
       getRestrictedRoles(request, adminPanelURL),
     );
 
@@ -136,11 +138,17 @@ export class GoogleAuthenticationController {
   @ApiBadRequestGenericResponse()
   @ApiConflictGenericResponse()
   @ApiInternalServerErrorGenericResponse()
+  @ApiForbiddenResponse()
   async linkGoogle(
     @Body() tokenDto: TokenDto,
     @ActiveUser() activeUser: ActiveUserData,
+    @Req() request: Request,
   ): Promise<void> {
-    await this.googleAuthService.linkGoogleToUser(tokenDto.token, activeUser);
+    await this.googleAuthService.linkGoogleToUser(
+      tokenDto.token,
+      activeUser,
+      request.headers.origin,
+    );
 
     return;
   }

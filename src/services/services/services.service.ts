@@ -20,7 +20,11 @@ import { ShopsService } from "@app/services/shops.service";
 import { Shop } from "@app/entities/shop.entity";
 import { KulUnit } from "@app/entities/unit.entity";
 import { FindServicesQueryDto } from "@app/dto/find-services-query.dto";
-import { conflictBoundary, getPaginationResult } from "@app/utils";
+import {
+  conflictBoundary,
+  getPaginationResult,
+  intOutOfRangeBoundary,
+} from "@app/utils";
 import { Category } from "@app/entities/category.entity";
 
 @Injectable()
@@ -77,17 +81,22 @@ export class ServicesService {
         },
       );
     } catch (err) {
+      let photoUploadError: boolean = false;
       if (uploadedCoverImage) {
         // Delete uploaded cover image from Cloudinary
         try {
           await this.cloudinaryService.deleteFile(uploadedCoverImage.public_id);
         } catch (error) {
           this.logger.error(error);
-          throw new InternalServerErrorException("Failed to upload image");
+          photoUploadError = true;
         }
       }
 
+      intOutOfRangeBoundary(err);
       conflictBoundary(err);
+      if (photoUploadError) {
+        throw new InternalServerErrorException("Failed to upload image");
+      }
       throw err;
     }
   }
@@ -140,8 +149,8 @@ export class ServicesService {
     options: FindOneOptions<Service> = {},
   ): Promise<Service | null> {
     return this.repo.findOne({
-      where: { id },
       ...options,
+      where: { ...options?.where, id },
     });
   }
 
@@ -198,6 +207,7 @@ export class ServicesService {
             this.logger.error(error);
           }
         }
+        intOutOfRangeBoundary(err);
         throw err;
       });
   }

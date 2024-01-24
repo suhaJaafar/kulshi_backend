@@ -10,6 +10,7 @@ export class CreateServiceDto extends PickType(Service, [
   "summary",
   "active",
   "price",
+  "priceTo",
 ]) {
   @Transform(parseStringInt)
   @IsNumber()
