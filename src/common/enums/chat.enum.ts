@@ -1,4 +1,4 @@
-export enum ChatParticipant {
+export enum ChatParticipantType {
   User = "USER",
   Shop = "SHOP",
 }

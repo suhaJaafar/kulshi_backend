@@ -155,15 +155,15 @@ export class User {
 
   @OneToMany(() => ChatConversation, (conversation) => conversation.user, {
     nullable: true,
-    cascade: ["remove"],
+    cascade: true,
   })
   chatConversations?: ChatConversation[];
 
-  @OneToMany(() => ChatMessage, (message) => message.author, {
+  @OneToMany(() => ChatMessage, (message) => message.sender, {
     nullable: true,
-    cascade: ["remove"],
+    cascade: true,
   })
-  chatMessages: ChatMessage[];
+  chatMessages?: ChatMessage[];
 
   @CreateDateColumn()
   @ApiProperty()
@@ -173,14 +173,6 @@ export class User {
   @ApiProperty()
   updatedAt: Date;
 
-  @BeforeInsert()
-  @BeforeUpdate()
-  prepare() {
-    this.displayName = this.familyName
-      ? `${this.givenName} ${this.familyName}`
-      : this.givenName;
-  }
-
   static create(
     data: Omit<User, ExcludedEntityFields | CreateOmittedParams | Relations> &
       PartialRelations,
@@ -188,5 +180,13 @@ export class User {
     const user = new User();
     Object.assign(user, data);
     return user;
+  }
+
+  @BeforeInsert()
+  @BeforeUpdate()
+  prepare() {
+    this.displayName = this.familyName
+      ? `${this.givenName} ${this.familyName}`
+      : this.givenName;
   }
 }

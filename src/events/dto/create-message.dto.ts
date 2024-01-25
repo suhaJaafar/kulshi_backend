@@ -1,7 +1,7 @@
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 
-export class CreateMessageDto extends PickType(ChatMessage, ["message"]) {
+export class CreateMessageDto extends PickType(ChatMessage, ["content"]) {
   @ApiProperty({
     type: "array",
     items: { type: "string", format: "binary" },

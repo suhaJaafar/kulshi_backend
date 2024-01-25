@@ -2,7 +2,6 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  Index,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
@@ -11,10 +10,10 @@ import { ApiProperty } from "@nestjs/swagger";
 import { IsOptional, IsString } from "class-validator";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
-import { ChatParticipant } from "../../common/enums/chat.enum";
+import { ChatParticipantType } from "../../common/enums/chat.enum";
 import { User } from "@app/entities/user.entity";
 
-type Relations = keyof Pick<ChatMessage, "images" | "conversation" | "author">;
+type Relations = keyof Pick<ChatMessage, "images" | "conversation" | "sender">;
 type PartialRelations = Partial<Pick<ChatMessage, Relations>>;
 
 @Entity()
@@ -23,17 +22,23 @@ export class ChatMessage {
   @ApiProperty()
   id: number;
 
+  /** Establishes Ownership */
+  @ManyToOne(() => User, (user) => user.chatMessages, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
+  sender?: User;
+
+  /** Used for presentation of messages */
+  @Column({ type: "enum", enum: ChatParticipantType })
+  @ApiProperty({ enum: ChatParticipantType, enumName: "ChatParticipantType" })
+  senderType: ChatParticipantType;
+
   @Column({ nullable: true })
   @IsString()
   @IsOptional()
   @ApiProperty({ nullable: true })
-  message?: string;
-
-  @ManyToOne(() => User, (user) => user.chatMessages)
-  author: User;
-
-  @Column({ type: "enum", enum: ChatParticipant })
-  sender: ChatParticipant;
+  content?: string;
 
   @OneToMany(() => KulImage, (image) => image.chatMessage, {
     cascade: true,
@@ -43,16 +48,10 @@ export class ChatMessage {
   images?: KulImage[];
 
   @ManyToOne(() => ChatConversation, (conversation) => conversation.messages, {
-    cascade: ["update"],
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
   })
   conversation: ChatConversation;
-
-  @Column({ nullable: true })
-  @Index()
-  @ApiProperty({ nullable: true })
-  deletedAt?: Date;
 
   @CreateDateColumn()
   @ApiProperty()

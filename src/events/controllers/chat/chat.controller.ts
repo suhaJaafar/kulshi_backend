@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Param,
   Post,
   Query,
@@ -32,9 +33,10 @@ import { ChatConversationMinimalDto } from "@app/dto/chat-conversation.dto";
 
 @Controller("chat")
 @ApiTags(Tag.Chat)
-@ApiInternalServerErrorGenericResponse()
 @Roles(UserRole.USER)
 @Auth(AuthType.Bearer, AuthType.Cookie)
+@ApiInternalServerErrorGenericResponse()
+@ApiUnauthorizedGenericResponse()
 export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
@@ -49,7 +51,6 @@ export class ChatController {
     type: ChatConversationMinimalDto,
     description: "The conversation entity to use to send messages",
   })
-  @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
   async startConversation(
     @Body() dto: JoinConversationDto,
@@ -62,6 +63,28 @@ export class ChatController {
     return this.chatService.createConversation(activeUser, dto.shopId);
   }
 
+  @Get("by-id/:id")
+  @ApiOperation({
+    operationId: "getConversationById",
+    summary: "Get a conversation by id",
+  })
+  @ApiOkResponse({
+    type: ChatConversationMinimalDto,
+    description: "The conversation entity",
+  })
+  @ApiBadRequestGenericResponse()
+  async getConversationById(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<ChatConversation> {
+    const conversation = await this.chatService.findConversationById(
+      id,
+      activeUser,
+    );
+    if (!conversation) throw new NotFoundException();
+    return conversation;
+  }
+
   @Get("conversations")
   @ApiOperation({
     operationId: "getConversationsAsUser",
@@ -71,7 +94,6 @@ export class ChatController {
     type: FindManyChatConversationsDto,
     description: "All conversations for the current user",
   })
-  @ApiUnauthorizedGenericResponse()
   getConversationsAsUser(
     @ActiveUser() activeUser: ActiveUserData,
     @Query() params: FindChatConversationsQueryDto = {},
@@ -80,6 +102,7 @@ export class ChatController {
   }
 
   @Get("conversations-as-shop")
+  @Roles(UserRole.SHOP)
   @ApiOperation({
     operationId: "getConversationsAsShop",
     summary: "Get all conversations for the current shop",
@@ -88,7 +111,6 @@ export class ChatController {
     type: FindManyChatConversationsDto,
     description: "All conversations for the current shop",
   })
-  @ApiUnauthorizedGenericResponse()
   getConversationsAsShopOwner(
     @ActiveUser() activeUser: ActiveUserData,
     @Query() params: FindChatConversationsQueryDto = {},
@@ -102,7 +124,6 @@ export class ChatController {
     summary: "Delete a conversation by id",
   })
   @ApiNoContentGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
   async deleteConversation(
     @ActiveUser() activeUser: ActiveUserData,

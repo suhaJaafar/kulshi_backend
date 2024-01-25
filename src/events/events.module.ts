@@ -1,5 +1,5 @@
 import { Module } from "@nestjs/common";
-import { ChatGateway } from "./chat.gateway";
+import { EventsGateway } from "./events.gateway";
 import { ChatService } from "./services/chat/chat.service";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
@@ -15,7 +15,7 @@ import { ShopsModule } from "../shops/shops.module";
     ShopsModule,
     TypeOrmModule.forFeature([ChatConversation, ChatMessage]),
   ],
-  providers: [ChatGateway, ChatService, DbTransactionService],
+  providers: [EventsGateway, ChatService, DbTransactionService],
   controllers: [ChatController],
 })
-export class ChatModule {}
+export class EventsModule {}

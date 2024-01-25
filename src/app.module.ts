@@ -42,7 +42,7 @@ import { ViewsModule } from "./views/views.module";
 import { MessagingModule } from "./messaging/messaging.module";
 import { SupportModule } from "./support/support.module";
 import { MailerModule } from "@nestjs-modules/mailer";
-import { ChatModule } from "./chat/chat.module";
+import { EventsModule } from "./events/events.module";
 
 @Module({
   imports: [
@@ -87,7 +87,7 @@ import { ChatModule } from "./chat/chat.module";
     ViewsModule,
     MessagingModule,
     SupportModule,
-    ChatModule,
+    EventsModule,
   ],
   controllers: [AdminController, AppController, SearchController],
   providers: [AdminService, DbTransactionService],

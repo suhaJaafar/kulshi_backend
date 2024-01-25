@@ -4,7 +4,7 @@ import { IsIn, IsOptional, IsString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { findManyDto } from "@app/dto/find-many.dto";
 
-const OrderProps: Array<keyof ChatMessage> = ["id", "message", "createdAt"];
+const OrderProps: Array<keyof ChatMessage> = ["id", "content", "createdAt"];
 
 export class FindChatMessagesQueryDto extends PaginationQueryDto {
   @IsOptional()
