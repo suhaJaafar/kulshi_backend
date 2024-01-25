@@ -158,15 +158,7 @@ export class User {
   updatedAt: Date;
 
   @DeleteDateColumn({ default: null })
-  deletedAt: Date | null;
-
-  @BeforeInsert()
-  @BeforeUpdate()
-  prepare() {
-    this.displayName = this.familyName
-      ? `${this.givenName} ${this.familyName}`
-      : this.givenName;
-  }
+  deletedAt?: Date | null;
 
   static create(
     data: Omit<User, ExcludedEntityFields | CreateOmittedParams | Relations> &
@@ -175,5 +167,13 @@ export class User {
     const user = new User();
     Object.assign(user, data);
     return user;
+  }
+
+  @BeforeInsert()
+  @BeforeUpdate()
+  prepare() {
+    this.displayName = this.familyName
+      ? `${this.givenName} ${this.familyName}`
+      : this.givenName;
   }
 }

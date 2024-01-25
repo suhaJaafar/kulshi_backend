@@ -18,11 +18,10 @@ import {
   REFRESH_TOKEN_COOKIE_NAME,
 } from "@app/constants";
 import { extractTokenFromHeader } from "src/common/utils/access-token.util";
-import { Request, Response, CookieOptions } from "express";
+import { CookieOptions, Request, Response } from "express";
 
 @Injectable()
 export class AuthenticationService {
-  private readonly logger = new Logger(AuthenticationService.name);
   cookieOptions: CookieOptions = {
     httpOnly: true,
     signed: true,
@@ -34,6 +33,8 @@ export class AuthenticationService {
     maxAge: 0,
     expires: new Date(2000, 1, 1),
   };
+  private readonly logger = new Logger(AuthenticationService.name);
+
   constructor(
     @Inject(jwtConfiguration.KEY)
     private readonly jwtConfig: ConfigType<typeof jwtConfiguration>,
@@ -95,6 +96,25 @@ export class AuthenticationService {
     }
   }
 
+  async logout(request: Request, response: Response): Promise<void> {
+    const cookieToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
+    const bearerToken = extractTokenFromHeader(request);
+
+    const userTicket = this.jwtService.decode(cookieToken ?? bearerToken);
+    if (userTicket !== null && typeof userTicket !== "string") {
+      await this.refreshTokenIdsStorage.invalidate(userTicket.sub);
+    } else {
+      throw new BadRequestException();
+    }
+
+    if (cookieToken) {
+      response.cookie(ACCESS_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
+      response.cookie(REFRESH_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
+      response.header("SameSite", "none");
+    }
+    response.end();
+  }
+
   private async signToken<T>(userId: string, expiresIn: number, payload?: T) {
     return await this.jwtService.signAsync(
       {
@@ -108,24 +128,5 @@ export class AuthenticationService {
         expiresIn,
       },
     );
-  }
-
-  async logout(request: Request, response: Response): Promise<void> {
-    const cookieToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
-
-    const bearerToken = extractTokenFromHeader(request);
-
-    const userTicket = this.jwtService.decode(cookieToken ?? bearerToken);
-    if (userTicket !== null && typeof userTicket !== "string") {
-      await this.refreshTokenIdsStorage.invalidate(userTicket.sub);
-    } else {
-      throw new BadRequestException();
-    }
-
-    if (cookieToken) {
-      response.cookie(ACCESS_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
-      response.cookie(REFRESH_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
-    }
-    response.end();
   }
 }
