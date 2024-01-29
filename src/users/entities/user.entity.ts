@@ -159,7 +159,7 @@ export class User {
   })
   chatConversations?: ChatConversation[];
 
-  @OneToMany(() => ChatMessage, (message) => message.sender, {
+  @OneToMany(() => ChatMessage, (message) => message.user, {
     nullable: true,
     cascade: true,
   })

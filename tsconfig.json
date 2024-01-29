@@ -18,14 +18,15 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
+      "@app/adapters": ["src/common/adapters/index"],
+      "@app/configs": ["src/common/configs/index"],
       "@app/constants": ["src/common/constants/index"],
       "@app/decorators": ["src/common/decorators/index"],
-      "@app/guards": ["src/common/guards/index"],
       "@app/enums": ["src/common/enums/index"],
+      "@app/guards": ["src/common/guards/index"],
       "@app/interceptors": ["src/common/interceptors/index"],
       "@app/middlewares": ["src/common/middlewares/index"],
       "@app/pipes": ["src/common/pipes/index"],
-      "@app/configs": ["src/common/configs/index"],
       "@app/utils": ["src/common/utils/index"],
       "@app/vendors/*": ["src/common/vendors/*"],
       "@app/dto/*": [

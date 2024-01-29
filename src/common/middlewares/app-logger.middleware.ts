@@ -3,7 +3,7 @@ import { NextFunction, Request, Response } from "express";
 
 @Injectable()
 export class AppLoggerMiddleware implements NestMiddleware {
-  private logger = new Logger("HTTP");
+  private readonly logger = new Logger("HTTP");
 
   use(request: Request, response: Response, next: NextFunction): void {
     const { method, originalUrl, path, body } = request;

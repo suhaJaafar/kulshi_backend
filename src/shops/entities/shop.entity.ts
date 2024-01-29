@@ -31,6 +31,7 @@ import { Seed } from "@app/entities/seed.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { PlatformView } from "@app/entities/view.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { ChatMessage } from "@app/entities/chat-message.entity";
 
 type Relations = keyof Pick<
   Shop,
@@ -43,6 +44,8 @@ type Relations = keyof Pick<
   | "bundles"
   | "seed"
   | "location"
+  | "chatConversations"
+  | "chatMessages"
 >;
 type PartialRelations = Partial<Pick<Shop, Relations>>;
 
@@ -160,6 +163,12 @@ export class Shop {
     nullable: true,
   })
   chatConversations?: ChatConversation[];
+
+  @OneToMany(() => ChatMessage, (message) => message.shop, {
+    cascade: true,
+    nullable: true,
+  })
+  chatMessages?: ChatMessage[];
 
   @OneToMany(() => PlatformView, (view) => view.shop, {
     cascade: true,

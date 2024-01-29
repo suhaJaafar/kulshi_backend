@@ -100,7 +100,7 @@ export class KulImage {
   @OneToOne(() => Seed, (seed) => seed.image, { cascade: true, nullable: true })
   seed?: Seed;
 
-  @ManyToOne(() => ChatMessage, (chatMessage) => chatMessage.images, {
+  @OneToOne(() => ChatMessage, (chatMessage) => chatMessage.image, {
     onDelete: "CASCADE",
   })
   chatMessage?: ChatMessage;
@@ -112,6 +112,16 @@ export class KulImage {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
+
+  /** Creates an instance of an Image entity. */
+  static create(
+    newImage: Omit<KulImage, ExcludedEntityFields | Relations> &
+      PartialRelations,
+  ): KulImage {
+    const image = new KulImage();
+    Object.assign(image, newImage);
+    return image;
+  }
 
   /** Deletes the image from Cloudinary. */
   @AfterRemove()
@@ -127,15 +137,5 @@ export class KulImage {
   @AfterLoad()
   setDefaultValues() {
     if (!this.keywords) this.keywords = [];
-  }
-
-  /** Creates an instance of an Image entity. */
-  static create(
-    newImage: Omit<KulImage, ExcludedEntityFields | Relations> &
-      PartialRelations,
-  ): KulImage {
-    const image = new KulImage();
-    Object.assign(image, newImage);
-    return image;
   }
 }

@@ -10,7 +10,13 @@ import {
   Post,
   Query,
 } from "@nestjs/common";
-import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import {
+  ApiBody,
+  ApiExtraModels,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from "@nestjs/swagger";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import {
   ActiveUser,
@@ -30,6 +36,12 @@ import {
   FindManyChatConversationsDto,
 } from "@app/dto/find-chat-conversations-query.dto";
 import { ChatConversationMinimalDto } from "@app/dto/chat-conversation.dto";
+import { ChatEventsDto } from "@app/dto/chat-events.dto";
+import {
+  CreateMediaMessage,
+  CreateTextMessageDto,
+} from "@app/dto/create-media.message";
+import { ChatMessageStatus } from "@app/dto/chat-message.dto";
 
 @Controller("chat")
 @ApiTags(Tag.Chat)
@@ -37,6 +49,12 @@ import { ChatConversationMinimalDto } from "@app/dto/chat-conversation.dto";
 @Auth(AuthType.Bearer, AuthType.Cookie)
 @ApiInternalServerErrorGenericResponse()
 @ApiUnauthorizedGenericResponse()
+@ApiExtraModels(
+  ChatEventsDto,
+  CreateTextMessageDto,
+  CreateMediaMessage,
+  ChatMessageStatus,
+)
 export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
@@ -69,7 +87,7 @@ export class ChatController {
     summary: "Get a conversation by id",
   })
   @ApiOkResponse({
-    type: ChatConversationMinimalDto,
+    type: ChatConversation,
     description: "The conversation entity",
   })
   @ApiBadRequestGenericResponse()

@@ -4,7 +4,6 @@ import {
   OnApplicationShutdown,
 } from "@nestjs/common";
 import Redis from "ioredis";
-import IORedis from "ioredis";
 import { ConfigService } from "@nestjs/config";
 import { RedisDB } from "@app/enums";
 
@@ -27,7 +26,7 @@ export class RedisService
       RedisDB.PHONE_VERIFICATION,
     ].reduce(
       (clients: Record<RedisDB, Redis>, db: RedisDB) => {
-        clients[db] = new IORedis({
+        clients[db] = new Redis({
           host,
           password,
           port,

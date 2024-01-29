@@ -2,18 +2,20 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  JoinColumn,
   ManyToOne,
-  OneToMany,
+  OneToOne,
   PrimaryGeneratedColumn,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
 import { IsOptional, IsString } from "class-validator";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
-import { ChatParticipantType } from "../../common/enums/chat.enum";
 import { User } from "@app/entities/user.entity";
+import { Shop } from "@app/entities/shop.entity";
+import { ChatParticipantType } from "../../common/enums/chat.enum";
 
-type Relations = keyof Pick<ChatMessage, "images" | "conversation" | "sender">;
+type Relations = keyof Pick<ChatMessage, "image" | "conversation" | "user">;
 type PartialRelations = Partial<Pick<ChatMessage, Relations>>;
 
 @Entity()
@@ -22,36 +24,43 @@ export class ChatMessage {
   @ApiProperty()
   id: number;
 
-  /** Establishes Ownership */
-  @ManyToOne(() => User, (user) => user.chatMessages, {
-    nullable: true,
-    onDelete: "SET NULL",
-  })
-  sender?: User;
-
-  /** Used for presentation of messages */
-  @Column({ type: "enum", enum: ChatParticipantType })
-  @ApiProperty({ enum: ChatParticipantType, enumName: "ChatParticipantType" })
-  senderType: ChatParticipantType;
-
   @Column({ nullable: true })
   @IsString()
   @IsOptional()
   @ApiProperty({ nullable: true })
   content?: string;
 
-  @OneToMany(() => KulImage, (image) => image.chatMessage, {
+  /** Establishes Ownership */
+  @ManyToOne(() => User, (user) => user.chatMessages, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
+  user?: User;
+
+  @ManyToOne(() => Shop, (shop) => shop.chatMessages, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
+  shop?: Shop;
+
+  @JoinColumn()
+  @OneToOne(() => KulImage, (image) => image.chatMessage, {
     cascade: true,
     nullable: true,
+    eager: true,
   })
-  @ApiProperty({ type: () => [KulImage], nullable: true })
-  images?: KulImage[];
+  @ApiProperty({ type: () => KulImage, nullable: true })
+  image?: KulImage;
 
   @ManyToOne(() => ChatConversation, (conversation) => conversation.messages, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
   })
   conversation: ChatConversation;
+
+  @Column({ nullable: true, enum: ChatParticipantType })
+  @ApiProperty({ enum: ChatParticipantType, enumName: "ChatParticipantType" })
+  participantType: ChatParticipantType;
 
   @CreateDateColumn()
   @ApiProperty()

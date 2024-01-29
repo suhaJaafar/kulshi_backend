@@ -18,6 +18,7 @@ import * as hbs from "handlebars";
 // @ts-ignore
 import * as configureMemoryStore from "memorystore";
 import { makeGenericError } from "@app/utils";
+import { RedisIoAdapter } from "@app/adapters";
 
 const MemoryStore = configureMemoryStore(session);
 
@@ -92,6 +93,10 @@ async function bootstrap() {
   });
 
   setupSwagger(app);
+
+  const redisIoAdapter = new RedisIoAdapter(app, config);
+  await redisIoAdapter.initialize().catch(console.error);
+  app.useWebSocketAdapter(redisIoAdapter);
 
   await app.listen(config.get("PORT") || 8080);
 }

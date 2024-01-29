@@ -2,23 +2,36 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  InternalServerErrorException,
+  Logger,
   UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
-import { Raw, Repository } from "typeorm";
+import { FindOneOptions, Raw, Repository } from "typeorm";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { UsersService } from "@app/services/users.service";
-import { EventsGateway } from "../../events.gateway";
 import { FindChatConversationsQueryDto } from "@app/dto/find-chat-conversations-query.dto";
 import { getPaginationResult } from "@app/utils";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { ShopsService } from "@app/services/shops.service";
 import { ChatParticipantType } from "../../../common/enums/chat.enum";
 import { ChatConversationMinimalDto } from "@app/dto/chat-conversation.dto";
+import {
+  CreateMediaMessage,
+  CreateTextMessageDto,
+} from "@app/dto/create-media.message";
+import { CloudinaryService } from "@app/vendors/cloudinary";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { ImageOwnerType } from "@app/enums";
+import { validate } from "class-validator";
+import { Errors } from "@app/constants";
+import { ChatMessageDto } from "@app/dto/chat-message.dto";
 
 @Injectable()
 export class ChatService {
+  private readonly logger = new Logger(ChatService.name);
+
   constructor(
     @InjectRepository(ChatConversation)
     private readonly conversationRepo: Repository<ChatConversation>,
@@ -26,20 +39,16 @@ export class ChatService {
     private readonly messageRepo: Repository<ChatMessage>,
     private readonly usersService: UsersService,
     private readonly shopsService: ShopsService,
-    private readonly chatGateway: EventsGateway,
     private readonly dbTransactionService: DbTransactionService,
+    private readonly cloudinaryService: CloudinaryService,
   ) {}
 
-  findConversationById(
+  async findConversationById(
     id: number,
     activeUser: ActiveUserData,
   ): Promise<ChatConversation | null> {
-    return this.conversationRepo.findOne({
+    const commonOptions: FindOneOptions<ChatConversation> = {
       loadEagerRelations: false,
-      where: {
-        id,
-        user: { id: activeUser.sub },
-      },
       select: {
         user: {
           displayName: true,
@@ -53,11 +62,31 @@ export class ChatService {
         },
       },
       relations: {
-        messages: true,
-        user: true,
+        messages: { image: true },
+        user: { image: true },
         shop: { images: true },
       },
+    };
+
+    const conversationAsUser = await this.conversationRepo.findOne({
+      ...commonOptions,
+      where: {
+        id,
+        user: { id: activeUser.sub },
+      },
     });
+    if (conversationAsUser) return conversationAsUser;
+
+    const conversationAsShop = await this.conversationRepo.findOne({
+      ...commonOptions,
+      where: {
+        id,
+        shop: { user: { id: activeUser.sub } },
+      },
+    });
+    if (conversationAsShop) return conversationAsShop;
+
+    return null;
   }
 
   async createConversation(
@@ -142,6 +171,21 @@ export class ChatService {
             closedBy: ChatParticipantType.Shop,
           },
         );
+        // Join user entity
+        query.innerJoinAndSelect(`${query.alias}.user`, "user");
+        // Select image from table "image" where "userId" = :userId
+        query.leftJoin("user.image", "userImage");
+        query.select([
+          `${query.alias}.id`,
+          `${query.alias}.createdAt`,
+          `${query.alias}.updatedAt`,
+          `${query.alias}.closedBy`,
+          "user.displayName",
+          "userImage",
+        ]);
+
+        // And has at least 1 message
+        query.innerJoinAndSelect(`${query.alias}.messages`, "messages");
       },
     });
 
@@ -205,5 +249,116 @@ export class ChatService {
       default:
         throw new ForbiddenException();
     }
+  }
+
+  async createTextMessage(
+    conversationId: number,
+    dto: CreateTextMessageDto,
+    activeUser: ActiveUserData,
+  ): Promise<ChatMessageDto> {
+    const errors = await validate(dto);
+    if (errors.length) throw new BadRequestException(errors);
+
+    const chatMessage = await this.verifyAndMakeMessage(
+      conversationId,
+      activeUser,
+    );
+
+    chatMessage.content = dto.content;
+
+    const {
+      conversation: _conversation,
+      user: _user,
+      shop: _shop,
+      ...newMessage
+    } = await this.messageRepo.save(chatMessage);
+    return newMessage;
+  }
+
+  async createMediaMessage(
+    conversationId: number,
+    dto: CreateMediaMessage,
+    activeUser: ActiveUserData,
+  ): Promise<ChatMessageDto> {
+    const errors = await validate(dto);
+    if (errors.length) throw new BadRequestException(errors);
+    // TODO: Implement file validation
+    // const filePipe = new ParseFileGenericPipe();
+    // await filePipe.transform(dto.file);
+
+    const chatMessage = await this.verifyAndMakeMessage(
+      conversationId,
+      activeUser,
+    );
+
+    let uploadedImage: CloudinaryResponse | undefined;
+    try {
+      // Attempt to upload the image
+      uploadedImage = await this.cloudinaryService.uploadFile(dto.file!);
+      chatMessage.image = KulImage.create({
+        ownerType: ImageOwnerType.CHAT,
+        url: uploadedImage.url,
+        publicId: uploadedImage.publicId,
+      });
+      const {
+        conversation: _conversation,
+        user: _user,
+        shop: _shop,
+        ...newMessage
+      } = await this.messageRepo.save(chatMessage);
+      return newMessage;
+    } catch (error) {
+      this.logger.error(error);
+      if (uploadedImage) {
+        await this.cloudinaryService.deleteFile(uploadedImage.publicId);
+      }
+      throw new InternalServerErrorException("Failed to upload images");
+    }
+  }
+
+  private async verifyAndMakeMessage(
+    conversationId: number,
+    activeUser: ActiveUserData,
+  ): Promise<ChatMessage> {
+    if (typeof conversationId !== "number")
+      throw new BadRequestException(Errors.MISSING_OR_INVALID_CONVERSATION_ID);
+    const sender = await this.usersService.findOneById(activeUser.sub, {
+      relations: { shop: true },
+    });
+    // Couldn't find the user
+    if (!sender) throw new UnauthorizedException();
+
+    const conversation = await this.conversationRepo.findOne({
+      loadEagerRelations: false,
+      where: { id: conversationId },
+      relations: { user: true, shop: true },
+    });
+    // Couldn't find the conversation
+    if (!conversation) throw new BadRequestException("Conversation not found");
+
+    // Conversation is already closed or one of the participants is no longer available (i.e. deleted)
+    const { user, shop } = conversation;
+    if (conversation.closedBy || !(user && shop)) {
+      throw new BadRequestException("Conversation is closed");
+    }
+
+    // The sender is the shop's client
+    if (sender.id === user.id) {
+      return ChatMessage.create({
+        conversation,
+        user,
+        participantType: ChatParticipantType.User,
+      });
+    }
+    // The sender is the shop owner
+    else if (sender.shop?.id === shop.id) {
+      return ChatMessage.create({
+        conversation,
+        shop,
+        participantType: ChatParticipantType.Shop,
+      });
+    }
+    // The sender is not in the conversation
+    else throw new ForbiddenException();
   }
 }
