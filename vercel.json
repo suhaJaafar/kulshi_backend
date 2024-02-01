@@ -1,5 +1,8 @@
 {
   "version": 2,
+  "installCommand": "pnpm install",
+  "buildCommand": "pnpm build",
+  "devCommand": "node src/main.js",
   "builds": [
     {
       "src": "dist/src/main.js",
