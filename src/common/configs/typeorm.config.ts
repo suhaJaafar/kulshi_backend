@@ -12,5 +12,9 @@ export function typeORMFactory(config: ConfigService): TypeOrmModuleOptions {
     synchronize: false,
     autoLoadEntities: true,
     subscribers: [__dirname + "/subscribers/*.subscriber{.ts,.js}"],
+    ssl:
+      config.get("DATABASE_SSL") === "true"
+        ? { rejectUnauthorized: false }
+        : false,
   };
 }
