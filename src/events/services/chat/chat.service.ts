@@ -66,6 +66,11 @@ export class ChatService {
         user: { image: true },
         shop: { images: true },
       },
+      order: {
+        messages: {
+          createdAt: "ASC",
+        },
+      },
     };
 
     const conversationAsUser = await this.conversationRepo.findOne({
