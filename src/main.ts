@@ -13,23 +13,29 @@ import { join } from "path";
 import * as session from "express-session";
 import * as fs from "fs";
 import * as basicAuth from "express-basic-auth";
+import * as hbs from "handlebars";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import * as configureMemoryStore from "memorystore";
 import { makeGenericError } from "@app/utils";
+import { RedisIoAdapter } from "@app/adapters";
 
 const MemoryStore = configureMemoryStore(session);
 
 const isDevelopment = process.env.NODE_ENV === "development";
+const isStaging = process.env.NODE_ENV === "staging";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    httpsOptions: isDevelopment
-      ? {
-          cert: fs.readFileSync("./certs/localhost.crt"),
-          key: fs.readFileSync("./certs/localhost.key"),
-        }
-      : undefined,
+    httpsOptions:
+      isDevelopment || isStaging
+        ? {
+            cert: fs.readFileSync("../kulshi-web/certificates/localhost.pem"),
+            key: fs.readFileSync(
+              "../kulshi-web/certificates/localhost-key.pem",
+            ),
+          }
+        : undefined,
   });
   const config = app.get(ConfigService);
   app.use(cookieParser(config.getOrThrow("JWT_SECRET")));
@@ -53,6 +59,14 @@ async function bootstrap() {
       }),
     }),
   );
+
+  const layoutPartial = fs.readFileSync(
+    `${__dirname}/../templates/layout.hbs`,
+    {
+      encoding: "utf-8",
+    },
+  );
+  hbs.registerPartial("layout", layoutPartial);
 
   app.useGlobalPipes(
     new ValidationPipe({
@@ -79,6 +93,10 @@ async function bootstrap() {
   });
 
   setupSwagger(app);
+
+  const redisIoAdapter = new RedisIoAdapter(app, config);
+  await redisIoAdapter.initialize().catch(console.error);
+  app.useWebSocketAdapter(redisIoAdapter);
 
   await app.listen(config.get("PORT") || 8080);
 }

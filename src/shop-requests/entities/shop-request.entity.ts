@@ -3,10 +3,12 @@ import {
   IsEmail,
   IsEnum,
   IsInt,
-  IsMobilePhone,
   IsNotEmpty,
+  IsNumberString,
+  IsOptional,
   IsPositive,
   IsString,
+  MinLength,
 } from "class-validator";
 import {
   Column,
@@ -19,7 +21,11 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { IraqiStates } from "@app/enums";
+import {
+  IraqiProvinces,
+  ShopRequestStatus,
+  SupportedLanguages,
+} from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { KulGeoLocationPoint } from "@app/dto/point-geolocation.dto";
 
@@ -58,19 +64,21 @@ export class ShopRequest {
   countryCode: number;
 
   @Column()
-  @IsMobilePhone()
+  @IsNumberString()
+  @MinLength(4)
   @IsNotEmpty()
   @ApiProperty({ example: "770123456" })
   phoneNumber: string;
 
-  @Column()
+  @Column({ nullable: true })
   @IsEmail()
-  @IsNotEmpty()
-  @ApiProperty({ example: "example@gmail.com" })
-  email: string;
+  @IsOptional()
+  @ApiProperty({ nullable: true, example: "example@gmail.com" })
+  email?: string;
 
   @Column({ nullable: true })
   @IsString()
+  @IsOptional()
   @ApiProperty({ example: "You message", nullable: true })
   message?: string;
 
@@ -80,14 +88,46 @@ export class ShopRequest {
   @ApiProperty({ example: "Iraq" })
   country: string;
 
-  @Column({ type: "enum", enum: IraqiStates })
-  @IsEnum(IraqiStates)
-  @ApiProperty({ enum: IraqiStates, example: "BAGHDAD" })
-  state: IraqiStates;
+  @Column({
+    type: "enum",
+    enum: IraqiProvinces,
+    enumName: "IraqiProvincesEnum",
+  })
+  @IsEnum(IraqiProvinces)
+  @ApiProperty({
+    enum: IraqiProvinces,
+    enumName: "IraqiProvincesEnum",
+    example: "BAGHDAD",
+  })
+  state: IraqiProvinces;
 
   @Column("geography", { spatialFeatureType: "Point", srid: 4326 })
   @ApiProperty({ type: KulGeoLocationPoint })
   coordinates: Point;
+
+  @Column({ nullable: true })
+  @IsEnum(SupportedLanguages)
+  @IsOptional()
+  @ApiProperty({
+    nullable: true,
+    required: false,
+    enum: SupportedLanguages,
+  })
+  language: string;
+
+  @Column({
+    type: "enum",
+    enum: ShopRequestStatus,
+    enumName: "ShopRequestStatusEnum",
+    default: ShopRequestStatus.PENDING,
+  })
+  @IsEnum(ShopRequestStatus)
+  @ApiProperty({
+    enum: ShopRequestStatus,
+    enumName: "ShopRequestStatusEnum",
+    default: ShopRequestStatus.PENDING,
+  })
+  status: ShopRequestStatus;
 
   @JoinColumn()
   @OneToOne(() => User, (user) => user.shopRequest, {
@@ -110,7 +150,7 @@ export class ShopRequest {
   deletedAt: Date | null;
 
   static create(
-    data: Omit<ShopRequest, ExcludedEntityFields | Relations> &
+    data: Omit<ShopRequest, ExcludedEntityFields | Relations | "status"> &
       PartialRelations,
   ) {
     const requestShop = new ShopRequest();

@@ -49,8 +49,8 @@ export class BundlesController {
   @Post()
   @Roles(UserRole.SHOP)
   @ApiOperation({
-    summary: "Create a bundle by own shop",
-    operationId: "createBundleShop",
+    summary: "Create a bundle",
+    operationId: "createBundle",
   })
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: Bundle })
@@ -65,14 +65,14 @@ export class BundlesController {
 
   @Patch("by-id/:id")
   @Roles(UserRole.SHOP)
-  @ApiOperation({ summary: "Update a bundle", operationId: "updateBundle" })
+  @ApiOperation({ summary: "Update a bundle", operationId: "updateBundleById" })
   @ApiParam({ name: "id", description: "Bundle ID" })
   @ApiBody({ type: UpdateBundleDto })
   @ApiOkResponse({ type: Bundle })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  async updateBundle(
+  async updateBundleById(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateBundleDto: UpdateBundleDto,
     @ActiveUser() user: ActiveUserData,
@@ -86,7 +86,7 @@ export class BundlesController {
 
   @Get()
   @Auth(AuthType.None)
-  @ApiOperation({ summary: "Get all bundle", operationId: "getBundles" })
+  @ApiOperation({ summary: "Get all bundles", operationId: "getBundles" })
   @ApiOkResponse({ type: FindManyBundlesDto })
   getBundles(
     @Query() params: FindBundlesQueryDto = {},
@@ -112,15 +112,15 @@ export class BundlesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
   @ApiOperation({
-    summary: "Remove Bundle by ID",
-    operationId: "removeBundle",
+    summary: "Delete Bundle by ID",
+    operationId: "deleteBundleById",
   })
   @ApiParam({ name: "id", type: Number })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse({ description: "Invalid ID in request" })
   @ApiUnauthorizedGenericResponse({ description: "Unauthorized" })
-  async deleteBundle(
+  async deleteBundleById(
     @Param("id", ParseIntGenericPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {

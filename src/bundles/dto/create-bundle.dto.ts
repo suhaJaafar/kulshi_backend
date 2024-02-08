@@ -13,7 +13,9 @@ export class CreateBundleDto extends PickType(Bundle, [
   @IsNotEmpty()
   @ApiProperty({ type: Number, isArray: true })
   servicesIds: number[];
+}
 
+export class CreateBundleAsAdminDto extends CreateBundleDto {
   @IsNotEmpty()
   @IsUUID()
   @ApiProperty({ type: String, format: "uuid" })

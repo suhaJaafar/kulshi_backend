@@ -6,8 +6,8 @@ export function findManyDto<T>(classRef: Type<T>) {
     @ApiProperty()
     total: number;
 
-    @ApiProperty()
-    limit: number;
+    @ApiProperty({ nullable: true, required: false })
+    limit?: number;
 
     @ApiProperty()
     offset: number;

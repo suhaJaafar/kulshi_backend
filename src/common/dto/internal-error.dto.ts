@@ -1,7 +1,12 @@
 import { ApiProperty } from "@nestjs/swagger";
+import { Errors } from "@app/constants";
 
 export class InternalErrorDto {
-  @ApiProperty({ default: "Internal server error" })
+  @ApiProperty({
+    default: Errors.INTERNAL_SERVER_ERROR,
+    enum: Errors,
+    enumName: "ResponseErrorMessage",
+  })
   message: string;
 
   @ApiProperty({

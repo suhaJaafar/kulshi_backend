@@ -1,5 +1,11 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsInt, IsNotEmpty, IsString } from "class-validator";
+import {
+  IsEmail,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from "class-validator";
 import {
   AfterLoad,
   Column,
@@ -24,6 +30,8 @@ import { Category } from "@app/entities/category.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { PlatformView } from "@app/entities/view.entity";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { ChatMessage } from "@app/entities/chat-message.entity";
 
 type Relations = keyof Pick<
   Shop,
@@ -36,6 +44,8 @@ type Relations = keyof Pick<
   | "bundles"
   | "seed"
   | "location"
+  | "chatConversations"
+  | "chatMessages"
 >;
 type PartialRelations = Partial<Pick<Shop, Relations>>;
 
@@ -131,6 +141,12 @@ export class Shop {
   @ApiProperty({ type: () => [PhoneNumber], nullable: true })
   phoneNumbers?: PhoneNumber[];
 
+  @Column({ nullable: true })
+  @IsEmail()
+  @IsOptional()
+  @ApiProperty({ nullable: true, format: "email" })
+  email?: string;
+
   @OneToOne(() => Seed, (seed) => seed.shop, { cascade: true, nullable: true })
   seed?: Seed;
 
@@ -141,6 +157,18 @@ export class Shop {
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
+
+  @OneToMany(() => ChatConversation, (conversation) => conversation.shop, {
+    cascade: true,
+    nullable: true,
+  })
+  chatConversations?: ChatConversation[];
+
+  @OneToMany(() => ChatMessage, (message) => message.shop, {
+    cascade: true,
+    nullable: true,
+  })
+  chatMessages?: ChatMessage[];
 
   @OneToMany(() => PlatformView, (view) => view.shop, {
     cascade: true,
@@ -164,6 +192,14 @@ export class Shop {
   @ApiProperty()
   updatedAt: Date;
 
+  static create(
+    data: Omit<Shop, ExcludedEntityFields | Relations> & PartialRelations,
+  ) {
+    const shop = new Shop();
+    Object.assign(shop, data);
+    return shop;
+  }
+
   @AfterLoad()
   setDefaultValues() {
     if (!this.images) this.images = [];
@@ -172,13 +208,5 @@ export class Shop {
     if (!this.phoneNumbers) this.phoneNumbers = [];
     if (!this.openingHours) this.openingHours = [];
     if (!this.categories) this.categories = [];
-  }
-
-  static create(
-    data: Omit<Shop, ExcludedEntityFields | Relations> & PartialRelations,
-  ) {
-    const shop = new Shop();
-    Object.assign(shop, data);
-    return shop;
   }
 }

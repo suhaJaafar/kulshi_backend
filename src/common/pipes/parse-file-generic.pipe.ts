@@ -12,7 +12,7 @@ export class ParseFileGenericPipe extends ParseFilePipe {
     super();
     return new ParseFilePipeBuilder()
       .addFileTypeValidator({ fileType: supportedImageTypesRegex })
-      .addMaxSizeValidator({ maxSize: 2 * 1024 * 1024 }) // 2MB
+      .addMaxSizeValidator({ maxSize: 5 * 1024 * 1024 }) // 5MB
       .build(options);
   }
 

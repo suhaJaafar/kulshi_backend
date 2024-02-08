@@ -9,6 +9,7 @@ import {
   Param,
   Patch,
   Post,
+  Version,
 } from "@nestjs/common";
 import {
   ApiBody,
@@ -19,11 +20,18 @@ import {
   ApiTags,
 } from "@nestjs/swagger";
 import { OpeningHoursService } from "@app/services/opening-hours.service";
-import { CreateOpeningHourDto } from "@app/dto/create-opening-hour.dto";
-import { UpdateOpeningHourDto } from "@app/dto/update-opening-hour.dto";
+import {
+  CreateOpeningHourDto,
+  CreateOpeningHourV2Dto,
+} from "@app/dto/create-opening-hour.dto";
+import {
+  UpdateOpeningHourDto,
+  UpdateOpeningHourV2Dto,
+} from "@app/dto/update-opening-hour.dto";
 import {
   ActiveUser,
   ApiBadRequestGenericResponse,
+  ApiConflictGenericResponse,
   ApiInternalServerErrorGenericResponse,
   ApiNoContentGenericResponse,
   ApiNotFoundGenericResponse,
@@ -52,11 +60,34 @@ export class OpeningHoursController {
   @ApiCreatedResponse({ type: OpeningHour })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
+  @ApiConflictGenericResponse()
   create(
     @Body() dto: CreateOpeningHourDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<OpeningHour> {
     return this.openingHoursService.createAsShopOwner(dto, user);
+  }
+
+  @Post()
+  @Version("2")
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Create Opening Hour",
+    operationId: "createOpeningHourV2",
+    description:
+      "💡 Opening hours are collected in **Baghdad time** and stored in **UTC timezone**.",
+  })
+  @ApiBody({ type: CreateOpeningHourV2Dto })
+  @ApiCreatedResponse({ type: OpeningHour })
+  @ApiUnauthorizedGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiConflictGenericResponse()
+  createV2(
+    @Body() dto: CreateOpeningHourV2Dto,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<OpeningHour> {
+    return this.openingHoursService.createAsShopOwnerV2(dto, user);
   }
 
   @Get("by-shop/:shopId")
@@ -110,7 +141,9 @@ export class OpeningHoursController {
     operationId: "updateOpeningHourById",
   })
   @ApiParam({ name: "id", type: Number })
+  @ApiBody({ type: UpdateOpeningHourDto })
   @ApiOkResponse({ type: OpeningHour })
+  @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
   async update(
     @Param("id", ParseIntGenericPipe) id: number,
@@ -122,6 +155,29 @@ export class OpeningHoursController {
       updateOpeningHourDto,
       user,
     );
+  }
+
+  @Patch("by-id/:id")
+  @Version("2")
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Update a Opening Hour by ID",
+    operationId: "updateOpeningHourByIdV2",
+    description:
+      "💡 Opening hours are collected in **Baghdad time** and stored in **UTC timezone**.",
+  })
+  @ApiParam({ name: "id", type: Number })
+  @ApiBody({ type: UpdateOpeningHourV2Dto })
+  @ApiOkResponse({ type: OpeningHour })
+  @ApiBadRequestGenericResponse()
+  @ApiNotFoundGenericResponse()
+  async updateV2(
+    @Param("id", ParseIntGenericPipe) id: number,
+    @Body() dto: UpdateOpeningHourV2Dto,
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<OpeningHour> {
+    return this.openingHoursService.updateOneAsShopOwnerV2(id, dto, user);
   }
 
   @Delete("by-id/:id")

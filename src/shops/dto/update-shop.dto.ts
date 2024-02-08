@@ -9,5 +9,5 @@ import { Shop } from "@app/entities/shop.entity";
 
 export class UpdateShopDto extends IntersectionType(
   PartialType(OmitType(CreateShopDto, ["userId"])),
-  PartialType(PickType(Shop, ["active", "coverId"])),
+  PartialType(PickType(Shop, ["active", "coverId", "email"])),
 ) {}

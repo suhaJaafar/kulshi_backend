@@ -60,14 +60,14 @@ export class SeederService {
           gender,
           phoneNumber: PhoneNumber.create({
             countryCode: +faker.phone.number("###"),
-            phoneNumber: faker.phone.number("0#########"),
+            phoneNumber: faker.phone.number("#########"),
             phoneVerified: new Date(),
           }),
           seed: Seed.create(),
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             seed: Seed.create(),
@@ -164,9 +164,10 @@ export class SeederService {
               seed: Seed.create(),
             }),
           ),
+          email: faker.internet.email(),
           phoneNumbers: [
             PhoneNumber.create({
-              phoneNumber: faker.phone.number("0#########"),
+              phoneNumber: faker.phone.number("#########"),
               countryCode: faker.number.int({ min: 1000, max: 9999 }),
               phoneVerified: faker.date.past(),
               seed: Seed.create(),
@@ -175,7 +176,7 @@ export class SeederService {
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             seed: Seed.create(),
@@ -208,6 +209,7 @@ export class SeederService {
           );
         }
         shop.images = images;
+        shop.coverId = images[0].id;
 
         // // Generate 3 services for each shop
         shop.services = Array(3)

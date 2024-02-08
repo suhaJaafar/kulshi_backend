@@ -4,15 +4,16 @@ import {
   PartialType,
   PickType,
 } from "@nestjs/swagger";
-import { CreateBundleDto } from "@app/dto/create-bundle.dto";
+import {
+  CreateBundleAsAdminDto,
+  CreateBundleDto,
+} from "@app/dto/create-bundle.dto";
 
-export class UpdateBundleDto extends PartialType(
-  OmitType(CreateBundleDto, ["shopId"]),
-) {}
+export class UpdateBundleDto extends PartialType(CreateBundleDto) {}
 
 export class UpdateBundleAsAdminDto extends IntersectionType(
   // Partial Dto without shopId
-  PartialType(OmitType(CreateBundleDto, ["shopId"])),
+  PartialType(OmitType(CreateBundleAsAdminDto, ["shopId"])),
   // Only shopId is required for admins
-  PickType(CreateBundleDto, ["shopId"]),
+  PickType(CreateBundleAsAdminDto, ["shopId"]),
 ) {}

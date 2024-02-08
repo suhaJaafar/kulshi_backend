@@ -24,10 +24,11 @@ import { CloudinaryService } from "@app/vendors/cloudinary";
 import { ConfigService } from "@nestjs/config";
 import { Seed } from "@app/entities/seed.entity";
 import { parseSimpleArray } from "@app/utils";
+import { ChatMessage } from "@app/entities/chat-message.entity";
 
 type Relations = keyof Pick<
   KulImage,
-  "seed" | "user" | "shop" | "banner" | "categories" | "service"
+  "user" | "categories" | "shop" | "banner" | "service" | "seed"
 >;
 type PartialRelations = Partial<Pick<KulImage, Relations>>;
 
@@ -99,6 +100,11 @@ export class KulImage {
   @OneToOne(() => Seed, (seed) => seed.image, { cascade: true, nullable: true })
   seed?: Seed;
 
+  @OneToOne(() => ChatMessage, (chatMessage) => chatMessage.image, {
+    onDelete: "CASCADE",
+  })
+  chatMessage?: ChatMessage;
+
   @CreateDateColumn()
   @ApiProperty()
   createdAt: Date;
@@ -106,6 +112,16 @@ export class KulImage {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
+
+  /** Creates an instance of an Image entity. */
+  static create(
+    newImage: Omit<KulImage, ExcludedEntityFields | Relations> &
+      PartialRelations,
+  ): KulImage {
+    const image = new KulImage();
+    Object.assign(image, newImage);
+    return image;
+  }
 
   /** Deletes the image from Cloudinary. */
   @AfterRemove()
@@ -121,15 +137,5 @@ export class KulImage {
   @AfterLoad()
   setDefaultValues() {
     if (!this.keywords) this.keywords = [];
-  }
-
-  /** Creates an instance of an Image entity. */
-  static create(
-    newImage: Omit<KulImage, ExcludedEntityFields | Relations> &
-      PartialRelations,
-  ): KulImage {
-    const image = new KulImage();
-    Object.assign(image, newImage);
-    return image;
   }
 }

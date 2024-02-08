@@ -26,13 +26,18 @@ export class CategoriesService {
   async findAll(
     params: FindCategoriesQueryDto = {},
   ): Promise<FindManyResponse<Category>> {
-    const { offset = 0, limit = 10 } = params;
+    const { offset = 0, limit } = params;
     const [data, total] = await getPaginationResult<Category>({
       repo: this.categoryRepository,
       params,
       queryFields: ["name", "description", "keywords"],
+      filters: {
+        usedFor: params.usedFor,
+      },
     });
-    return { data, total, offset, limit };
+    const response: FindManyResponse<Category> = { data, total, offset };
+    if (limit) response.limit = limit;
+    return response;
   }
 
   /** Find all categories by ids */
@@ -74,15 +79,20 @@ export class CategoriesService {
   /** Update one category by id */
   async updateById(
     id: number,
-    updateCategoryDto: UpdateCategoryDto,
+    { imageId, ...dto }: UpdateCategoryDto,
   ): Promise<Category> {
     const category = await this.findOneById(id);
     if (!category) throw new NotFoundException();
 
-    const updatedCategory = this.categoryRepository.merge(
-      category,
-      updateCategoryDto,
-    );
+    if (imageId !== undefined) {
+      const image = await this.imageRepository.findOne({
+        where: { id: imageId },
+      });
+      if (!image) throw new BadRequestException("Image not found");
+      category.image = image;
+    }
+
+    const updatedCategory = this.categoryRepository.merge(category, dto);
     return this.categoryRepository.save(updatedCategory);
   }
 
