@@ -73,7 +73,10 @@ export class SeederService {
             seed: Seed.create(),
             coordinates: {
               type: "Point",
-              coordinates: [],
+              coordinates: [
+                faker.location.latitude(),
+                faker.location.longitude()
+              ]
             },
           }),
           favoriteShops: [],
@@ -182,7 +185,10 @@ export class SeederService {
             seed: Seed.create(),
             coordinates: {
               type: "Point",
-              coordinates: [],
+              coordinates: [
+                faker.location.latitude(),
+                faker.location.longitude()
+              ]
             },
           }),
           categories: shopCategories,
