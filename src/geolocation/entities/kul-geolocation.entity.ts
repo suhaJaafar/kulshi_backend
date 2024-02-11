@@ -61,6 +61,7 @@ export class KulGeolocation {
   extraInfo?: string;
 
   @Column("geography", { spatialFeatureType: "Point", srid: 4326 })
+  @ApiProperty({ type: KulGeoLocationPoint })
   coordinates: KulGeoLocationPoint;
 
   @JoinColumn()
