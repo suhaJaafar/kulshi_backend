@@ -64,9 +64,11 @@ export class BannersService {
   }
 
   /** Find all banners for admin */
-  async findAllForAdmin(params: FindBannersQueryForAdminDto): Promise<FindManyBannersDto> {
+  async findAllForAdmin(
+    params: FindBannersQueryForAdminDto,
+  ): Promise<FindManyBannersDto> {
     const { offset = 0, limit = 10 } = params;
-    
+
     const [data, total] = await getPaginationResult<Banner>({
       repo: this.bannerRepository,
       params,

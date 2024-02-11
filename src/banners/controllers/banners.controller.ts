@@ -76,8 +76,8 @@ export class BannersController {
   async getBanners(
     @Query() params: FindBannersQueryDto,
   ): Promise<FindManyBannersDto> {
-    if (params.hasOwnProperty('active')) {
-      throw new BadRequestException('Active parameter is not allowed');
+    if (params.hasOwnProperty("active")) {
+      throw new BadRequestException("Active parameter is not allowed");
     }
     return await this.bannersService.findAll(params);
   }

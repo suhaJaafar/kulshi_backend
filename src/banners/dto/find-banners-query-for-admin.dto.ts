@@ -7,7 +7,6 @@ import { Banner } from "@app/entities/banner.entity";
 import { parseStringBoolean } from "@app/utils";
 import { FindBannersQueryDto } from "./find-banners-query.dto";
 
-
 export class FindBannersQueryForAdminDto extends FindBannersQueryDto {
   @Transform(parseStringBoolean)
   @IsOptional()
