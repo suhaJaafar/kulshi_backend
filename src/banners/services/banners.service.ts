@@ -18,6 +18,7 @@ import {
 import { getPaginationResult } from "@app/utils";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { CloudinaryService } from "@app/vendors/cloudinary";
+import { FindBannersQueryForAdminDto } from "@app/dto/find-banners-query-for-admin.dto";
 
 @Injectable()
 export class BannersService {
@@ -62,7 +63,30 @@ export class BannersService {
     }
   }
 
-  /** Find all banners */
+  /** Find all banners for admin */
+  async findAllForAdmin(params: FindBannersQueryForAdminDto): Promise<FindManyBannersDto> {
+    const { offset = 0, limit = 10 } = params;
+    
+    const [data, total] = await getPaginationResult<Banner>({
+      repo: this.bannerRepository,
+      params,
+      queryFields: ["title", "summary"],
+      filters: {
+        active: params.active,
+      },
+      customQuery: (query) => {
+        if (params.current) {
+          const currentDate = new Date();
+          query.andWhere("query.active = true");
+          query.andWhere("query.startAt <= :currentDate", { currentDate });
+          query.andWhere("query.expireAt >= :currentDate", { currentDate });
+        }
+      },
+    });
+
+    return { data, total, offset, limit };
+  }
+
   async findAll(params: FindBannersQueryDto): Promise<FindManyBannersDto> {
     const { offset = 0, limit = 10 } = params;
 
@@ -71,7 +95,7 @@ export class BannersService {
       params,
       queryFields: ["title", "summary"],
       filters: {
-        active: params.active,
+        active: true,
       },
       customQuery: (query) => {
         if (params.current) {
