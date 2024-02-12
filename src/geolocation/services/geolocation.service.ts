@@ -61,14 +61,13 @@ export class GeolocationService {
     const shop = await this.shopsService.findOneByUserId(activeUser.sub);
     if (!shop) throw new NotFoundException();
     if (!shop.location) throw new NotFoundException();
-
+    shop.location = { ...shop.location, ...dto };
     if (lat !== undefined && lng !== undefined) {
       shop.location.coordinates = {
         type: "Point",
         coordinates: [lng, lat],
       };
     }
-    shop.location = this.locationRepo.merge(shop.location, dto);
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const updatedShop = await runner.manager.save(Shop, shop);
       return updatedShop.location!;
@@ -110,7 +109,7 @@ export class GeolocationService {
     const user = await this.usersService.findOneById(activeUser.sub);
     if (!user) throw new ForbiddenException();
     if (!user.location) throw new NotFoundException();
-
+    user.location = { ...user.location, ...dto };
     // Update the coordinates using lat and lng
     if (lat !== undefined && lng !== undefined) {
       user.location.coordinates = {
@@ -118,7 +117,6 @@ export class GeolocationService {
         coordinates: [lng, lat],
       };
     }
-    user.location = this.locationRepo.merge(user.location, dto);
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const updatedUser = await runner.manager.save(User, user);
