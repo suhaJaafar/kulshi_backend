@@ -76,15 +76,15 @@ export class KulGeolocation {
   @ApiProperty({ example: "Next to City Haul tower", nullable: true })
   extraInfo?: string;
 
-  @Column("decimal", { precision: 10, scale: 6, transformer, default: 0.000000 })
+  @Column("decimal", { precision: 10, scale: 6, transformer })
   @IsLatitude()
-  @ApiProperty({ default: 0.000000000 })
+  @ApiProperty({ example: 0.237848734 })
   lat: number;
 
-  @Column("decimal", { precision: 10, scale: 6, transformer, default: 0.000000 })
+  @Column("decimal", { precision: 10, scale: 6, transformer })
   @IsLongitude()
-  @ApiProperty({ default: 0.000000000 })
-  lng: number;
+  @ApiProperty({ example: 0.237848734 })
+    lng: number;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {
