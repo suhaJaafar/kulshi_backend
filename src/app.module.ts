@@ -43,6 +43,7 @@ import { MessagingModule } from "./messaging/messaging.module";
 import { ScheduleModule } from "@nestjs/schedule";
 import { SupportModule } from "./support/support.module";
 import { MailerModule } from "@nestjs-modules/mailer";
+import { EventsModule } from "./events/events.module";
 
 @Module({
   imports: [
@@ -88,6 +89,7 @@ import { MailerModule } from "@nestjs-modules/mailer";
     ViewsModule,
     MessagingModule,
     SupportModule,
+    EventsModule,
   ],
   controllers: [AdminController, AppController, SearchController],
   providers: [AdminService, DbTransactionService],

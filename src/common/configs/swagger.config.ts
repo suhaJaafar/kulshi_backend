@@ -31,6 +31,7 @@ export function setupSwagger(app: INestApplication) {
     [Tag.Banners]: "Banners displayed on the platform",
     [Tag.Bundles]: "Bundles of services",
     [Tag.Categories]: "Categories for grouping services and shops",
+    [Tag.Chat]: "Chat between users and shops",
     [Tag.Faq]: "FAQ of the platform",
     [Tag.OpeningHours]: "Opening Hours for shops of the platform",
     [Tag.PhoneNumbers]: "Phone Numbers for users and shops of the platform",

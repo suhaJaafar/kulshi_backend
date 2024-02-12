@@ -6,6 +6,7 @@ export enum Tag {
   Banners = "Banners",
   Bundles = "Bundles",
   Categories = "Categories",
+  Chat = "Chat",
   Faq = "Faq",
   Favorites = "Favorites",
   Geolocation = "Geolocation",

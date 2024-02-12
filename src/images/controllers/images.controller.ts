@@ -11,6 +11,7 @@ import {
   Post,
   Query,
   UploadedFile,
+  UploadedFiles,
   UseInterceptors,
 } from "@nestjs/common";
 import {
@@ -42,6 +43,7 @@ import {
   FindImagesQueryDto,
   FindManyImagesDto,
 } from "@app/dto/find-images-query.dto";
+import { CreateImagesDto } from "@app/dto/create-image.dto";
 
 @Controller("images")
 @ApiTags(Tag.Images)
@@ -70,6 +72,17 @@ export class ImagesController {
       ...createImageDto,
       file,
       ownerType: ImageOwnerType.CATEGORY,
+    });
+  }
+
+  createChatImages(
+    @UploadedFiles() files: Express.Multer.File[],
+    @Body() { files: _, ...dto }: CreateImagesDto,
+  ) {
+    return this.imagesService.createMultiple({
+      ...dto,
+      files,
+      ownerType: ImageOwnerType.CHAT,
     });
   }
 

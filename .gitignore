@@ -19,7 +19,8 @@ lerna-debug.log*
 /.nyc_output
 
 # IDEs and editors
-/.idea
+.idea
+.fleet
 .project
 .classpath
 .c9/
@@ -35,3 +36,4 @@ lerna-debug.log*
 !.vscode/extensions.json
 
 *.env
+certificates

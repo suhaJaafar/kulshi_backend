@@ -60,3 +60,14 @@ export function parseSimpleArray({ value }: TransformParams) {
   else if (Array.isArray(value)) return value;
   else return [];
 }
+
+export function parseStringJson({ value }: TransformParams) {
+  if (typeof value === "string") {
+    try {
+      return JSON.parse(value);
+    } catch (e) {
+      return {};
+    }
+  } else if (typeof value === "object") return value;
+  else return {};
+}

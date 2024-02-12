@@ -72,6 +72,16 @@ export class UsersService {
     });
   }
 
+  findOneByShopId(
+    shopId: string,
+    options?: FindOneOptions<User>,
+  ): Promise<User | null> {
+    return this.userRepo.findOne({
+      where: { shop: { id: shopId } },
+      ...options,
+    });
+  }
+
   findSelf(activeUser: ActiveUserData): Promise<User | null> {
     return this.findOneById(activeUser.sub, { relations: ["shop"] });
   }
