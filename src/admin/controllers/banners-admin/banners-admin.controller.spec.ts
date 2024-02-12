@@ -1,7 +1,7 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { BannersAdminController } from './banners-admin.controller';
+import { Test, TestingModule } from "@nestjs/testing";
+import { BannersAdminController } from "./banners-admin.controller";
 
-describe('BannersAdminController', () => {
+describe("BannersAdminController", () => {
   let controller: BannersAdminController;
 
   beforeEach(async () => {
@@ -12,7 +12,7 @@ describe('BannersAdminController', () => {
     controller = module.get<BannersAdminController>(BannersAdminController);
   });
 
-  it('should be defined', () => {
+  it("should be defined", () => {
     expect(controller).toBeDefined();
   });
 });
