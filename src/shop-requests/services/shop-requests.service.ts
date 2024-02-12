@@ -22,7 +22,6 @@ import { getPaginationResult } from "@app/utils";
 import { FindShopRequestsQueryDto } from "@app/dto/find-shop-requests-query.dto";
 import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
 import { cityCoordinates } from "../constants";
-import { KulGeoLocationPoint } from "@app/dto/point-geolocation.dto";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { ResendShopRequestNotificationDto } from "@app/dto/resend-shop-request-notification.dto";
 import { ShopRequestsNotificationService } from "@app/services/shop-requests-notification.service";
@@ -179,7 +178,7 @@ export class ShopRequestsService {
               location: KulGeolocation.create({
                 state: shopRequest.state,
                 country: shopRequest.country,
-                coordinates: new KulGeoLocationPoint(),
+                coordinates: shopRequest.coordinates,
               }),
               email: shopRequest.email,
               active: false,

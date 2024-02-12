@@ -27,7 +27,6 @@ import {
   SupportedLanguages,
 } from "@app/enums";
 import { User } from "@app/entities/user.entity";
-import { KulGeoLocationPoint } from "@app/dto/point-geolocation.dto";
 
 type Relations = keyof Pick<ShopRequest, "user">;
 type PartialRelations = Partial<Pick<ShopRequest, Relations>>;
@@ -102,7 +101,6 @@ export class ShopRequest {
   state: IraqiProvinces;
 
   @Column("geography", { spatialFeatureType: "Point", srid: 4326 })
-  @ApiProperty({ type: KulGeoLocationPoint })
   coordinates: Point;
 
   @Column({ nullable: true })
