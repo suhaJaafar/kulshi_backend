@@ -41,6 +41,7 @@ import {
 import { AddShopImagesDto } from "@app/dto/add-shop-images.dto";
 import {
   FindManyShopsDto,
+  FindNearShopsQueryDto,
   FindShopsQueryDto,
 } from "@app/dto/find-shops-query.dto";
 import { ParseUUIDGenericPipe } from "@app/pipes";
@@ -110,6 +111,21 @@ export class ShopsController {
     return shop;
   }
 
+  @Get("/nearby")
+  @Roles(UserRole.USER)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Get all near shops",
+    operationId: "getNearbyShops",
+  })
+  @ApiOkResponse({ type: FindManyShopsDto })
+  async getNearbyShops(
+    @Query() params: FindNearShopsQueryDto,
+  ): Promise<Shop[]> {
+    const nearbyShops = await this.shopsService.findNearbyShops(params);
+    return nearbyShops;
+  }
+
   @Get()
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get all shops", operationId: "getShops" })
@@ -150,7 +166,6 @@ export class ShopsController {
         await this.viewsService.recordViewOf(categories);
       }
     }
-
     return this.shopsService.findAll(params, true);
   }
 

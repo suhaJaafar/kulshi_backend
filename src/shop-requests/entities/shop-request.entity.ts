@@ -3,8 +3,6 @@ import {
   IsEmail,
   IsEnum,
   IsInt,
-  IsLatitude,
-  IsLongitude,
   IsNotEmpty,
   IsNumberString,
   IsOptional,
@@ -19,6 +17,7 @@ import {
   Entity,
   JoinColumn,
   OneToOne,
+  Point,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
@@ -28,6 +27,7 @@ import {
   SupportedLanguages,
 } from "@app/enums";
 import { User } from "@app/entities/user.entity";
+import { GeographyDto } from "@app/dto/geography.dto";
 
 type Relations = keyof Pick<ShopRequest, "user">;
 type PartialRelations = Partial<Pick<ShopRequest, Relations>>;
@@ -101,25 +101,9 @@ export class ShopRequest {
   })
   state: IraqiProvinces;
 
-  @Column({
-    type: "decimal",
-    precision: 10,
-    scale: 8,
-    transformer: { to: (val) => val, from: (val) => parseFloat(val) },
-  })
-  @IsLatitude()
-  @ApiProperty({ type: Number, example: 0.237848734 })
-  lat: number;
-
-  @Column({
-    type: "decimal",
-    precision: 11,
-    scale: 8,
-    transformer: { to: (val) => val, from: (val) => parseFloat(val) },
-  })
-  @IsLongitude()
-  @ApiProperty({ type: Number, example: 12.37287323 })
-  lng: number;
+  @ApiProperty({ type: GeographyDto, description: "[Latitude, Longitude]" })
+  @Column("geography")
+  point: Point;
 
   @Column({ nullable: true })
   @IsEnum(SupportedLanguages)
@@ -166,7 +150,10 @@ export class ShopRequest {
   deletedAt: Date | null;
 
   static create(
-    data: Omit<ShopRequest, ExcludedEntityFields | Relations | "status"> &
+    data: Omit<
+      ShopRequest,
+      ExcludedEntityFields | Relations | "status" | "lat" | "lng"
+    > &
       PartialRelations,
   ) {
     const requestShop = new ShopRequest();

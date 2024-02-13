@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -6,7 +7,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { Point, Repository } from "typeorm";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { CreateGeolocationDto } from "@app/dto/create-geolocation.dto";
 import { ShopsService } from "@app/services/shops.service";
@@ -28,7 +29,7 @@ export class GeolocationService {
 
   async createShopLocation(
     activeUser: ActiveUserData,
-    dto: CreateGeolocationDto,
+    { lat, lng, ...dto }: CreateGeolocationDto,
   ): Promise<KulGeolocation> {
     const shop = await this.shopsService.findOneByUserId(activeUser.sub, {
       loadEagerRelations: false,
@@ -37,7 +38,16 @@ export class GeolocationService {
     if (!shop) throw new NotFoundException();
     if (shop.location) throw new ConflictException();
 
-    shop.location = KulGeolocation.create(dto);
+    // Create a new Point using lat and lng
+    const locationPoint: Point = {
+      type: "Point",
+      coordinates: [lat, lng],
+    };
+
+    shop.location = KulGeolocation.create({
+      ...dto,
+      point: locationPoint,
+    });
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const updatedShop = await runner.manager.save(Shop, shop);
@@ -47,14 +57,22 @@ export class GeolocationService {
 
   async updateShopLocation(
     activeUser: ActiveUserData,
-    dto: UpdateGeolocationDto,
+    { lat, lng, ...dto }: UpdateGeolocationDto,
   ): Promise<KulGeolocation> {
     const shop = await this.shopsService.findOneByUserId(activeUser.sub);
     if (!shop) throw new NotFoundException();
     if (!shop.location) throw new NotFoundException();
-
-    shop.location = this.locationRepo.merge(shop.location, dto);
-
+    shop.location = { ...shop.location, ...dto };
+    if (lat !== undefined || lng !== undefined) {
+      if (lat !== undefined && lng !== undefined) {
+        shop.location.point = {
+          type: "Point",
+          coordinates: [lng, lat],
+        };
+      } else {
+        throw new BadRequestException("Both lat and lng are required.");
+      }
+    }
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const updatedShop = await runner.manager.save(Shop, shop);
       return updatedShop.location!;
@@ -72,7 +90,16 @@ export class GeolocationService {
     if (!user) throw new ForbiddenException();
     if (user.location) throw new ConflictException();
 
-    user.location = KulGeolocation.create(dto);
+    // Create a new Point using lat and lng
+    const locationPoint: Point = {
+      type: "Point",
+      coordinates: [dto.lng, dto.lat],
+    };
+    // Set the Point in the user's location
+    user.location = KulGeolocation.create({
+      ...dto,
+      point: locationPoint,
+    });
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
       await runner.manager.save(User, user);
@@ -82,13 +109,23 @@ export class GeolocationService {
 
   async updateUserLocation(
     activeUser: ActiveUserData,
-    dto: UpdateGeolocationDto,
+    { lat, lng, ...dto }: UpdateGeolocationDto,
   ): Promise<KulGeolocation> {
     const user = await this.usersService.findOneById(activeUser.sub);
     if (!user) throw new ForbiddenException();
     if (!user.location) throw new NotFoundException();
-
-    user.location = this.locationRepo.merge(user.location, dto);
+    user.location = { ...user.location, ...dto };
+    // Update the coordinates using lat and lng
+    if (lat !== undefined || lng !== undefined) {
+      if (lat !== undefined && lng !== undefined) {
+        user.location.point = {
+          type: "Point",
+          coordinates: [lng, lat],
+        };
+      } else {
+        throw new BadRequestException("Both lat and lng are required.");
+      }
+    }
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const updatedUser = await runner.manager.save(User, user);

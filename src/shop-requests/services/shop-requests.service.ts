@@ -68,8 +68,13 @@ export class ShopRequestsService {
             ...dto,
             country: "Iraq",
             state,
-            lat: cityCoordinatesForSelectedCity.lat,
-            lng: cityCoordinatesForSelectedCity.lng,
+            point: {
+              type: "Point",
+              coordinates: [
+                cityCoordinatesForSelectedCity.lng,
+                cityCoordinatesForSelectedCity.lat,
+              ],
+            },
           });
 
           newShopRequest.user = user;
@@ -109,8 +114,13 @@ export class ShopRequestsService {
           );
           if (state && cityCoordinatesForSelectedCity) {
             updatedShopRequest.state = state;
-            updatedShopRequest.lat = cityCoordinatesForSelectedCity.lat;
-            updatedShopRequest.lng = cityCoordinatesForSelectedCity.lng;
+            updatedShopRequest.point = {
+              type: "Point",
+              coordinates: [
+                cityCoordinatesForSelectedCity.lng,
+                cityCoordinatesForSelectedCity.lat,
+              ],
+            };
           }
 
           return await queryRunner.manager.save(updatedShopRequest);
@@ -167,15 +177,15 @@ export class ShopRequestsService {
               user,
               location: KulGeolocation.create({
                 state: shopRequest.state,
-                lat: shopRequest.lat,
-                lng: shopRequest.lng,
                 country: shopRequest.country,
+                point: shopRequest.point,
               }),
               email: shopRequest.email,
               active: false,
               approvedAt: new Date(),
               requestedAt: shopRequest.createdAt,
             });
+
             if (shopRequest.phoneNumber && shopRequest.countryCode) {
               user.shop.phoneNumbers = [
                 PhoneNumber.create({
@@ -186,7 +196,6 @@ export class ShopRequestsService {
             }
             // Add shop role to the user
             user.roles.push(UserRole.SHOP);
-            // Save the changes
             await queryRunner.manager.save(User, user);
             // Update the status to approved
             shopRequest.status = ShopRequestStatus.APPROVED;
@@ -207,6 +216,7 @@ export class ShopRequestsService {
             }
 
             return;
+
           case ShopRequestStatus.REJECTED:
             // Update the status to rejected
             shopRequest.status = ShopRequestStatus.REJECTED;

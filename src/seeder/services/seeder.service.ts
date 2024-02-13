@@ -70,9 +70,14 @@ export class SeederService {
             postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
-            lng: +faker.location.longitude(),
-            lat: +faker.location.latitude(),
             seed: Seed.create(),
+            point: {
+              type: "Point",
+              coordinates: [
+                faker.location.latitude(),
+                faker.location.longitude(),
+              ],
+            },
           }),
           favoriteShops: [],
         });
@@ -177,9 +182,14 @@ export class SeederService {
             postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
-            lng: +faker.location.longitude(),
-            lat: +faker.location.latitude(),
             seed: Seed.create(),
+            point: {
+              type: "Point",
+              coordinates: [
+                faker.location.latitude(),
+                faker.location.longitude(),
+              ],
+            },
           }),
           categories: shopCategories,
           seed: Seed.create(),
