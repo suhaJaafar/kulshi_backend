@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -43,6 +44,7 @@ import {
 } from "@app/dto/find-banners-query.dto";
 import { CreateBannerDto } from "@app/dto/create-banner.dto";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { FindBannersQueryForAdminDto } from "@app/dto/find-banners-query-for-admin.dto";
 
 @Controller("banners")
 @ApiTags(Tag.Banners)

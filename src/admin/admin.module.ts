@@ -10,15 +10,24 @@ import { SearchModule } from "../search/search.module";
 import { SearchIndexController } from "./controllers/search-index.controller";
 import { ShopsAdminController } from "./controllers/shops-admin.controller";
 import { ShopsModule } from "../shops/shops.module";
+import { BannersAdminController } from "./controllers/banners-admin/banners-admin.controller";
+import { BannersModule } from "../banners/banners.module";
 
 @Module({
-  imports: [ShopRequestsModule, BundlesModule, SearchModule, ShopsModule],
+  imports: [
+    ShopRequestsModule,
+    BundlesModule,
+    SearchModule,
+    ShopsModule,
+    BannersModule,
+  ],
   controllers: [
     AdminController,
     ShopRequestsAdminController,
     BundlesAdminController,
     SearchIndexController,
     ShopsAdminController,
+    BannersAdminController,
   ],
   providers: [AdminService, DbTransactionService],
 })

@@ -83,8 +83,8 @@ export class KulGeolocation {
 
   @Column("decimal", { precision: 10, scale: 6, transformer })
   @IsLongitude()
-  @ApiProperty({ example: 12.37287323 })
-  lng: number;
+  @ApiProperty({ example: 0.237848734 })
+    lng: number;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {
