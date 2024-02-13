@@ -27,6 +27,7 @@ import {
   SupportedLanguages,
 } from "@app/enums";
 import { User } from "@app/entities/user.entity";
+import { GeographyDto } from "@app/dto/geography.dto";
 
 type Relations = keyof Pick<ShopRequest, "user">;
 type PartialRelations = Partial<Pick<ShopRequest, Relations>>;
@@ -100,8 +101,9 @@ export class ShopRequest {
   })
   state: IraqiProvinces;
 
-  @Column("geography", { spatialFeatureType: "Point", srid: 4326 })
-  coordinates: Point;
+  @ApiProperty({ type: GeographyDto, description: "[Latitude, Longitude]" })
+  @Column("geography")
+  point: Point;
 
   @Column({ nullable: true })
   @IsEnum(SupportedLanguages)
@@ -148,7 +150,10 @@ export class ShopRequest {
   deletedAt: Date | null;
 
   static create(
-    data: Omit<ShopRequest, ExcludedEntityFields | Relations | "status"> &
+    data: Omit<
+      ShopRequest,
+      ExcludedEntityFields | Relations | "status" | "lat" | "lng"
+    > &
       PartialRelations,
   ) {
     const requestShop = new ShopRequest();

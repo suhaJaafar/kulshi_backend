@@ -68,7 +68,7 @@ export class ShopRequestsService {
             ...dto,
             country: "Iraq",
             state,
-            coordinates: {
+            point: {
               type: "Point",
               coordinates: [
                 cityCoordinatesForSelectedCity.lng,
@@ -114,7 +114,7 @@ export class ShopRequestsService {
           );
           if (state && cityCoordinatesForSelectedCity) {
             updatedShopRequest.state = state;
-            updatedShopRequest.coordinates = {
+            updatedShopRequest.point = {
               type: "Point",
               coordinates: [
                 cityCoordinatesForSelectedCity.lng,
@@ -178,7 +178,7 @@ export class ShopRequestsService {
               location: KulGeolocation.create({
                 state: shopRequest.state,
                 country: shopRequest.country,
-                coordinates: shopRequest.coordinates,
+                point: shopRequest.point,
               }),
               email: shopRequest.email,
               active: false,

@@ -46,7 +46,7 @@ export class GeolocationService {
 
     shop.location = KulGeolocation.create({
       ...dto,
-      coordinates: locationPoint,
+      point: locationPoint,
     });
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
@@ -65,7 +65,7 @@ export class GeolocationService {
     shop.location = { ...shop.location, ...dto };
     if (lat !== undefined || lng !== undefined) {
       if (lat !== undefined && lng !== undefined) {
-        shop.location.coordinates = {
+        shop.location.point = {
           type: "Point",
           coordinates: [lng, lat],
         };
@@ -98,7 +98,7 @@ export class GeolocationService {
     // Set the Point in the user's location
     user.location = KulGeolocation.create({
       ...dto,
-      coordinates: locationPoint,
+      point: locationPoint,
     });
 
     return this.dbTransactionService.runInTransaction(async (runner) => {
@@ -118,7 +118,7 @@ export class GeolocationService {
     // Update the coordinates using lat and lng
     if (lat !== undefined || lng !== undefined) {
       if (lat !== undefined && lng !== undefined) {
-        user.location.coordinates = {
+        user.location.point = {
           type: "Point",
           coordinates: [lng, lat],
         };

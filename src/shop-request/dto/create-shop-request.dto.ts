@@ -9,7 +9,7 @@ export class CreateShopRequestDto extends OmitType(ShopRequest, [
   "deletedAt",
   "createdAt",
   "updatedAt",
-  "coordinates",
+  "point",
 ]) {
   @ApiProperty({ example: 12.37287323 })
   @IsNumber()

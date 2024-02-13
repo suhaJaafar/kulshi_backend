@@ -71,7 +71,7 @@ export class SeederService {
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             seed: Seed.create(),
-            coordinates: {
+            point: {
               type: "Point",
               coordinates: [
                 faker.location.latitude(),
@@ -183,7 +183,7 @@ export class SeederService {
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
             seed: Seed.create(),
-            coordinates: {
+            point: {
               type: "Point",
               coordinates: [
                 faker.location.latitude(),
