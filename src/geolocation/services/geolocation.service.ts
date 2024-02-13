@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -40,7 +41,7 @@ export class GeolocationService {
     // Create a new Point using lat and lng
     const locationPoint: Point = {
       type: "Point",
-      coordinates: [lat,lng]
+      coordinates: [lat, lng],
     };
 
     shop.location = KulGeolocation.create({
@@ -62,11 +63,15 @@ export class GeolocationService {
     if (!shop) throw new NotFoundException();
     if (!shop.location) throw new NotFoundException();
     shop.location = { ...shop.location, ...dto };
-    if (lat !== undefined && lng !== undefined) {
-      shop.location.coordinates = {
-        type: "Point",
-        coordinates: [lng, lat],
-      };
+    if (lat !== undefined || lng !== undefined) {
+      if (lat !== undefined && lng !== undefined) {
+        shop.location.coordinates = {
+          type: "Point",
+          coordinates: [lng, lat],
+        };
+      } else {
+        throw new BadRequestException("Both lat and lng are required.");
+      }
     }
     return this.dbTransactionService.runInTransaction(async (runner) => {
       const updatedShop = await runner.manager.save(Shop, shop);
@@ -111,11 +116,15 @@ export class GeolocationService {
     if (!user.location) throw new NotFoundException();
     user.location = { ...user.location, ...dto };
     // Update the coordinates using lat and lng
-    if (lat !== undefined && lng !== undefined) {
-      user.location.coordinates = {
-        type: "Point",
-        coordinates: [lng, lat],
-      };
+    if (lat !== undefined || lng !== undefined) {
+      if (lat !== undefined && lng !== undefined) {
+        user.location.coordinates = {
+          type: "Point",
+          coordinates: [lng, lat],
+        };
+      } else {
+        throw new BadRequestException("Both lat and lng are required.");
+      }
     }
 
     return this.dbTransactionService.runInTransaction(async (runner) => {

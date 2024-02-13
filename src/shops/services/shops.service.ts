@@ -116,7 +116,6 @@ export class ShopsService {
     return this.repo.find(options);
   }
 
-
   async findAll(
     params: FindShopsQueryDto = {},
     withInactive?: boolean,

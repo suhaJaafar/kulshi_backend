@@ -1,7 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
-import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
-import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { IsBoolean, IsOptional } from "class-validator";
 import { findManyDto } from "@app/dto/find-many.dto";
 import { Banner } from "@app/entities/banner.entity";
 import { parseStringBoolean } from "@app/utils";

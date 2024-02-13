@@ -75,8 +75,8 @@ export class SeederService {
               type: "Point",
               coordinates: [
                 faker.location.latitude(),
-                faker.location.longitude()
-              ]
+                faker.location.longitude(),
+              ],
             },
           }),
           favoriteShops: [],
@@ -187,8 +187,8 @@ export class SeederService {
               type: "Point",
               coordinates: [
                 faker.location.latitude(),
-                faker.location.longitude()
-              ]
+                faker.location.longitude(),
+              ],
             },
           }),
           categories: shopCategories,

@@ -9,7 +9,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { IsInt, IsLatitude, IsLongitude, IsNotEmpty, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import { Shop } from "@app/entities/shop.entity";
 import { User } from "@app/entities/user.entity";
 import { Seed } from "@app/entities/seed.entity";
@@ -60,19 +60,14 @@ export class KulGeolocation {
   @ApiProperty({ example: "Next to City Haul tower", nullable: true })
   extraInfo?: string;
 
-  @IsNumber()
-  @IsOptional()
   @ApiProperty({ type: Number, default: 0.237848734 })
   lat?: number;
 
-  @IsNumber()
-  @IsOptional()
   @ApiProperty({ type: Number, default: 12.37287323 })
   lng?: number;
 
   @Column("geography", { srid: 4326 })
   coordinates: Point;
-
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {

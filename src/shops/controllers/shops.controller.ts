@@ -77,7 +77,6 @@ export class ShopsController {
     return this.shopsService.addImagesAsShopOwner({ images }, user);
   }
 
-
   @Post("phone-number")
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.SHOP)
@@ -188,7 +187,6 @@ export class ShopsController {
     await this.viewsService.recordViewOf([shop]);
     return shop;
   }
-
 
   @Get("admin/by-id/:id")
   @Roles(UserRole.ADMIN)
