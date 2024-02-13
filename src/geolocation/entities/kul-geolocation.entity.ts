@@ -70,9 +70,9 @@ export class KulGeolocation {
   @ApiProperty({ type: Number, default: 12.37287323 })
   lng?: number;
 
-
   @Column("geography", { srid: 4326 })
   coordinates: Point;
+
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {

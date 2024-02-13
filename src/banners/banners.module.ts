@@ -16,5 +16,6 @@ import { ImagesModule } from "../images/images.module";
   ],
   controllers: [BannersController],
   providers: [BannersService, DbTransactionService],
+  exports: [BannersService],
 })
 export class BannersModule {}

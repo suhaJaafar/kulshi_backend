@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { SupportRequestDto } from "@app/dto/support-request.dto";
 import { MailerService } from "@nestjs-modules/mailer";
-import * as process from "process";
 import { SupportedLanguages } from "@app/enums";
 
 @Injectable()
@@ -41,13 +40,6 @@ export class SupportService {
         message,
         arabic: lang === SupportedLanguages.Arabic,
       },
-      attachments: [
-        {
-          filename: "logo.png",
-          path: process.cwd() + "/public/brand-text.png",
-          cid: "logo",
-        },
-      ],
     });
   }
 }

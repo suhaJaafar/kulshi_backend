@@ -35,17 +35,6 @@ export class FindBannersQueryDto extends PaginationQueryDto {
     description: "Current running banners. Status is ignored if this is true",
   })
   current?: boolean;
-
-  @Transform(parseStringBoolean)
-  @IsOptional()
-  @IsBoolean()
-  @ApiProperty({
-    name: "active",
-    required: false,
-    type: Boolean,
-    description: "Banner status (active or inactive)",
-  })
-  active?: boolean;
 }
 
 export class FindManyBannersDto extends findManyDto<Banner>(Banner) {}
