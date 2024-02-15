@@ -10,11 +10,11 @@ export class CreateGeolocationDto extends PickType(KulGeolocation, [
   "houseNumber",
   "extraInfo",
 ]) {
-  @ApiProperty({ type: "decimal", example: 12.37287323 })
+  @ApiProperty({ example: 12.37287323 })
   @IsNumber()
   lat: number;
 
-  @ApiProperty({ type: "decimal", example: 0.237848734 })
+  @ApiProperty({ example: 0.237848734 })
   @IsNumber()
   lng: number;
 }
