@@ -2,9 +2,9 @@ import { ApiProperty } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
 import { IsBoolean, IsOptional } from "class-validator";
 import { findManyDto } from "@app/dto/find-many.dto";
-import { Banner } from "@app/entities/banner.entity";
 import { parseStringBoolean } from "@app/utils";
 import { FindBannersQueryDto } from "./find-banners-query.dto";
+import { GetBannersDto } from "@app/dto/get-banners.dto";
 
 export class FindBannersQueryForAdminDto extends FindBannersQueryDto {
   @Transform(parseStringBoolean)
@@ -19,4 +19,6 @@ export class FindBannersQueryForAdminDto extends FindBannersQueryDto {
   active?: boolean;
 }
 
-export class FindManyBannersDto extends findManyDto<Banner>(Banner) {}
+export class FindManyBannersDto extends findManyDto<GetBannersDto>(
+  GetBannersDto,
+) {}

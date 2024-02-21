@@ -1,5 +1,4 @@
 import {
-  AfterLoad,
   AfterRemove,
   Column,
   CreateDateColumn,
@@ -132,10 +131,5 @@ export class KulImage {
 
       await cloudinaryService.deleteFile(this.publicId);
     }
-  }
-
-  @AfterLoad()
-  setDefaultValues() {
-    if (!this.keywords) this.keywords = [];
   }
 }

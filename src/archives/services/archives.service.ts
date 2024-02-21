@@ -20,14 +20,7 @@ export class ArchivesService {
   async create(createArchiveDto: CreateArchiveDto): Promise<GetArchiveDto> {
     const newArchive = Archive.create(createArchiveDto);
     const savedArchive = await this.repo.save(newArchive);
-    return {
-      id: savedArchive.id,
-      name: savedArchive.name,
-      lang: savedArchive.lang,
-      slug: savedArchive.slug,
-      content: savedArchive.content,
-      updatedAt: savedArchive.updatedAt,
-    };
+    return GetArchiveDto.fromArchive(savedArchive);
   }
 
   async findAll(
@@ -39,13 +32,7 @@ export class ArchivesService {
       repo: this.repo,
       params,
       queryFields: ["name", "slug"],
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        lang: true,
-        updatedAt: true,
-      },
+      select: GetArchivesDto.Select,
     });
 
     return { data, total, offset, limit };
@@ -54,7 +41,7 @@ export class ArchivesService {
   findOneById(id: number): Promise<GetArchiveDto | null> {
     return this.repo.findOne({
       where: { id },
-      select: ["id", "name", "lang", "slug", "content", "updatedAt"],
+      select: GetArchiveDto.Select,
     });
   }
 
@@ -64,7 +51,7 @@ export class ArchivesService {
   ): Promise<GetArchiveDto | null> {
     return this.repo.findOne({
       where: { slug, lang },
-      select: ["id", "name", "lang", "slug", "content", "updatedAt"],
+      select: GetArchiveDto.Select,
     });
   }
 
@@ -76,14 +63,7 @@ export class ArchivesService {
     if (!archive) throw new NotFoundException();
     const updatedArchive = this.repo.merge(archive, updateArchiveDto);
     const savedArchive = await this.repo.save(updatedArchive);
-    return {
-      id: savedArchive.id,
-      name: savedArchive.name,
-      lang: savedArchive.lang,
-      slug: savedArchive.slug,
-      content: savedArchive.content,
-      updatedAt: savedArchive.updatedAt,
-    };
+    return GetArchiveDto.fromArchive(savedArchive);
   }
 
   async remove(id: number): Promise<void> {
