@@ -1,21 +1,16 @@
 import { IsIn, IsOptional, IsString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
-import { KulUnit } from "@app/entities/unit.entity";
 import { findManyDto } from "@app/dto/find-many.dto";
+import { UnitDto } from "@app/dto/Unit.dto";
 
-const OrderProps: Array<keyof KulUnit> = [
-  "id",
-  "name",
-  "createdAt",
-  "updatedAt",
-];
+const OrderProps: Array<keyof UnitDto> = ["id", "name"];
 
 export class FindUnitsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
   @IsIn(OrderProps)
   @ApiProperty({ required: false, enum: OrderProps })
-  orderBy?: keyof KulUnit;
+  orderBy?: keyof UnitDto;
 }
-export class FindManyUnitsDto extends findManyDto<KulUnit>(KulUnit) {}
+export class FindManyUnitsDto extends findManyDto<UnitDto>(UnitDto) {}
