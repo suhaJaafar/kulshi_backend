@@ -1,27 +1,18 @@
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import {
   Brackets,
+  FindOptionsSelect,
   ObjectLiteral,
   Repository,
   SelectQueryBuilder,
 } from "typeorm";
 import { InternalServerErrorException } from "@nestjs/common";
 
-type Primitive = string | number | boolean | bigint | symbol | undefined | null;
-
-type DeepKeyOf<T> = {
-  [K in keyof T]?: T[K] extends Primitive | undefined
-    ? true
-    : T[K] extends Array<infer R> | undefined
-    ? DeepKeyOf<R>
-    : DeepKeyOf<T[K]>;
-};
-
 interface Options<T extends ObjectLiteral> {
   /** Repository of the entity */
   repo: Repository<T>;
   /** Fields to select */
-  select?: DeepKeyOf<T>;
+  select?: FindOptionsSelect<T>;
   /** Pagination query parameters */
   params: PaginationQueryDto;
   /** Fields to search */
@@ -47,27 +38,10 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
   if (!query.expressionMap.mainAlias) throw new InternalServerErrorException();
 
   if (select) {
-    // Find select field that are set to boolean
-    const wholeFields: string[] = [];
-    const relationFields: Partial<Record<string, DeepKeyOf<T>>> = {};
-    Object.keys(select).forEach((field) => {
-      if (typeof select[field] === "boolean") {
-        wholeFields.push(field);
-      } else {
-        relationFields[field] = select[field] as any;
-      }
-    });
-    // select whole fields
-    query.select(wholeFields.map((field) => `query.${String(field)}`));
-    // load relations with selected fields
-    Object.keys(relationFields).forEach((relation) => {
-      query.leftJoin(`query.${String(relation)}`, String(relation));
-      query.addSelect(
-        Object.keys(relationFields[relation]!).map(
-          (field) => `${String(relation)}.${String(field)}`,
-        ),
-      );
-    });
+    findAndLoadRelations(query, select);
+    const ref: { list: string[] } = { list: [] };
+    injectSelectionIntoList(query, select, ref);
+    query.select(ref.list);
   }
 
   if (params.query && queryFields.length) {
@@ -92,7 +66,7 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
         if (Array.isArray(filters[filter])) {
           operator = "@>";
         }
-        query.andWhere(`query.${filter} ${operator} :${filter}`, {
+        query.andWhere(`${query.alias}.${filter} ${operator} :${filter}`, {
           [filter]: filters[filter],
         });
       }
@@ -107,7 +81,7 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
   query.take(params.limit ?? 10);
 
   if (params.orderBy && params.order) {
-    query.orderBy(`query.${params.orderBy}`, params.order);
+    query.orderBy(`${query.alias}.${params.orderBy}`, params.order);
   }
 
   if (withDeleted) {
@@ -115,4 +89,36 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
   }
 
   return query.getManyAndCount();
+}
+
+/** Recursively find and load relations */
+function findAndLoadRelations<T extends ObjectLiteral>(
+  query: SelectQueryBuilder<T>,
+  select: FindOptionsSelect<T>,
+  prefix: string = query.alias,
+) {
+  Object.keys(select).forEach((field) => {
+    if (typeof select[field] !== "boolean") {
+      const relation = String(field);
+      query.leftJoinAndSelect(`${prefix}.${relation}`, relation);
+      findAndLoadRelations(query, select[field] as any, relation);
+    }
+  });
+}
+
+/** Recursively inject selection into list */
+function injectSelectionIntoList<T extends ObjectLiteral>(
+  query: SelectQueryBuilder<T>,
+  select: FindOptionsSelect<T>,
+  ref: { list: string[] },
+  prefix: string = query.alias,
+) {
+  Object.keys(select).forEach((field) => {
+    if (typeof select[field] === "boolean") {
+      ref.list.push(`${prefix}.${field}`);
+    } else {
+      const relation = String(field);
+      injectSelectionIntoList(query, select[field] as any, ref, relation);
+    }
+  });
 }

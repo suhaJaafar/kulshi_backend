@@ -57,7 +57,7 @@ export class BannersService {
     // Try to save all changes
     try {
       const savedBanner = await this.repo.save(newBanner);
-      return GetBannerDto.fromBanner(savedBanner);
+      return GetBannerDto.fromEntity(savedBanner);
     } catch (error) {
       this.logger.error(error);
       // Delete uploaded image if failed to save banner
@@ -96,7 +96,7 @@ export class BannersService {
   async findOneById(id: number): Promise<GetBannerDto | null> {
     return this.repo.findOne({
       where: { id },
-      relations: { cover: true },
+      relations: GetBannerDto.Relations,
       select: GetBannerDto.Select,
     });
   }
@@ -106,7 +106,10 @@ export class BannersService {
     id: number,
     { file, ...updateBannerDto }: UpdateBannerDto,
   ): Promise<GetBannerDto> {
-    let banner = await this.repo.findOneBy({ id });
+    let banner = await this.repo.findOne({
+      where: { id },
+      relations: GetBannerDto.Relations,
+    });
     if (!banner) throw new NotFoundException();
 
     banner = this.repo.merge(banner, updateBannerDto);
@@ -135,7 +138,7 @@ export class BannersService {
         // Delete old image
         if (imageToDelete) await runner.manager.remove(imageToDelete);
 
-        return GetBannerDto.fromBanner(banner);
+        return GetBannerDto.fromEntity(banner);
       });
     } catch (error) {
       this.logger.error(error);

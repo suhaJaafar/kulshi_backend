@@ -1,5 +1,6 @@
 import { PickType } from "@nestjs/swagger";
 import { Archive } from "@app/entities/archive.entity";
+import { FindOptionsSelect } from "typeorm";
 
 export class GetArchivesDto extends PickType(Archive, [
   "id",
@@ -8,7 +9,7 @@ export class GetArchivesDto extends PickType(Archive, [
   "slug",
   "updatedAt",
 ]) {
-  static get Select(): Partial<Record<keyof GetArchivesDto, true>> {
+  static get Select(): FindOptionsSelect<GetArchivesDto> {
     return {
       id: true,
       name: true,
@@ -18,13 +19,13 @@ export class GetArchivesDto extends PickType(Archive, [
     };
   }
 
-  static fromArchive(archive: Archive): GetArchivesDto {
+  static fromEntity(entity: Archive): GetArchivesDto {
     return {
-      id: archive.id,
-      name: archive.name,
-      lang: archive.lang,
-      slug: archive.slug,
-      updatedAt: archive.updatedAt,
+      id: entity.id,
+      name: entity.name,
+      lang: entity.lang,
+      slug: entity.slug,
+      updatedAt: entity.updatedAt,
     };
   }
 }

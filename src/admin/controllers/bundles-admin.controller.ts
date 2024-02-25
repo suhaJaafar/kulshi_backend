@@ -34,6 +34,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { BundleDto } from "@app/dto/bundle.dto";
 
 @Controller("admin/bundles")
 @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -53,9 +54,9 @@ export class BundlesAdminController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   async createBundleAdmin(
-    @Body() dto: CreateBundleAsAdminDto,
-  ): Promise<Bundle> {
-    return this.bundlesService.create(dto);
+    @Body() { shopId, ...dto }: CreateBundleAsAdminDto,
+  ): Promise<BundleDto> {
+    return await this.bundlesService.create(shopId, dto, true);
   }
 
   @Patch("by-id/:id")
@@ -65,15 +66,15 @@ export class BundlesAdminController {
   })
   @ApiParam({ name: "id", description: "Bundle ID" })
   @ApiBody({ type: UpdateBundleAsAdminDto })
-  @ApiOkResponse({ type: Bundle })
+  @ApiOkResponse({ type: BundleDto })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiUnauthorizedGenericResponse()
   async updateBundle(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() dto: UpdateBundleAsAdminDto,
-  ): Promise<Bundle> {
-    return this.bundlesService.updateBundleAsAdmin(id, dto);
+  ): Promise<BundleDto> {
+    return this.bundlesService.updateBundleAsAdmin({ ...dto, id });
   }
 
   @Delete("by-id/:id")
@@ -90,7 +91,7 @@ export class BundlesAdminController {
   async deleteBundle(
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<void> {
-    await this.bundlesService.delete(id);
+    await this.bundlesService.deleteById(id);
     return;
   }
 }

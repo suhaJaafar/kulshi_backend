@@ -20,7 +20,7 @@ export class ArchivesService {
   async create(createArchiveDto: CreateArchiveDto): Promise<GetArchiveDto> {
     const newArchive = Archive.create(createArchiveDto);
     const savedArchive = await this.repo.save(newArchive);
-    return GetArchiveDto.fromArchive(savedArchive);
+    return GetArchiveDto.fromEntity(savedArchive);
   }
 
   async findAll(
@@ -63,7 +63,7 @@ export class ArchivesService {
     if (!archive) throw new NotFoundException();
     const updatedArchive = this.repo.merge(archive, updateArchiveDto);
     const savedArchive = await this.repo.save(updatedArchive);
-    return GetArchiveDto.fromArchive(savedArchive);
+    return GetArchiveDto.fromEntity(savedArchive);
   }
 
   async remove(id: number): Promise<void> {

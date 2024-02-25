@@ -1,6 +1,8 @@
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Banner } from "@app/entities/banner.entity";
-import { KulImageDto } from "@app/dto/kul-image.dto";
+import { ImageDto } from "@app/dto/image.dto";
+import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
+import { GetBannersDto } from "@app/dto/get-banners.dto";
 
 export class GetBannerDto extends PickType(Banner, [
   "id",
@@ -12,14 +14,10 @@ export class GetBannerDto extends PickType(Banner, [
   "expireAt",
   "updatedAt",
 ]) {
-  @ApiProperty({ type: KulImageDto })
-  cover: KulImageDto;
+  @ApiProperty({ type: ImageDto })
+  cover: ImageDto;
 
-  static get Select(): Partial<
-    Record<keyof Omit<GetBannerDto, "cover">, true> & {
-      cover: Partial<Record<keyof KulImageDto, true>>;
-    }
-  > {
+  static get Select(): FindOptionsSelect<GetBannerDto> {
     return {
       id: true,
       title: true,
@@ -29,21 +27,27 @@ export class GetBannerDto extends PickType(Banner, [
       startAt: true,
       expireAt: true,
       updatedAt: true,
-      cover: KulImageDto.Select,
+      cover: ImageDto.Select,
     };
   }
 
-  static fromBanner(banner: Banner): GetBannerDto {
+  static get Relations(): FindOptionsRelations<GetBannersDto> {
     return {
-      id: banner.id,
-      title: banner.title,
-      summary: banner.summary,
-      content: banner.content,
-      active: banner.active,
-      startAt: banner.startAt,
-      expireAt: banner.expireAt,
-      updatedAt: banner.updatedAt,
-      cover: KulImageDto.fromKulImage(banner.cover),
+      cover: true,
+    };
+  }
+
+  static fromEntity(entity: Banner): GetBannerDto {
+    return {
+      id: entity.id,
+      title: entity.title,
+      summary: entity.summary,
+      content: entity.content,
+      active: entity.active,
+      startAt: entity.startAt,
+      expireAt: entity.expireAt,
+      updatedAt: entity.updatedAt,
+      cover: ImageDto.fromEntity(entity.cover),
     };
   }
 }

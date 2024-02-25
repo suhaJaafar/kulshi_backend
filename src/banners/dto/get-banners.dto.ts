@@ -1,6 +1,7 @@
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Banner } from "@app/entities/banner.entity";
-import { KulImageDto } from "@app/dto/kul-image.dto";
+import { ImageDto } from "@app/dto/image.dto";
+import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
 export class GetBannersDto extends PickType(Banner, [
   "id",
@@ -9,21 +10,34 @@ export class GetBannersDto extends PickType(Banner, [
   "active",
   "expireAt",
 ]) {
-  @ApiProperty({ type: KulImageDto })
-  cover: KulImageDto;
+  @ApiProperty({ type: ImageDto })
+  cover: ImageDto;
 
-  static get Select(): Partial<
-    Record<keyof Omit<GetBannersDto, "cover">, true> & {
-      cover: Partial<Record<keyof KulImageDto, true>>;
-    }
-  > {
+  static get Select(): FindOptionsSelect<GetBannersDto> {
     return {
       id: true,
       title: true,
       summary: true,
       active: true,
       expireAt: true,
-      cover: KulImageDto.Select,
+      cover: ImageDto.Select,
+    };
+  }
+
+  static get Relations(): FindOptionsRelations<GetBannersDto> {
+    return {
+      cover: true,
+    };
+  }
+
+  static fromEntity(entity: Banner): GetBannersDto {
+    return {
+      id: entity.id,
+      title: entity.title,
+      summary: entity.summary,
+      active: entity.active,
+      expireAt: entity.expireAt,
+      cover: ImageDto.fromEntity(entity.cover),
     };
   }
 }
