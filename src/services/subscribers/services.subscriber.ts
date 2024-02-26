@@ -9,6 +9,8 @@ import {
 import { Logger } from "@nestjs/common";
 import { Service } from "@app/entities/service.entity";
 import { SearchIndexService } from "@app/services/search-index.service";
+import { Shop } from "@app/entities/shop.entity";
+import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 
 @EventSubscriber()
 export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
@@ -26,8 +28,12 @@ export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
 
   async afterInsert(event: InsertEvent<Service>): Promise<void> {
     try {
-      await this.searchIndexService.insertOrUpdateServiceIndex(event.entity);
-      this.logger.log("Service index inserted:", event.entity);
+      const location = await this.getShopLocation(event);
+      await this.searchIndexService.insertOrUpdateServiceIndex(
+        event.entity,
+        location,
+      );
+      this.logger.log("Service index inserted:", JSON.stringify(event.entity));
     } catch (error) {
       this.logger.error("Error inserting service into Algolia:", error);
     }
@@ -35,10 +41,15 @@ export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
 
   async afterUpdate(event: UpdateEvent<Service>): Promise<void> {
     try {
+      const location = await this.getShopLocation(event);
       await this.searchIndexService.insertOrUpdateServiceIndex(
         event.databaseEntity,
+        location,
       );
-      this.logger.log("Service index updated:", event.databaseEntity);
+      this.logger.log(
+        "Service index updated:",
+        JSON.stringify(event.databaseEntity),
+      );
     } catch (error) {
       this.logger.error("Error updating service in Algolia:", error);
     }
@@ -47,9 +58,32 @@ export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
   async afterRemove(event: RemoveEvent<Service>): Promise<void> {
     try {
       await this.searchIndexService.removeServiceIndex(event.databaseEntity);
-      this.logger.log("Service index removed:", event.databaseEntity);
+      this.logger.log(
+        "Service index removed:",
+        JSON.stringify(event.databaseEntity),
+      );
     } catch (error) {
       this.logger.error("Error removing service from Algolia:", error);
     }
+  }
+
+  private async getShopLocation(
+    event: InsertEvent<Service> | UpdateEvent<Service>,
+  ): Promise<KulGeolocation | undefined> {
+    if (!event.entity?.shopId) return undefined;
+
+    const shop = await event.queryRunner.manager.findOne(Shop, {
+      loadEagerRelations: false,
+      where: { id: event.entity.shopId },
+      select: {
+        location: {
+          point: true as any,
+        },
+      },
+      relations: {
+        location: true,
+      },
+    });
+    return shop?.location ?? undefined;
   }
 }

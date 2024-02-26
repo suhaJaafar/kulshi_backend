@@ -7,7 +7,7 @@ import { Bundle } from "@app/entities/bundle.entity";
 import { FindManyBundlesDto } from "@app/dto/find-bundles-query.dto";
 import { FindManyShopsDto } from "@app/dto/find-shops-query.dto";
 import { FindManyServicesDto } from "@app/dto/find-services-query.dto";
-import { SearchQueryDto } from "@app/dto/search-query.dto";
+import { SearchQueryDto, SearchQueryLocationDto } from "@app/dto/search-query.dto";
 import { AlgoliaService } from "@app/vendors/algolia";
 import { ShopsService } from "@app/services/shops.service";
 import { ServicesService } from "@app/services/services.service";
@@ -40,14 +40,24 @@ export class SearchService {
     query,
     offset = 0,
     limit = 10,
-  }: SearchQueryDto): Promise<FindManyShopsDto> {
+    lat,
+    lng, 
+    radius,
+  }: SearchQueryLocationDto): Promise<FindManyShopsDto> {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
-    const result = await this.shopsIndex.search<Shop>(query, {
+    const searchParams: any = {
       page,
       facetFilters: ["active:true"],
       hitsPerPage: limit,
-    });
-
+    };
+    // Add geolocation parameters only if both lat and lng are provided
+    if (lat !== undefined && lng !== undefined) {
+      searchParams.aroundLatLng = `${lat},${lng}`;
+      if (radius !== undefined) {
+        searchParams.aroundRadius = radius;
+      }
+    }
+    const result = await this.shopsIndex.search<Shop>(query, searchParams);  
     const listOfIDs = result.hits.map((hit) => hit.objectID);
 
     const data = await this.shopsService.find({
@@ -74,14 +84,24 @@ export class SearchService {
     query,
     offset = 0,
     limit = 10,
-  }: SearchQueryDto): Promise<FindManyServicesDto> {
+    lat,
+    lng, 
+    radius,
+  }: SearchQueryLocationDto): Promise<FindManyServicesDto> {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
-    const result = await this.servicesIndex.search<Service>(query, {
+    const searchParams: any = {
       page,
       facetFilters: ["active:true"],
       hitsPerPage: limit,
-    });
-
+    };
+    // Add geolocation parameters only if both lat and lng are provided
+    if (lat !== undefined && lng !== undefined) {
+      searchParams.aroundLatLng = `${lat},${lng}`;
+      if (radius !== undefined) {
+        searchParams.aroundRadius = radius;
+      }
+    }
+    const result = await this.servicesIndex.search<Service>(query, searchParams); 
     const listOfIDs = result.hits.map((hit) => hit.objectID);
 
     const data = await this.servicesService.find({
@@ -109,14 +129,24 @@ export class SearchService {
     query,
     offset = 0,
     limit = 10,
-  }: SearchQueryDto): Promise<FindManyBundlesDto> {
+    lat,
+    lng, 
+    radius,
+  }: SearchQueryLocationDto): Promise<FindManyBundlesDto> {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
-    const result = await this.bundlesIndex.search<Bundle>(query, {
+    const searchParams: any = {
       page,
       facetFilters: ["active:true"],
       hitsPerPage: limit,
-    });
-
+    };
+    // Add geolocation parameters only if both lat and lng are provided
+    if (lat !== undefined && lng !== undefined) {
+      searchParams.aroundLatLng = `${lat},${lng}`;
+      if (radius !== undefined) {
+        searchParams.aroundRadius = radius;
+      }
+    }
+    const result = await this.bundlesIndex.search<Bundle>(query, searchParams); 
     const listOfIDs = result.hits.map((hit) => hit.objectID);
 
     const data = await this.bundlesService.find({

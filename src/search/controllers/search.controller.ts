@@ -6,7 +6,7 @@ import { AuthType, Tag } from "@app/enums";
 import { FindManyShopsDto } from "@app/dto/find-shops-query.dto";
 import { FindManyServicesDto } from "@app/dto/find-services-query.dto";
 import { FindManyBundlesDto } from "@app/dto/find-bundles-query.dto";
-import { SearchQueryDto } from "@app/dto/search-query.dto";
+import { SearchQueryDto, SearchQueryLocationDto } from "@app/dto/search-query.dto";
 import { FindManyFaqsDto } from "@app/dto/find-faqs-query.dto";
 
 @Controller("search")
@@ -22,7 +22,7 @@ export class SearchController {
     operationId: "searchShops",
   })
   @ApiOkResponse({ type: FindManyShopsDto })
-  async searchShopsV1(@Query() params: SearchQueryDto) {
+  async searchShopsV1(@Query() params: SearchQueryLocationDto) {
     return this.searchService.searchShops(params);
   }
 
@@ -32,7 +32,7 @@ export class SearchController {
     operationId: "searchServices",
   })
   @ApiOkResponse({ type: FindManyServicesDto })
-  async searchServices(@Query() params: SearchQueryDto) {
+  async searchServices(@Query() params: SearchQueryLocationDto) {
     return this.searchService.searchServices(params);
   }
 
@@ -42,7 +42,7 @@ export class SearchController {
     operationId: "searchBundles",
   })
   @ApiOkResponse({ type: FindManyBundlesDto })
-  async searchBundles(@Query() params: SearchQueryDto) {
+  async searchBundles(@Query() params: SearchQueryLocationDto) {
     return this.searchService.searchBundles(params);
   }
 

@@ -11,6 +11,11 @@ import { SearchIndexService } from "@app/services/search-index.service";
 import { UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { Logger } from "@nestjs/common";
+import { Service } from "@app/entities/service.entity";
+import { Bundle } from "@app/entities/bundle.entity";
+import { ServicesService } from "@app/services/services.service";
+import { BundlesService } from "@app/services/bundles.service";
+import { ShopsService } from "@app/services/shops.service";
 
 @EventSubscriber()
 export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
@@ -18,6 +23,9 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   constructor(
     connection: Connection,
     private readonly searchIndexService: SearchIndexService,
+    private readonly servicesService: ServicesService,
+    private readonly bundlesService: BundlesService,
+    private readonly shopsService: ShopsService,
   ) {
     connection.subscribers.push(this);
   }
@@ -36,13 +44,46 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   }
 
   async afterUpdate(event: UpdateEvent<Shop>): Promise<void> {
+    this.logger.debug("Database Entity", JSON.stringify(event.databaseEntity));
+    const shop = await event.queryRunner.manager.findOne(Shop, {
+      loadEagerRelations: false,
+      where: { id: event.databaseEntity.id },
+      relations: {
+        services: true,
+        bundles: true,
+        location: true,
+      },
+    });
+
+    if (!shop) {
+      return;
+    }
+
     try {
-      await this.searchIndexService.insertOrUpdateShopIndex(
-        event.databaseEntity,
-      );
+      await this.searchIndexService.insertOrUpdateShopIndex(shop);
       this.logger.log("Shop index updated");
+
+      // Update services and bundles indices
+      if (shop.services?.length) {
+        await this.searchIndexService.insertOrUpdateServices(
+          shop.services,
+          shop.location,
+        );
+      }
+
+      if (shop.bundles?.length) {
+        await this.searchIndexService.insertOrUpdateBundles(
+          shop.bundles,
+          shop.location,
+        );
+      }
+
+      this.logger.log("Related services and bundles indices updated");
     } catch (error) {
-      this.logger.error("Error updating shop in Algolia:", error);
+      this.logger.error(
+        "Error while updating shop and related entities in Algolia:",
+        error,
+      );
     }
   }
 
