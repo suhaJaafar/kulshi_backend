@@ -40,8 +40,8 @@ import {
   Roles,
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
-import { OpeningHour } from "@app/entities/opening-hour.entity";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { OpeningHourDto } from "@app/dto/opening-hour.dto";
 
 @Controller("opening-hours")
 @ApiTags(Tag.OpeningHours)
@@ -57,14 +57,14 @@ export class OpeningHoursController {
     operationId: "createOpeningHour",
   })
   @ApiBody({ type: CreateOpeningHourDto })
-  @ApiCreatedResponse({ type: OpeningHour })
+  @ApiCreatedResponse({ type: OpeningHourDto })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiConflictGenericResponse()
   create(
     @Body() dto: CreateOpeningHourDto,
     @ActiveUser() user: ActiveUserData,
-  ): Promise<OpeningHour> {
+  ): Promise<OpeningHourDto> {
     return this.openingHoursService.createAsShopOwner(dto, user);
   }
 
@@ -79,14 +79,14 @@ export class OpeningHoursController {
       "💡 Opening hours are collected in **Baghdad time** and stored in **UTC timezone**.",
   })
   @ApiBody({ type: CreateOpeningHourV2Dto })
-  @ApiCreatedResponse({ type: OpeningHour })
+  @ApiCreatedResponse({ type: OpeningHourDto })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiConflictGenericResponse()
   createV2(
     @Body() dto: CreateOpeningHourV2Dto,
     @ActiveUser() user: ActiveUserData,
-  ): Promise<OpeningHour> {
+  ): Promise<OpeningHourDto> {
     return this.openingHoursService.createAsShopOwnerV2(dto, user);
   }
 
@@ -102,11 +102,11 @@ export class OpeningHoursController {
     format: "uuid",
     example: "ebf4068a-09b3-45ff-ab1a-bdf1c8de0e07",
   })
-  @ApiOkResponse({ type: [OpeningHour] })
+  @ApiOkResponse({ type: [OpeningHourDto] })
   @ApiBadRequestGenericResponse()
   async getOpeningHoursByShopId(
     @Param("shopId") shopId: string,
-  ): Promise<OpeningHour[]> {
+  ): Promise<OpeningHourDto[]> {
     return this.openingHoursService.findAllByShopId(shopId);
   }
 
@@ -119,12 +119,13 @@ export class OpeningHoursController {
     operationId: "getOpeningHourById",
   })
   @ApiParam({ name: "id", type: Number })
+  @ApiOkResponse({ type: OpeningHourDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   async getOpeningHourById(
     @Param("id") id: number,
     @ActiveUser() user: ActiveUserData,
-  ): Promise<OpeningHour> {
+  ): Promise<OpeningHourDto> {
     const openingHour = await this.openingHoursService.findOneAsShopOwner(
       id,
       user,
@@ -142,14 +143,14 @@ export class OpeningHoursController {
   })
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateOpeningHourDto })
-  @ApiOkResponse({ type: OpeningHour })
+  @ApiOkResponse({ type: OpeningHourDto })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
   async update(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateOpeningHourDto: UpdateOpeningHourDto,
     @ActiveUser() user: ActiveUserData,
-  ): Promise<OpeningHour> {
+  ): Promise<OpeningHourDto> {
     return this.openingHoursService.updateOneAsShopOwner(
       id,
       updateOpeningHourDto,
@@ -169,14 +170,14 @@ export class OpeningHoursController {
   })
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateOpeningHourV2Dto })
-  @ApiOkResponse({ type: OpeningHour })
+  @ApiOkResponse({ type: OpeningHourDto })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
   async updateV2(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() dto: UpdateOpeningHourV2Dto,
     @ActiveUser() user: ActiveUserData,
-  ): Promise<OpeningHour> {
+  ): Promise<OpeningHourDto> {
     return this.openingHoursService.updateOneAsShopOwnerV2(id, dto, user);
   }
 
