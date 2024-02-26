@@ -1,0 +1,63 @@
+import { ApiProperty, PickType } from "@nestjs/swagger";
+import { Service } from "@app/entities/service.entity";
+import { ImageDto } from "@app/dto/image.dto";
+import { CategoryDto } from "@app/dto/category.dto";
+import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
+import { UnitDto } from "@app/dto/Unit.dto";
+
+export class ServiceDto extends PickType(Service, [
+  "id",
+  "name",
+  "summary",
+  "description",
+  "price",
+  "priceTo",
+  "active",
+]) {
+  @ApiProperty({ type: ImageDto, nullable: true })
+  cover?: ImageDto;
+
+  @ApiProperty({ type: CategoryDto })
+  category: CategoryDto;
+
+  @ApiProperty({ type: UnitDto })
+  unit: UnitDto;
+
+  static get Select(): FindOptionsSelect<ServiceDto> {
+    return {
+      id: true,
+      name: true,
+      summary: true,
+      description: true,
+      price: true,
+      priceTo: true,
+      active: true,
+      unit: UnitDto.Select,
+      cover: ImageDto.Select,
+      category: CategoryDto.Select,
+    };
+  }
+
+  static get Relations(): FindOptionsRelations<ServiceDto> {
+    return {
+      unit: true,
+      cover: true,
+      category: true,
+    };
+  }
+
+  static fromEntity(entity: Service): ServiceDto {
+    return {
+      id: entity.id,
+      name: entity.name,
+      summary: entity.summary,
+      description: entity.description,
+      price: entity.price,
+      priceTo: entity.priceTo,
+      active: entity.active,
+      unit: UnitDto.fromEntity(entity.unit),
+      cover: entity.cover ? ImageDto.fromEntity(entity.cover) : undefined,
+      category: CategoryDto.fromEntity(entity.category),
+    };
+  }
+}

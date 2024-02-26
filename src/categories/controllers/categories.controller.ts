@@ -38,6 +38,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { CategoryDto } from "@app/dto/category.dto";
 
 @Controller("categories")
 @ApiTags(Tag.Categories)
@@ -51,7 +52,7 @@ export class CategoriesController {
   @ApiOkResponse({ type: FindManyCategoriesDto })
   getCategories(
     @Query() params?: FindCategoriesQueryDto,
-  ): Promise<FindManyResponse<Category>> {
+  ): Promise<FindManyResponse<CategoryDto>> {
     return this.categoriesService.findAll(params);
   }
 

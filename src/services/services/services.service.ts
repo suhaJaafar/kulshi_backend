@@ -7,7 +7,7 @@ import {
   UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FindManyOptions, FindOneOptions, In, Repository } from "typeorm";
+import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { CreateServiceDto } from "@app/dto/create-service.dto";
 import { UpdateServiceDto } from "@app/dto/update-service.dto";
 import { DbTransactionService } from "@app/services/db-transaction.service";
@@ -26,6 +26,7 @@ import {
   intOutOfRangeBoundary,
 } from "@app/utils";
 import { Category } from "@app/entities/category.entity";
+import { ServiceDto } from "@app/dto/service.dto";
 
 @Injectable()
 export class ServicesService {
@@ -39,17 +40,19 @@ export class ServicesService {
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
-  async createService(dto: CreateServiceDto, shop: Shop): Promise<Service> {
+  async createService(dto: CreateServiceDto, shop: Shop): Promise<ServiceDto> {
     const { file, ...rest } = dto;
 
     let uploadedCoverImage: CloudinaryResponse | undefined;
 
     try {
       return await this.dbTransactionService.runInTransaction(
-        async (queryRunner) => {
+        async (runner) => {
           const categoryRepo =
-            queryRunner.manager.getRepository<Category>("Category");
-          const unit = await this.unitsService.findOneById(dto.unitId);
+            runner.manager.getRepository<Category>("Category");
+          const unit = await runner.manager.findOneBy(KulUnit, {
+            id: dto.unitId,
+          });
           if (!unit) throw new BadRequestException("Unit not found");
 
           const category = await categoryRepo.findOne({
@@ -77,7 +80,8 @@ export class ServicesService {
           }
 
           // Save everything
-          return await queryRunner.manager.save(newService);
+          const savedService = await runner.manager.save(newService);
+          return ServiceDto.fromEntity(savedService);
         },
       );
     } catch (err) {
@@ -104,11 +108,11 @@ export class ServicesService {
   async createAsShopOwner(
     dto: CreateServiceDto,
     user: ActiveUserData,
-  ): Promise<Service> {
+  ): Promise<ServiceDto> {
     const shop = await this.shopsService.findOneByUserId(user.sub);
     if (!shop) throw new UnauthorizedException("Shop not found");
 
-    return this.createService(dto, shop);
+    return await this.createService(dto, shop);
   }
 
   async find(options?: FindManyOptions<Service>) {
@@ -117,67 +121,102 @@ export class ServicesService {
 
   async findAll(
     params: FindServicesQueryDto = {},
-  ): Promise<FindManyResponse<Service>> {
+  ): Promise<FindManyResponse<ServiceDto>> {
     const { offset = 0, limit = 10 } = params;
 
-    const [data, total] = await getPaginationResult<Service>({
+    const [data, total] = await getPaginationResult<ServiceDto>({
       repo: this.repo,
       params,
-      queryFields: ["id", "name", "description"],
+      select: ServiceDto.Select,
+      queryFields: ["id", "name", "summary"],
       filters: {
         active: params.active,
       },
     });
 
-    return { data, total, offset, limit };
+    return { data: data.map(ServiceDto.fromEntity), total, offset, limit };
   }
 
-  async findAllByShopId(
-    shopId: string,
-    servicesIds?: number[],
-  ): Promise<Service[]> {
-    return this.repo.find({
+  async findOwnShopServices(activeUser: ActiveUserData): Promise<ServiceDto[]> {
+    const services = await this.repo.find({
       where: {
-        id: servicesIds ? In(servicesIds) : undefined,
-        shop: { id: shopId },
+        shop: {
+          user: { id: activeUser.sub },
+        },
       },
+      select: ServiceDto.Select,
+      relations: ServiceDto.Relations,
     });
+
+    return services as ServiceDto[];
   }
 
   findOneById(
     id: number,
-    options: FindOneOptions<Service> = {},
-  ): Promise<Service | null> {
+    options: FindOneOptions<ServiceDto> = {},
+  ): Promise<ServiceDto | null> {
     return this.repo.findOne({
       ...options,
       where: { ...options?.where, id },
+      select: ServiceDto.Select,
+      relations: ServiceDto.Relations,
     });
   }
 
-  async updateServiceById(
-    service: Service,
+  async updateService(
+    id: number,
     { file, unitId, categoryId, ...dto }: UpdateServiceDto,
-  ): Promise<Service> {
+    userId?: string,
+  ): Promise<ServiceDto> {
+    let service: Service | null;
+    const options: FindOneOptions<Service> = {
+      relations: { cover: true, shop: { categories: true } },
+      select: {
+        id: true,
+        cover: { id: true },
+        shop: { id: true, categories: { id: true } },
+      },
+    };
+
+    if (userId) {
+      service = await this.repo.findOne({
+        ...options,
+        where: {
+          id,
+          shop: { user: { id: userId } },
+        },
+      });
+    } else {
+      service = await this.repo.findOne({
+        ...options,
+        where: { id },
+      });
+    }
+
     let uploadedImage: CloudinaryResponse;
     let oldCover: KulImage;
     return await this.dbTransactionService
       .runInTransaction(async (runner) => {
-        const updatedService = this.repo.merge(service, dto);
+        if (!service) throw new NotFoundException();
 
-        if (unitId) {
+        const changes: Partial<Service> = { ...dto };
+
+        if (typeof unitId === "number") {
           const unit = await runner.manager.findOneBy(KulUnit, { id: unitId });
           if (!unit) throw new BadRequestException("Unit not found");
 
-          updatedService.unit = unit;
+          changes.unit = unit;
         }
 
-        if (categoryId) {
-          const category = await runner.manager.findOneBy(Category, {
-            id: categoryId,
-          });
-          if (!category) throw new BadRequestException("Category not found");
+        if (typeof categoryId === "number") {
+          const category = service.shop.categories?.find(
+            (c) => c.id === categoryId,
+          );
+          if (!category) {
+            throw new BadRequestException("Category not found in shop");
+          }
 
-          updatedService.category = category;
+          changes.category = category;
         }
 
         if (file) {
@@ -187,17 +226,22 @@ export class ServicesService {
             this.logger.error(error);
             throw new InternalServerErrorException("Failed to upload image");
           }
-          if (updatedService.cover) oldCover = updatedService.cover;
-          updatedService.cover = KulImage.create({
+          if (service.cover) oldCover = service.cover;
+          changes.cover = KulImage.create({
             url: uploadedImage.url,
             ownerType: ImageOwnerType.SERVICE,
             publicId: uploadedImage.public_id,
           });
         }
 
-        await runner.manager.save(updatedService);
+        await runner.manager.save(Service, { id, ...changes });
         if (oldCover) await runner.manager.remove(KulImage, oldCover);
-        return updatedService;
+        const newService = await runner.manager.findOne(Service, {
+          where: { id },
+          relations: ServiceDto.Relations,
+          select: ServiceDto.Select,
+        });
+        return newService!;
       })
       .catch(async (err) => {
         if (uploadedImage?.publicId) {
@@ -216,29 +260,28 @@ export class ServicesService {
     id: number,
     dto: UpdateServiceDto,
     user: ActiveUserData,
-  ): Promise<Service> {
-    const service = await this.repo.findOne({
-      where: {
-        id,
-        shop: { user: { id: user.sub } },
-      },
-    });
-    if (!service) throw new NotFoundException();
-
-    return this.updateServiceById(service, dto);
+  ): Promise<ServiceDto> {
+    return this.updateService(id, dto, user.sub);
   }
 
   async removeAsShopOwner(id: number, user: ActiveUserData): Promise<void> {
-    const service = await this.repo.findOne({
-      where: {
-        id,
-        shop: { user: { id: user.sub } },
-      },
-    });
-    if (!service) throw new NotFoundException();
+    try {
+      await this.dbTransactionService.runInTransaction(async (runner) => {
+        const service = await runner.manager.findOne(Service, {
+          where: {
+            id,
+            shop: { user: { id: user.sub } },
+          },
+          relations: { cover: true },
+        });
+        if (!service) throw new NotFoundException();
 
-    await this.repo.remove(service);
-    return;
+        await runner.manager.remove(service);
+        await runner.manager.remove(service.cover);
+      });
+    } catch (error) {
+      this.logger.error(error);
+    }
   }
 
   async removeCoverAsShopOwner(

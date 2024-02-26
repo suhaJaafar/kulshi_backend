@@ -12,6 +12,7 @@ import { Category } from "@app/entities/category.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { FindCategoriesQueryDto } from "@app/dto/find-categories-query.dto";
 import { conflictBoundary, getPaginationResult } from "@app/utils";
+import { CategoryDto } from "@app/dto/category.dto";
 
 @Injectable()
 export class CategoriesService {
@@ -25,10 +26,11 @@ export class CategoriesService {
   /** Find all categories */
   async findAll(
     params: FindCategoriesQueryDto = {},
-  ): Promise<FindManyResponse<Category>> {
+  ): Promise<FindManyResponse<CategoryDto>> {
     const { offset = 0, limit } = params;
     const [data, total] = await getPaginationResult<Category>({
       repo: this.categoryRepository,
+      select: CategoryDto.Select,
       params,
       queryFields: ["name", "description", "keywords"],
       filters: {

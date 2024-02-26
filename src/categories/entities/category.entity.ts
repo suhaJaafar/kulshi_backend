@@ -1,5 +1,4 @@
 import {
-  AfterLoad,
   Column,
   CreateDateColumn,
   Entity,
@@ -51,10 +50,7 @@ export class Category {
   @ApiProperty({ enum: CategoryUses, default: CategoryUses.Shop })
   usedFor: CategoryUses;
 
-  @ManyToOne(() => KulImage, (image) => image.categories, {
-    cascade: true,
-    eager: true,
-  })
+  @ManyToOne(() => KulImage, (image) => image.categories, { cascade: true })
   @ApiProperty({ type: () => KulImage })
   image: KulImage;
 
@@ -86,11 +82,6 @@ export class Category {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
-
-  @AfterLoad()
-  setDefaultValues() {
-    if (!this.keywords) this.keywords = [];
-  }
 
   static create(
     data: Omit<Category, ExcludedEntityFields | Relations> & PartialRelations,

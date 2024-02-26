@@ -4,15 +4,9 @@ import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { Category } from "@app/entities/category.entity";
 import { findManyDto } from "@app/dto/find-many.dto";
 import { CategoryUses } from "../category.enum";
+import { CategoryDto } from "@app/dto/category.dto";
 
-const OrderProps: Array<keyof Category> = [
-  "id",
-  "name",
-  "description",
-  "usedFor",
-  "createdAt",
-  "updatedAt",
-];
+const OrderProps: Array<keyof Category> = ["id", "name", "description"];
 
 export class FindCategoriesQueryDto extends PaginationQueryDto {
   @IsOptional()
@@ -31,4 +25,6 @@ export class FindCategoriesQueryDto extends PaginationQueryDto {
   usedFor?: CategoryUses;
 }
 
-export class FindManyCategoriesDto extends findManyDto<Category>(Category) {}
+export class FindManyCategoriesDto extends findManyDto<CategoryDto>(
+  CategoryDto,
+) {}

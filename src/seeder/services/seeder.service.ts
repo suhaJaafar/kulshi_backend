@@ -142,7 +142,7 @@ export class SeederService {
         const shopCategories: Category[] = categories.slice(
           randomIndex,
           randomIndex + 2,
-        );
+        ) as Category[];
 
         const shop = Shop.create({
           name: faker.company.name(),

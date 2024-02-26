@@ -45,6 +45,7 @@ import {
 import { FileValidatorInterceptor } from "@app/interceptors";
 import { ParseIntGenericPipe } from "@app/pipes";
 import { ViewsService } from "@app/services/views.service";
+import { ServiceDto } from "@app/dto/service.dto";
 
 @Controller("services")
 @ApiTags(Tag.Services)
@@ -65,14 +66,14 @@ export class ServicesController {
   @ApiFile({ description: "Image to upload", required: false })
   @ApiBody({ type: CreateServiceDto })
   @ApiOperation({ summary: "Create a service", operationId: "createService" })
-  @ApiCreatedResponse({ type: Service })
+  @ApiCreatedResponse({ type: ServiceDto })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
   create(
     @UploadedFile() file: Express.Multer.File,
     @Body() { file: _, ...dto }: CreateServiceDto,
     @ActiveUser() user: ActiveUserData,
-  ): Promise<Service> {
+  ): Promise<ServiceDto> {
     return this.servicesService.createAsShopOwner({ ...dto, file }, user);
   }
 
@@ -84,7 +85,7 @@ export class ServicesController {
   })
   async getServices(
     @Query() params: FindServicesQueryDto,
-  ): Promise<FindManyResponse<Service>> {
+  ): Promise<FindManyResponse<ServiceDto>> {
     return await this.servicesService.findAll(params);
   }
 
@@ -95,15 +96,30 @@ export class ServicesController {
     operationId: "getServiceById",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiOkResponse({ type: Service })
+  @ApiOkResponse({ type: ServiceDto })
   @ApiNotFoundGenericResponse()
   async getServiceById(
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<Service> {
+  ): Promise<ServiceDto> {
     const service = await this.servicesService.findOneById(id);
     if (!service) throw new NotFoundException();
-    await this.viewsService.recordViewOf([service]);
+    await this.viewsService.recordViewOf([service as Service]);
     return service;
+  }
+
+  @Get("owned")
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.SHOP)
+  @ApiOperation({
+    summary: "Get own shop services",
+    operationId: "getOwnShopServices",
+  })
+  @ApiOkResponse({ type: ServiceDto, isArray: true })
+  @ApiUnauthorizedGenericResponse()
+  getOwnShopServices(
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<ServiceDto[]> {
+    return this.servicesService.findOwnShopServices(user);
   }
 
   @Patch("by-id/:id")
@@ -120,7 +136,7 @@ export class ServicesController {
     operationId: "updateServiceById",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiOkResponse({ type: Service })
+  @ApiOkResponse({ type: ServiceDto })
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
@@ -129,7 +145,7 @@ export class ServicesController {
     @Body() { file: _, ...dto }: UpdateServiceDto,
     @UploadedFile() file: Express.Multer.File,
     @ActiveUser() user: ActiveUserData,
-  ): Promise<Service> {
+  ): Promise<ServiceDto> {
     return this.servicesService.updateAsShopOwner(id, { ...dto, file }, user);
   }
 

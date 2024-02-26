@@ -1,20 +1,17 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
 import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
-import { Service } from "@app/entities/service.entity";
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { findManyDto } from "@app/dto/find-many.dto";
 import { parseStringBoolean } from "@app/utils";
+import { ServiceDto } from "@app/dto/service.dto";
 
-const OrderProps: Array<keyof Service> = [
+const OrderProps: Array<keyof ServiceDto> = [
   "id",
   "name",
   "summary",
-  "description",
   "active",
   "price",
-  "createdAt",
-  "updatedAt",
 ];
 
 export class FindServicesQueryDto extends PaginationQueryDto {
@@ -22,7 +19,7 @@ export class FindServicesQueryDto extends PaginationQueryDto {
   @IsString()
   @IsIn(OrderProps)
   @ApiProperty({ required: false, enum: OrderProps })
-  orderBy?: keyof Service;
+  orderBy?: keyof ServiceDto;
 
   @Transform(parseStringBoolean)
   @IsOptional()
@@ -31,4 +28,4 @@ export class FindServicesQueryDto extends PaginationQueryDto {
   active?: boolean;
 }
 
-export class FindManyServicesDto extends findManyDto<Service>(Service) {}
+export class FindManyServicesDto extends findManyDto<ServiceDto>(ServiceDto) {}
