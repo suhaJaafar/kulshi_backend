@@ -29,8 +29,8 @@ import {
   Roles,
 } from "@app/decorators";
 import { ShopFavoriteDto } from "@app/dto/create-shop.dto";
-import { Shop } from "@app/entities/shop.entity";
 import { ParseUUIDGenericPipe } from "@app/pipes";
+import { GetShopsDto } from "@app/dto/get-shops.dto";
 
 @Controller("shops/favorites")
 @ApiTags(Tag.Favorites)
@@ -65,10 +65,10 @@ export class ShopFavoritesController {
     summary: "Get favorite shops",
     operationId: "getFavoriteShops",
   })
-  @ApiOkResponse({ type: [Shop] })
+  @ApiOkResponse({ type: GetShopsDto, isArray: true })
   async getFavoriteShops(
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<Shop[]> {
+  ): Promise<GetShopsDto[]> {
     return this.shopsService.getFavoriteShops(activeUser);
   }
 

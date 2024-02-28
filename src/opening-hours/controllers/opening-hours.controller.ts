@@ -113,7 +113,6 @@ export class OpeningHoursController {
   @Get("by-id/:id")
   @Roles(UserRole.SHOP)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiUnauthorizedGenericResponse({ description: "Unauthorized" })
   @ApiOperation({
     summary: "Get Opening Hour by ID",
     operationId: "getOpeningHourById",
@@ -122,6 +121,7 @@ export class OpeningHoursController {
   @ApiOkResponse({ type: OpeningHourDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
   async getOpeningHourById(
     @Param("id") id: number,
     @ActiveUser() user: ActiveUserData,
@@ -132,6 +132,22 @@ export class OpeningHoursController {
     );
     if (!openingHour) throw new NotFoundException();
     return openingHour;
+  }
+
+  @Get("own/shop")
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Get Opening Hours of own shop",
+    operationId: "getOpeningHoursOfOwnShop",
+  })
+  @ApiUnauthorizedGenericResponse()
+  @ApiOkResponse({ type: [OpeningHourDto] })
+  @ApiBadRequestGenericResponse()
+  async getOpeningHoursOfOwnShop(
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<OpeningHourDto[]> {
+    return this.openingHoursService.findAllByUserShop(user);
   }
 
   @Patch("by-id/:id")

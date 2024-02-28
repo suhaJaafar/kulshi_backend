@@ -137,7 +137,6 @@ export class ShopRequestsService {
     updateShopRequestDto: UpdateShopRequestDto,
   ): Promise<ShopRequest> {
     const shopRequest = await this.findSelf(activeUser, {
-      loadEagerRelations: false,
       select: { id: true },
     });
 

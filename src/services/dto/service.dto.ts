@@ -13,6 +13,7 @@ export class ServiceDto extends PickType(Service, [
   "price",
   "priceTo",
   "active",
+  "shopId",
 ]) {
   @ApiProperty({ type: ImageDto, nullable: true })
   cover?: ImageDto;
@@ -23,7 +24,7 @@ export class ServiceDto extends PickType(Service, [
   @ApiProperty({ type: UnitDto })
   unit: UnitDto;
 
-  static get Select(): FindOptionsSelect<ServiceDto> {
+  static get Select(): FindOptionsSelect<Service> {
     return {
       id: true,
       name: true,
@@ -35,14 +36,16 @@ export class ServiceDto extends PickType(Service, [
       unit: UnitDto.Select,
       cover: ImageDto.Select,
       category: CategoryDto.Select,
+      shop: { id: true },
     };
   }
 
-  static get Relations(): FindOptionsRelations<ServiceDto> {
+  static get Relations(): FindOptionsRelations<Service> {
     return {
       unit: true,
       cover: true,
-      category: true,
+      category: CategoryDto.Relations,
+      shop: true,
     };
   }
 
@@ -55,6 +58,7 @@ export class ServiceDto extends PickType(Service, [
       price: entity.price,
       priceTo: entity.priceTo,
       active: entity.active,
+      shopId: entity.shop.id,
       unit: UnitDto.fromEntity(entity.unit),
       cover: entity.cover ? ImageDto.fromEntity(entity.cover) : undefined,
       category: CategoryDto.fromEntity(entity.category),

@@ -49,7 +49,6 @@ export class WebsocketAuthenticationGuard {
           return;
         }
         const conversation = await this.conversationRepo.findOne({
-          loadEagerRelations: false,
           where: { id: +conversationId },
           relations: {
             user: true,

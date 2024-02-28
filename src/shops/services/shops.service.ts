@@ -20,10 +20,7 @@ import { UpdateShopDto } from "@app/dto/update-shop.dto";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { User } from "@app/entities/user.entity";
-import {
-  FindNearShopsQueryDto,
-  FindShopsQueryDto,
-} from "@app/dto/find-shops-query.dto";
+import { FindNearShopsQueryDto } from "@app/dto/find-shops-query.dto";
 import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { CategoriesService } from "@app/services/categories.service";
 import { AddShopImagesDto } from "@app/dto/add-shop-images.dto";
@@ -31,6 +28,10 @@ import { ImagesService } from "@app/services/images.service";
 import { AddShopPhoneNumberDto } from "@app/dto/add-shop-phone-number.dto";
 import { RemoveShopPhoneNumberDto } from "@app/dto/remove-shop-phone-number.dto";
 import { PhoneNumbersService } from "@app/services/phone-numbers.service";
+import { GetShopsDto, GetShopsQueryDto } from "@app/dto/get-shops.dto";
+import { ShopInfoDto } from "@app/dto/shop-info.dto";
+import { ImageDto } from "@app/dto/image.dto";
+import { ShopDetailedDto } from "@app/dto/shop-detailed.dto";
 
 @Injectable()
 export class ShopsService {
@@ -117,14 +118,15 @@ export class ShopsService {
   }
 
   async findAll(
-    params: FindShopsQueryDto = {},
+    params: GetShopsQueryDto = {},
     withInactive?: boolean,
-  ): Promise<FindManyResponse<Shop>> {
+  ): Promise<FindManyResponse<GetShopsDto>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<Shop>({
       repo: this.repo,
+      select: GetShopsDto.Select,
       params,
-      queryFields: ["id", "name", "description", "bio"],
+      queryFields: ["id", "name", "bio"],
       customQuery: (query) => {
         if (params.categoriesIds?.length) {
           query
@@ -134,13 +136,17 @@ export class ShopsService {
             })
             .distinct(true);
         }
+
+        GetShopsDto.queryCover(query);
       },
       filters: {
         active: withInactive ? undefined : true,
       },
     });
 
-    return { data, total, offset, limit };
+    const dataToReturn: GetShopsDto[] = data.map(GetShopsDto.fromEntity);
+
+    return { data: dataToReturn, total, offset, limit };
   }
 
   async findOneById(
@@ -172,34 +178,45 @@ export class ShopsService {
   }
 
   async update(
-    idOrShop: string | Shop,
-    { coverId, categoriesIds, ...dto }: UpdateShopDto,
-  ): Promise<Shop> {
-    const shop =
-      typeof idOrShop === "string"
-        ? await this.findOneById(idOrShop, undefined, true)
-        : idOrShop;
+    id: string,
+    { categoriesIds, coverId, ...dto }: UpdateShopDto,
+    asUser?: boolean,
+  ): Promise<ShopInfoDto> {
+    const shop = await this.repo.findOne({
+      where: asUser ? { user: { id } } : { id },
+      relations: { categories: true, services: { category: true } },
+      select: {
+        id: true,
+        categories: { id: true },
+        services: { id: true, category: { id: true } },
+      },
+    });
     if (!shop) throw new NotFoundException();
 
-    const updatedShop = this.repo.merge(shop, dto);
+    const changes: Partial<Shop> = { ...dto };
 
     if (typeof coverId === "number") {
       const cover = await this.imagesService.findOneByShopId(coverId, shop.id);
       if (!cover) throw new BadRequestException("Cover image not found");
-      updatedShop.coverId = cover.id;
+      changes.coverId = cover.id;
     }
 
-    if (categoriesIds?.length) {
+    if (categoriesIds) {
       const categories =
         await this.categoriesService.findAllByIds(categoriesIds);
       if (categories.length !== categoriesIds.length) {
         throw new BadRequestException("Some categories were not found");
       }
-      updatedShop.categories = categories;
+      changes.categories = categories;
 
       // Check if services now have a category that is not in the shop's categories
-      if (shop.services) {
-        shop.services = shop.services.map((service) => {
+      if (shop.services?.length) {
+        if (!shop.categories?.length) {
+          throw new BadRequestException(
+            "Shop has services, therefore, it must have at least one category",
+          );
+        }
+        changes.services = shop.services.map((service) => {
           const newCategoriesIncludesServiceCategory = categories.some(
             (category) => category.id === service.category.id,
           );
@@ -212,17 +229,24 @@ export class ShopsService {
       }
     }
 
-    return this.repo.save(updatedShop);
+    if (!Object.keys(changes).length) {
+      throw new BadRequestException("No changes were provided");
+    }
+
+    await this.repo.save({ id: shop.id, ...changes });
+    const savedShop = await this.repo.findOneOrFail({
+      where: { id: shop.id },
+      relations: ShopInfoDto.Relations,
+      select: ShopInfoDto.Select,
+    });
+    return ShopInfoDto.fromEntity(savedShop);
   }
 
   async updateAsShopOwner(
     dto: UpdateShopDto,
     user: ActiveUserData,
-  ): Promise<Shop> {
-    const shop = await this.findOneByUserId(user.sub);
-    if (!shop) throw new NotFoundException();
-
-    return this.update(shop, dto);
+  ): Promise<ShopInfoDto> {
+    return this.update(user.sub, dto, true);
   }
 
   async remove(id: string): Promise<void> {
@@ -281,7 +305,10 @@ export class ShopsService {
     { images }: AddShopImagesDto,
     user: ActiveUserData,
   ): Promise<Shop> {
-    const shop = await this.findOneByUserId(user.sub);
+    const shop = await this.findOneByUserId(user.sub, {
+      relations: { images: true },
+      select: { id: true, images: { id: true } },
+    });
     if (!shop) throw new ForbiddenException();
 
     const uploadedImages: CloudinaryResponse[] = [];
@@ -302,9 +329,11 @@ export class ShopsService {
       );
     });
 
-    const updatedShop = this.repo.merge(shop, { images: newImages });
     try {
-      return this.repo.save(updatedShop);
+      return this.repo.save({
+        id: shop.id,
+        images: [...(shop.images ?? []), ...newImages],
+      });
     } catch (error) {
       this.logger.error(error);
       for (const image of uploadedImages) {
@@ -342,7 +371,6 @@ export class ShopsService {
     user: ActiveUserData,
   ): Promise<void> {
     const shop = await this.findOneByUserId(user.sub, {
-      loadEagerRelations: false,
       relations: { phoneNumbers: true },
       select: { phoneNumbers: true, id: true },
     });
@@ -366,6 +394,8 @@ export class ShopsService {
   async removeImageById(id: number, user: ActiveUserData): Promise<void> {
     const shop = await this.repo.findOne({
       where: { user: { id: user.sub } },
+      relations: { images: true },
+      select: { id: true, images: { id: true } },
     });
 
     if (!shop) {
@@ -381,7 +411,7 @@ export class ShopsService {
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const imageRepository = runner.manager.getRepository(KulImage);
       shop.images = shop.images?.filter((image) => image.id !== id);
-      await runner.manager.save(shop);
+      await runner.manager.save(Shop, { id: shop.id, images: shop.images });
       await imageRepository.remove(imageToRemove);
     });
   }
@@ -392,14 +422,12 @@ export class ShopsService {
   ): Promise<void> {
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const shop = await this.repo.findOne({
-        loadEagerRelations: false,
         where: { id: shopId, active: true },
         select: { id: true },
       });
       if (!shop) throw new BadRequestException("Invalid shop ID");
 
       const user = await this.usersService.findOneById(activeUser.sub, {
-        loadEagerRelations: false,
         relations: { favoriteShops: true },
         select: { favoriteShops: true },
       });
@@ -421,15 +449,45 @@ export class ShopsService {
     });
   }
 
-  async getFavoriteShops(activeUser: ActiveUserData): Promise<Shop[]> {
+  async getFavoriteShops(activeUser: ActiveUserData): Promise<GetShopsDto[]> {
     const user = await this.usersService.findOneById(activeUser.sub, {
-      loadEagerRelations: false,
-      relations: { favoriteShops: true },
-      select: { favoriteShops: true },
+      relations: {
+        favoriteShops: {
+          images: true,
+        },
+      },
+      select: {
+        favoriteShops: {
+          id: true,
+          name: true,
+          bio: true,
+          active: true,
+          coverId: true,
+        },
+      },
+      where: {
+        favoriteShops: { active: true },
+      },
     });
     if (!user) throw new UnauthorizedException("User not found");
 
-    return user.favoriteShops?.filter((s) => s.active) ?? [];
+    return (
+      user.favoriteShops?.map((shop) => ({
+        id: shop.id,
+        name: shop.name,
+        bio: shop.bio,
+        active: shop.active,
+        cover: shop.images
+          ?.map(
+            (image): ImageDto => ({
+              id: image.id,
+              url: image.url,
+              alt: image.alt,
+            }),
+          )
+          .find((image) => image.id === shop.coverId),
+      })) ?? []
+    );
   }
 
   async checkShopIsFavorite(
@@ -437,7 +495,6 @@ export class ShopsService {
     id: string,
   ): Promise<boolean> {
     const user = await this.usersService.findOneById(activeUser.sub, {
-      loadEagerRelations: false,
       relations: { favoriteShops: true },
       select: { favoriteShops: true },
       where: {
@@ -454,7 +511,6 @@ export class ShopsService {
   ): Promise<void> {
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const user = await this.usersService.findOneById(activeUser.sub, {
-        loadEagerRelations: false,
         relations: { favoriteShops: true },
         select: { favoriteShops: true },
         where: {
@@ -478,5 +534,19 @@ export class ShopsService {
         .of(user)
         .remove(favoriteShop);
     });
+  }
+
+  async getShopDetails(
+    id: string,
+    withInactive?: boolean,
+  ): Promise<ShopDetailedDto> {
+    const shop = await this.repo.findOne({
+      where: { id, active: withInactive ? undefined : true },
+      select: ShopDetailedDto.Select,
+      relations: ShopDetailedDto.Relations,
+    });
+    if (!shop) throw new NotFoundException();
+
+    return ShopDetailedDto.fromEntity(shop);
   }
 }

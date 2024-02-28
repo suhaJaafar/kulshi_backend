@@ -11,6 +11,7 @@ import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { Shop } from "@app/entities/shop.entity";
 import { findManyDto } from "@app/dto/find-many.dto";
 import { parseStringInt, parseStringIntArray } from "@app/utils";
+import { GetShopsDto } from "@app/dto/get-shops.dto";
 
 const OrderProps: Array<keyof Shop> = [
   "id",
@@ -53,4 +54,4 @@ export class FindNearShopsQueryDto extends FindShopsQueryDto {
   maxDistance?: number;
 }
 
-export class FindManyShopsDto extends findManyDto<Shop>(Shop) {}
+export class FindManyShopsDto extends findManyDto<GetShopsDto>(GetShopsDto) {}

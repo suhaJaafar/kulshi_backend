@@ -27,14 +27,12 @@ export class UserSubscriber implements EntitySubscriberInterface<User> {
     const userWithSHop = await event.manager.findOne(User, {
       where: { id: event.databaseEntity.id },
       relations: ["shop"],
-      loadEagerRelations: false,
     });
 
     if (userWithSHop?.shop) {
       const shop = await event.manager.findOne(Shop, {
         where: { id: userWithSHop.shop.id },
         relations: ["services", "bundles"],
-        loadEagerRelations: false,
       });
 
       if (shop) {

@@ -55,7 +55,6 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
           bundles: true,
           user: true,
         },
-        loadEagerRelations: false,
       });
 
       // Demote shop owner to user

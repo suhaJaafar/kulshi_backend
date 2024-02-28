@@ -93,9 +93,6 @@ export class EventsGateway
 
   async handleConnection(client: Socket) {
     client.join(this.getRoomId(client));
-    this.logger.debug(
-      `Client connected: ${client.id}, joined room: ${this.getRoomId(client)}`,
-    );
   }
 
   async handleDisconnect(client: Socket) {

@@ -37,7 +37,6 @@ import {
   Auth,
   Roles,
 } from "@app/decorators";
-import { Service } from "@app/entities/service.entity";
 import {
   FindManyServicesDto,
   FindServicesQueryDto,
@@ -103,7 +102,7 @@ export class ServicesController {
   ): Promise<ServiceDto> {
     const service = await this.servicesService.findOneById(id);
     if (!service) throw new NotFoundException();
-    await this.viewsService.recordViewOf([service as Service]);
+    await this.viewsService.recordViewOf([service], "service");
     return service;
   }
 

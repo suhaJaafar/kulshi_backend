@@ -1,5 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import {
+  IsBoolean,
   IsEmail,
   IsInt,
   IsNotEmpty,
@@ -7,7 +8,6 @@ import {
   IsString,
 } from "class-validator";
 import {
-  AfterLoad,
   Column,
   CreateDateColumn,
   Entity,
@@ -78,6 +78,7 @@ export class Shop {
 
   @Column({ default: false })
   @Index()
+  @IsBoolean()
   @ApiProperty({ default: false })
   active: boolean;
 
@@ -99,7 +100,6 @@ export class Shop {
   @OneToMany(() => KulImage, (image) => image.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [KulImage], nullable: true })
   images?: KulImage[];
@@ -107,7 +107,6 @@ export class Shop {
   @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [OpeningHour], nullable: true })
   openingHours?: OpeningHour[];
@@ -115,7 +114,6 @@ export class Shop {
   @OneToMany(() => Service, (service) => service.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [Service], nullable: true })
   services?: Service[];
@@ -123,20 +121,18 @@ export class Shop {
   @OneToMany(() => Bundle, (bundle) => bundle.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [Bundle], nullable: true })
   bundles?: Bundle[];
 
   @JoinTable()
-  @ManyToMany(() => Category, { eager: true })
+  @ManyToMany(() => Category)
   @ApiProperty({ type: () => [Category] })
   categories: Category[];
 
   @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [PhoneNumber], nullable: true })
   phoneNumbers?: PhoneNumber[];
@@ -153,7 +149,6 @@ export class Shop {
   @OneToOne(() => KulGeolocation, (location) => location.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
@@ -198,15 +193,5 @@ export class Shop {
     const shop = new Shop();
     Object.assign(shop, data);
     return shop;
-  }
-
-  @AfterLoad()
-  setDefaultValues() {
-    if (!this.images) this.images = [];
-    if (!this.services) this.services = [];
-    if (!this.bundles) this.bundles = [];
-    if (!this.phoneNumbers) this.phoneNumbers = [];
-    if (!this.openingHours) this.openingHours = [];
-    if (!this.categories) this.categories = [];
   }
 }

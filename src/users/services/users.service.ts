@@ -82,7 +82,12 @@ export class UsersService {
   }
 
   findSelf(activeUser: ActiveUserData): Promise<User | null> {
-    return this.findOneById(activeUser.sub, { relations: ["shop"] });
+    return this.findOneById(activeUser.sub, {
+      relations: {
+        shop: true,
+        phoneNumber: true,
+      },
+    });
   }
 
   async create(dto: CreateUserDto): Promise<User> {

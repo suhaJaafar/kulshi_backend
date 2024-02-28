@@ -48,7 +48,6 @@ export class ChatService {
     activeUser: ActiveUserData,
   ): Promise<ChatConversation | null> {
     const commonOptions: FindOneOptions<ChatConversation> = {
-      loadEagerRelations: false,
       select: {
         user: {
           displayName: true,
@@ -99,11 +98,8 @@ export class ChatService {
     shopId: string,
   ): Promise<ChatConversationMinimalDto> {
     const [user, shop] = await Promise.all([
-      this.usersService.findOneById(activeUser.sub, {
-        loadEagerRelations: false,
-      }),
+      this.usersService.findOneById(activeUser.sub),
       this.shopsService.findOneById(shopId, {
-        loadEagerRelations: false,
         relations: { user: true },
       }),
     ]);
@@ -202,7 +198,6 @@ export class ChatService {
     shopId: string,
   ): Promise<ChatConversationMinimalDto | null> {
     const openConversation = await this.conversationRepo.findOne({
-      loadEagerRelations: false,
       relations: { shop: true },
       where: {
         shop: { id: shopId },
@@ -334,7 +329,6 @@ export class ChatService {
     if (!sender) throw new UnauthorizedException();
 
     const conversation = await this.conversationRepo.findOne({
-      loadEagerRelations: false,
       where: { id: conversationId },
       relations: { user: true, shop: true },
     });

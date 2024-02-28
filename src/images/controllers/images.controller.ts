@@ -27,6 +27,7 @@ import { ImagesService } from "@app/services/images.service";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { AuthType, ImageOwnerType, Tag, UserRole } from "@app/enums";
 import {
+  ActiveUser,
   ApiBadRequestGenericResponse,
   ApiFile,
   ApiInternalServerErrorGenericResponse,
@@ -44,6 +45,7 @@ import {
   FindManyImagesDto,
 } from "@app/dto/find-images-query.dto";
 import { CreateImagesDto } from "@app/dto/create-image.dto";
+import { ShopImageDto } from "@app/dto/shop-image.dto";
 
 @Controller("images")
 @ApiTags(Tag.Images)
@@ -108,6 +110,20 @@ export class ImagesController {
   @ApiOkResponse({ type: FindManyImagesDto })
   getImages(@Query() params: FindImagesQueryDto) {
     return this.imagesService.findAll(params);
+  }
+
+  @Get("own/shop")
+  @Roles(UserRole.SHOP)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Get all images of own shop",
+    operationId: "getOwnShopImages",
+  })
+  @ApiOkResponse({ type: ShopImageDto, isArray: true })
+  getOwnShopImages(
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<ShopImageDto[]> {
+    return this.imagesService.getOwnShopImages(user);
   }
 
   @Get("by-id/:id")

@@ -108,7 +108,6 @@ export class User {
   @OneToOne(() => KulImage, (image) => image.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => KulImage, nullable: true })
   image?: KulImage;
@@ -116,7 +115,6 @@ export class User {
   @OneToOne(() => Shop, (shop) => shop.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => Shop, nullable: true })
   shop?: Shop;
@@ -124,7 +122,6 @@ export class User {
   @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => PhoneNumber, nullable: true })
   phoneNumber?: PhoneNumber;
@@ -144,7 +141,6 @@ export class User {
   @OneToOne(() => KulGeolocation, (location) => location.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;

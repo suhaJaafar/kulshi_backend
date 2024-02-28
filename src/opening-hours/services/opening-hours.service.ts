@@ -202,6 +202,20 @@ export class OpeningHoursService {
     return openingHours;
   }
 
+  async findAllByUserShop(
+    user: ActiveUserData,
+    options: FindOneOptions<OpeningHourDto> = {},
+  ): Promise<OpeningHourDto[]> {
+    const openingHours = await this.repo.find({
+      ...options,
+      where: { ...options?.where, shop: { user: { id: user.sub } } },
+      select: OpeningHourDto.Select,
+    });
+    if (!openingHours) throw new NotFoundException();
+
+    return openingHours;
+  }
+
   async removeOneAsShopOwner(id: number, user: ActiveUserData): Promise<void> {
     const openingHour = await this.repo.findOne({
       where: { id, shop: { user: { id: user.sub } } },

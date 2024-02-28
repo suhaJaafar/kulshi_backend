@@ -1,5 +1,4 @@
 import {
-  AfterLoad,
   Column,
   CreateDateColumn,
   Entity,
@@ -73,10 +72,5 @@ export class ChatConversation {
     const entity = new ChatConversation();
     Object.assign(entity, data);
     return entity;
-  }
-
-  @AfterLoad()
-  private setDefaultValues() {
-    if (!this.messages) this.messages = [];
   }
 }
