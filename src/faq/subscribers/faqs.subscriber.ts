@@ -27,7 +27,7 @@ export class FAQsSubscriber implements EntitySubscriberInterface<Faq> {
   async afterInsert(event: InsertEvent<Faq>): Promise<void> {
     try {
       await this.searchIndexService.insertOrUpdateFAQIndex(event.entity);
-      this.logger.log("FAQ index inserted:", JSON.stringify(event.entity));
+      this.logger.log(`FAQ index inserted: ${event.entity.id}`);
     } catch (error) {
       this.logger.error("Error inserting FAQ into Algolia:", error);
     }

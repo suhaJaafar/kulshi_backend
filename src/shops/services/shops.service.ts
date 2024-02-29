@@ -32,6 +32,7 @@ import { GetShopsDto, GetShopsQueryDto } from "@app/dto/get-shops.dto";
 import { ShopInfoDto } from "@app/dto/shop-info.dto";
 import { ImageDto } from "@app/dto/image.dto";
 import { ShopDetailedDto } from "@app/dto/shop-detailed.dto";
+import { Category } from "@app/entities/category.entity";
 
 @Injectable()
 export class ShopsService {
@@ -207,7 +208,7 @@ export class ShopsService {
       if (categories.length !== categoriesIds.length) {
         throw new BadRequestException("Some categories were not found");
       }
-      changes.categories = categories;
+      changes.categories = categories as Category[];
 
       // Check if services now have a category that is not in the shop's categories
       if (shop.services?.length) {
@@ -222,7 +223,7 @@ export class ShopsService {
           );
           if (!newCategoriesIncludesServiceCategory) {
             // Switch to the first category
-            service.category = categories[0];
+            service.category = categories[0] as Category;
           }
           return service;
         });
