@@ -40,7 +40,7 @@ export class BundleDto extends PickType(Bundle, [
       price: entity.price,
       active: entity.active,
       shopId: entity.shop.id,
-      servicesIds: entity.services?.map((service) => service.id),
+      servicesIds: entity.services?.map((service) => service.id) ?? [],
     };
   }
 }

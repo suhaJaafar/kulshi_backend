@@ -39,7 +39,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { ParseEnumGenericPipe, ParseIntGenericPipe } from "@app/pipes";
-import { GetArchiveDto } from "@app/dto/get-archive.dto";
+import { ArchiveDto } from "@app/dto/archive.dto";
 
 @Controller("archives")
 @Auth(AuthType.Bearer, AuthType.Cookie)
@@ -55,10 +55,10 @@ export class ArchivesController {
     operationId: "createArchive",
   })
   @ApiBody({ type: CreateArchiveDto, description: "Create archive DTO" })
-  @ApiCreatedGenericResponse({ type: GetArchiveDto })
+  @ApiCreatedGenericResponse({ type: ArchiveDto })
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  create(@Body() createArchiveDto: CreateArchiveDto): Promise<GetArchiveDto> {
+  create(@Body() createArchiveDto: CreateArchiveDto): Promise<ArchiveDto> {
     return this.archivesService.create(createArchiveDto);
   }
 
@@ -82,12 +82,12 @@ export class ArchivesController {
     operationId: "getArchiveById",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiOkResponse({ type: GetArchiveDto, description: "Archive found" })
+  @ApiOkResponse({ type: ArchiveDto, description: "Archive found" })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
   async findOne(
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<GetArchiveDto> {
+  ): Promise<ArchiveDto> {
     const archive = await this.archivesService.findOneById(+id);
     if (!archive) throw new NotFoundException();
     return archive;
@@ -101,14 +101,14 @@ export class ArchivesController {
   })
   @ApiParam({ name: "slug", type: String, example: "privacy-policy" })
   @ApiAcceptLanguageHeader()
-  @ApiOkResponse({ type: GetArchiveDto, description: "Found Archive" })
+  @ApiOkResponse({ type: ArchiveDto, description: "Found Archive" })
   @ApiBadRequestGenericResponse({ description: "Language not supported" })
   @ApiNotFoundGenericResponse()
   async findOneBySlug(
     @Param("slug") slug: string,
     @Headers("accept-language")
     headerLang: SupportedLanguages = SupportedLanguages.Arabic,
-  ): Promise<GetArchiveDto> {
+  ): Promise<ArchiveDto> {
     const pipe = new ParseEnumGenericPipe(SupportedLanguages);
     const lang = await pipe.transform(headerLang, {
       data: "accept-language",
@@ -128,14 +128,14 @@ export class ArchivesController {
   })
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateArchiveDto })
-  @ApiOkResponse({ type: GetArchiveDto, description: "Updated Archive" })
+  @ApiOkResponse({ type: ArchiveDto, description: "Updated Archive" })
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()
   update(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateArchiveDto: UpdateArchiveDto,
-  ): Promise<GetArchiveDto> {
+  ): Promise<ArchiveDto> {
     return this.archivesService.update(id, updateArchiveDto);
   }
 

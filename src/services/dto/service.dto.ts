@@ -18,11 +18,11 @@ export class ServiceDto extends PickType(Service, [
   @ApiProperty({ type: ImageDto, nullable: true })
   cover?: ImageDto;
 
-  @ApiProperty({ type: CategoryDto })
-  category: CategoryDto;
+  @ApiProperty({ type: CategoryDto, nullable: true })
+  category?: CategoryDto;
 
-  @ApiProperty({ type: UnitDto })
-  unit: UnitDto;
+  @ApiProperty({ type: UnitDto, nullable: true })
+  unit?: UnitDto;
 
   static get Select(): FindOptionsSelect<Service> {
     return {
@@ -59,9 +59,11 @@ export class ServiceDto extends PickType(Service, [
       priceTo: entity.priceTo,
       active: entity.active,
       shopId: entity.shop.id,
-      unit: UnitDto.fromEntity(entity.unit),
+      unit: entity.unit ? UnitDto.fromEntity(entity.unit) : undefined,
       cover: entity.cover ? ImageDto.fromEntity(entity.cover) : undefined,
-      category: CategoryDto.fromEntity(entity.category),
+      category: entity.category
+        ? CategoryDto.fromEntity(entity.category)
+        : undefined,
     };
   }
 }

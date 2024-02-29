@@ -7,7 +7,7 @@ import { Archive } from "@app/entities/archive.entity";
 import { SupportedLanguages } from "@app/enums";
 import { FindArchivesQueryDto } from "@app/dto/find-archives-query.dto";
 import { getPaginationResult } from "@app/utils";
-import { GetArchiveDto } from "@app/dto/get-archive.dto";
+import { ArchiveDto } from "@app/dto/archive.dto";
 import { GetArchivesDto } from "@app/dto/get-archives.dto";
 
 @Injectable()
@@ -17,10 +17,10 @@ export class ArchivesService {
     private readonly repo: Repository<Archive>,
   ) {}
 
-  async create(createArchiveDto: CreateArchiveDto): Promise<GetArchiveDto> {
+  async create(createArchiveDto: CreateArchiveDto): Promise<ArchiveDto> {
     const newArchive = Archive.create(createArchiveDto);
     const savedArchive = await this.repo.save(newArchive);
-    return GetArchiveDto.fromEntity(savedArchive);
+    return ArchiveDto.fromEntity(savedArchive);
   }
 
   async findAll(
@@ -38,32 +38,32 @@ export class ArchivesService {
     return { data, total, offset, limit };
   }
 
-  findOneById(id: number): Promise<GetArchiveDto | null> {
+  findOneById(id: number): Promise<ArchiveDto | null> {
     return this.repo.findOne({
       where: { id },
-      select: GetArchiveDto.Select,
+      select: ArchiveDto.Select,
     });
   }
 
   findOneBySlug(
     slug: string,
     lang: SupportedLanguages,
-  ): Promise<GetArchiveDto | null> {
+  ): Promise<ArchiveDto | null> {
     return this.repo.findOne({
       where: { slug, lang },
-      select: GetArchiveDto.Select,
+      select: ArchiveDto.Select,
     });
   }
 
   async update(
     id: number,
     updateArchiveDto: UpdateArchiveDto,
-  ): Promise<GetArchiveDto> {
+  ): Promise<ArchiveDto> {
     const archive = await this.repo.findOneBy({ id });
     if (!archive) throw new NotFoundException();
     const updatedArchive = this.repo.merge(archive, updateArchiveDto);
     const savedArchive = await this.repo.save(updatedArchive);
-    return GetArchiveDto.fromEntity(savedArchive);
+    return ArchiveDto.fromEntity(savedArchive);
   }
 
   async remove(id: number): Promise<void> {

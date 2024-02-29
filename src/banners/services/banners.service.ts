@@ -18,7 +18,7 @@ import {
 import { getPaginationResult } from "@app/utils";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { CloudinaryService } from "@app/vendors/cloudinary";
-import { GetBannerDto } from "@app/dto/get-banner.dto";
+import { BannerDto } from "@app/dto/banner.dto";
 import { GetBannersDto } from "@app/dto/get-banners.dto";
 
 @Injectable()
@@ -36,7 +36,7 @@ export class BannersService {
   async create({
     file,
     ...createBannerDto
-  }: CreateBannerDto): Promise<GetBannerDto> {
+  }: CreateBannerDto): Promise<BannerDto> {
     const newBanner = Banner.create(createBannerDto);
     let uploadedImage: CloudinaryResponse | undefined;
 
@@ -57,7 +57,7 @@ export class BannersService {
     // Try to save all changes
     try {
       const savedBanner = await this.repo.save(newBanner);
-      return GetBannerDto.fromEntity(savedBanner);
+      return BannerDto.fromEntity(savedBanner);
     } catch (error) {
       this.logger.error(error);
       // Delete uploaded image if failed to save banner
@@ -93,11 +93,11 @@ export class BannersService {
   }
 
   /** Find one banner by ID */
-  async findOneById(id: number): Promise<GetBannerDto | null> {
+  async findOneById(id: number): Promise<BannerDto | null> {
     return this.repo.findOne({
       where: { id },
-      relations: GetBannerDto.Relations,
-      select: GetBannerDto.Select,
+      relations: BannerDto.Relations,
+      select: BannerDto.Select,
     });
   }
 
@@ -105,10 +105,10 @@ export class BannersService {
   async updateBanner(
     id: number,
     { file, ...updateBannerDto }: UpdateBannerDto,
-  ): Promise<GetBannerDto> {
+  ): Promise<BannerDto> {
     let banner = await this.repo.findOne({
       where: { id },
-      relations: GetBannerDto.Relations,
+      relations: BannerDto.Relations,
     });
     if (!banner) throw new NotFoundException();
 
@@ -138,7 +138,7 @@ export class BannersService {
         // Delete old image
         if (imageToDelete) await runner.manager.remove(imageToDelete);
 
-        return GetBannerDto.fromEntity(banner);
+        return BannerDto.fromEntity(banner);
       });
     } catch (error) {
       this.logger.error(error);

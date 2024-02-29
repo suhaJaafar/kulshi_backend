@@ -8,8 +8,8 @@ export class CategoryDto extends PickType(Category, [
   "name",
   "description",
 ]) {
-  @ApiProperty({ type: ImageDto })
-  image: ImageDto;
+  @ApiProperty({ type: ImageDto, nullable: true })
+  image?: ImageDto;
 
   static get Select(): FindOptionsSelect<CategoryDto> {
     return {
@@ -31,7 +31,7 @@ export class CategoryDto extends PickType(Category, [
       id: entity.id,
       name: entity.name,
       description: entity.description,
-      image: ImageDto.fromEntity(entity.image),
+      image: entity.image ? ImageDto.fromEntity(entity.image) : undefined,
     };
   }
 }

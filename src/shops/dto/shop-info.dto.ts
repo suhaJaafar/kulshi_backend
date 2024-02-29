@@ -10,7 +10,7 @@ export class ShopInfoDto extends PickType(Shop, [
   "bio",
   "description",
 ]) {
-  @ApiProperty({ type: [CategoryDto] })
+  @ApiProperty({ type: CategoryDto, isArray: true })
   categories: CategoryDto[];
 
   static get Select(): FindOptionsSelect<Shop> {
@@ -38,7 +38,7 @@ export class ShopInfoDto extends PickType(Shop, [
       name: entity.name,
       bio: entity.bio,
       description: entity.description,
-      categories: entity.categories.map(CategoryDto.fromEntity),
+      categories: entity.categories?.map(CategoryDto.fromEntity) ?? [],
     };
   }
 }

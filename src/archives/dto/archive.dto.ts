@@ -2,7 +2,7 @@ import { PickType } from "@nestjs/swagger";
 import { Archive } from "@app/entities/archive.entity";
 import { FindOptionsSelect } from "typeorm";
 
-export class GetArchiveDto extends PickType(Archive, [
+export class ArchiveDto extends PickType(Archive, [
   "id",
   "name",
   "lang",
@@ -10,7 +10,7 @@ export class GetArchiveDto extends PickType(Archive, [
   "content",
   "updatedAt",
 ]) {
-  static get Select(): FindOptionsSelect<GetArchiveDto> {
+  static get Select(): FindOptionsSelect<ArchiveDto> {
     return {
       id: true,
       name: true,
@@ -21,7 +21,7 @@ export class GetArchiveDto extends PickType(Archive, [
     };
   }
 
-  static fromEntity(entity: Archive): GetArchiveDto {
+  static fromEntity(entity: Archive): ArchiveDto {
     return {
       id: entity.id,
       name: entity.name,

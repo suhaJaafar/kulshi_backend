@@ -4,8 +4,8 @@ import { CategoryDto } from "@app/dto/category.dto";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
 export class FaqDto extends PickType(Faq, ["id", "question", "answer"]) {
-  @ApiProperty({ type: CategoryDto })
-  category: CategoryDto;
+  @ApiProperty({ type: CategoryDto, nullable: true })
+  category?: CategoryDto;
 
   static get Select(): FindOptionsSelect<Faq> {
     return {
@@ -27,7 +27,9 @@ export class FaqDto extends PickType(Faq, ["id", "question", "answer"]) {
       id: entity.id,
       question: entity.question,
       answer: entity.answer,
-      category: CategoryDto.fromEntity(entity.category),
+      category: entity.category
+        ? CategoryDto.fromEntity(entity.category)
+        : undefined,
     };
   }
 }

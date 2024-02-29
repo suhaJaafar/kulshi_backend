@@ -10,8 +10,8 @@ export class GetBannersDto extends PickType(Banner, [
   "active",
   "expireAt",
 ]) {
-  @ApiProperty({ type: ImageDto })
-  cover: ImageDto;
+  @ApiProperty({ type: ImageDto, nullable: true })
+  cover?: ImageDto;
 
   static get Select(): FindOptionsSelect<GetBannersDto> {
     return {
@@ -37,7 +37,7 @@ export class GetBannersDto extends PickType(Banner, [
       summary: entity.summary,
       active: entity.active,
       expireAt: entity.expireAt,
-      cover: ImageDto.fromEntity(entity.cover),
+      cover: entity.cover ? ImageDto.fromEntity(entity.cover) : undefined,
     };
   }
 }

@@ -15,26 +15,26 @@ export class ShopDetailedDto extends PickType(Shop, [
   "description",
   "active",
 ]) {
-  @ApiProperty({ type: ImageDto })
+  @ApiProperty({ type: ImageDto, nullable: true })
   cover?: ImageDto;
 
   @ApiProperty({ type: ImageDto, isArray: true })
-  images?: ImageDto[];
+  images: ImageDto[];
 
   @ApiProperty({ type: ServiceDto, isArray: true })
-  services?: ServiceDto[];
+  services: ServiceDto[];
 
   @ApiProperty({ type: BundleDto, isArray: true })
-  bundles?: BundleDto[];
+  bundles: BundleDto[];
 
   @ApiProperty({ type: OpeningHourDto, isArray: true })
-  openingHours?: OpeningHourDto[];
+  openingHours: OpeningHourDto[];
 
-  @ApiProperty({ type: GeolocationDto })
+  @ApiProperty({ type: GeolocationDto, nullable: true })
   location?: GeolocationDto;
 
   @ApiProperty({ type: CategoryDto, isArray: true })
-  categories?: CategoryDto[];
+  categories: CategoryDto[];
 
   static get Select(): FindOptionsSelect<Shop> {
     return {
@@ -73,16 +73,17 @@ export class ShopDetailedDto extends PickType(Shop, [
       description: entity.description,
       active: entity.active,
       cover: coverImage ? ImageDto.fromEntity(coverImage) : undefined,
-      images: entity.images
-        ?.filter((i) => i.id !== entity.coverId)
-        .map(ImageDto.fromEntity),
-      services: entity.services?.map(ServiceDto.fromEntity),
-      bundles: entity.bundles?.map(BundleDto.fromEntity),
-      openingHours: entity.openingHours?.map(OpeningHourDto.fromEntity),
+      images:
+        entity.images
+          ?.filter((i) => i.id !== entity.coverId)
+          .map(ImageDto.fromEntity) ?? [],
+      services: entity.services?.map(ServiceDto.fromEntity) ?? [],
+      bundles: entity.bundles?.map(BundleDto.fromEntity) ?? [],
+      openingHours: entity.openingHours?.map(OpeningHourDto.fromEntity) ?? [],
       location: entity.location
         ? GeolocationDto.fromEntity(entity.location)
         : undefined,
-      categories: entity.categories.map(CategoryDto.fromEntity),
+      categories: entity.categories?.map(CategoryDto.fromEntity) ?? [],
     };
   }
 }

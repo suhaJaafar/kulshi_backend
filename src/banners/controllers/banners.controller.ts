@@ -42,7 +42,7 @@ import {
 } from "@app/dto/find-banners-query.dto";
 import { CreateBannerDto } from "@app/dto/create-banner.dto";
 import { ParseIntGenericPipe } from "@app/pipes";
-import { GetBannerDto } from "@app/dto/get-banner.dto";
+import { BannerDto } from "@app/dto/banner.dto";
 
 @Controller("banners")
 @ApiTags(Tag.Banners)
@@ -57,13 +57,13 @@ export class BannersController {
   @ApiFile({ description: "Banner cover image", required: true })
   @ApiBody({ type: CreateBannerDto })
   @ApiOperation({ summary: "Create a banner", operationId: "createBanner" })
-  @ApiCreatedResponse({ type: GetBannerDto })
+  @ApiCreatedResponse({ type: BannerDto })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
   createBanner(
     @UploadedFile() file: Express.Multer.File,
     @Body() { file: _, ...createBannerDto }: CreateBannerDto,
-  ): Promise<GetBannerDto> {
+  ): Promise<BannerDto> {
     return this.bannersService.create({ file, ...createBannerDto });
   }
 
@@ -81,12 +81,12 @@ export class BannersController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get a banner by ID", operationId: "getBannerById" })
   @ApiParam({ name: "id", type: Number })
-  @ApiOkResponse({ type: GetBannerDto })
+  @ApiOkResponse({ type: BannerDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   async getBannerById(
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<GetBannerDto> {
+  ): Promise<BannerDto> {
     const banner = await this.bannersService.findOneById(id);
     if (!banner) throw new NotFoundException();
     return banner;
@@ -105,7 +105,7 @@ export class BannersController {
     operationId: "updateBannerById",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiOkResponse({ type: GetBannerDto })
+  @ApiOkResponse({ type: BannerDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
@@ -113,7 +113,7 @@ export class BannersController {
     @UploadedFile() file: Express.Multer.File,
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() { file: _, ...updateBannerDto }: UpdateBannerDto,
-  ): Promise<GetBannerDto> {
+  ): Promise<BannerDto> {
     return this.bannersService.updateBanner(id, { file, ...updateBannerDto });
   }
 

@@ -4,7 +4,7 @@ import { ImageDto } from "@app/dto/image.dto";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 import { GetBannersDto } from "@app/dto/get-banners.dto";
 
-export class GetBannerDto extends PickType(Banner, [
+export class BannerDto extends PickType(Banner, [
   "id",
   "title",
   "summary",
@@ -14,10 +14,10 @@ export class GetBannerDto extends PickType(Banner, [
   "expireAt",
   "updatedAt",
 ]) {
-  @ApiProperty({ type: ImageDto })
-  cover: ImageDto;
+  @ApiProperty({ type: ImageDto, nullable: true })
+  cover?: ImageDto;
 
-  static get Select(): FindOptionsSelect<GetBannerDto> {
+  static get Select(): FindOptionsSelect<BannerDto> {
     return {
       id: true,
       title: true,
@@ -37,7 +37,7 @@ export class GetBannerDto extends PickType(Banner, [
     };
   }
 
-  static fromEntity(entity: Banner): GetBannerDto {
+  static fromEntity(entity: Banner): BannerDto {
     return {
       id: entity.id,
       title: entity.title,
@@ -47,7 +47,7 @@ export class GetBannerDto extends PickType(Banner, [
       startAt: entity.startAt,
       expireAt: entity.expireAt,
       updatedAt: entity.updatedAt,
-      cover: ImageDto.fromEntity(entity.cover),
+      cover: entity.cover ? ImageDto.fromEntity(entity.cover) : undefined,
     };
   }
 }
