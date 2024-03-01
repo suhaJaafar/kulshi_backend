@@ -42,7 +42,7 @@ export class SearchService {
     limit = 10,
     lat,
     lng, 
-    radius,
+    radius = 5000,
   }: SearchQueryLocationDto): Promise<FindManyShopsDto> {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
     const searchParams: any = {

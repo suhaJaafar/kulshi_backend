@@ -61,8 +61,8 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
 
     try {
       await this.searchIndexService.insertOrUpdateShopIndex(shop);
-      this.logger.log("Shop index updated");
-
+      this.logger.log(`Shop index updated:${shop.id}`);
+      
       // Update services and bundles indices
       if (shop.services?.length) {
         await this.searchIndexService.insertOrUpdateServices(

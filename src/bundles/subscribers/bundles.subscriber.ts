@@ -25,8 +25,8 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   listenTo(): typeof Bundle {
     return Bundle;
   }
-
-  async afterInserte(event: InsertEvent<Bundle>): Promise<void> {
+  
+  async afterInsert(event: InsertEvent<Bundle>): Promise<void> {
     try {
       const location = await this.getShopLocation(event);
       await this.searchIndexService.insertOrUpdateBundleIndex(
@@ -83,7 +83,6 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
         location: true,
       },
     });
-    this.logger.log(shop,"shop in bundle");
     return shop?.location ?? undefined;
   }
 }

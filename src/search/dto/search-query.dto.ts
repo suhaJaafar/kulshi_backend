@@ -36,6 +36,6 @@ export class SearchQueryLocationDto extends SearchQueryDto {
   @IsNumber()
   @Transform(parseStringInt)
   @IsOptional()
-  @ApiProperty({ required: false, default: 1000 })
+  @ApiProperty({ required: false, default: 5000 })
   radius?: number;
 }
