@@ -11,7 +11,6 @@ import {
   Post,
   Query,
   UploadedFile,
-  UploadedFiles,
   UseInterceptors,
 } from "@nestjs/common";
 import {
@@ -44,18 +43,17 @@ import {
   FindImagesQueryDto,
   FindManyImagesDto,
 } from "@app/dto/find-images-query.dto";
-import { CreateImagesDto } from "@app/dto/create-image.dto";
 import { ShopImageDto } from "@app/dto/shop-image.dto";
 
 @Controller("images")
 @ApiTags(Tag.Images)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
 @ApiInternalServerErrorGenericResponse()
 export class ImagesController {
   constructor(private readonly imagesService: ImagesService) {}
 
   @Post("category")
+  @Roles(UserRole.ADMIN)
   @UseInterceptors(FileInterceptor("file"), FileValidatorInterceptor)
   @ApiFile({ description: "Image to upload", required: true })
   @ApiBody({ type: CreateCategoryImageDto })
@@ -77,18 +75,8 @@ export class ImagesController {
     });
   }
 
-  createChatImages(
-    @UploadedFiles() files: Express.Multer.File[],
-    @Body() { files: _, ...dto }: CreateImagesDto,
-  ) {
-    return this.imagesService.createMultiple({
-      ...dto,
-      files,
-      ownerType: ImageOwnerType.CHAT,
-    });
-  }
-
   @Patch("by-id/:id")
+  @Roles(UserRole.ADMIN)
   @ApiOperation({
     summary: "Update image by ID",
     operationId: "updateImageById",
@@ -106,6 +94,7 @@ export class ImagesController {
   }
 
   @Get()
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: "Get all images", operationId: "getImages" })
   @ApiOkResponse({ type: FindManyImagesDto })
   getImages(@Query() params: FindImagesQueryDto) {
@@ -127,6 +116,7 @@ export class ImagesController {
   }
 
   @Get("by-id/:id")
+  @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: "Get image by ID", operationId: "getImageById" })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: KulImage })
@@ -138,6 +128,7 @@ export class ImagesController {
   }
 
   @Delete("by-id/:id")
+  @Roles(UserRole.ADMIN)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Delete image by ID",

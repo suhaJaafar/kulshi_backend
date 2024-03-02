@@ -41,7 +41,7 @@ import {
   CreateMediaMessage,
   CreateTextMessageDto,
 } from "@app/dto/create-media.message";
-import { ChatMessageStatus } from "@app/dto/chat-message.dto";
+import { ChatMessageDto, ChatMessageStatus } from "@app/dto/chat-message.dto";
 
 @Controller("chat")
 @ApiTags(Tag.Chat)
@@ -51,6 +51,7 @@ import { ChatMessageStatus } from "@app/dto/chat-message.dto";
 @ApiUnauthorizedGenericResponse()
 @ApiExtraModels(
   ChatEventsDto,
+  ChatMessageDto,
   CreateTextMessageDto,
   CreateMediaMessage,
   ChatMessageStatus,
