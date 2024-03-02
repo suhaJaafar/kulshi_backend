@@ -47,7 +47,7 @@ export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Create units", operationId: "createUnit" })
   @ApiBody({ type: CreateUnitDto })
   @ApiCreatedResponse({ type: UnitDto })
@@ -58,7 +58,7 @@ export class UnitsController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN, UserRole.SHOP)
+  @Roles(UserRole.Admin, UserRole.Shop)
   @ApiOperation({ summary: "Get units", operationId: "getUnits" })
   @ApiOkResponse({ type: FindManyUnitsDto })
   @ApiUnauthorizedGenericResponse()
@@ -69,7 +69,7 @@ export class UnitsController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get a unit by ID", operationId: "getUnitById" })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: UnitDto })
@@ -84,7 +84,7 @@ export class UnitsController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update Unit by ID",
     operationId: "updateUnit",
@@ -103,7 +103,7 @@ export class UnitsController {
   }
 
   @Delete("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Remove Unit by ID",

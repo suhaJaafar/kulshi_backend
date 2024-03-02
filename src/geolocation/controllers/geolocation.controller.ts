@@ -39,7 +39,7 @@ export class GeolocationController {
   constructor(private readonly geolocationService: GeolocationService) {}
 
   @Get("own/shop")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Get shop Geolocation of current user",
     operationId: "getOwnShopLocation",
@@ -53,7 +53,7 @@ export class GeolocationController {
   }
 
   @Post("shop")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Create shop Geolocation",
     operationId: "createShopLocation",
@@ -69,7 +69,7 @@ export class GeolocationController {
   }
 
   @Patch("shop")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update shop Geolocation",
     operationId: "updateShopLocation",
@@ -85,7 +85,7 @@ export class GeolocationController {
   }
 
   @Post("user")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Create user Geolocation",
     operationId: "createUserLocation",
@@ -102,7 +102,7 @@ export class GeolocationController {
 
   @Patch("user")
   @HttpCode(HttpStatus.OK)
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Update user Geolocation",
     operationId: "updateUserLocation",
@@ -119,7 +119,7 @@ export class GeolocationController {
 
   @Delete("shop")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Delete shop Geolocation of current user",
     operationId: "deleteShopGeolocation",
@@ -135,7 +135,7 @@ export class GeolocationController {
 
   @Delete("user")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Delete user Geolocation of current user",
     operationId: "deleteUserGeolocation",

@@ -57,7 +57,7 @@ export class UserProfileDto extends PickType(User, [
       displayName: entity.displayName,
       gender: entity.gender,
       email: entity.email,
-      isShopOwner: entity.roles.includes(UserRole.SHOP),
+      isShopOwner: entity.roles.includes(UserRole.Shop),
       location: entity.location && GeolocationDto.fromEntity(entity.location),
       phoneNumber:
         entity.phoneNumber && PhoneNumberDto.fromEntity(entity.phoneNumber),

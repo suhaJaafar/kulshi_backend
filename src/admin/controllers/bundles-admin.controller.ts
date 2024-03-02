@@ -38,7 +38,7 @@ import { BundleDto } from "@app/dto/bundle.dto";
 
 @Controller("admin/bundles")
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @ApiTags(Tag.Admin)
 @ApiInternalServerErrorGenericResponse()
 export class BundlesAdminController {

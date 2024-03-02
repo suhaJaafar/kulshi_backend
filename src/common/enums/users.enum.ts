@@ -1,11 +1,11 @@
 export enum UserGender {
-  MALE = "MALE",
-  FEMALE = "FEMALE",
+  Male = "MALE",
+  Female = "FEMALE",
 }
 
 export enum UserRole {
-  USER = "USER",
-  ADMIN = "ADMIN",
-  SHOP = "SHOP",
-  SUPER = "SUPER",
+  User = "USER",
+  Admin = "ADMIN",
+  Shop = "SHOP",
+  SuperUser = "SUPER",
 }

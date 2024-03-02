@@ -65,7 +65,7 @@ export class ShopsController {
 
   @Post("images")
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @UseInterceptors(FilesInterceptor("images", 5))
   @ApiFiles({ description: "images to upload", required: false })
   @ApiBody({ type: AddShopImagesDto })
@@ -82,7 +82,7 @@ export class ShopsController {
 
   @Post("phone-number")
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiBody({ type: AddShopPhoneNumberDto })
   @ApiOperation({
     summary: "Add shop phone number",
@@ -99,7 +99,7 @@ export class ShopsController {
   }
 
   @Get("own/info")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Get own shop info",
@@ -140,7 +140,7 @@ export class ShopsController {
   }
 
   @Get("/nearby")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Get all near shops",
@@ -175,7 +175,7 @@ export class ShopsController {
   }
 
   @Get("admin")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @Auth(AuthType.Bearer, AuthType.Cookie)
   @ApiOperation({
     summary: "Get all shops as admin",
@@ -217,7 +217,7 @@ export class ShopsController {
   }
 
   @Get("admin/by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @Auth(AuthType.Bearer, AuthType.Cookie)
   @ApiOperation({
     summary: "Get shop by ID as admin",
@@ -237,7 +237,7 @@ export class ShopsController {
   }
 
   @Patch("own")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({ summary: "Update shop", operationId: "updateOwnShop" })
   @ApiBody({ type: UpdateShopDto })
@@ -254,7 +254,7 @@ export class ShopsController {
 
   @Delete("phone-number")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Delete shop phone number",
@@ -274,7 +274,7 @@ export class ShopsController {
   @Delete("image/by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.SHOP, UserRole.ADMIN)
+  @Roles(UserRole.Shop, UserRole.Admin)
   @ApiOperation({
     summary: "Delete Shop Image by ID",
     operationId: "deleteShopImageById",

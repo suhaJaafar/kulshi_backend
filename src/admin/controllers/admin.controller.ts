@@ -13,7 +13,7 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 @Controller("admin")
 @ApiTags(Tag.Admin)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class AdminController {

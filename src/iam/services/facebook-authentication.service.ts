@@ -85,22 +85,22 @@ export class FacebookAuthenticationService implements OnModuleInit {
       // Assign gender, if it exists
       if (payload.gender) {
         userToSave.gender =
-          payload.gender === "male" ? UserGender.MALE : UserGender.FEMALE;
+          payload.gender === "male" ? UserGender.Male : UserGender.Female;
       }
 
       // Create an image if it exists
       if (picture?.data?.url) {
         userToSave.image = KulImage.create({
           url: picture.data.url,
-          ownerType: ImageOwnerType.USER,
+          ownerType: ImageOwnerType.User,
         });
       }
 
       // Set roles
       if (this.superUsers?.includes(email)) {
-        userToSave.roles = [UserRole.USER, UserRole.ADMIN, UserRole.SUPER];
+        userToSave.roles = [UserRole.User, UserRole.Admin, UserRole.SuperUser];
       } else {
-        userToSave.roles = [UserRole.USER];
+        userToSave.roles = [UserRole.User];
       }
 
       return await runner.manager.save(User, userToSave);

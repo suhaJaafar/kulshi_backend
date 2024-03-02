@@ -49,7 +49,7 @@ export class ArchivesController {
   constructor(private readonly archivesService: ArchivesService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Create an archive",
     operationId: "createArchive",
@@ -63,7 +63,7 @@ export class ArchivesController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Get all archives",
     operationId: "getArchives",
@@ -76,7 +76,7 @@ export class ArchivesController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Get an archive by ID",
     operationId: "getArchiveById",
@@ -121,7 +121,7 @@ export class ArchivesController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update an archive by ID",
     operationId: "updateArchiveById",
@@ -141,7 +141,7 @@ export class ArchivesController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Delete an archive by ID",
     operationId: "deleteArchiveById",

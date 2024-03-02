@@ -129,7 +129,7 @@ export class GoogleAuthenticationController {
 
   @Post("link")
   @Auth(AuthType.Bearer, AuthType.Cookie)
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Link Google account",
     operationId: "linkGoogle",
@@ -155,7 +155,7 @@ export class GoogleAuthenticationController {
 
   @Post("unlink")
   @Auth(AuthType.Bearer, AuthType.Cookie)
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Unlink Google account",
     operationId: "unlinkGoogle",

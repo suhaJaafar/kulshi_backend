@@ -1,8 +1,8 @@
 export enum FaqCategory {
-  ACCOUNT = "ACCOUNT",
-  ORDER = "ORDER",
-  CHAT = "CHAT",
+  Account = "ACCOUNT",
+  Order = "ORDER",
+  Chat = "CHAT",
   UI = "UI",
-  SHOP = "SHOP",
-  NETWORK = "NETWORK",
+  Shop = "SHOP",
+  Network = "NETWORK",
 }

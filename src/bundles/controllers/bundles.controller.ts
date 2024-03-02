@@ -47,7 +47,7 @@ export class BundlesController {
   constructor(private readonly bundlesService: BundlesService) {}
 
   @Post()
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Create a bundle",
     operationId: "createBundle",
@@ -64,7 +64,7 @@ export class BundlesController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({ summary: "Update a bundle", operationId: "updateBundleById" })
   @ApiParam({ name: "id", description: "Bundle ID" })
   @ApiBody({ type: UpdateBundleDto })
@@ -95,7 +95,7 @@ export class BundlesController {
   }
 
   @Get("owned")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Get all owned bundles",
     operationId: "getOwnedBundles",
@@ -127,7 +127,7 @@ export class BundlesController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Delete Bundle by ID",
     operationId: "deleteBundleById",

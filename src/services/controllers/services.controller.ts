@@ -56,7 +56,7 @@ export class ServicesController {
   ) {}
 
   @Post()
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @UseInterceptors(
     FileInterceptor("file"),
@@ -108,7 +108,7 @@ export class ServicesController {
 
   @Get("owned")
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Get own shop services",
     operationId: "getOwnShopServices",
@@ -122,7 +122,7 @@ export class ServicesController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @UseInterceptors(
     FileInterceptor("file"),
@@ -150,7 +150,7 @@ export class ServicesController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Delete Service by ID",
@@ -172,7 +172,7 @@ export class ServicesController {
 
   @Delete("cover/by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Delete Service Cover by ID",

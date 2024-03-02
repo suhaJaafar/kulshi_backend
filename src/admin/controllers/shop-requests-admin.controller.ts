@@ -43,7 +43,7 @@ import { ResendShopRequestNotificationDto } from "@app/dto/resend-shop-request-n
 
 @Controller("admin/shop-requests")
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @ApiTags(Tag.Admin)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
@@ -68,7 +68,7 @@ export class ShopRequestsAdminController {
   }
 
   @Post("resend-notification")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Resend shop request notification",
     operationId: "resendShopRequestNotification",

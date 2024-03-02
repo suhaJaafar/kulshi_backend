@@ -52,7 +52,7 @@ export class BannersController {
   constructor(private readonly bannersService: BannersService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @UseInterceptors(FileInterceptor("file"), FileValidatorInterceptor)
   @ApiFile({ description: "Banner cover image", required: true })
   @ApiBody({ type: CreateBannerDto })
@@ -93,7 +93,7 @@ export class BannersController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @UseInterceptors(
     FileInterceptor("file"),
     new FileValidatorInterceptor().configure({ required: false }),
@@ -119,7 +119,7 @@ export class BannersController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Remove Banner by ID",
     operationId: "deleteBannerById",

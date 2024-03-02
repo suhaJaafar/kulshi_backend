@@ -53,7 +53,7 @@ export class ImagesController {
   constructor(private readonly imagesService: ImagesService) {}
 
   @Post("category")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @UseInterceptors(FileInterceptor("file"), FileValidatorInterceptor)
   @ApiFile({ description: "Image to upload", required: true })
   @ApiBody({ type: CreateCategoryImageDto })
@@ -71,12 +71,12 @@ export class ImagesController {
     return this.imagesService.create({
       ...createImageDto,
       file,
-      ownerType: ImageOwnerType.CATEGORY,
+      ownerType: ImageOwnerType.Category,
     });
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update image by ID",
     operationId: "updateImageById",
@@ -94,7 +94,7 @@ export class ImagesController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get all images", operationId: "getImages" })
   @ApiOkResponse({ type: FindManyImagesDto })
   getImages(@Query() params: FindImagesQueryDto) {
@@ -102,7 +102,7 @@ export class ImagesController {
   }
 
   @Get("own/shop")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Get all images of own shop",
@@ -116,7 +116,7 @@ export class ImagesController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get image by ID", operationId: "getImageById" })
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: KulImage })
@@ -128,7 +128,7 @@ export class ImagesController {
   }
 
   @Delete("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Delete image by ID",

@@ -52,7 +52,7 @@ export class PhoneNumbersController {
   constructor(private readonly phoneNumbersService: PhoneNumbersService) {}
 
   @Post()
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Create phone number",
     operationId: "updateOwnPhone",
@@ -68,7 +68,7 @@ export class PhoneNumbersController {
   }
 
   @Post("verify")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Verify current user phone number",
     operationId: "verifyAndCreateOwnPhoneNumber",
@@ -87,7 +87,7 @@ export class PhoneNumbersController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Get phone numbers",
     operationId: "getPhoneNumbers",
@@ -100,7 +100,7 @@ export class PhoneNumbersController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Get a phone number by ID",
     operationId: "getPhoneNumberById",
@@ -119,7 +119,7 @@ export class PhoneNumbersController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update Phone number by ID",
     operationId: "updatePhoneNumberById",
@@ -138,7 +138,7 @@ export class PhoneNumbersController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Remove Phone Number by ID",
     operationId: "removePhoneNumberById",
@@ -156,7 +156,7 @@ export class PhoneNumbersController {
 
   @Delete()
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Remove current user phone number",
     operationId: "removeOwnPhoneNumber",

@@ -119,13 +119,13 @@ export class ShopRequest {
     type: "enum",
     enum: ShopRequestStatus,
     enumName: "ShopRequestStatusEnum",
-    default: ShopRequestStatus.PENDING,
+    default: ShopRequestStatus.Pending,
   })
   @IsEnum(ShopRequestStatus)
   @ApiProperty({
     enum: ShopRequestStatus,
     enumName: "ShopRequestStatusEnum",
-    default: ShopRequestStatus.PENDING,
+    default: ShopRequestStatus.Pending,
   })
   status: ShopRequestStatus;
 

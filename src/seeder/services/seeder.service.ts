@@ -41,8 +41,8 @@ export class SeederService {
       for (let i = 0; i < count; i++) {
         const gender =
           faker.person.gender() === "male"
-            ? UserGender.MALE
-            : UserGender.FEMALE;
+            ? UserGender.Male
+            : UserGender.Female;
         const picture = faker.image.urlLoremFlickr({ category: "people" });
         const email = faker.internet.email();
         const user = User.create({
@@ -57,7 +57,7 @@ export class SeederService {
           }),
           image: KulImage.create({
             url: picture,
-            ownerType: ImageOwnerType.USER,
+            ownerType: ImageOwnerType.User,
           }),
           gender,
           phoneNumber: PhoneNumber.create({
@@ -87,7 +87,7 @@ export class SeederService {
           if (user.roles) {
             user.roles = Array.from(new Set([...user.roles, ...roles]));
           } else {
-            user.roles = Array.from(new Set([UserRole.USER, ...roles]));
+            user.roles = Array.from(new Set([UserRole.User, ...roles]));
           }
         }
 
@@ -111,7 +111,7 @@ export class SeederService {
   }
 
   async seedShops(count: number): Promise<Shop[]> {
-    const users = await this.seedUsers(count, [UserRole.SHOP]);
+    const users = await this.seedUsers(count, [UserRole.Shop]);
 
     // Get categories or seed if none was found
     let categories = await this.categoryService
@@ -154,13 +154,13 @@ export class SeederService {
           active: faker.datatype.boolean(),
           approvedAt: faker.datatype.boolean() ? faker.date.past() : undefined,
           openingHours: [
-            Weekday.MONDAY,
-            Weekday.TUESDAY,
-            Weekday.WEDNESDAY,
-            Weekday.THURSDAY,
-            Weekday.FRIDAY,
-            Weekday.SATURDAY,
-            Weekday.SUNDAY,
+            Weekday.Monday,
+            Weekday.Tuesday,
+            Weekday.Wednesday,
+            Weekday.Thursday,
+            Weekday.Friday,
+            Weekday.Saturday,
+            Weekday.Sunday,
           ].map((day) =>
             OpeningHour.create({
               day,
@@ -211,7 +211,7 @@ export class SeederService {
                 height: 200,
                 category: "business",
               }),
-              ownerType: ImageOwnerType.SHOP,
+              ownerType: ImageOwnerType.Shop,
               seed: Seed.create(),
             }),
           );
@@ -309,7 +309,7 @@ export class SeederService {
       // Find all pre-seeded images
       const preSeededImages = await imagesRepo.find({
         where: {
-          ownerType: ImageOwnerType.CATEGORY,
+          ownerType: ImageOwnerType.Category,
           url: In(images.map((i) => i.secure_url)),
         },
       });
@@ -322,7 +322,7 @@ export class SeederService {
         return acc.concat(
           KulImage.create({
             url: image.secure_url,
-            ownerType: ImageOwnerType.CATEGORY,
+            ownerType: ImageOwnerType.Category,
             alt: imageName,
             keywords: imageName.split(" "),
           }),
@@ -337,7 +337,7 @@ export class SeederService {
   async seedCategories(count: number): Promise<Category[]> {
     await this.seedCategoryImages();
     const images = await this.imagesService.findAll({
-      ownerType: ImageOwnerType.CATEGORY,
+      ownerType: ImageOwnerType.Category,
       limit: count,
     });
     const categories: Category[] = Array(count)

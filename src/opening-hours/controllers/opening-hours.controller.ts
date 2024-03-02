@@ -50,7 +50,7 @@ export class OpeningHoursController {
   constructor(private readonly openingHoursService: OpeningHoursService) {}
 
   @Post()
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Create Opening Hour",
@@ -70,7 +70,7 @@ export class OpeningHoursController {
 
   @Post()
   @Version("2")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Create Opening Hour",
@@ -111,7 +111,7 @@ export class OpeningHoursController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Get Opening Hour by ID",
@@ -135,7 +135,7 @@ export class OpeningHoursController {
   }
 
   @Get("own/shop")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Get Opening Hours of own shop",
@@ -151,7 +151,7 @@ export class OpeningHoursController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Update a Opening Hour by ID",
@@ -176,7 +176,7 @@ export class OpeningHoursController {
 
   @Patch("by-id/:id")
   @Version("2")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Update a Opening Hour by ID",
@@ -199,7 +199,7 @@ export class OpeningHoursController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Remove Opening Hour by ID",

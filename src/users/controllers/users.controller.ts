@@ -56,7 +56,7 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get all users", operationId: "getUsers" })
   @ApiOkResponse({ type: FindManyUsersDto })
   getUsers(
@@ -66,7 +66,7 @@ export class UsersController {
   }
 
   @Get("profile")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Get current user profile",
     operationId: "getProfile",
@@ -81,7 +81,7 @@ export class UsersController {
   }
 
   @Patch("profile")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Update current user profile",
     operationId: "updateProfile",
@@ -96,7 +96,7 @@ export class UsersController {
   }
 
   @Post("profile/image")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @UseInterceptors(FileInterceptor("file"), FileValidatorInterceptor)
   @ApiFile({ description: "The profile image", required: true })
   @ApiBody({ type: UploadUserImageDto })
@@ -114,7 +114,7 @@ export class UsersController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get a user by ID", operationId: "getUserById" })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
@@ -128,7 +128,7 @@ export class UsersController {
   }
 
   @Post()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Create a new user", operationId: "createUser" })
   @ApiBody({ type: CreateUserDto })
   @ApiCreatedResponse({ type: User })
@@ -138,7 +138,7 @@ export class UsersController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update a user by ID",
     operationId: "updateUserById",
@@ -158,7 +158,7 @@ export class UsersController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Delete a user by ID",
     operationId: "removeUserById",
@@ -175,7 +175,7 @@ export class UsersController {
 
   @Post("promote/:id")
   @HttpCode(HttpStatus.OK)
-  @Roles(UserRole.SUPER)
+  @Roles(UserRole.SuperUser)
   @ApiOperation({
     summary: "Promote a user by ID",
     operationId: "promoteUserById",
@@ -189,7 +189,7 @@ export class UsersController {
 
   @Post("demote/:id")
   @HttpCode(HttpStatus.OK)
-  @Roles(UserRole.SUPER)
+  @Roles(UserRole.SuperUser)
   @ApiOperation({
     summary: "Demote a user by ID",
     operationId: "demoteUserById",

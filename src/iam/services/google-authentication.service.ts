@@ -89,15 +89,15 @@ export class GoogleAuthenticationService implements OnModuleInit {
       if (picture) {
         userToSave.image = KulImage.create({
           url: picture,
-          ownerType: ImageOwnerType.USER,
+          ownerType: ImageOwnerType.User,
         });
       }
 
       // Set roles
       if (this.superUsers?.includes(email)) {
-        userToSave.roles = [UserRole.USER, UserRole.ADMIN, UserRole.SUPER];
+        userToSave.roles = [UserRole.User, UserRole.Admin, UserRole.SuperUser];
       } else {
-        userToSave.roles = [UserRole.USER];
+        userToSave.roles = [UserRole.User];
       }
 
       return await runner.manager.save(User, userToSave);

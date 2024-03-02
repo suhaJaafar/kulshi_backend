@@ -75,7 +75,7 @@ export class ServicesService {
             const cover = new KulImage();
             cover.url = uploadedCoverImage.url;
             cover.publicId = uploadedCoverImage.public_id;
-            cover.ownerType = ImageOwnerType.SERVICE;
+            cover.ownerType = ImageOwnerType.Service;
             newService.cover = cover;
           }
 
@@ -229,7 +229,7 @@ export class ServicesService {
           if (service.cover) oldCover = service.cover;
           changes.cover = KulImage.create({
             url: uploadedImage.url,
-            ownerType: ImageOwnerType.SERVICE,
+            ownerType: ImageOwnerType.Service,
             publicId: uploadedImage.public_id,
           });
         }

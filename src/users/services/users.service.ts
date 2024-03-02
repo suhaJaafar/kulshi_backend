@@ -166,7 +166,7 @@ export class UsersService {
         async (runner) => {
           if (user.image) await runner.manager.remove(KulImage, user.image);
           user.image = KulImage.create({
-            ownerType: ImageOwnerType.USER,
+            ownerType: ImageOwnerType.User,
             url: uploadedImage.url,
             publicId: uploadedImage.public_id,
           });
@@ -206,10 +206,10 @@ export class UsersService {
     const user = await this.findOneById(userId);
     if (!user) throw new NotFoundException();
 
-    if (user.roles.includes(UserRole.ADMIN))
+    if (user.roles.includes(UserRole.Admin))
       throw new NotAcceptableException("User is already an admin");
 
-    user.roles.push(UserRole.ADMIN);
+    user.roles.push(UserRole.Admin);
     return this.repo.save(user);
   }
 
@@ -217,10 +217,10 @@ export class UsersService {
     const user = await this.findOneById(userId);
     if (!user) throw new NotFoundException();
 
-    if (!user.roles.includes(UserRole.ADMIN))
+    if (!user.roles.includes(UserRole.Admin))
       throw new NotAcceptableException("User is already not an admin");
 
-    user.roles = user.roles.filter((role) => role !== UserRole.ADMIN);
+    user.roles = user.roles.filter((role) => role !== UserRole.Admin);
     return this.repo.save(user);
   }
 }

@@ -45,7 +45,7 @@ import { ChatMessageDto, ChatMessageStatus } from "@app/dto/chat-message.dto";
 
 @Controller("chat")
 @ApiTags(Tag.Chat)
-@Roles(UserRole.USER)
+@Roles(UserRole.User)
 @Auth(AuthType.Bearer, AuthType.Cookie)
 @ApiInternalServerErrorGenericResponse()
 @ApiUnauthorizedGenericResponse()
@@ -121,7 +121,7 @@ export class ChatController {
   }
 
   @Get("conversations-as-shop")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     operationId: "getConversationsAsShop",
     summary: "Get all conversations for the current shop",

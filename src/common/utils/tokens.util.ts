@@ -51,6 +51,6 @@ export function getRestrictedRoles(
 ): UserRole[] | undefined {
   const isAdminPanel = request.headers["origin"] === adminPanelURL;
 
-  if (isAdminPanel) return [UserRole.ADMIN];
+  if (isAdminPanel) return [UserRole.Admin];
   return undefined;
 }

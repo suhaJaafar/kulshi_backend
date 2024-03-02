@@ -36,7 +36,7 @@ import { ParseUUIDGenericPipe } from "@app/pipes";
 import { ShopInfoDto } from "@app/dto/shop-info.dto";
 
 @Controller("admin/shops")
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiTags(Tag.Admin)
 @ApiUnauthorizedGenericResponse()

@@ -3,7 +3,7 @@ import { Errors } from "@app/constants";
 
 export class InternalErrorDto {
   @ApiProperty({
-    default: Errors.INTERNAL_SERVER_ERROR,
+    default: Errors.InternalServerError,
     enum: Errors,
     enumName: "ResponseErrorMessage",
   })

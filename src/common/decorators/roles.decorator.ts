@@ -20,7 +20,7 @@ export function Roles(...roles: UserRole[]): MethodDecorator & ClassDecorator {
     const isDev = process.env.NODE_ENV === "development";
     // Restricted for admins if there are no roles for users and shops
     const isRestricted = !(
-      roles.includes(UserRole.USER) || roles.includes(UserRole.SHOP)
+      roles.includes(UserRole.User) || roles.includes(UserRole.Shop)
     );
     const isPrivate = !!roles.length;
     // Check if the target is a controller or a method

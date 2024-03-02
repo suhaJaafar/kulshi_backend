@@ -47,7 +47,7 @@ export class FaqController {
 
   @Post()
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Create faq", operationId: "createFaq" })
   @ApiBody({ type: CreateFaqDto })
   @ApiCreatedResponse({ type: FaqDto })
@@ -85,7 +85,7 @@ export class FaqController {
 
   @Patch("by-id/:id")
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update Faq by ID",
     operationId: "updateFaq",
@@ -105,7 +105,7 @@ export class FaqController {
 
   @Delete("by-id/:id")
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Remove Faq by ID",

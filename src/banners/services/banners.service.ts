@@ -49,7 +49,7 @@ export class BannersService {
     }
 
     newBanner.cover = KulImage.create({
-      ownerType: ImageOwnerType.BANNER,
+      ownerType: ImageOwnerType.Banner,
       url: uploadedImage.url,
       publicId: uploadedImage.publicId,
     });
@@ -125,7 +125,7 @@ export class BannersService {
         throw new InternalServerErrorException("Failed to upload image");
       }
       banner.cover = KulImage.create({
-        ownerType: ImageOwnerType.BANNER,
+        ownerType: ImageOwnerType.Banner,
         url: uploadedImage.url,
         publicId: uploadedImage.publicId,
       });

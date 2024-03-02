@@ -28,7 +28,7 @@ import { ParseDateGenericPipe } from "@app/pipes";
 @Controller("view")
 @ApiTags(Tag.PlatformViews)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @ApiInternalServerErrorGenericResponse()
 @ApiUnauthorizedGenericResponse()
 @ApiBadRequestGenericResponse()

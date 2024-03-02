@@ -59,10 +59,10 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
 
       // Demote shop owner to user
       if (shop?.user) {
-        if (shop.user.roles.includes(UserRole.SHOP)) {
+        if (shop.user.roles.includes(UserRole.Shop)) {
           const updatedUser = shop.user;
           updatedUser.roles = updatedUser.roles.filter(
-            (role) => role !== UserRole.SHOP,
+            (role) => role !== UserRole.Shop,
           );
           await event.manager.save(User, updatedUser);
           this.logger.log(

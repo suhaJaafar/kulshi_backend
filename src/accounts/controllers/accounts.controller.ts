@@ -27,7 +27,7 @@ export class AccountsController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Get current user accounts",
     operationId: "getCurrentUserAccounts",
@@ -54,7 +54,7 @@ export class AccountsController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Get accounts for a user",
     operationId: "getAccountsForUser",

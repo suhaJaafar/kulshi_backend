@@ -88,9 +88,9 @@ export class User {
     type: "enum",
     enum: UserRole,
     array: true,
-    default: [UserRole.USER],
+    default: [UserRole.User],
   })
-  @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.USER] })
+  @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.User] })
   roles: UserRole[];
 
   @OneToOne(() => GoogleAccount, (googleAccount) => googleAccount.user, {

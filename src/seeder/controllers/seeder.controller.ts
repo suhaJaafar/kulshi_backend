@@ -24,7 +24,7 @@ import { GetSeedDto } from "@app/dto/get-seed.dto";
 import { ParseIntGenericPipe } from "@app/pipes";
 
 @Controller("seeder")
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @Auth(AuthType.Bearer, AuthType.Cookie)
 @ApiTags(Tag.Seeder)
 @ApiInternalServerErrorGenericResponse()
