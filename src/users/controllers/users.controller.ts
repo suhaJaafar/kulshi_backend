@@ -45,6 +45,7 @@ import {
 import { FileValidatorInterceptor } from "@app/interceptors";
 import { UploadUserImageDto } from "@app/dto/upload-user-image.dto";
 import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
+import { UserProfileDto } from "@app/dto/user-profile.dto";
 
 @Controller("users")
 @ApiTags(Tag.Users)
@@ -70,8 +71,10 @@ export class UsersController {
     summary: "Get current user profile",
     operationId: "getProfile",
   })
-  @ApiOkResponse({ type: User })
-  async getProfile(@ActiveUser() activeUser: ActiveUserData): Promise<User> {
+  @ApiOkResponse({ type: UserProfileDto })
+  async getProfile(
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<UserProfileDto> {
     const user = await this.usersService.findSelf(activeUser);
     if (!user) throw new NotFoundException();
     return user;
@@ -83,12 +86,12 @@ export class UsersController {
     summary: "Update current user profile",
     operationId: "updateProfile",
   })
-  @ApiOkResponse({ type: User })
+  @ApiOkResponse({ type: UserProfileDto })
   @ApiBadRequestGenericResponse()
   updateProfile(
     @ActiveUser() activeUser: ActiveUserData,
     @Body() updateUserDto: UpdateUserDto,
-  ): Promise<User> {
+  ): Promise<UserProfileDto> {
     return this.usersService.updateSelf(activeUser, updateUserDto);
   }
 
