@@ -1,4 +1,4 @@
-export enum Gender {
+export enum UserGender {
   MALE = "MALE",
   FEMALE = "FEMALE",
 }

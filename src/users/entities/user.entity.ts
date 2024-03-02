@@ -19,7 +19,7 @@ import {
   IsOptional,
   IsString,
 } from "class-validator";
-import { Gender, UserRole } from "@app/enums";
+import { UserGender, UserRole } from "@app/enums";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { Shop } from "@app/entities/shop.entity";
@@ -72,11 +72,11 @@ export class User {
   @ApiProperty({ example: "John Doe" })
   displayName: string;
 
-  @Column({ nullable: true, type: "enum", enum: Gender })
+  @Column({ nullable: true, enum: UserGender, enumName: "UserGender" })
   @IsOptional()
-  @IsEnum(Gender)
-  @ApiProperty({ enum: Gender, nullable: true })
-  gender?: Gender;
+  @IsEnum(UserGender)
+  @ApiProperty({ nullable: true, enum: UserGender, enumName: "UserGender" })
+  gender?: UserGender;
 
   @Column({ nullable: true })
   @IsOptional()

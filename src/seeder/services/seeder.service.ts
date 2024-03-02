@@ -6,7 +6,7 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 import { User } from "@app/entities/user.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
-import { Gender, ImageOwnerType, UserRole, Weekday } from "@app/enums";
+import { ImageOwnerType, UserGender, UserRole, Weekday } from "@app/enums";
 import { Shop } from "@app/entities/shop.entity";
 import { UnitsService } from "@app/services/units.service";
 import { KulUnit } from "@app/entities/unit.entity";
@@ -40,7 +40,9 @@ export class SeederService {
       const users: User[] = [];
       for (let i = 0; i < count; i++) {
         const gender =
-          faker.person.gender() === "male" ? Gender.MALE : Gender.FEMALE;
+          faker.person.gender() === "male"
+            ? UserGender.MALE
+            : UserGender.FEMALE;
         const picture = faker.image.urlLoremFlickr({ category: "people" });
         const email = faker.internet.email();
         const user = User.create({

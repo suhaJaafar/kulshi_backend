@@ -7,7 +7,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { AuthenticationService } from "@app/services/authentication.service";
-import { Gender, ImageOwnerType, UserRole } from "@app/enums";
+import { ImageOwnerType, UserGender, UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
@@ -85,7 +85,7 @@ export class FacebookAuthenticationService implements OnModuleInit {
       // Assign gender, if it exists
       if (payload.gender) {
         userToSave.gender =
-          payload.gender === "male" ? Gender.MALE : Gender.FEMALE;
+          payload.gender === "male" ? UserGender.MALE : UserGender.FEMALE;
       }
 
       // Create an image if it exists
