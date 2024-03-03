@@ -80,6 +80,7 @@ export class FacebookAuthenticationService implements OnModuleInit {
         familyName,
         email,
         facebookAccount,
+        gender: UserGender.None,
       });
 
       // Assign gender, if it exists

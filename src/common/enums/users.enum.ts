@@ -1,4 +1,5 @@
 export enum UserGender {
+  None = "NONE",
   Male = "MALE",
   Female = "FEMALE",
 }

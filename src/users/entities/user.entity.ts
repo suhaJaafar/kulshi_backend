@@ -70,11 +70,15 @@ export class User {
   @ApiProperty({ example: "John Doe" })
   displayName: string;
 
-  @Column({ nullable: true, type: "enum", enum: UserGender })
+  @Column({
+    type: "enum",
+    enum: UserGender,
+    default: UserGender.None,
+  })
   @IsOptional()
   @IsEnum(UserGender)
-  @ApiProperty({ nullable: true, enum: UserGender, enumName: "UserGender" })
-  gender?: UserGender;
+  @ApiProperty({ enum: UserGender, enumName: "UserGender" })
+  gender: UserGender;
 
   @Column({ nullable: true })
   @IsOptional()

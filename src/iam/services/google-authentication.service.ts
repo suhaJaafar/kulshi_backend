@@ -9,7 +9,7 @@ import { ConfigService } from "@nestjs/config";
 import { TokenPayload } from "google-auth-library";
 import { isJWT } from "class-validator";
 import { AuthenticationService } from "@app/services/authentication.service";
-import { ImageOwnerType, UserRole } from "@app/enums";
+import { ImageOwnerType, UserGender, UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
@@ -83,6 +83,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
         familyName,
         email,
         googleAccount,
+        gender: UserGender.None,
       });
 
       // Create an image if it exists
