@@ -1,6 +1,5 @@
 import {
-  BeforeInsert,
-  BeforeUpdate,
+  AfterLoad,
   Column,
   CreateDateColumn,
   Entity,
@@ -68,11 +67,10 @@ export class User {
   @ApiProperty({ example: "Doe", nullable: true })
   familyName?: string;
 
-  @Column()
   @ApiProperty({ example: "John Doe" })
   displayName: string;
 
-  @Column({ nullable: true, enum: UserGender, enumName: "UserGender" })
+  @Column({ nullable: true, type: "enum", enum: UserGender })
   @IsOptional()
   @IsEnum(UserGender)
   @ApiProperty({ nullable: true, enum: UserGender, enumName: "UserGender" })
@@ -178,8 +176,7 @@ export class User {
     return user;
   }
 
-  @BeforeInsert()
-  @BeforeUpdate()
+  @AfterLoad()
   prepare() {
     this.displayName = this.familyName
       ? `${this.givenName} ${this.familyName}`

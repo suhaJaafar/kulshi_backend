@@ -50,7 +50,8 @@ export class ChatService {
     const commonOptions: FindOneOptions<ChatConversation> = {
       select: {
         user: {
-          displayName: true,
+          givenName: true,
+          familyName: true,
         },
         shop: {
           id: true,

@@ -31,7 +31,6 @@ export class UserProfileDto extends PickType(User, [
       id: true,
       givenName: true,
       familyName: true,
-      displayName: true,
       gender: true,
       email: true,
       roles: true,
