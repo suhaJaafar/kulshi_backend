@@ -7,6 +7,7 @@ export class CategoryDto extends PickType(Category, [
   "id",
   "name",
   "description",
+  "keywords",
 ]) {
   @ApiProperty({ type: ImageDto, nullable: true })
   image?: ImageDto;
@@ -16,6 +17,7 @@ export class CategoryDto extends PickType(Category, [
       id: true,
       name: true,
       description: true,
+      keywords: true,
       image: ImageDto.Select,
     };
   }
@@ -31,6 +33,7 @@ export class CategoryDto extends PickType(Category, [
       id: entity.id,
       name: entity.name,
       description: entity.description,
+      keywords: entity.keywords,
       image: entity.image ? ImageDto.fromEntity(entity.image) : undefined,
     };
   }
