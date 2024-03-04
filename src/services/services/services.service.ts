@@ -148,7 +148,7 @@ export class ServicesService {
       relations: ServiceDto.Relations,
     });
 
-    return services as ServiceDto[];
+    return services.map(ServiceDto.fromEntity);
   }
 
   findOneById(
