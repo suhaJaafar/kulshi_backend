@@ -24,7 +24,6 @@ import {
   ApiAcceptJSONHeader,
   ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
-  ApiJsonContentHeader,
   ApiUnauthorizedGenericResponse,
   Auth,
 } from "@app/decorators";
@@ -107,7 +106,6 @@ export class AuthenticationController {
     required: false,
     description: "Refresh token",
   })
-  @ApiJsonContentHeader()
   @ApiAcceptJSONHeader()
   @ApiOperation({ summary: "Renew access tokens", operationId: "renewTokens" })
   @ApiBadRequestGenericResponse()
@@ -125,13 +123,12 @@ export class AuthenticationController {
   async renewTokens(
     @Req() request: Request,
     @Res() response: Response,
-    @Body() refreshTokenDto?: RefreshTokenDto,
-    @Headers("content-type") contentType?: HeaderAcceptOptions,
+    @Body() dto?: RefreshTokenDto,
     @Headers("accept") accept?: HeaderAcceptOptions,
   ) {
     let refreshToken: string | undefined;
-    if (contentType === HeaderAcceptOptions.JSON) {
-      refreshToken = refreshTokenDto?.refreshToken;
+    if (dto?.refreshToken) {
+      refreshToken = dto.refreshToken;
     } else {
       refreshToken = request.signedCookies[REFRESH_TOKEN_COOKIE_NAME];
     }
