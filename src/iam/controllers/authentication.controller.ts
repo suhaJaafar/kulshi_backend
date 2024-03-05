@@ -5,6 +5,7 @@ import {
   Headers,
   HttpCode,
   HttpStatus,
+  Logger,
   Post,
   Req,
   Res,
@@ -27,7 +28,12 @@ import {
   ApiUnauthorizedGenericResponse,
   Auth,
 } from "@app/decorators";
-import { AuthType, HeaderAcceptOptions, Tag } from "@app/enums";
+import {
+  AuthType,
+  HeaderAcceptOptions,
+  Tag,
+  ValidationConstraint,
+} from "@app/enums";
 import {
   ACCESS_TOKEN_COOKIE_NAME,
   REFRESH_TOKEN_COOKIE_NAME,
@@ -37,11 +43,14 @@ import { RefreshTokenDto } from "@app/dto/refresh-token.dto";
 import { extractTokenFromHeader } from "@app/utils";
 import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { RefreshTokenIdsStorage } from "../storage/refresh-token-ids.storage";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Controller("authentication")
 @ApiTags(Tag.Authentication)
 @ApiInternalServerErrorGenericResponse()
 export class AuthenticationController {
+  logger = new Logger(AuthenticationController.name);
+
   cookieOptions: CookieOptions = {
     httpOnly: true,
     signed: true,
@@ -128,11 +137,26 @@ export class AuthenticationController {
     }
     if (!refreshToken) {
       throw new BadRequestException(
-        "Could not find refresh token in the request",
+        GenericValidationError.new(
+          "refreshToken",
+          "Refresh token is required",
+          ValidationConstraint.IsNotEmpty,
+        ),
       );
     }
 
-    const tokens = await this.authService.refreshToken({ refreshToken });
+    let tokens: AuthTokensDto;
+    try {
+      tokens = await this.authService.refreshToken({ refreshToken });
+    } catch (e) {
+      throw new BadRequestException(
+        GenericValidationError.new(
+          "refreshToken",
+          "Invalid refresh token",
+          ValidationConstraint.IsInvalid,
+        ),
+      );
+    }
 
     if (accept === HeaderAcceptOptions.JSON) {
       return response.json(tokens);
