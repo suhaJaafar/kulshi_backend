@@ -2,7 +2,6 @@ import {
   BadRequestException,
   Body,
   Controller,
-  Headers,
   HttpCode,
   HttpStatus,
   Logger,
@@ -11,28 +10,15 @@ import {
   Res,
 } from "@nestjs/common";
 import { CookieOptions, Request, Response } from "express";
-import {
-  ApiBody,
-  ApiConsumes,
-  ApiExtraModels,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { JwtService } from "@nestjs/jwt";
 import {
-  ApiAcceptJSONHeader,
   ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
   ApiUnauthorizedGenericResponse,
   Auth,
 } from "@app/decorators";
-import {
-  AuthType,
-  HeaderAcceptOptions,
-  Tag,
-  ValidationConstraint,
-} from "@app/enums";
+import { AuthType, Tag, ValidationConstraint } from "@app/enums";
 import {
   ACCESS_TOKEN_COOKIE_NAME,
   REFRESH_TOKEN_COOKIE_NAME,
@@ -99,32 +85,18 @@ export class AuthenticationController {
   @Post("refresh")
   @Auth(AuthType.None)
   @HttpCode(HttpStatus.OK)
-  @ApiExtraModels(AuthTokensDto)
-  @ApiConsumes(HeaderAcceptOptions.Default, HeaderAcceptOptions.JSON)
   @ApiBody({
     type: RefreshTokenDto,
     required: false,
     description: "Refresh token",
   })
-  @ApiAcceptJSONHeader()
   @ApiOperation({ summary: "Renew access tokens", operationId: "renewTokens" })
   @ApiBadRequestGenericResponse()
-  @ApiOkResponse({
-    description: "Access tokens renewed",
-    content: {
-      [HeaderAcceptOptions.Default]: {},
-      [HeaderAcceptOptions.JSON]: {
-        schema: {
-          $ref: "#/components/schemas/AuthTokensDto",
-        },
-      },
-    },
-  })
+  @ApiOkResponse({ description: "Access tokens renewed", type: AuthTokensDto })
   async renewTokens(
     @Req() request: Request,
     @Res() response: Response,
     @Body() dto?: RefreshTokenDto,
-    @Headers("accept") accept?: HeaderAcceptOptions,
   ) {
     let refreshToken: string | undefined;
     if (dto?.refreshToken) {
@@ -155,10 +127,6 @@ export class AuthenticationController {
       );
     }
 
-    if (accept === HeaderAcceptOptions.JSON) {
-      return response.json(tokens);
-    }
-
     const cookieOptions: CookieOptions = {
       httpOnly: true,
       signed: true,
@@ -176,6 +144,6 @@ export class AuthenticationController {
       tokens.refreshToken,
       cookieOptions,
     );
-    return response.end();
+    return response.json(tokens);
   }
 }
