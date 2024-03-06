@@ -151,16 +151,18 @@ export class ServicesService {
     return services.map(ServiceDto.fromEntity);
   }
 
-  findOneById(
+  async findOneById(
     id: number,
     options: FindOneOptions<ServiceDto> = {},
   ): Promise<ServiceDto | null> {
-    return this.repo.findOne({
+    const service = await this.repo.findOne({
       ...options,
       where: { ...options?.where, id },
       select: ServiceDto.Select,
       relations: ServiceDto.Relations,
     });
+    if (!service) throw new NotFoundException();
+    return ServiceDto.fromEntity(service);
   }
 
   async updateService(
@@ -236,12 +238,12 @@ export class ServicesService {
 
         await runner.manager.save(Service, { id, ...changes });
         if (oldCover) await runner.manager.remove(KulImage, oldCover);
-        const newService = await runner.manager.findOne(Service, {
+        const newService = await runner.manager.findOneOrFail(Service, {
           where: { id },
           relations: ServiceDto.Relations,
           select: ServiceDto.Select,
         });
-        return newService!;
+        return ServiceDto.fromEntity(newService);
       })
       .catch(async (err) => {
         if (uploadedImage?.publicId) {
