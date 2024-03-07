@@ -114,6 +114,7 @@ export class BundlesController {
     summary: "Get a bundle by ID",
     operationId: "getBundleById",
   })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({
     description: "Bundle fetched successfully",
     type: BundleDto,

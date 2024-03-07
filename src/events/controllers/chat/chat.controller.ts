@@ -15,6 +15,7 @@ import {
   ApiExtraModels,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
 import { AuthType, Tag, UserRole } from "@app/enums";
@@ -87,6 +88,7 @@ export class ChatController {
     operationId: "getConversationById",
     summary: "Get a conversation by id",
   })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({
     type: ChatConversation,
     description: "The conversation entity",
@@ -142,6 +144,7 @@ export class ChatController {
     operationId: "deleteConversation",
     summary: "Delete a conversation by id",
   })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   async deleteConversation(
