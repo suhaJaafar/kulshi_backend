@@ -13,7 +13,6 @@ import {
   UploadedFile,
   UseInterceptors,
 } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
 import {
   ApiBody,
   ApiCreatedResponse,
@@ -41,10 +40,11 @@ import {
   FindManyServicesDto,
   FindServicesQueryDto,
 } from "@app/dto/find-services-query.dto";
-import { FileValidatorInterceptor } from "@app/interceptors";
-import { ParseIntGenericPipe } from "@app/pipes";
+import { ParseFileGenericPipe, ParseIntGenericPipe } from "@app/pipes";
 import { ViewsService } from "@app/services/views.service";
 import { ServiceDto } from "@app/dto/service.dto";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { UploadImageDto } from "@app/dto/upload-image.dto";
 
 @Controller("services")
 @ApiTags(Tag.Services)
@@ -58,30 +58,22 @@ export class ServicesController {
   @Post()
   @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @UseInterceptors(
-    FileInterceptor("file"),
-    new FileValidatorInterceptor().configure({ required: false }),
-  )
-  @ApiFile({ description: "Image to upload", required: false })
   @ApiBody({ type: CreateServiceDto })
   @ApiOperation({ summary: "Create a service", operationId: "createService" })
   @ApiCreatedResponse({ type: ServiceDto })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
   create(
-    @UploadedFile() file: Express.Multer.File,
-    @Body() { file: _, ...dto }: CreateServiceDto,
+    @Body() dto: CreateServiceDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<ServiceDto> {
-    return this.servicesService.createAsShopOwner({ ...dto, file }, user);
+    return this.servicesService.createAsShopOwner(dto, user);
   }
 
   @Get()
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get services", operationId: "getServices" })
-  @ApiOkResponse({
-    type: FindManyServicesDto,
-  })
+  @ApiOkResponse({ type: FindManyServicesDto })
   async getServices(
     @Query() params: FindServicesQueryDto,
   ): Promise<FindManyResponse<ServiceDto>> {
@@ -124,11 +116,6 @@ export class ServicesController {
   @Patch("by-id/:id")
   @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @UseInterceptors(
-    FileInterceptor("file"),
-    new FileValidatorInterceptor().configure({ required: false }),
-  )
-  @ApiFile({ description: "Image to upload", required: true })
   @ApiBody({ type: UpdateServiceDto })
   @ApiOperation({
     summary: "Update service",
@@ -141,11 +128,32 @@ export class ServicesController {
   @ApiBadRequestGenericResponse()
   async update(
     @Param("id", ParseIntGenericPipe) id: number,
-    @Body() { file: _, ...dto }: UpdateServiceDto,
-    @UploadedFile() file: Express.Multer.File,
+    @Body() dto: UpdateServiceDto,
     @ActiveUser() user: ActiveUserData,
   ): Promise<ServiceDto> {
-    return this.servicesService.updateAsShopOwner(id, { ...dto, file }, user);
+    return this.servicesService.updateAsShopOwner(id, dto, user);
+  }
+
+  @Post("by-id/:id/image")
+  @Roles(UserRole.Shop)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @UseInterceptors(FileInterceptor("file"))
+  @ApiFile({ description: "The profile image", required: true })
+  @ApiParam({ name: "id", type: Number })
+  @ApiBody({ type: UploadImageDto })
+  @ApiOperation({
+    summary: "Update service cover by ID",
+    operationId: "updateServiceCoverById",
+  })
+  @ApiCreatedResponse({ type: ServiceDto })
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  async updateServiceImage(
+    @Param("id", ParseIntGenericPipe) id: number,
+    @UploadedFile(ParseFileGenericPipe) file: Express.Multer.File,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<ServiceDto> {
+    return this.servicesService.updateServiceImage(id, file, activeUser);
   }
 
   @Delete("by-id/:id")

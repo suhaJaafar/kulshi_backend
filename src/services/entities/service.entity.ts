@@ -21,13 +21,11 @@ import {
   IsString,
   ValidateIf,
 } from "class-validator";
-import { Transform } from "class-transformer";
 import { KulUnit } from "@app/entities/unit.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { Category } from "@app/entities/category.entity";
 import { Seed } from "@app/entities/seed.entity";
-import { parseStringBoolean, parseStringInt } from "@app/utils";
 import { PlatformView } from "src/views/entities/view.entity";
 
 type Relations = keyof Pick<
@@ -63,14 +61,12 @@ export class Service {
   @ApiProperty()
   description: string;
 
-  @Transform(parseStringInt)
   @Column()
   @IsInt()
   @IsPositive()
   @ApiProperty()
   price: number;
 
-  @Transform(parseStringInt)
   @ValidateIf((_, value) => value !== null)
   @Column({ nullable: true })
   @IsInt()
@@ -79,7 +75,6 @@ export class Service {
   @ApiProperty({ nullable: true, required: false })
   priceTo?: number;
 
-  @Transform(parseStringBoolean)
   @Column({ default: false })
   @IsBoolean()
   @ApiProperty({ default: false })

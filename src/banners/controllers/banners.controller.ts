@@ -35,7 +35,6 @@ import {
   Roles,
 } from "@app/decorators";
 import { UpdateBannerDto } from "@app/dto/update-banner.dto";
-import { FileValidatorInterceptor } from "@app/interceptors";
 import {
   FindBannersQueryDto,
   FindManyBannersDto,
@@ -94,10 +93,7 @@ export class BannersController {
 
   @Patch("by-id/:id")
   @Roles(UserRole.Admin)
-  @UseInterceptors(
-    FileInterceptor("file"),
-    new FileValidatorInterceptor().configure({ required: false }),
-  )
+  @UseInterceptors(FileInterceptor("file"))
   @ApiFile({ description: "Banner cover image", required: false })
   @ApiBody({ type: UpdateBannerDto })
   @ApiOperation({
@@ -110,7 +106,8 @@ export class BannersController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   async updateBannerById(
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile(new ParseFileGenericPipe({ fileIsRequired: false }))
+    file: Express.Multer.File,
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() { file: _, ...updateBannerDto }: UpdateBannerDto,
   ): Promise<BannerDto> {

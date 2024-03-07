@@ -42,7 +42,7 @@ import {
   FindManyUsersDto,
   FindUsersQueryDto,
 } from "@app/dto/find-users-query.dto";
-import { UploadUserImageDto } from "@app/dto/upload-user-image.dto";
+import { UploadImageDto } from "@app/dto/upload-image.dto";
 import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
 import { UserProfileDto } from "@app/dto/user-profile.dto";
 import { FileInterceptor } from "@nestjs/platform-express";
@@ -101,7 +101,7 @@ export class UsersController {
   @Roles(UserRole.User)
   @UseInterceptors(FileInterceptor("file"))
   @ApiFile({ description: "The profile image", required: true })
-  @ApiBody({ type: UploadUserImageDto })
+  @ApiBody({ type: UploadImageDto })
   @ApiOperation({
     summary: "Update current user profile image",
     operationId: "updateProfileImage",

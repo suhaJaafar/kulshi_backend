@@ -30,10 +30,59 @@ export class AppLoggerMiddleware implements NestMiddleware {
       if (statusCode < 400) {
         this.logger.log(output);
       } else {
-        this.logger.error(output);
+        const report = [
+          output,
+          this.bodyReport(request),
+          this.filesReport(request),
+        ]
+          .filter(Boolean)
+          .join(" | ");
+        this.logger.error(report);
       }
     });
 
     next();
+  }
+
+  /**
+   * Sanitize body to avoid logging sensitive information
+   */
+  private bodyReport(request: Request): string | undefined {
+    const sensitiveKeys = ["password", "token", "accessToken", "refreshToken"];
+
+    const output: any = {};
+    for (const key in request.body) {
+      if (Object.prototype.hasOwnProperty.call(request.body, key)) {
+        if (sensitiveKeys.includes(key)) {
+          output[key] = "****";
+        } else {
+          output[key] = request.body[key];
+        }
+      }
+    }
+
+    if (Object.keys(output).length === 0) return;
+    return JSON.stringify(output);
+  }
+
+  private filesReport(request: Request): string | undefined {
+    console.debug(request);
+    const output: any = {};
+    if (request.file) {
+      output.file = {
+        mimetype: request.file.mimetype,
+        size: request.file.size,
+        fileName: request.file.originalname,
+      };
+    }
+    if (request.files?.length) {
+      output.files = (request.files as Express.Multer.File[]).map((file) => ({
+        mimetype: file.mimetype,
+        size: file.size,
+        fileName: file.originalname,
+      }));
+    }
+    if (Object.keys(output).length === 0) return;
+    return JSON.stringify(output);
   }
 }
