@@ -66,7 +66,7 @@ export class BundlesController {
   @Patch("by-id/:id")
   @Roles(UserRole.Shop)
   @ApiOperation({ summary: "Update a bundle", operationId: "updateBundleById" })
-  @ApiParam({ name: "id", description: "Bundle ID" })
+  @ApiParam({ name: "id", type: "integer", description: "Bundle ID" })
   @ApiBody({ type: UpdateBundleDto })
   @ApiOkResponse({ type: BundleDto })
   @ApiBadRequestGenericResponse()
@@ -132,7 +132,7 @@ export class BundlesController {
     summary: "Delete Bundle by ID",
     operationId: "deleteBundleById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse({ description: "Invalid ID in request" })

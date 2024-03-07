@@ -61,7 +61,7 @@ export class CategoriesController {
     summary: "Get category by ID",
     operationId: "getCategoryById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: CategoryDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
@@ -97,7 +97,7 @@ export class CategoriesController {
     summary: "Update category by ID",
     operationId: "updateCategory",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateCategoryDto })
   @ApiOkResponse({ type: CategoryDto })
   @ApiUnauthorizedGenericResponse()
@@ -118,7 +118,7 @@ export class CategoriesController {
     summary: "Remove category by ID",
     operationId: "removeCategory",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()

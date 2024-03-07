@@ -55,7 +55,7 @@ export class PlatformViewsController {
     summary: "Get a service's total views",
     operationId: "getServiceViews",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiQuery({ name: "since", type: Date })
   @ApiOkResponse({ type: GetTotalViewsDto })
   getServiceViews(
@@ -70,7 +70,7 @@ export class PlatformViewsController {
     summary: "Get a bundle's total views",
     operationId: "getBundleViews",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiQuery({ name: "since", type: Date })
   @ApiOkResponse({ type: GetTotalViewsDto })
   getBundleViews(
@@ -85,7 +85,7 @@ export class PlatformViewsController {
     summary: "Get a category's total views",
     operationId: "getCategoryViews",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiQuery({ name: "since", type: Date })
   @ApiOkResponse({ type: GetTotalViewsDto })
   getCategoryViews(

@@ -117,7 +117,7 @@ export class OpeningHoursController {
     summary: "Get Opening Hour by ID",
     operationId: "getOpeningHourById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: OpeningHourDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
@@ -157,7 +157,7 @@ export class OpeningHoursController {
     summary: "Update a Opening Hour by ID",
     operationId: "updateOpeningHourById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateOpeningHourDto })
   @ApiOkResponse({ type: OpeningHourDto })
   @ApiBadRequestGenericResponse()
@@ -184,7 +184,7 @@ export class OpeningHoursController {
     description:
       "💡 Opening hours are collected in **Baghdad time** and stored in **UTC timezone**.",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateOpeningHourV2Dto })
   @ApiOkResponse({ type: OpeningHourDto })
   @ApiBadRequestGenericResponse()
@@ -205,7 +205,7 @@ export class OpeningHoursController {
     summary: "Remove Opening Hour by ID",
     operationId: "removeOpeningHour",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()

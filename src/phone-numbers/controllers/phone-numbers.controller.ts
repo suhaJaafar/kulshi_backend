@@ -124,7 +124,7 @@ export class PhoneNumbersController {
     summary: "Update Phone number by ID",
     operationId: "updatePhoneNumberById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdatePhoneNumberDto })
   @ApiOkResponse({ type: PhoneNumber })
   @ApiNotFoundGenericResponse()
@@ -143,7 +143,7 @@ export class PhoneNumbersController {
     summary: "Remove Phone Number by ID",
     operationId: "removePhoneNumberById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()

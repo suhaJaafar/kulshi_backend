@@ -86,7 +86,7 @@ export class ServicesController {
     summary: "Get a service by ID",
     operationId: "getServiceById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: ServiceDto })
   @ApiNotFoundGenericResponse()
   async getServiceById(
@@ -121,7 +121,7 @@ export class ServicesController {
     summary: "Update service",
     operationId: "updateServiceById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: ServiceDto })
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()
@@ -139,7 +139,7 @@ export class ServicesController {
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @UseInterceptors(FileInterceptor("file"))
   @ApiFile({ description: "The profile image", required: true })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UploadImageDto })
   @ApiOperation({
     summary: "Update service cover by ID",
@@ -164,7 +164,7 @@ export class ServicesController {
     summary: "Delete Service by ID",
     operationId: "deleteServiceById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentGenericResponse()
   @ApiUnauthorizedGenericResponse()
@@ -186,7 +186,7 @@ export class ServicesController {
     summary: "Delete Service Cover by ID",
     operationId: "deleteServiceCoverById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentGenericResponse()
   @ApiUnauthorizedGenericResponse()

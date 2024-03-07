@@ -278,7 +278,7 @@ export class ShopsController {
     summary: "Delete Shop Image by ID",
     operationId: "deleteShopImageById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentGenericResponse()
   @ApiUnauthorizedGenericResponse()

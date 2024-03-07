@@ -81,7 +81,7 @@ export class ArchivesController {
     summary: "Get an archive by ID",
     operationId: "getArchiveById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: ArchiveDto, description: "Archive found" })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
@@ -126,7 +126,7 @@ export class ArchivesController {
     summary: "Update an archive by ID",
     operationId: "updateArchiveById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateArchiveDto })
   @ApiOkResponse({ type: ArchiveDto, description: "Updated Archive" })
   @ApiBadRequestGenericResponse()
@@ -146,7 +146,7 @@ export class ArchivesController {
     summary: "Delete an archive by ID",
     operationId: "deleteArchiveById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()

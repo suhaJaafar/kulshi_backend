@@ -79,7 +79,7 @@ export class BannersController {
   @Get("by-id/:id")
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get a banner by ID", operationId: "getBannerById" })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: BannerDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
@@ -100,7 +100,7 @@ export class BannersController {
     summary: "Update Banner by ID",
     operationId: "updateBannerById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: BannerDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
@@ -121,7 +121,7 @@ export class BannersController {
     summary: "Remove Banner by ID",
     operationId: "deleteBannerById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiUnauthorizedGenericResponse()

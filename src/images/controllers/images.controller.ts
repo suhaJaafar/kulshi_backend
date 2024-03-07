@@ -80,7 +80,7 @@ export class ImagesController {
     summary: "Update image by ID",
     operationId: "updateImageById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateImageDto })
   @ApiOkResponse({ type: KulImage })
   @ApiBadRequestGenericResponse()
@@ -117,7 +117,7 @@ export class ImagesController {
   @Get("by-id/:id")
   @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get image by ID", operationId: "getImageById" })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: KulImage })
   @ApiBadRequestGenericResponse()
   async getImageById(@Param("id", ParseIntGenericPipe) id: number) {
@@ -133,7 +133,7 @@ export class ImagesController {
     summary: "Delete image by ID",
     operationId: "removeImageById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   async removeImageById(

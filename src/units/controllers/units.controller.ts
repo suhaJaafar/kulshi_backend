@@ -70,7 +70,7 @@ export class UnitsController {
   @Get("by-id/:id")
   @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get a unit by ID", operationId: "getUnitById" })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: UnitDto })
   @ApiNotFoundGenericResponse()
   async findOneById(
@@ -87,7 +87,7 @@ export class UnitsController {
     summary: "Update Unit by ID",
     operationId: "updateUnit",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateUnitDto })
   @ApiOkResponse({ type: UnitDto })
   @ApiNotFoundGenericResponse()
@@ -105,7 +105,7 @@ export class UnitsController {
     summary: "Remove Unit by ID",
     operationId: "removeUnit",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   async deleteUnit(
