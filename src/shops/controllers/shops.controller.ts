@@ -44,7 +44,7 @@ import {
   FindNearShopsQueryDto,
   FindShopsQueryDto,
 } from "@app/dto/find-shops-query.dto";
-import { ParseUUIDGenericPipe } from "@app/pipes";
+import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
 import { ViewsService } from "@app/services/views.service";
 import { CategoriesService } from "@app/services/categories.service";
 import { AddShopPhoneNumberDto } from "@app/dto/add-shop-phone-number.dto";
@@ -74,7 +74,7 @@ export class ShopsController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   addShopImages(
-    @UploadedFiles() images: Express.Multer.File[],
+    @UploadedFiles(ParseFileGenericPipe) images: Express.Multer.File[],
     @ActiveUser() user: ActiveUserData,
   ) {
     return this.shopsService.addImagesAsShopOwner({ images }, user);
@@ -150,8 +150,7 @@ export class ShopsController {
   async getNearbyShops(
     @Query() params: FindNearShopsQueryDto,
   ): Promise<Shop[]> {
-    const nearbyShops = await this.shopsService.findNearbyShops(params);
-    return nearbyShops;
+    return await this.shopsService.findNearbyShops(params);
   }
 
   @Get()

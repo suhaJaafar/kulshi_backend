@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Logger,
   NotFoundException,
   Param,
   Patch,
@@ -21,7 +22,6 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { FileInterceptor } from "@nestjs/platform-express";
 import { UsersService } from "@app/services/users.service";
 import { CreateUserDto } from "@app/dto/create-user.dto";
 import { UpdateUserDto } from "@app/dto/update-user.dto";
@@ -42,10 +42,10 @@ import {
   FindManyUsersDto,
   FindUsersQueryDto,
 } from "@app/dto/find-users-query.dto";
-import { FileValidatorInterceptor } from "@app/interceptors";
 import { UploadUserImageDto } from "@app/dto/upload-user-image.dto";
 import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
 import { UserProfileDto } from "@app/dto/user-profile.dto";
+import { FileInterceptor } from "@nestjs/platform-express";
 
 @Controller("users")
 @ApiTags(Tag.Users)
@@ -53,6 +53,8 @@ import { UserProfileDto } from "@app/dto/user-profile.dto";
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class UsersController {
+  private readonly logger = new Logger(UsersController.name);
+
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
@@ -97,7 +99,7 @@ export class UsersController {
 
   @Post("profile/image")
   @Roles(UserRole.User)
-  @UseInterceptors(FileInterceptor("file"), FileValidatorInterceptor)
+  @UseInterceptors(FileInterceptor("file"))
   @ApiFile({ description: "The profile image", required: true })
   @ApiBody({ type: UploadUserImageDto })
   @ApiOperation({

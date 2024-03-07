@@ -38,7 +38,6 @@ import {
 import { CreateCategoryImageDto } from "@app/dto/create-category-image.dto";
 import { UpdateImageDto } from "@app/dto/update-image.dto";
 import { ParseFileGenericPipe, ParseIntGenericPipe } from "@app/pipes";
-import { FileValidatorInterceptor } from "@app/interceptors";
 import {
   FindImagesQueryDto,
   FindManyImagesDto,
@@ -54,7 +53,7 @@ export class ImagesController {
 
   @Post("category")
   @Roles(UserRole.Admin)
-  @UseInterceptors(FileInterceptor("file"), FileValidatorInterceptor)
+  @UseInterceptors(FileInterceptor("file"))
   @ApiFile({ description: "Image to upload", required: true })
   @ApiBody({ type: CreateCategoryImageDto })
   @ApiOperation({

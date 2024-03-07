@@ -41,7 +41,7 @@ import {
   FindManyBannersDto,
 } from "@app/dto/find-banners-query.dto";
 import { CreateBannerDto } from "@app/dto/create-banner.dto";
-import { ParseIntGenericPipe } from "@app/pipes";
+import { ParseFileGenericPipe, ParseIntGenericPipe } from "@app/pipes";
 import { BannerDto } from "@app/dto/banner.dto";
 
 @Controller("banners")
@@ -53,7 +53,7 @@ export class BannersController {
 
   @Post()
   @Roles(UserRole.Admin)
-  @UseInterceptors(FileInterceptor("file"), FileValidatorInterceptor)
+  @UseInterceptors(FileInterceptor("file"))
   @ApiFile({ description: "Banner cover image", required: true })
   @ApiBody({ type: CreateBannerDto })
   @ApiOperation({ summary: "Create a banner", operationId: "createBanner" })
@@ -61,7 +61,7 @@ export class BannersController {
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
   createBanner(
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile(ParseFileGenericPipe) file: Express.Multer.File,
     @Body() { file: _, ...createBannerDto }: CreateBannerDto,
   ): Promise<BannerDto> {
     return this.bannersService.create({ file, ...createBannerDto });
