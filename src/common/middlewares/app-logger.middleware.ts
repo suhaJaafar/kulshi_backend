@@ -66,7 +66,6 @@ export class AppLoggerMiddleware implements NestMiddleware {
   }
 
   private filesReport(request: Request): string | undefined {
-    console.debug(request);
     const output: any = {};
     if (request.file) {
       output.file = {
