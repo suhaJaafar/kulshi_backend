@@ -1,13 +1,13 @@
 import { ApiProperty } from "@nestjs/swagger";
 
 export class GetSeedDto {
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @ApiProperty()
   createdAt: string;
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   category: number;
 
   @ApiProperty()
@@ -16,24 +16,24 @@ export class GetSeedDto {
   @ApiProperty()
   shop: string;
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   service: number;
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   unit: number;
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   bundle: number;
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   image: number;
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   openingHour: number;
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   phoneNumber: number;
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   location: number;
 }

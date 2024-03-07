@@ -19,6 +19,7 @@ export class PaginationQueryDto {
     description: "Page size",
     default: 10,
     required: false,
+    type: "integer",
   })
   limit?: number;
 
@@ -30,6 +31,7 @@ export class PaginationQueryDto {
       "Page offset. For 10 per page setup, offset 0 is the first page, offset 10 is the second page, etc.",
     default: 0,
     required: false,
+    type: "integer",
   })
   offset?: number;
 

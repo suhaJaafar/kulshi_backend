@@ -24,7 +24,7 @@ type PartialRelations = Partial<Pick<Banner, Relations>>;
 @Entity()
 export class Banner {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()

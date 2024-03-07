@@ -84,7 +84,7 @@ export class Shop {
 
   @Column({ nullable: true })
   @IsInt()
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, type: "integer" })
   coverId?: number;
 
   @JoinColumn()

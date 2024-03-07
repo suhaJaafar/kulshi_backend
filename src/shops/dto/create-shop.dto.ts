@@ -13,7 +13,7 @@ export class CreateShopDto extends PickType(Shop, [
 
   @IsNotEmpty()
   @IsInt({ each: true })
-  @ApiProperty({ type: Number, isArray: true })
+  @ApiProperty({ type: "integer", isArray: true })
   categoriesIds: number[];
 }
 

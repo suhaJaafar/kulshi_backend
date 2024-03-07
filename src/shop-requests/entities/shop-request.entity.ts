@@ -35,7 +35,7 @@ type PartialRelations = Partial<Pick<ShopRequest, Relations>>;
 @Entity()
 export class ShopRequest {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
@@ -60,7 +60,7 @@ export class ShopRequest {
   @IsInt()
   @IsPositive()
   @IsNotEmpty()
-  @ApiProperty({ example: 964 })
+  @ApiProperty({ example: 964, type: "integer" })
   countryCode: number;
 
   @Column()

@@ -37,7 +37,7 @@ type PartialRelations = Partial<Pick<Service, Relations>>;
 @Entity()
 export class Service {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
@@ -64,7 +64,7 @@ export class Service {
   @Column()
   @IsInt()
   @IsPositive()
-  @ApiProperty()
+  @ApiProperty({ format: "double" })
   price: number;
 
   @ValidateIf((_, value) => value !== null)
@@ -72,7 +72,7 @@ export class Service {
   @IsInt()
   @IsPositive()
   @IsOptional()
-  @ApiProperty({ nullable: true, required: false })
+  @ApiProperty({ nullable: true, required: false, format: "double" })
   priceTo?: number;
 
   @Column({ default: false })

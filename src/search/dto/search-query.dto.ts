@@ -13,13 +13,13 @@ export class SearchQueryDto {
   @IsOptional()
   @IsInt()
   @Min(0)
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, type: "integer" })
   offset?: number;
 
   @Transform(parseStringInt)
   @IsOptional()
   @IsInt()
   @Min(0)
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, type: "integer" })
   limit?: number;
 }

@@ -16,7 +16,7 @@ type PartialRelations = Partial<Pick<Faq, Relations>>;
 @Entity()
 export class Faq {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()

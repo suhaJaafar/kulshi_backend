@@ -23,7 +23,7 @@ type PartialRelations = Partial<Pick<Category, Relations>>;
 @Entity()
 export class Category {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()

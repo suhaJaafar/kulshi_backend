@@ -65,6 +65,7 @@ export class ValidationErrorDto {
   @ApiProperty({
     default: 400,
     description: "The HTTP status code",
+    type: "integer",
   })
   statusCode: number;
 }

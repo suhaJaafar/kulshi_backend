@@ -21,8 +21,8 @@ type PartialRelations = Partial<Pick<ChatConversation, Relations>>;
 @Entity()
 @Unique(["user", "shop"])
 export class ChatConversation {
-  @ApiProperty()
   @PrimaryGeneratedColumn()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @ManyToOne(() => User, (user) => user.chatConversations, {

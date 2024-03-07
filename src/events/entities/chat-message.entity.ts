@@ -21,7 +21,7 @@ type PartialRelations = Partial<Pick<ChatMessage, Relations>>;
 @Entity()
 export class ChatMessage {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column({ nullable: true })

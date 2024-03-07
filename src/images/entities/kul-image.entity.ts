@@ -36,7 +36,7 @@ type PartialRelations = Partial<Pick<KulImage, Relations>>;
 @Entity({ name: "image" })
 export class KulImage {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()

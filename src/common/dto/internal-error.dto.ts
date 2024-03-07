@@ -15,6 +15,6 @@ export class InternalErrorDto {
   })
   error?: string;
 
-  @ApiProperty({ default: 500 })
+  @ApiProperty({ default: 500, type: "integer" })
   statusCode: number;
 }

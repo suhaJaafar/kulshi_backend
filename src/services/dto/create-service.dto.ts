@@ -11,11 +11,11 @@ export class CreateServiceDto extends PickType(Service, [
   "priceTo",
 ]) {
   @IsNumber()
-  @ApiProperty({ example: 1 })
+  @ApiProperty({ example: 1, type: "integer" })
   unitId: number;
 
   @IsNumber()
   @IsNotEmpty()
-  @ApiProperty({ example: 1 })
+  @ApiProperty({ example: 1, type: "integer" })
   categoryId: number;
 }

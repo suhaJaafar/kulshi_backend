@@ -10,6 +10,6 @@ export class ConflictErrorDto {
   })
   error?: string;
 
-  @ApiProperty({ default: 409 })
+  @ApiProperty({ default: 409, type: "integer" })
   statusCode: number;
 }

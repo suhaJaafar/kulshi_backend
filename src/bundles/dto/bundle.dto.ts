@@ -10,7 +10,7 @@ export class BundleDto extends PickType(Bundle, [
   "active",
   "shopId",
 ]) {
-  @ApiProperty({ type: [Number] })
+  @ApiProperty({ type: "integer", isArray: true })
   servicesIds: number[];
 
   static get Select(): FindOptionsSelect<Bundle> {

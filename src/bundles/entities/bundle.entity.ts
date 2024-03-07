@@ -25,26 +25,26 @@ type PartialRelations = Partial<Pick<Bundle, Relations>>;
 @Entity()
 export class Bundle {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
   @Index()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: "Holiday bundle" })
+  @ApiProperty()
   name: string;
 
   @Column()
   @Index()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: "A bundle for the holidays" })
+  @ApiProperty()
   description: string;
 
   @Column()
   @IsInt()
-  @ApiProperty({ example: 1e4 })
+  @ApiProperty({ format: "double" })
   price: number;
 
   @Column({ default: false })

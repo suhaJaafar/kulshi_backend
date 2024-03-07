@@ -42,6 +42,8 @@ import { UnitDto } from "@app/dto/Unit.dto";
 @Controller("units")
 @ApiTags(Tag.Units)
 @Auth(AuthType.Cookie, AuthType.Bearer)
+@ApiBadRequestGenericResponse()
+@ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
@@ -51,8 +53,6 @@ export class UnitsController {
   @ApiOperation({ summary: "Create units", operationId: "createUnit" })
   @ApiBody({ type: CreateUnitDto })
   @ApiCreatedResponse({ type: UnitDto })
-  @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   create(@Body() createUnitDto: CreateUnitDto) {
     return this.unitsService.create(createUnitDto);
   }
@@ -61,7 +61,6 @@ export class UnitsController {
   @Roles(UserRole.Admin, UserRole.Shop)
   @ApiOperation({ summary: "Get units", operationId: "getUnits" })
   @ApiOkResponse({ type: FindManyUnitsDto })
-  @ApiUnauthorizedGenericResponse()
   async findAll(
     @Query() params?: FindUnitsQueryDto,
   ): Promise<FindManyResponse<UnitDto>> {
@@ -74,7 +73,6 @@ export class UnitsController {
   @ApiParam({ name: "id", type: Number })
   @ApiOkResponse({ type: UnitDto })
   @ApiNotFoundGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   async findOneById(
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<UnitDto> {
@@ -93,8 +91,6 @@ export class UnitsController {
   @ApiBody({ type: UpdateUnitDto })
   @ApiOkResponse({ type: UnitDto })
   @ApiNotFoundGenericResponse()
-  @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   updateUnit(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateUnitDto: UpdateUnitDto,
@@ -112,8 +108,6 @@ export class UnitsController {
   @ApiParam({ name: "id", type: Number })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
-  @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   async deleteUnit(
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<void> {
