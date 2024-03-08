@@ -56,7 +56,7 @@ export class ShopsService {
       throw new NotFoundException("User not found");
     }
 
-    if (user.roles.includes(UserRole.SHOP)) {
+    if (user.roles.includes(UserRole.Shop)) {
       throw new ConflictException("User is already a shop");
     }
 
@@ -73,7 +73,7 @@ export class ShopsService {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
-          user.roles.push(UserRole.SHOP);
+          user.roles.push(UserRole.Shop);
           await queryRunner.manager.save(user);
 
           const newShop = this.repo.create({
@@ -275,7 +275,7 @@ export class ShopsService {
       const phoneNumberRepository = runner.manager.getRepository(PhoneNumber);
       const user = shop.user;
       if (!user) throw new NotFoundException();
-      user.roles = user.roles.filter((role) => role !== UserRole.SHOP);
+      user.roles = user.roles.filter((role) => role !== UserRole.Shop);
       user.shop = null as any;
 
       await userRepository.save(user);
@@ -325,7 +325,7 @@ export class ShopsService {
         KulImage.create({
           publicId: image.public_id,
           url: image.url,
-          ownerType: ImageOwnerType.SHOP,
+          ownerType: ImageOwnerType.Shop,
         }),
       );
     });

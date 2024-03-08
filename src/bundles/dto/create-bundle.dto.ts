@@ -11,7 +11,7 @@ export class CreateBundleDto extends PickType(Bundle, [
   @IsArray()
   @IsInt({ each: true })
   @IsNotEmpty()
-  @ApiProperty({ type: Number, isArray: true })
+  @ApiProperty({ type: "integer", isArray: true })
   servicesIds: number[];
 }
 

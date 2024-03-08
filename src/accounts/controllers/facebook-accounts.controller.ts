@@ -35,7 +35,7 @@ import { ParseUUIDGenericPipe } from "@app/pipes";
 @Controller("accounts/facebook")
 @ApiTags(Tag.Accounts)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class FacebookAccountsController {

@@ -21,7 +21,7 @@ type PartialRelations = Partial<Pick<KulGeolocation, Relations>>;
 @Entity("geolocation")
 export class KulGeolocation {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
@@ -52,7 +52,7 @@ export class KulGeolocation {
   @Column({ nullable: true })
   @IsOptional()
   @IsInt()
-  @ApiProperty({ example: 100, nullable: true })
+  @ApiProperty({ example: 100, nullable: true, type: "integer" })
   houseNumber?: number;
 
   @Column({ nullable: true })
@@ -62,7 +62,10 @@ export class KulGeolocation {
   extraInfo?: string;
 
   @ApiProperty({ type: GeographyDto, description: "[Latitude, Longitude]" })
-  @Column("geography")
+  @Column("geography", {
+    spatialFeatureType: "Point",
+    srid: 4326,
+  })
   point: Point;
 
   @JoinColumn()

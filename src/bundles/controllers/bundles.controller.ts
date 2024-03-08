@@ -47,7 +47,7 @@ export class BundlesController {
   constructor(private readonly bundlesService: BundlesService) {}
 
   @Post()
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Create a bundle",
     operationId: "createBundle",
@@ -64,9 +64,9 @@ export class BundlesController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({ summary: "Update a bundle", operationId: "updateBundleById" })
-  @ApiParam({ name: "id", description: "Bundle ID" })
+  @ApiParam({ name: "id", type: "integer", description: "Bundle ID" })
   @ApiBody({ type: UpdateBundleDto })
   @ApiOkResponse({ type: BundleDto })
   @ApiBadRequestGenericResponse()
@@ -95,7 +95,7 @@ export class BundlesController {
   }
 
   @Get("owned")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Get all owned bundles",
     operationId: "getOwnedBundles",
@@ -114,6 +114,7 @@ export class BundlesController {
     summary: "Get a bundle by ID",
     operationId: "getBundleById",
   })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({
     description: "Bundle fetched successfully",
     type: BundleDto,
@@ -127,12 +128,12 @@ export class BundlesController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Delete Bundle by ID",
     operationId: "deleteBundleById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse({ description: "Invalid ID in request" })

@@ -29,6 +29,24 @@ export class GenericValidationError {
     example: ValidationConstraint.IsString,
   })
   constraint: ValidationConstraint;
+
+  static new(
+    property: string,
+    message: string,
+    constraint: ValidationConstraint,
+    propertyPlace: ValidationPropertyPlace = ValidationPropertyPlace.Body,
+  ) {
+    const error = new GenericValidationError();
+    error.property = property;
+    error.message = message;
+    error.constraint = constraint;
+    error.propertyPlace = propertyPlace;
+    return {
+      message: [error],
+      error: "VALIDATION_ERROR",
+      statusCode: 400,
+    };
+  }
 }
 
 export class ValidationErrorDto {
@@ -47,6 +65,7 @@ export class ValidationErrorDto {
   @ApiProperty({
     default: 400,
     description: "The HTTP status code",
+    type: "integer",
   })
   statusCode: number;
 }

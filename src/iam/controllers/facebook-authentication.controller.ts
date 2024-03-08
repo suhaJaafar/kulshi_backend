@@ -128,7 +128,7 @@ export class FacebookAuthenticationController {
   @HttpCode(HttpStatus.OK)
   @Post("link")
   @Auth(AuthType.Bearer, AuthType.Cookie)
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Link Facebook account",
     operationId: "linkFacebook",
@@ -151,7 +151,7 @@ export class FacebookAuthenticationController {
   @HttpCode(HttpStatus.OK)
   @Post("unlink")
   @Auth(AuthType.Bearer, AuthType.Cookie)
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Unlink Facebook account",
     operationId: "unlinkFacebook",

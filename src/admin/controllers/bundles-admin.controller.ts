@@ -38,7 +38,7 @@ import { BundleDto } from "@app/dto/bundle.dto";
 
 @Controller("admin/bundles")
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @ApiTags(Tag.Admin)
 @ApiInternalServerErrorGenericResponse()
 export class BundlesAdminController {
@@ -64,7 +64,7 @@ export class BundlesAdminController {
     summary: "Update a bundle",
     operationId: "updateBundleAsAdmin",
   })
-  @ApiParam({ name: "id", description: "Bundle ID" })
+  @ApiParam({ name: "id", type: "integer", description: "Bundle ID" })
   @ApiBody({ type: UpdateBundleAsAdminDto })
   @ApiOkResponse({ type: BundleDto })
   @ApiBadRequestGenericResponse()
@@ -83,7 +83,7 @@ export class BundlesAdminController {
     summary: "Delete Bundle by ID",
     operationId: "deleteBundleAsAdmin",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse({ description: "Invalid ID in request" })

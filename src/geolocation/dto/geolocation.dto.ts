@@ -29,7 +29,6 @@ export class GeolocationDto extends PickType(KulGeolocation, [
   }
 
   static fromEntity(entity: KulGeolocation): GeolocationDto {
-    console.debug(entity.point?.coordinates);
     return {
       id: entity.id,
       houseNumber: entity.houseNumber,

@@ -35,7 +35,7 @@ import { GetShopsDto } from "@app/dto/get-shops.dto";
 @Controller("shops/favorites")
 @ApiTags(Tag.Favorites)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.USER)
+@Roles(UserRole.User)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class ShopFavoritesController {
@@ -58,7 +58,7 @@ export class ShopFavoritesController {
   }
 
   @Get()
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiBadRequestGenericResponse()
   @ApiOperation({
@@ -73,7 +73,7 @@ export class ShopFavoritesController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiNotFoundGenericResponse()
   @ApiOperation({

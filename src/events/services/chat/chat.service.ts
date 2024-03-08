@@ -50,7 +50,8 @@ export class ChatService {
     const commonOptions: FindOneOptions<ChatConversation> = {
       select: {
         user: {
-          displayName: true,
+          givenName: true,
+          familyName: true,
         },
         shop: {
           id: true,
@@ -296,7 +297,7 @@ export class ChatService {
       // Attempt to upload the image
       uploadedImage = await this.cloudinaryService.uploadFile(dto.file!);
       chatMessage.image = KulImage.create({
-        ownerType: ImageOwnerType.CHAT,
+        ownerType: ImageOwnerType.Chat,
         url: uploadedImage.url,
         publicId: uploadedImage.publicId,
       });
@@ -321,7 +322,7 @@ export class ChatService {
     activeUser: ActiveUserData,
   ): Promise<ChatMessage> {
     if (typeof conversationId !== "number")
-      throw new BadRequestException(Errors.MISSING_OR_INVALID_CONVERSATION_ID);
+      throw new BadRequestException(Errors.MissingOrInvalidConversationID);
     const sender = await this.usersService.findOneById(activeUser.sub, {
       relations: { shop: true },
     });

@@ -1,8 +1,8 @@
 export enum ImageOwnerType {
-  USER = "USER",
-  SHOP = "SHOP",
-  BANNER = "BANNER",
-  CATEGORY = "CATEGORY",
-  SERVICE = "SERVICE",
-  CHAT = "CHAT",
+  User = "USER",
+  Shop = "SHOP",
+  Banner = "BANNER",
+  Category = "CATEGORY",
+  Service = "SERVICE",
+  Chat = "CHAT",
 }

@@ -43,9 +43,7 @@ export class WebsocketAuthenticationGuard {
           conversationId === undefined ||
           typeof conversationId !== "string"
         ) {
-          next(
-            new BadRequestException(Errors.MISSING_OR_INVALID_CONVERSATION_ID),
-          );
+          next(new BadRequestException(Errors.MissingOrInvalidConversationID));
           return;
         }
         const conversation = await this.conversationRepo.findOne({
@@ -60,18 +58,18 @@ export class WebsocketAuthenticationGuard {
 
         // Conversation not found
         if (!conversation) {
-          throw new BadRequestException(Errors.CONVERSATION_NOT_FOUND);
+          throw new BadRequestException(Errors.ConversationNotFound);
         }
 
         // Conversation is closed
         if (conversation.closedBy) {
-          throw new BadRequestException(Errors.CHAT_CONVERSATION_CLOSED);
+          throw new BadRequestException(Errors.ChatConversationClosed);
         }
 
         // A participant is no longer available
         if (!conversation.user || !conversation.shop?.user) {
           throw new BadRequestException(
-            Errors.CHAT_PARTICIPANT_NO_LONGER_AVAILABLE,
+            Errors.ChatParticipantNoLongerAvailable,
           );
         }
 

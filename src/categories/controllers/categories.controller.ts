@@ -14,6 +14,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -28,6 +29,7 @@ import {
   FindManyCategoriesDto,
 } from "@app/dto/find-categories-query.dto";
 import {
+  ActiveUser,
   ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
   ApiNoContentGenericResponse,
@@ -61,7 +63,7 @@ export class CategoriesController {
     summary: "Get category by ID",
     operationId: "getCategoryById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: CategoryDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
@@ -73,8 +75,24 @@ export class CategoriesController {
     return category;
   }
 
+  @Get("shop-categories")
+  @Roles(UserRole.Shop)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Get shop categories",
+    operationId: "getShopCategories",
+  })
+  @ApiOkResponse({ type: CategoryDto, isArray: true })
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotAcceptableResponse()
+  getShopCategories(
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<CategoryDto[]> {
+    return this.categoriesService.findShopCategories(user);
+  }
+
   @Post()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Create category",
@@ -91,13 +109,13 @@ export class CategoriesController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Update category by ID",
     operationId: "updateCategory",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateCategoryDto })
   @ApiOkResponse({ type: CategoryDto })
   @ApiUnauthorizedGenericResponse()
@@ -112,13 +130,13 @@ export class CategoriesController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Remove category by ID",
     operationId: "removeCategory",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()

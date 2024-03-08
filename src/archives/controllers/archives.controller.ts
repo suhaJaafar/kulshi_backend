@@ -49,7 +49,7 @@ export class ArchivesController {
   constructor(private readonly archivesService: ArchivesService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Create an archive",
     operationId: "createArchive",
@@ -63,7 +63,7 @@ export class ArchivesController {
   }
 
   @Get()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Get all archives",
     operationId: "getArchives",
@@ -76,12 +76,12 @@ export class ArchivesController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Get an archive by ID",
     operationId: "getArchiveById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: ArchiveDto, description: "Archive found" })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
@@ -121,12 +121,12 @@ export class ArchivesController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update an archive by ID",
     operationId: "updateArchiveById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateArchiveDto })
   @ApiOkResponse({ type: ArchiveDto, description: "Updated Archive" })
   @ApiBadRequestGenericResponse()
@@ -141,12 +141,12 @@ export class ArchivesController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Delete an archive by ID",
     operationId: "deleteArchiveById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()

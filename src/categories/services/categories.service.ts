@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Injectable,
   InternalServerErrorException,
+  NotAcceptableException,
   NotFoundException,
 } from "@nestjs/common";
 import { FindOneOptions, In, Repository } from "typeorm";
@@ -13,6 +14,7 @@ import { KulImage } from "@app/entities/kul-image.entity";
 import { FindCategoriesQueryDto } from "@app/dto/find-categories-query.dto";
 import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { CategoryDto } from "@app/dto/category.dto";
+import { Shop } from "@app/entities/shop.entity";
 
 @Injectable()
 export class CategoriesService {
@@ -21,6 +23,8 @@ export class CategoriesService {
     private repo: Repository<Category>,
     @InjectRepository(KulImage)
     private imageRepo: Repository<KulImage>,
+    @InjectRepository(Shop)
+    private shopRepo: Repository<Shop>,
   ) {}
 
   /** Find all categories */
@@ -66,6 +70,16 @@ export class CategoriesService {
       ...options,
       where: { ...options?.where, id },
     });
+  }
+
+  async findShopCategories(user: ActiveUserData): Promise<CategoryDto[]> {
+    const shop = await this.shopRepo.findOne({
+      where: { user: { id: user.sub } },
+      relations: { categories: CategoryDto.Relations },
+      select: { categories: CategoryDto.Select },
+    });
+    if (!shop) throw new NotAcceptableException("User is not a shop owner");
+    return shop.categories.map(CategoryDto.fromEntity);
   }
 
   /** Find one category by name */

@@ -22,8 +22,8 @@ export class RedisService
 
     // Initialize redisClients with array reduce of enum values
     this.redisClients = [
-      RedisDB.REFRESH_TOKEN,
-      RedisDB.PHONE_VERIFICATION,
+      RedisDB.RefreshToken,
+      RedisDB.PhoneVerification,
     ].reduce(
       (clients: Record<RedisDB, Redis>, db: RedisDB) => {
         clients[db] = new Redis({
@@ -45,26 +45,26 @@ export class RedisService
   }
 
   setRefreshToken(key: string, value: string): Promise<"OK"> {
-    return this.redisClients[RedisDB.REFRESH_TOKEN].set(key, value);
+    return this.redisClients[RedisDB.RefreshToken].set(key, value);
   }
 
   getRefreshToken(key: string): Promise<string | null> {
-    return this.redisClients[RedisDB.REFRESH_TOKEN].get(key);
+    return this.redisClients[RedisDB.RefreshToken].get(key);
   }
 
   deleteRefreshToken(key: string): Promise<number> {
-    return this.redisClients[RedisDB.REFRESH_TOKEN].del(key);
+    return this.redisClients[RedisDB.RefreshToken].del(key);
   }
 
   setPhoneVerification(key: string, value: string): Promise<"OK"> {
-    return this.redisClients[RedisDB.PHONE_VERIFICATION].set(key, value);
+    return this.redisClients[RedisDB.PhoneVerification].set(key, value);
   }
 
   getPhoneVerification(key: string): Promise<string | null> {
-    return this.redisClients[RedisDB.PHONE_VERIFICATION].get(key);
+    return this.redisClients[RedisDB.PhoneVerification].get(key);
   }
 
   deletePhoneVerification(key: string): Promise<number> {
-    return this.redisClients[RedisDB.PHONE_VERIFICATION].del(key);
+    return this.redisClients[RedisDB.PhoneVerification].del(key);
   }
 }

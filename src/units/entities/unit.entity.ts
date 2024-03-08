@@ -18,7 +18,7 @@ type PartialRelations = Partial<Pick<KulUnit, Relations>>;
 @Entity("unit")
 export class KulUnit {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column({ unique: true })

@@ -47,7 +47,7 @@ export class FaqController {
 
   @Post()
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Create faq", operationId: "createFaq" })
   @ApiBody({ type: CreateFaqDto })
   @ApiCreatedResponse({ type: FaqDto })
@@ -71,7 +71,7 @@ export class FaqController {
   @Get("by-id/:id")
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get a faq by ID", operationId: "getFaqById" })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: FaqDto })
   @ApiNotFoundGenericResponse()
   @ApiUnauthorizedGenericResponse()
@@ -85,12 +85,12 @@ export class FaqController {
 
   @Patch("by-id/:id")
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update Faq by ID",
     operationId: "updateFaq",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateFaqDto })
   @ApiOkResponse({ type: FaqDto })
   @ApiNotFoundGenericResponse()
@@ -105,13 +105,13 @@ export class FaqController {
 
   @Delete("by-id/:id")
   @Auth(AuthType.Cookie, AuthType.Bearer)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Remove Faq by ID",
     operationId: "removeFaq",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()

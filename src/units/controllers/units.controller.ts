@@ -42,26 +42,25 @@ import { UnitDto } from "@app/dto/Unit.dto";
 @Controller("units")
 @ApiTags(Tag.Units)
 @Auth(AuthType.Cookie, AuthType.Bearer)
+@ApiBadRequestGenericResponse()
+@ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class UnitsController {
   constructor(private readonly unitsService: UnitsService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Create units", operationId: "createUnit" })
   @ApiBody({ type: CreateUnitDto })
   @ApiCreatedResponse({ type: UnitDto })
-  @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   create(@Body() createUnitDto: CreateUnitDto) {
     return this.unitsService.create(createUnitDto);
   }
 
   @Get()
-  @Roles(UserRole.ADMIN, UserRole.SHOP)
+  @Roles(UserRole.Admin, UserRole.Shop)
   @ApiOperation({ summary: "Get units", operationId: "getUnits" })
   @ApiOkResponse({ type: FindManyUnitsDto })
-  @ApiUnauthorizedGenericResponse()
   async findAll(
     @Query() params?: FindUnitsQueryDto,
   ): Promise<FindManyResponse<UnitDto>> {
@@ -69,12 +68,11 @@ export class UnitsController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get a unit by ID", operationId: "getUnitById" })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: UnitDto })
   @ApiNotFoundGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   async findOneById(
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<UnitDto> {
@@ -84,17 +82,15 @@ export class UnitsController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update Unit by ID",
     operationId: "updateUnit",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateUnitDto })
   @ApiOkResponse({ type: UnitDto })
   @ApiNotFoundGenericResponse()
-  @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   updateUnit(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateUnitDto: UpdateUnitDto,
@@ -103,17 +99,15 @@ export class UnitsController {
   }
 
   @Delete("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Remove Unit by ID",
     operationId: "removeUnit",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
-  @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   async deleteUnit(
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<void> {

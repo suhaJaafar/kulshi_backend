@@ -26,6 +26,7 @@ export class FindFaqsQueryDto extends PaginationQueryDto {
   @ApiProperty({
     description: "Category ID",
     required: false,
+    type: "integer",
   })
   categoryId?: number;
 }

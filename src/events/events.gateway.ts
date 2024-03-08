@@ -121,7 +121,7 @@ export class EventsGateway
 
     return {
       status,
-      message: error?.message ?? Errors.INTERNAL_SERVER_ERROR,
+      message: error?.message ?? Errors.InternalServerError,
     };
   }
 

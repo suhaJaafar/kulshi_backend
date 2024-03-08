@@ -13,22 +13,23 @@ export class ParseFileGenericPipe extends ParseFilePipe {
     return new ParseFilePipeBuilder()
       .addFileTypeValidator({ fileType: supportedImageTypesRegex })
       .addMaxSizeValidator({ maxSize: 5 * 1024 * 1024 }) // 5MB
-      .build(options);
+      .build({
+        ...options,
+        exceptionFactory: this.exceptionFactory,
+      }) as any;
   }
 
-  transform(value: any): Promise<any> {
-    this.exceptionFactory = (message) =>
-      makeGenericError(
-        [
-          {
-            property: "file",
-            constraints: {
-              [ValidationConstraint.IsFile]: message,
-            },
+  exceptionFactory = (message: string) => {
+    return makeGenericError(
+      [
+        {
+          property: "file",
+          constraints: {
+            [ValidationConstraint.IsFile]: message,
           },
-        ],
-        ValidationPropertyPlace.Body,
-      );
-    return super.transform(value);
-  }
+        },
+      ],
+      ValidationPropertyPlace.Body,
+    );
+  };
 }

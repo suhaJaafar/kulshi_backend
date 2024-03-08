@@ -8,7 +8,7 @@ export class ChatMessageDto extends OmitType(ChatMessage, [
 ]) {}
 
 export class ChatMessageStatus {
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   status: number;
 
   @ApiProperty()

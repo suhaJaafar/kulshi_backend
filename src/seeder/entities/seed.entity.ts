@@ -16,10 +16,12 @@ import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { KulUnit } from "@app/entities/unit.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { Order } from "src/orders/entities/order.entity";
+import { ApiProperty } from "@nestjs/swagger";
 
 @Entity()
 export class Seed {
   @PrimaryGeneratedColumn()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @JoinColumn()

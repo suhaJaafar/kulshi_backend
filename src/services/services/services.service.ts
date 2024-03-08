@@ -13,7 +13,6 @@ import { UpdateServiceDto } from "@app/dto/update-service.dto";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { CloudinaryService } from "@app/vendors/cloudinary";
 import { Service } from "@app/entities/service.entity";
-import { ImageOwnerType } from "@app/enums";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { UnitsService } from "@app/services/units.service";
 import { ShopsService } from "@app/services/shops.service";
@@ -27,6 +26,7 @@ import {
 } from "@app/utils";
 import { Category } from "@app/entities/category.entity";
 import { ServiceDto } from "@app/dto/service.dto";
+import { ImageOwnerType } from "@app/enums";
 
 @Injectable()
 export class ServicesService {
@@ -41,10 +41,6 @@ export class ServicesService {
   ) {}
 
   async createService(dto: CreateServiceDto, shop: Shop): Promise<ServiceDto> {
-    const { file, ...rest } = dto;
-
-    let uploadedCoverImage: CloudinaryResponse | undefined;
-
     try {
       return await this.dbTransactionService.runInTransaction(
         async (runner) => {
@@ -61,23 +57,11 @@ export class ServicesService {
           if (!category) throw new BadRequestException("Category not found");
 
           const newService = Service.create({
-            ...rest,
+            ...dto,
             unit,
             shop,
             category,
           });
-
-          // Upload cover image to Cloudinary
-          if (file) {
-            uploadedCoverImage = await this.cloudinaryService.uploadFile(file);
-
-            // Create cover image
-            const cover = new KulImage();
-            cover.url = uploadedCoverImage.url;
-            cover.publicId = uploadedCoverImage.public_id;
-            cover.ownerType = ImageOwnerType.SERVICE;
-            newService.cover = cover;
-          }
 
           // Save everything
           const savedService = await runner.manager.save(newService);
@@ -85,22 +69,8 @@ export class ServicesService {
         },
       );
     } catch (err) {
-      let photoUploadError: boolean = false;
-      if (uploadedCoverImage) {
-        // Delete uploaded cover image from Cloudinary
-        try {
-          await this.cloudinaryService.deleteFile(uploadedCoverImage.public_id);
-        } catch (error) {
-          this.logger.error(error);
-          photoUploadError = true;
-        }
-      }
-
       intOutOfRangeBoundary(err);
       conflictBoundary(err);
-      if (photoUploadError) {
-        throw new InternalServerErrorException("Failed to upload image");
-      }
       throw err;
     }
   }
@@ -148,24 +118,26 @@ export class ServicesService {
       relations: ServiceDto.Relations,
     });
 
-    return services as ServiceDto[];
+    return services.map(ServiceDto.fromEntity);
   }
 
-  findOneById(
+  async findOneById(
     id: number,
     options: FindOneOptions<ServiceDto> = {},
   ): Promise<ServiceDto | null> {
-    return this.repo.findOne({
+    const service = await this.repo.findOne({
       ...options,
       where: { ...options?.where, id },
       select: ServiceDto.Select,
       relations: ServiceDto.Relations,
     });
+    if (!service) throw new NotFoundException();
+    return ServiceDto.fromEntity(service);
   }
 
   async updateService(
     id: number,
-    { file, unitId, categoryId, ...dto }: UpdateServiceDto,
+    { unitId, categoryId, ...dto }: UpdateServiceDto,
     userId?: string,
   ): Promise<ServiceDto> {
     let service: Service | null;
@@ -193,8 +165,6 @@ export class ServicesService {
       });
     }
 
-    let uploadedImage: CloudinaryResponse;
-    let oldCover: KulImage;
     return await this.dbTransactionService
       .runInTransaction(async (runner) => {
         if (!service) throw new NotFoundException();
@@ -219,29 +189,70 @@ export class ServicesService {
           changes.category = category;
         }
 
-        if (file) {
-          try {
-            uploadedImage = await this.cloudinaryService.uploadFile(file);
-          } catch (error) {
-            this.logger.error(error);
-            throw new InternalServerErrorException("Failed to upload image");
-          }
-          if (service.cover) oldCover = service.cover;
-          changes.cover = KulImage.create({
-            url: uploadedImage.url,
-            ownerType: ImageOwnerType.SERVICE,
-            publicId: uploadedImage.public_id,
-          });
-        }
-
         await runner.manager.save(Service, { id, ...changes });
-        if (oldCover) await runner.manager.remove(KulImage, oldCover);
-        const newService = await runner.manager.findOne(Service, {
+        const newService = await runner.manager.findOneOrFail(Service, {
           where: { id },
           relations: ServiceDto.Relations,
           select: ServiceDto.Select,
         });
-        return newService!;
+        return ServiceDto.fromEntity(newService);
+      })
+      .catch(async (err) => {
+        intOutOfRangeBoundary(err);
+        throw err;
+      });
+  }
+
+  async updateAsShopOwner(
+    id: number,
+    dto: UpdateServiceDto,
+    user: ActiveUserData,
+  ): Promise<ServiceDto> {
+    return this.updateService(id, dto, user.sub);
+  }
+
+  async updateServiceImage(
+    id: number,
+    file: Express.Multer.File,
+    user: ActiveUserData,
+  ): Promise<ServiceDto> {
+    const service = await this.repo.findOne({
+      where: {
+        id,
+        shop: { user: { id: user.sub } },
+      },
+      select: { id: true, cover: { id: true } },
+      relations: { cover: true },
+    });
+    if (!service) throw new NotFoundException();
+
+    let uploadedImage: CloudinaryResponse;
+    let oldCover: KulImage;
+    return await this.dbTransactionService
+      .runInTransaction(async (runner) => {
+        if (!service) throw new NotFoundException();
+
+        try {
+          uploadedImage = await this.cloudinaryService.uploadFile(file);
+        } catch (error) {
+          this.logger.error(error);
+          throw new InternalServerErrorException("Failed to upload image");
+        }
+        if (service.cover) oldCover = service.cover;
+        const cover = KulImage.create({
+          url: uploadedImage.url,
+          ownerType: ImageOwnerType.Service,
+          publicId: uploadedImage.public_id,
+        });
+
+        await runner.manager.save(Service, { id, cover });
+        if (oldCover) await runner.manager.remove(KulImage, oldCover);
+        const newService = await runner.manager.findOneOrFail(Service, {
+          where: { id },
+          relations: ServiceDto.Relations,
+          select: ServiceDto.Select,
+        });
+        return ServiceDto.fromEntity(newService);
       })
       .catch(async (err) => {
         if (uploadedImage?.publicId) {
@@ -254,14 +265,6 @@ export class ServicesService {
         intOutOfRangeBoundary(err);
         throw err;
       });
-  }
-
-  async updateAsShopOwner(
-    id: number,
-    dto: UpdateServiceDto,
-    user: ActiveUserData,
-  ): Promise<ServiceDto> {
-    return this.updateService(id, dto, user.sub);
   }
 
   async removeAsShopOwner(id: number, user: ActiveUserData): Promise<void> {

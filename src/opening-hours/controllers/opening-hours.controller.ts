@@ -50,7 +50,7 @@ export class OpeningHoursController {
   constructor(private readonly openingHoursService: OpeningHoursService) {}
 
   @Post()
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Create Opening Hour",
@@ -70,7 +70,7 @@ export class OpeningHoursController {
 
   @Post()
   @Version("2")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Create Opening Hour",
@@ -111,13 +111,13 @@ export class OpeningHoursController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Get Opening Hour by ID",
     operationId: "getOpeningHourById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: OpeningHourDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
@@ -135,7 +135,7 @@ export class OpeningHoursController {
   }
 
   @Get("own/shop")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Get Opening Hours of own shop",
@@ -151,13 +151,13 @@ export class OpeningHoursController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Update a Opening Hour by ID",
     operationId: "updateOpeningHourById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateOpeningHourDto })
   @ApiOkResponse({ type: OpeningHourDto })
   @ApiBadRequestGenericResponse()
@@ -176,7 +176,7 @@ export class OpeningHoursController {
 
   @Patch("by-id/:id")
   @Version("2")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Update a Opening Hour by ID",
@@ -184,7 +184,7 @@ export class OpeningHoursController {
     description:
       "💡 Opening hours are collected in **Baghdad time** and stored in **UTC timezone**.",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateOpeningHourV2Dto })
   @ApiOkResponse({ type: OpeningHourDto })
   @ApiBadRequestGenericResponse()
@@ -199,13 +199,13 @@ export class OpeningHoursController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Remove Opening Hour by ID",
     operationId: "removeOpeningHour",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()

@@ -60,6 +60,6 @@ export class GetShopsQueryDto extends PaginationQueryDto {
   @Transform(parseStringIntArray)
   @IsOptional()
   @IsNumber({}, { each: true })
-  @ApiProperty({ required: false, isArray: true, type: Number })
+  @ApiProperty({ required: false, isArray: true, type: "integer" })
   categoriesIds?: number[];
 }
