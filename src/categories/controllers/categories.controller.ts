@@ -14,6 +14,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -28,6 +29,7 @@ import {
   FindManyCategoriesDto,
 } from "@app/dto/find-categories-query.dto";
 import {
+  ActiveUser,
   ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
   ApiNoContentGenericResponse,
@@ -71,6 +73,22 @@ export class CategoriesController {
     const category = await this.categoriesService.findOneById(id);
     if (!category) throw new NotFoundException();
     return category;
+  }
+
+  @Get("shop-categories")
+  @Roles(UserRole.Shop)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Get shop categories",
+    operationId: "getShopCategories",
+  })
+  @ApiOkResponse({ type: CategoryDto, isArray: true })
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotAcceptableResponse()
+  getShopCategories(
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<CategoryDto[]> {
+    return this.categoriesService.findShopCategories(user);
   }
 
   @Post()
