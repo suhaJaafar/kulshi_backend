@@ -12,7 +12,7 @@ export class BannerStatusJob {
       try {
         await this.updateBannerStatus();
       } catch (error) {
-        this.logger.error("Failed to update banner statuses:", error);
+        this.logger.error(`Failed to update banner statuses: ${error}`);
       }
     });
 

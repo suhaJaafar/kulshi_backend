@@ -29,7 +29,7 @@ export class FAQsSubscriber implements EntitySubscriberInterface<Faq> {
       await this.searchIndexService.insertOrUpdateFAQIndex(event.entity);
       this.logger.log(`FAQ index inserted: ${event.entity.id}`);
     } catch (error) {
-      this.logger.error("Error inserting FAQ into Algolia:", error);
+      this.logger.error(`Error inserting FAQ into Algolia: ${error}`);
     }
   }
 
@@ -38,24 +38,18 @@ export class FAQsSubscriber implements EntitySubscriberInterface<Faq> {
       await this.searchIndexService.insertOrUpdateFAQIndex(
         event.databaseEntity,
       );
-      this.logger.log(
-        "FAQ index updated:",
-        JSON.stringify(event.databaseEntity),
-      );
+      this.logger.log(`FAQ index updated: ${event.databaseEntity.id}`);
     } catch (error) {
-      this.logger.error("Error updating FAQ in Algolia:", error);
+      this.logger.error(`Error updating FAQ in Algolia: ${error}`);
     }
   }
 
   async afterRemove(event: RemoveEvent<Faq>): Promise<void> {
     try {
       await this.searchIndexService.removeFAQIndex(event.databaseEntity);
-      this.logger.log(
-        "FAQ index removed:",
-        JSON.stringify(event.databaseEntity),
-      );
+      this.logger.log(`FAQ index removed: ${event.databaseEntity}`);
     } catch (error) {
-      this.logger.error("Error removing FAQ from Algolia:", error);
+      this.logger.error(`Error removing FAQ from Algolia: ${error}`);
     }
   }
 }

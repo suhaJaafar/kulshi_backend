@@ -292,23 +292,20 @@ export class ServicesService {
   }
 
   async removeAsShopOwner(id: number, user: ActiveUserData): Promise<void> {
-    try {
-      await this.dbTransactionService.runInTransaction(async (runner) => {
-        const service = await runner.manager.findOne(Service, {
-          where: {
-            id,
-            shop: { user: { id: user.sub } },
-          },
-          relations: { cover: true },
-        });
-        if (!service) throw new NotFoundException();
-
-        await runner.manager.remove(service);
-        await runner.manager.remove(service.cover);
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      const service = await runner.manager.findOne(Service, {
+        where: {
+          id,
+          shop: { user: { id: user.sub } },
+        },
+        relations: { cover: true },
+        select: { id: true, cover: { id: true } },
       });
-    } catch (error) {
-      this.logger.error(error);
-    }
+      if (!service) throw new NotFoundException();
+
+      await runner.manager.remove(Service, service);
+      if (service.cover) await runner.manager.remove(KulImage, service.cover);
+    });
   }
 
   async removeCoverAsShopOwner(

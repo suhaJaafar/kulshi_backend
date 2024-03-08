@@ -186,7 +186,7 @@ export class PhoneAuthenticationController {
     try {
       result = await this.messagingService.verifyOtp(verifyOtpDto);
     } catch (error) {
-      this.logger.error(error);
+      this.logger.error(`Failed to verify OTP: ${error}`);
       throw new BadRequestException(
         GenericValidationError.errorFrom({
           property: "otp",
@@ -195,7 +195,6 @@ export class PhoneAuthenticationController {
       );
     }
     if (!result.valid || result.status !== "approved") {
-      this.logger.log("Twilio Response:", JSON.stringify(result));
       throw new BadRequestException(
         GenericValidationError.errorFrom({
           property: "otp",
