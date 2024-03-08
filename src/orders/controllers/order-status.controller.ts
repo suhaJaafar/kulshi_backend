@@ -28,7 +28,7 @@ export class OrderStatusController {
   constructor(private readonly orderStatusService: OrderStatusService) {}
 
   @Patch("accept/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Accept by ID",
     operationId: "updateOrderToAccept",
@@ -45,7 +45,7 @@ export class OrderStatusController {
   }
 
   @Patch("start/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Start by ID",
     operationId: "updateOrderToStart",
@@ -62,7 +62,7 @@ export class OrderStatusController {
   }
 
   @Patch("complete/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Complete by ID",
     operationId: "updateOrderToComplete",
@@ -79,7 +79,7 @@ export class OrderStatusController {
   }
 
   @Patch("cancel/:id")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Update Order To Cancel by ID",
     operationId: "updateOrderToCancel",
@@ -98,7 +98,7 @@ export class OrderStatusController {
   }
 
   @Patch("reject/:id")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Reject by ID",
     operationId: "updateOrderToReject",

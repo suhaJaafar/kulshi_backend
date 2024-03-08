@@ -47,7 +47,7 @@ export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({ summary: "Create orders", operationId: "createOrder" })
   @ApiBody({ type: CreateOrderDto })
   @ApiCreatedResponse({ type: Order })
@@ -63,7 +63,7 @@ export class OrdersController {
   }
 
   @Get()
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiOperation({ summary: "Get all orders", operationId: "getOrders" })
@@ -75,7 +75,7 @@ export class OrdersController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Get order by ID",
     operationId: "getOrderById",
@@ -93,7 +93,7 @@ export class OrdersController {
   }
 
   @Delete("by-id/:id")
-  @Roles(UserRole.ADMIN, UserRole.SHOP)
+  @Roles(UserRole.Admin, UserRole.Shop)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiUnauthorizedGenericResponse()
   @ApiOperation({
