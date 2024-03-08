@@ -3,6 +3,7 @@ import {
   ForbiddenException,
   Injectable,
   Logger,
+  NotAcceptableException,
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -19,6 +20,7 @@ import { Shop } from "@app/entities/shop.entity";
 import { ServicesService } from "@app/services/services.service";
 import { FindBundlesQueryDto } from "@app/dto/find-bundles-query.dto";
 import { BundleDto } from "@app/dto/bundle.dto";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class BundlesService {
@@ -57,12 +59,17 @@ export class BundlesService {
       shop = await this.shopsService.findOneByUserId(id, options);
     }
     if (!shop) {
-      throw new BadRequestException("No shop found!");
+      throw new NotAcceptableException("No shop found!");
     }
 
     // Check if the shop has services
     if (!shop.services?.length) {
-      throw new BadRequestException("Your shop has no services to bundle");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "servicesIds",
+          message: "Your shop has no services to bundle",
+        }),
+      );
     }
 
     // Check if all services are valid
@@ -71,7 +78,10 @@ export class BundlesService {
     );
     if (servicesToBundle.length !== servicesIds.length) {
       throw new BadRequestException(
-        "Could not find all services specified in the request",
+        GenericValidationError.errorFrom({
+          property: "servicesIds",
+          message: "Could not find all services specified in the request",
+        }),
       );
     }
 
@@ -111,7 +121,10 @@ export class BundlesService {
 
       if (newServices?.length !== servicesIds.length) {
         throw new BadRequestException(
-          "Could not find all services specified in the request",
+          GenericValidationError.errorFrom({
+            property: "servicesIds",
+            message: "Could not find all services specified in the request",
+          }),
         );
       }
 
@@ -147,7 +160,10 @@ export class BundlesService {
 
       if (newServices?.length !== servicesIds.length) {
         throw new BadRequestException(
-          "Could not find all services specified in the request",
+          GenericValidationError.errorFrom({
+            property: "servicesIds",
+            message: "Could not find all services specified in the request",
+          }),
         );
       }
 
@@ -192,7 +208,7 @@ export class BundlesService {
       relations: { bundles: BundleDto.Relations },
     });
     if (!shop) {
-      throw new BadRequestException(
+      throw new NotAcceptableException(
         "Could not find a shop linked to the authorized user",
       );
     }
@@ -231,7 +247,7 @@ export class BundlesService {
     });
 
     if (!shop) {
-      throw new BadRequestException(
+      throw new NotAcceptableException(
         "Could not find a shop linked to the authorized user",
       );
     }

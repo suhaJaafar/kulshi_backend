@@ -17,6 +17,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -185,6 +186,7 @@ export class UsersController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
   @ApiNotFoundGenericResponse()
+  @ApiNotAcceptableResponse()
   promoteUserById(@Param("id", ParseUUIDGenericPipe) id: string) {
     return this.usersService.promoteToAdmin(id);
   }
@@ -199,6 +201,7 @@ export class UsersController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
   @ApiNotFoundGenericResponse()
+  @ApiNotAcceptableResponse()
   demoteUserById(@Param("id", ParseUUIDGenericPipe) id: string) {
     return this.usersService.demoteUser(id);
   }

@@ -11,6 +11,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -124,6 +125,7 @@ export class GeolocationController {
     summary: "Delete shop Geolocation of current user",
     operationId: "deleteShopGeolocation",
   })
+  @ApiNotAcceptableResponse()
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   async deleteShopGeolocation(
@@ -141,6 +143,7 @@ export class GeolocationController {
     operationId: "deleteUserGeolocation",
   })
   @ApiNoContentGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async deleteUserGeolocation(
     @ActiveUser() activeUser: ActiveUserData,

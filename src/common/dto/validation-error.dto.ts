@@ -1,6 +1,19 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { ValidationConstraint, ValidationPropertyPlace } from "@app/enums";
 
+interface Options {
+  property: string;
+  message: string;
+  constraint?: ValidationConstraint;
+  propertyPlace?: ValidationPropertyPlace;
+}
+
+interface ValidationError {
+  message: GenericValidationError[];
+  error: "VALIDATION_ERROR";
+  statusCode: 400;
+}
+
 export class GenericValidationError {
   @ApiProperty({
     description: "The name of the invalid property",
@@ -30,22 +43,34 @@ export class GenericValidationError {
   })
   constraint: ValidationConstraint;
 
-  static new(
-    property: string,
-    message: string,
-    constraint: ValidationConstraint,
-    propertyPlace: ValidationPropertyPlace = ValidationPropertyPlace.Body,
-  ) {
-    const error = new GenericValidationError();
-    error.property = property;
-    error.message = message;
-    error.constraint = constraint;
-    error.propertyPlace = propertyPlace;
-    return {
-      message: [error],
-      error: "VALIDATION_ERROR",
-      statusCode: 400,
-    };
+  constructor({
+    property,
+    message,
+    propertyPlace = ValidationPropertyPlace.Body,
+    constraint = ValidationConstraint.IsInvalid,
+  }: Options) {
+    this.property = property;
+    this.message = message;
+    this.constraint = constraint;
+    this.propertyPlace = propertyPlace;
+  }
+
+  static errorFrom(instances: Options[]): ValidationError;
+  static errorFrom(instance: Options): ValidationError;
+  static errorFrom(options: Options | Options[]): ValidationError {
+    if (Array.isArray(options)) {
+      return {
+        message: options.map((o) => new GenericValidationError(o)),
+        error: "VALIDATION_ERROR",
+        statusCode: 400,
+      };
+    } else {
+      return {
+        message: [new GenericValidationError(options)],
+        error: "VALIDATION_ERROR",
+        statusCode: 400,
+      };
+    }
   }
 }
 

@@ -11,6 +11,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -49,6 +50,7 @@ export class ShopFavoritesController {
   })
   @ApiCreatedResponse()
   @ApiNotFoundGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async addFavoriteShop(
     @Body() shopFavoriteDto: ShopFavoriteDto,

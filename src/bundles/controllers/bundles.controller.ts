@@ -13,6 +13,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -101,6 +102,7 @@ export class BundlesController {
     operationId: "getOwnedBundles",
   })
   @ApiOkResponse({ type: BundleDto, isArray: true })
+  @ApiNotAcceptableResponse()
   @ApiUnauthorizedGenericResponse()
   async getOwnedBundles(
     @ActiveUser() user: ActiveUserData,
@@ -136,6 +138,7 @@ export class BundlesController {
   @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse({ description: "Invalid ID in request" })
   @ApiUnauthorizedGenericResponse({ description: "Unauthorized" })
   async deleteBundleById(

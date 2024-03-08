@@ -15,6 +15,7 @@ import { FindFaqsQueryDto } from "@app/dto/find-faqs-query.dto";
 import { CategoriesService } from "@app/services/categories.service";
 import { FaqDto } from "@app/dto/faq.dto";
 import { Category } from "@app/entities/category.entity";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class FaqService {
@@ -32,7 +33,10 @@ export class FaqService {
     const category = await this.categoriesService.findOneById(categoryId);
     if (!category) {
       throw new BadRequestException(
-        `No category found matching the ID: ${categoryId}`,
+        GenericValidationError.errorFrom({
+          property: "categoryId",
+          message: `No category found matching the ID: ${categoryId}`,
+        }),
       );
     }
 
@@ -100,7 +104,10 @@ export class FaqService {
 
       if (!category) {
         throw new BadRequestException(
-          `No category found matching the ID: ${categoryId}`,
+          GenericValidationError.errorFrom({
+            property: "categoryId",
+            message: `No category found matching the ID: ${categoryId}`,
+          }),
         );
       }
       changes.category = category as Category;

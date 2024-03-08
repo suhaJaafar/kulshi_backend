@@ -17,6 +17,8 @@ import { User } from "@app/entities/user.entity";
 import { UpdateGeolocationDto } from "@app/dto/update-geolocation.dto";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { GeolocationDto } from "@app/dto/geolocation.dto";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
+import { ValidationConstraint } from "@app/enums";
 
 @Injectable()
 export class GeolocationService {
@@ -84,7 +86,14 @@ export class GeolocationService {
           coordinates: [lng, lat],
         };
       } else {
-        throw new BadRequestException("Both lat and lng are required.");
+        const message = "Both lat and lng are required.";
+        const constraint = ValidationConstraint.IsRequired;
+        throw new BadRequestException(
+          GenericValidationError.errorFrom([
+            { property: "lat", message, constraint },
+            { property: "lng", message, constraint },
+          ]),
+        );
       }
     }
     return this.dbTransactionService.runInTransaction(async (runner) => {
@@ -139,7 +148,14 @@ export class GeolocationService {
           coordinates: [lng, lat],
         };
       } else {
-        throw new BadRequestException("Both lat and lng are required.");
+        const message = "Both lat and lng are required.";
+        const constraint = ValidationConstraint.IsRequired;
+        throw new BadRequestException(
+          GenericValidationError.errorFrom([
+            { property: "lat", message, constraint },
+            { property: "lng", message, constraint },
+          ]),
+        );
       }
     }
 

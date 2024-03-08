@@ -11,6 +11,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -52,6 +53,7 @@ export class BundlesAdminController {
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: Bundle })
   @ApiBadRequestGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiUnauthorizedGenericResponse()
   async createBundleAdmin(
     @Body() { shopId, ...dto }: CreateBundleAsAdminDto,

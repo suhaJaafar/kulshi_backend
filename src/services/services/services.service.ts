@@ -27,6 +27,7 @@ import {
 import { Category } from "@app/entities/category.entity";
 import { ServiceDto } from "@app/dto/service.dto";
 import { ImageOwnerType } from "@app/enums";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class ServicesService {
@@ -49,12 +50,24 @@ export class ServicesService {
           const unit = await runner.manager.findOneBy(KulUnit, {
             id: dto.unitId,
           });
-          if (!unit) throw new BadRequestException("Unit not found");
+          if (!unit)
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "unitId",
+                message: "Unit not found",
+              }),
+            );
 
           const category = await categoryRepo.findOne({
             where: { id: dto.categoryId },
           });
-          if (!category) throw new BadRequestException("Category not found");
+          if (!category)
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "categoryId",
+                message: "Category not found",
+              }),
+            );
 
           const newService = Service.create({
             ...dto,
@@ -173,7 +186,13 @@ export class ServicesService {
 
         if (typeof unitId === "number") {
           const unit = await runner.manager.findOneBy(KulUnit, { id: unitId });
-          if (!unit) throw new BadRequestException("Unit not found");
+          if (!unit)
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "unitId",
+                message: "Unit not found",
+              }),
+            );
 
           changes.unit = unit;
         }
@@ -183,7 +202,12 @@ export class ServicesService {
             (c) => c.id === categoryId,
           );
           if (!category) {
-            throw new BadRequestException("Category not found in shop");
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "categoryId",
+                message: "Category not found",
+              }),
+            );
           }
 
           changes.category = category;

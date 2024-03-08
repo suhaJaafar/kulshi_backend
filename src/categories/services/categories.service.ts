@@ -15,6 +15,7 @@ import { FindCategoriesQueryDto } from "@app/dto/find-categories-query.dto";
 import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { CategoryDto } from "@app/dto/category.dto";
 import { Shop } from "@app/entities/shop.entity";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class CategoriesService {
@@ -90,7 +91,14 @@ export class CategoriesService {
     const image = await this.imageRepo.findOne({
       where: { id: imageId },
     });
-    if (!image) throw new BadRequestException("Image not found");
+    if (!image) {
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "imageId",
+          message: "Image not found",
+        }),
+      );
+    }
 
     const newCategory = Category.create({
       ...rest,
@@ -124,7 +132,14 @@ export class CategoriesService {
         where: { id: imageId },
         select: { id: true },
       });
-      if (!image) throw new BadRequestException("Image not found");
+      if (!image) {
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "imageId",
+            message: "Image not found",
+          }),
+        );
+      }
       changes.image = image;
     }
 
