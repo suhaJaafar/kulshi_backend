@@ -4,7 +4,6 @@ import { GeolocationDto } from "@app/dto/geolocation.dto";
 import { PhoneNumberDto } from "@app/dto/phone-number.dto";
 import { ImageDto } from "@app/dto/image.dto";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
-import { UserRole } from "@app/enums";
 
 export class UserProfileDto extends PickType(User, [
   "id",
@@ -15,7 +14,7 @@ export class UserProfileDto extends PickType(User, [
   "email",
 ]) {
   @ApiProperty()
-  isShopOwner: boolean;
+  shopId?: string;
 
   @ApiProperty({ type: GeolocationDto, nullable: true })
   location?: GeolocationDto;
@@ -37,6 +36,7 @@ export class UserProfileDto extends PickType(User, [
       location: GeolocationDto.Select,
       phoneNumber: PhoneNumberDto.Select,
       image: ImageDto.Select,
+      shop: { id: true },
     };
   }
 
@@ -45,6 +45,7 @@ export class UserProfileDto extends PickType(User, [
       location: true,
       phoneNumber: true,
       image: true,
+      shop: true,
     };
   }
 
@@ -56,7 +57,7 @@ export class UserProfileDto extends PickType(User, [
       displayName: entity.displayName,
       gender: entity.gender,
       email: entity.email,
-      isShopOwner: entity.roles.includes(UserRole.Shop),
+      shopId: entity.shop?.id,
       location: entity.location && GeolocationDto.fromEntity(entity.location),
       phoneNumber:
         entity.phoneNumber && PhoneNumberDto.fromEntity(entity.phoneNumber),
