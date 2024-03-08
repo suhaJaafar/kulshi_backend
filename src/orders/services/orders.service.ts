@@ -124,9 +124,10 @@ export class OrdersService {
     }
   }
 
-  async getBundleDetails(bundles: BundleDetail[]) {
+  async getBundleDetails(bundles: BundleDetail[],
+) {
     try {
-      const allBundlesResponse = await this.bundlesService.findAll();
+      const allBundlesResponse = await this.bundlesService.findAll({});
       const allFetchedBundles = allBundlesResponse.data;
 
       let totalPrice = 0;
