@@ -25,7 +25,7 @@ export class AppController {
   @Get("terms-of-service")
   @Render("template")
   async getStaticTermsOfServiceHTML(
-    @Query("lang") lang: SupportedLanguages = SupportedLanguages.AR,
+    @Query("lang") lang: SupportedLanguages = SupportedLanguages.Arabic,
   ) {
     const archive = await this.archivesService.findOneBySlug(
       "terms-of-service",
@@ -42,7 +42,7 @@ export class AppController {
   @Get("privacy-policy")
   @Render("template")
   async getStaticPrivacyPolicyHTML(
-    @Query("lang") lang: SupportedLanguages = SupportedLanguages.AR,
+    @Query("lang") lang: SupportedLanguages = SupportedLanguages.Arabic,
   ) {
     const archive = await this.archivesService.findOneBySlug(
       "privacy-policy",

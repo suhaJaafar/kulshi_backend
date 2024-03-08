@@ -1,13 +1,21 @@
-import { OmitType } from "@nestjs/swagger";
+import { ApiProperty, OmitType } from "@nestjs/swagger";
 import { ShopRequest } from "@app/entities/shop-request.entity";
+import { IsNumber } from "class-validator";
 
 export class CreateShopRequestDto extends OmitType(ShopRequest, [
   "id",
   "country",
   "user",
-  "lat",
-  "lng",
   "deletedAt",
   "createdAt",
   "updatedAt",
-]) {}
+  "point",
+]) {
+  @ApiProperty({ example: 12.37287323 })
+  @IsNumber()
+  lat: number;
+
+  @ApiProperty({ example: 0.237848734 })
+  @IsNumber()
+  lng: number;
+}

@@ -5,33 +5,18 @@ import {
   Entity,
   JoinColumn,
   OneToOne,
+  Point,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import {
-  IsInt,
-  IsLatitude,
-  IsLongitude,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from "class-validator";
+import { IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import { Shop } from "@app/entities/shop.entity";
 import { User } from "@app/entities/user.entity";
 import { Seed } from "@app/entities/seed.entity";
+import { GeographyDto } from "@app/dto/geography.dto";
 
 type Relations = keyof Pick<KulGeolocation, "user" | "shop" | "seed">;
 type PartialRelations = Partial<Pick<KulGeolocation, Relations>>;
-
-// Transforms string decimal to number
-const transformer = {
-  to(value: any) {
-    return value;
-  },
-  from(value: any) {
-    return parseFloat(value);
-  },
-};
 
 @Entity("geolocation")
 export class KulGeolocation {
@@ -47,9 +32,10 @@ export class KulGeolocation {
 
   @Column({ nullable: true })
   @IsOptional()
-  @IsInt()
-  @ApiProperty({ example: 12456, nullable: true })
-  postCode?: number;
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ example: "12456", nullable: true })
+  postCode?: string;
 
   @Column()
   @IsNotEmpty()
@@ -75,15 +61,9 @@ export class KulGeolocation {
   @ApiProperty({ example: "Next to City Haul tower", nullable: true })
   extraInfo?: string;
 
-  @Column("decimal", { precision: 10, scale: 6, transformer })
-  @IsLatitude()
-  @ApiProperty({ example: 0.237848734 })
-  lat: number;
-
-  @Column("decimal", { precision: 10, scale: 6, transformer })
-  @IsLongitude()
-  @ApiProperty({ example: 12.37287323 })
-  lng: number;
+  @ApiProperty({ type: GeographyDto, description: "[Latitude, Longitude]" })
+  @Column("geography")
+  point: Point;
 
   @JoinColumn()
   @OneToOne(() => Shop, (shop) => shop.location, {
@@ -116,7 +96,10 @@ export class KulGeolocation {
   updatedAt: Date;
 
   static create(
-    data: Omit<KulGeolocation, ExcludedEntityFields | Relations> &
+    data: Omit<
+      KulGeolocation,
+      ExcludedEntityFields | Relations | "lat" | "lng"
+    > &
       PartialRelations,
   ): KulGeolocation {
     const entity = new KulGeolocation();

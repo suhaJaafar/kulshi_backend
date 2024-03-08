@@ -1,10 +1,17 @@
 import { Transform } from "class-transformer";
-import { IsIn, IsNumber, IsOptional, IsString } from "class-validator";
+import {
+  IsIn,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { Shop } from "@app/entities/shop.entity";
 import { findManyDto } from "@app/dto/find-many.dto";
-import { parseStringIntArray } from "@app/utils";
+import { parseStringInt, parseStringIntArray } from "@app/utils";
+import { GetShopsDto } from "@app/dto/get-shops.dto";
 
 const OrderProps: Array<keyof Shop> = [
   "id",
@@ -31,4 +38,20 @@ export class FindShopsQueryDto extends PaginationQueryDto {
   categoriesIds?: number[];
 }
 
-export class FindManyShopsDto extends findManyDto<Shop>(Shop) {}
+export class FindNearShopsQueryDto extends FindShopsQueryDto {
+  @ApiProperty({ example: 12.37287323 })
+  @IsNotEmpty()
+  lat: number;
+
+  @ApiProperty({ example: 0.237848734 })
+  @IsNotEmpty()
+  lng: number;
+
+  @IsNumber()
+  @Transform(parseStringInt)
+  @IsOptional()
+  @ApiProperty({ required: false, default: 10000 })
+  maxDistance?: number;
+}
+
+export class FindManyShopsDto extends findManyDto<GetShopsDto>(GetShopsDto) {}

@@ -1,7 +1,13 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsInt, IsNotEmpty, IsString } from "class-validator";
 import {
-  AfterLoad,
+  IsBoolean,
+  IsEmail,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from "class-validator";
+import {
   Column,
   CreateDateColumn,
   Entity,
@@ -25,6 +31,8 @@ import { Seed } from "@app/entities/seed.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { PlatformView } from "@app/entities/view.entity";
 import { Order } from "src/orders/entities/order.entity";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { ChatMessage } from "@app/entities/chat-message.entity";
 
 type Relations = keyof Pick<
   Shop,
@@ -37,6 +45,8 @@ type Relations = keyof Pick<
   | "bundles"
   | "seed"
   | "location"
+  | "chatConversations"
+  | "chatMessages"
 >;
 type PartialRelations = Partial<Pick<Shop, Relations>>;
 
@@ -69,6 +79,7 @@ export class Shop {
 
   @Column({ default: false })
   @Index()
+  @IsBoolean()
   @ApiProperty({ default: false })
   active: boolean;
 
@@ -90,7 +101,6 @@ export class Shop {
   @OneToMany(() => KulImage, (image) => image.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [KulImage], nullable: true })
   images?: KulImage[];
@@ -98,7 +108,6 @@ export class Shop {
   @OneToMany(() => OpeningHour, (openingHour) => openingHour.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [OpeningHour], nullable: true })
   openingHours?: OpeningHour[];
@@ -106,7 +115,6 @@ export class Shop {
   @OneToMany(() => Service, (service) => service.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [Service], nullable: true })
   services?: Service[];
@@ -117,23 +125,27 @@ export class Shop {
   @OneToMany(() => Bundle, (bundle) => bundle.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [Bundle], nullable: true })
   bundles?: Bundle[];
 
   @JoinTable()
-  @ManyToMany(() => Category, { eager: true })
+  @ManyToMany(() => Category)
   @ApiProperty({ type: () => [Category] })
   categories: Category[];
 
   @OneToMany(() => PhoneNumber, (phoneNumber) => phoneNumber.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => [PhoneNumber], nullable: true })
   phoneNumbers?: PhoneNumber[];
+
+  @Column({ nullable: true })
+  @IsEmail()
+  @IsOptional()
+  @ApiProperty({ nullable: true, format: "email" })
+  email?: string;
 
   @OneToOne(() => Seed, (seed) => seed.shop, { cascade: true, nullable: true })
   seed?: Seed;
@@ -141,10 +153,21 @@ export class Shop {
   @OneToOne(() => KulGeolocation, (location) => location.shop, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
+
+  @OneToMany(() => ChatConversation, (conversation) => conversation.shop, {
+    cascade: true,
+    nullable: true,
+  })
+  chatConversations?: ChatConversation[];
+
+  @OneToMany(() => ChatMessage, (message) => message.shop, {
+    cascade: true,
+    nullable: true,
+  })
+  chatMessages?: ChatMessage[];
 
   @OneToMany(() => PlatformView, (view) => view.shop, {
     cascade: true,
@@ -167,16 +190,6 @@ export class Shop {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
-
-  @AfterLoad()
-  setDefaultValues() {
-    if (!this.images) this.images = [];
-    if (!this.services) this.services = [];
-    if (!this.bundles) this.bundles = [];
-    if (!this.phoneNumbers) this.phoneNumbers = [];
-    if (!this.openingHours) this.openingHours = [];
-    if (!this.categories) this.categories = [];
-  }
 
   static create(
     data: Omit<Shop, ExcludedEntityFields | Relations> & PartialRelations,

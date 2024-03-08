@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Patch,
@@ -26,8 +27,8 @@ import {
   Roles,
 } from "@app/decorators";
 import { CreateGeolocationDto } from "@app/dto/create-geolocation.dto";
-import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { UpdateGeolocationDto } from "@app/dto/update-geolocation.dto";
+import { GeolocationDto } from "@app/dto/geolocation.dto";
 
 @Controller("geolocation")
 @ApiTags(Tag.Geolocation)
@@ -37,6 +38,20 @@ import { UpdateGeolocationDto } from "@app/dto/update-geolocation.dto";
 export class GeolocationController {
   constructor(private readonly geolocationService: GeolocationService) {}
 
+  @Get("own/shop")
+  @Roles(UserRole.SHOP)
+  @ApiOperation({
+    summary: "Get shop Geolocation of current user",
+    operationId: "getOwnShopLocation",
+  })
+  @ApiOkResponse({ type: GeolocationDto })
+  @ApiBadRequestGenericResponse()
+  async getOwnShopLocation(
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<GeolocationDto> {
+    return this.geolocationService.getOwnShopLocation(activeUser);
+  }
+
   @Post("shop")
   @Roles(UserRole.SHOP)
   @ApiOperation({
@@ -44,12 +59,12 @@ export class GeolocationController {
     operationId: "createShopLocation",
   })
   @ApiBody({ type: CreateGeolocationDto })
-  @ApiCreatedResponse({ type: KulGeolocation })
+  @ApiCreatedResponse({ type: GeolocationDto })
   @ApiBadRequestGenericResponse()
   async createShopLocation(
     @Body() dto: CreateGeolocationDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<KulGeolocation> {
+  ): Promise<GeolocationDto> {
     return this.geolocationService.createShopLocation(activeUser, dto);
   }
 
@@ -60,12 +75,12 @@ export class GeolocationController {
     operationId: "updateShopLocation",
   })
   @ApiBody({ type: UpdateGeolocationDto })
-  @ApiOkResponse({ type: KulGeolocation })
+  @ApiOkResponse({ type: GeolocationDto })
   @ApiBadRequestGenericResponse()
   async updateShopLocation(
     @Body() dto: UpdateGeolocationDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<KulGeolocation> {
+  ): Promise<GeolocationDto> {
     return this.geolocationService.updateShopLocation(activeUser, dto);
   }
 
@@ -76,12 +91,12 @@ export class GeolocationController {
     operationId: "createUserLocation",
   })
   @ApiBody({ type: CreateGeolocationDto })
-  @ApiCreatedResponse({ type: KulGeolocation })
+  @ApiCreatedResponse({ type: GeolocationDto })
   @ApiBadRequestGenericResponse()
   async createUserLocation(
     @Body() dto: CreateGeolocationDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<KulGeolocation> {
+  ): Promise<GeolocationDto> {
     return this.geolocationService.createUserLocation(activeUser, dto);
   }
 
@@ -93,12 +108,12 @@ export class GeolocationController {
     operationId: "updateUserLocation",
   })
   @ApiBody({ type: UpdateGeolocationDto })
-  @ApiOkResponse({ type: KulGeolocation })
+  @ApiOkResponse({ type: GeolocationDto })
   @ApiBadRequestGenericResponse()
   async updateUserLocation(
     @Body() dto: UpdateGeolocationDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<KulGeolocation> {
+  ): Promise<GeolocationDto> {
     return this.geolocationService.updateUserLocation(activeUser, dto);
   }
 

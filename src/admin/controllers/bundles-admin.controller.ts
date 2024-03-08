@@ -16,7 +16,10 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { CreateBundleDto } from "@app/dto/create-bundle.dto";
+import {
+  CreateBundleAsAdminDto,
+  CreateBundleDto,
+} from "@app/dto/create-bundle.dto";
 import { Bundle } from "@app/entities/bundle.entity";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { BundlesService } from "@app/services/bundles.service";
@@ -31,6 +34,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { BundleDto } from "@app/dto/bundle.dto";
 
 @Controller("admin/bundles")
 @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -42,15 +46,17 @@ export class BundlesAdminController {
 
   @Post()
   @ApiOperation({
-    summary: "Create a bundle by admin",
+    summary: "Create a bundle as admin",
     operationId: "createBundleAsAdmin",
   })
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: Bundle })
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  async createBundleAdmin(@Body() dto: CreateBundleDto): Promise<Bundle> {
-    return this.bundlesService.create(dto);
+  async createBundleAdmin(
+    @Body() { shopId, ...dto }: CreateBundleAsAdminDto,
+  ): Promise<BundleDto> {
+    return await this.bundlesService.create(shopId, dto, true);
   }
 
   @Patch("by-id/:id")
@@ -60,22 +66,22 @@ export class BundlesAdminController {
   })
   @ApiParam({ name: "id", description: "Bundle ID" })
   @ApiBody({ type: UpdateBundleAsAdminDto })
-  @ApiOkResponse({ type: Bundle })
+  @ApiOkResponse({ type: BundleDto })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiUnauthorizedGenericResponse()
   async updateBundle(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() dto: UpdateBundleAsAdminDto,
-  ): Promise<Bundle> {
-    return this.bundlesService.updateBundleAsAdmin(id, dto);
+  ): Promise<BundleDto> {
+    return this.bundlesService.updateBundleAsAdmin({ ...dto, id });
   }
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
-    summary: "Remove Bundle by ID",
-    operationId: "removeBundleAsAdmin",
+    summary: "Delete Bundle by ID",
+    operationId: "deleteBundleAsAdmin",
   })
   @ApiParam({ name: "id", type: Number })
   @ApiNoContentGenericResponse()
@@ -85,7 +91,7 @@ export class BundlesAdminController {
   async deleteBundle(
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<void> {
-    await this.bundlesService.delete(id);
+    await this.bundlesService.deleteById(id);
     return;
   }
 }

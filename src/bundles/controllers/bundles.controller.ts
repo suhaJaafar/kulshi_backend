@@ -21,7 +21,6 @@ import {
 import { BundlesService } from "@app/services/bundles.service";
 import { CreateBundleDto } from "@app/dto/create-bundle.dto";
 import { UpdateBundleDto } from "@app/dto/update-bundle.dto";
-import { Bundle } from "@app/entities/bundle.entity";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import {
   ActiveUser,
@@ -38,6 +37,7 @@ import {
   FindManyBundlesDto,
 } from "@app/dto/find-bundles-query.dto";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { BundleDto } from "@app/dto/bundle.dto";
 
 @Controller("bundles")
 @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -49,49 +49,63 @@ export class BundlesController {
   @Post()
   @Roles(UserRole.SHOP)
   @ApiOperation({
-    summary: "Create a bundle by own shop",
-    operationId: "createBundleShop",
+    summary: "Create a bundle",
+    operationId: "createBundle",
   })
   @ApiBody({ type: CreateBundleDto })
-  @ApiCreatedResponse({ type: Bundle })
+  @ApiCreatedResponse({ type: BundleDto })
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   async createBundle(
     @Body() createBundleDto: CreateBundleDto,
     @ActiveUser() user: ActiveUserData,
-  ): Promise<Bundle> {
+  ): Promise<BundleDto> {
     return this.bundlesService.createBundleAsShopOwner(createBundleDto, user);
   }
 
   @Patch("by-id/:id")
   @Roles(UserRole.SHOP)
-  @ApiOperation({ summary: "Update a bundle", operationId: "updateBundle" })
+  @ApiOperation({ summary: "Update a bundle", operationId: "updateBundleById" })
   @ApiParam({ name: "id", description: "Bundle ID" })
   @ApiBody({ type: UpdateBundleDto })
-  @ApiOkResponse({ type: Bundle })
+  @ApiOkResponse({ type: BundleDto })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  async updateBundle(
+  async updateBundleById(
     @Param("id", ParseIntGenericPipe) id: number,
-    @Body() updateBundleDto: UpdateBundleDto,
+    @Body() dto: UpdateBundleDto,
     @ActiveUser() user: ActiveUserData,
-  ): Promise<Bundle> {
-    return this.bundlesService.updateBundleAsShopOwner(
+  ): Promise<BundleDto> {
+    return this.bundlesService.updateBundleAsShopOwner({
+      ...dto,
       id,
-      updateBundleDto,
-      user,
-    );
+      userId: user.sub,
+    });
   }
 
   @Get()
   @Auth(AuthType.None)
-  @ApiOperation({ summary: "Get all bundle", operationId: "getBundles" })
+  @ApiOperation({ summary: "Get all bundles", operationId: "getBundles" })
   @ApiOkResponse({ type: FindManyBundlesDto })
   getBundles(
     @Query() params: FindBundlesQueryDto = {},
-  ): Promise<FindManyResponse<Bundle>> {
+  ): Promise<FindManyResponse<BundleDto>> {
     return this.bundlesService.findAll(params);
+  }
+
+  @Get("owned")
+  @Roles(UserRole.SHOP)
+  @ApiOperation({
+    summary: "Get all owned bundles",
+    operationId: "getOwnedBundles",
+  })
+  @ApiOkResponse({ type: BundleDto, isArray: true })
+  @ApiUnauthorizedGenericResponse()
+  async getOwnedBundles(
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<BundleDto[]> {
+    return this.bundlesService.findOwnedBundles(user);
   }
 
   @Get("by-id/:id")
@@ -100,11 +114,14 @@ export class BundlesController {
     summary: "Get a bundle by ID",
     operationId: "getBundleById",
   })
-  @ApiOkResponse({ description: "Bundle fetched successfully", type: Bundle })
+  @ApiOkResponse({
+    description: "Bundle fetched successfully",
+    type: BundleDto,
+  })
   @ApiNotFoundGenericResponse()
   async getBundleById(
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<Bundle> {
+  ): Promise<BundleDto> {
     return this.bundlesService.findOneById(id);
   }
 
@@ -112,15 +129,15 @@ export class BundlesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.SHOP)
   @ApiOperation({
-    summary: "Remove Bundle by ID",
-    operationId: "removeBundle",
+    summary: "Delete Bundle by ID",
+    operationId: "deleteBundleById",
   })
   @ApiParam({ name: "id", type: Number })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse({ description: "Invalid ID in request" })
   @ApiUnauthorizedGenericResponse({ description: "Unauthorized" })
-  async deleteBundle(
+  async deleteBundleById(
     @Param("id", ParseIntGenericPipe) id: number,
     @ActiveUser() user: ActiveUserData,
   ): Promise<void> {

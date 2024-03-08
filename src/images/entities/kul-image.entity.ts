@@ -1,5 +1,4 @@
 import {
-  AfterLoad,
   AfterRemove,
   Column,
   CreateDateColumn,
@@ -24,10 +23,12 @@ import { CloudinaryService } from "@app/vendors/cloudinary";
 import { ConfigService } from "@nestjs/config";
 import { Seed } from "@app/entities/seed.entity";
 import { parseSimpleArray } from "@app/utils";
+import { ChatMessage } from "@app/entities/chat-message.entity";
+import { Logger } from "@nestjs/common";
 
 type Relations = keyof Pick<
   KulImage,
-  "seed" | "user" | "shop" | "banner" | "categories" | "service"
+  "user" | "categories" | "shop" | "banner" | "service" | "seed"
 >;
 type PartialRelations = Partial<Pick<KulImage, Relations>>;
 
@@ -99,6 +100,11 @@ export class KulImage {
   @OneToOne(() => Seed, (seed) => seed.image, { cascade: true, nullable: true })
   seed?: Seed;
 
+  @OneToOne(() => ChatMessage, (chatMessage) => chatMessage.image, {
+    onDelete: "CASCADE",
+  })
+  chatMessage?: ChatMessage;
+
   @CreateDateColumn()
   @ApiProperty()
   createdAt: Date;
@@ -106,22 +112,6 @@ export class KulImage {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
-
-  /** Deletes the image from Cloudinary. */
-  @AfterRemove()
-  async cleanup() {
-    if (this.publicId) {
-      const configService = new ConfigService();
-      const cloudinaryService = new CloudinaryService(configService);
-
-      await cloudinaryService.deleteFile(this.publicId);
-    }
-  }
-
-  @AfterLoad()
-  setDefaultValues() {
-    if (!this.keywords) this.keywords = [];
-  }
 
   /** Creates an instance of an Image entity. */
   static create(
@@ -131,5 +121,22 @@ export class KulImage {
     const image = new KulImage();
     Object.assign(image, newImage);
     return image;
+  }
+
+  /** Deletes the image from Cloudinary. */
+  @AfterRemove()
+  async cleanup() {
+    if (this.publicId) {
+      const logger = new Logger(KulImage.name);
+      const configService = new ConfigService();
+      const cloudinaryService = new CloudinaryService(configService);
+
+      try {
+        await cloudinaryService.deleteFile(this.publicId);
+        logger.log(`Image deleted from Cloudinary: ${this.publicId}`);
+      } catch (error) {
+        logger.error(`Error deleting image from Cloudinary: ${error}`);
+      }
+    }
   }
 }

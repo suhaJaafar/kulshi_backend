@@ -42,13 +42,13 @@ export class Archive {
 
   @Column({
     enum: SupportedLanguages,
-    default: SupportedLanguages.AR,
+    default: SupportedLanguages.Arabic,
   })
   @IsEnum(SupportedLanguages)
   @ApiProperty({
     enum: SupportedLanguages,
     enumName: "SupportedLanguages",
-    default: SupportedLanguages.AR,
+    default: SupportedLanguages.Arabic,
   })
   lang: SupportedLanguages;
 
@@ -60,15 +60,15 @@ export class Archive {
   @ApiProperty()
   updatedAt: Date;
 
-  @BeforeInsert()
-  @BeforeUpdate()
-  prepare() {
-    this.slug = this.name.trim().toLowerCase().replace(/\s+/g, "-");
-  }
-
   static create(data: Pick<Archive, ArchiveRequiredFields>): Archive {
     const archive = new Archive();
     Object.assign(archive, data);
     return archive;
+  }
+
+  @BeforeInsert()
+  @BeforeUpdate()
+  prepare() {
+    this.slug = this.name.trim().toLowerCase().replace(/\s+/g, "-");
   }
 }

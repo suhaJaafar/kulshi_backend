@@ -1,6 +1,6 @@
 export enum SupportedLanguages {
-  EN = "en",
-  AR = "ar",
+  English = "en",
+  Arabic = "ar",
 }
 
 export enum SortOrder {
@@ -28,4 +28,10 @@ export enum ValidationPropertyPlace {
   Params = "PARAMS",
   Query = "QUERY",
   Headers = "HEADERS",
+}
+
+export enum NotificationChannel {
+  Email = "EMAIL",
+  SMS = "SMS",
+  Push = "PUSH",
 }

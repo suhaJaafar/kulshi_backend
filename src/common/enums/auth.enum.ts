@@ -5,7 +5,7 @@ export enum AuthProviderType {
 }
 
 export enum AuthType {
-  Cookie,
-  Bearer,
-  None,
+  Cookie = "COOKIE",
+  Bearer = "BEARER",
+  None = "NONE",
 }

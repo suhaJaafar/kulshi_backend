@@ -4,7 +4,7 @@ import {
   InternalServerErrorException,
   NotFoundException,
 } from "@nestjs/common";
-import { In, Repository } from "typeorm";
+import { FindOneOptions, In, Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateCategoryDto } from "@app/dto/create-category.dto";
 import { UpdateCategoryDto } from "@app/dto/update-category.dto";
@@ -12,47 +12,68 @@ import { Category } from "@app/entities/category.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { FindCategoriesQueryDto } from "@app/dto/find-categories-query.dto";
 import { conflictBoundary, getPaginationResult } from "@app/utils";
+import { CategoryDto } from "@app/dto/category.dto";
 
 @Injectable()
 export class CategoriesService {
   constructor(
     @InjectRepository(Category)
-    private categoryRepository: Repository<Category>,
+    private repo: Repository<Category>,
     @InjectRepository(KulImage)
-    private imageRepository: Repository<KulImage>,
+    private imageRepo: Repository<KulImage>,
   ) {}
 
   /** Find all categories */
   async findAll(
     params: FindCategoriesQueryDto = {},
-  ): Promise<FindManyResponse<Category>> {
-    const { offset = 0, limit = 10 } = params;
+  ): Promise<FindManyResponse<CategoryDto>> {
+    const { offset = 0, limit } = params;
     const [data, total] = await getPaginationResult<Category>({
-      repo: this.categoryRepository,
+      repo: this.repo,
+      select: CategoryDto.Select,
       params,
       queryFields: ["name", "description", "keywords"],
+      filters: {
+        usedFor: params.usedFor,
+      },
     });
-    return { data, total, offset, limit };
+    const response: FindManyResponse<CategoryDto> = {
+      data: data.map((c) => CategoryDto.fromEntity(c)),
+      total,
+      offset,
+    };
+    if (limit) response.limit = limit;
+    return response;
   }
 
   /** Find all categories by ids */
-  async findAllByIds(ids: number[]): Promise<Category[]> {
-    return await this.categoryRepository.find({
+  async findAllByIds(ids: number[]): Promise<CategoryDto[]> {
+    return await this.repo.find({
       where: { id: In(ids) },
+      select: CategoryDto.Select,
+      relations: CategoryDto.Relations,
     });
   }
 
   /** Find one category by id */
-  findOneById(id: number): Promise<Category | null> {
-    return this.categoryRepository.findOneBy({ id });
+  findOneById(
+    id: number,
+    options?: FindOneOptions<Category>,
+  ): Promise<CategoryDto | null> {
+    return this.repo.findOne({
+      select: CategoryDto.Select,
+      relations: CategoryDto.Relations,
+      ...options,
+      where: { ...options?.where, id },
+    });
   }
 
   /** Find one category by name */
-  async create(createCategoryDto: CreateCategoryDto): Promise<Category> {
-    const { imageId, ...rest } = createCategoryDto;
+  async create(createCategoryDto: CreateCategoryDto): Promise<CategoryDto> {
+    const { imageId, usedFor, ...rest } = createCategoryDto;
 
     // Get and verify image
-    const image = await this.imageRepository.findOne({
+    const image = await this.imageRepo.findOne({
       where: { id: imageId },
     });
     if (!image) throw new BadRequestException("Image not found");
@@ -60,10 +81,12 @@ export class CategoriesService {
     const newCategory = Category.create({
       ...rest,
       image,
+      usedFor,
     });
 
     try {
-      return await this.categoryRepository.save(newCategory);
+      const saved = await this.repo.save(newCategory);
+      return CategoryDto.fromEntity(saved);
     } catch (err) {
       conflictBoundary(err);
       throw new InternalServerErrorException();
@@ -73,22 +96,40 @@ export class CategoriesService {
   /** Update one category by id */
   async updateById(
     id: number,
-    updateCategoryDto: UpdateCategoryDto,
-  ): Promise<Category> {
-    const category = await this.findOneById(id);
+    { imageId, ...dto }: UpdateCategoryDto,
+  ): Promise<CategoryDto> {
+    const category = await this.findOneById(id, {
+      select: { id: true, image: { id: true } },
+      relations: { image: true },
+    });
     if (!category) throw new NotFoundException();
 
-    const updatedCategory = this.categoryRepository.merge(
-      category,
-      updateCategoryDto,
-    );
-    return this.categoryRepository.save(updatedCategory);
+    const changes: Partial<Category> = { ...dto };
+    if (imageId !== undefined) {
+      const image = await this.imageRepo.findOne({
+        where: { id: imageId },
+        select: { id: true },
+      });
+      if (!image) throw new BadRequestException("Image not found");
+      changes.image = image;
+    }
+
+    await this.repo.save({ id: category.id, ...changes });
+    const saved = await this.repo.findOneOrFail({
+      where: { id: category.id },
+      select: CategoryDto.Select,
+      relations: CategoryDto.Relations,
+    });
+    return CategoryDto.fromEntity(saved);
   }
 
   async removeById(id: number): Promise<void> {
-    const category = await this.findOneById(id);
+    const category = await this.findOneById(id, {
+      relations: { image: true },
+      select: { id: true, image: { id: true } },
+    });
     if (!category) throw new NotFoundException();
-    await this.categoryRepository.remove(category);
+    await this.repo.remove(category as Category);
     return;
   }
 }

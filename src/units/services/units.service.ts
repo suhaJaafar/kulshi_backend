@@ -10,19 +10,21 @@ import { UpdateUnitDto } from "@app/dto/update-unit.dto";
 import { KulUnit } from "@app/entities/unit.entity";
 import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { FindUnitsQueryDto } from "@app/dto/find-units-query.dto";
+import { UnitDto } from "@app/dto/Unit.dto";
 
 @Injectable()
 export class UnitsService {
   constructor(
     @InjectRepository(KulUnit)
-    private readonly unitRepository: Repository<KulUnit>,
+    private readonly repo: Repository<KulUnit>,
   ) {}
 
-  async create({ name }: CreateUnitDto): Promise<KulUnit> {
+  async create({ name }: CreateUnitDto): Promise<UnitDto> {
     const unit = KulUnit.create({ name: name });
 
     try {
-      return await this.unitRepository.save(unit);
+      const createdUnit = await this.repo.save(unit);
+      return UnitDto.fromEntity(createdUnit);
     } catch (err) {
       conflictBoundary(err);
       throw new InternalServerErrorException(err);
@@ -32,28 +34,35 @@ export class UnitsService {
   async findAll(
     params: FindUnitsQueryDto = {},
   ): Promise<FindManyResponse<KulUnit>> {
-    const { offset = 0, limit = 10 } = params;
+    const { offset = 0, limit } = params;
 
     const [data, total] = await getPaginationResult<KulUnit>({
-      repo: this.unitRepository,
+      repo: this.repo,
+      select: UnitDto.Select,
       params,
       queryFields: ["name"],
     });
 
-    return { data, total, offset, limit };
+    const response: FindManyResponse<KulUnit> = { data, total, offset };
+    if (typeof limit === "number") response.limit = limit;
+    return response;
   }
 
-  findOneById(id: number): Promise<KulUnit | null> {
-    return this.unitRepository.findOneBy({ id });
+  findOneById(id: number): Promise<UnitDto | null> {
+    return this.repo.findOne({
+      where: { id },
+      select: UnitDto.Select,
+    });
   }
 
-  async updateById(id: number, updateUnitDto: UpdateUnitDto): Promise<KulUnit> {
-    const unit = await this.findOneById(id);
+  async updateById(id: number, updateUnitDto: UpdateUnitDto): Promise<UnitDto> {
+    const unit = await this.repo.findOneBy({ id });
     if (!unit) throw new NotFoundException();
 
-    const updatedUnit = this.unitRepository.merge(unit, updateUnitDto);
+    const updatedUnit = this.repo.merge(unit, updateUnitDto);
     try {
-      return await this.unitRepository.save(updatedUnit);
+      const savedUnit = await this.repo.save(updatedUnit);
+      return UnitDto.fromEntity(savedUnit);
     } catch (err) {
       conflictBoundary(err);
       throw new InternalServerErrorException(err);
@@ -61,10 +70,10 @@ export class UnitsService {
   }
 
   async deleteUnit(id: number): Promise<void> {
-    const unit = await this.findOneById(id);
+    const unit = await this.repo.findOneBy({ id });
     if (!unit) throw new NotFoundException();
 
-    await this.unitRepository.remove(unit);
+    await this.repo.remove(unit);
     return;
   }
 }

@@ -16,8 +16,10 @@ import {
   IsBoolean,
   IsInt,
   IsNotEmpty,
+  IsOptional,
   IsPositive,
   IsString,
+  ValidateIf,
 } from "class-validator";
 import { Transform } from "class-transformer";
 import { KulUnit } from "@app/entities/unit.entity";
@@ -44,29 +46,38 @@ export class Service {
   @Index()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: "Service Name" })
+  @ApiProperty()
   name: string;
 
   @Column()
   @Index()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: "Short summary" })
+  @ApiProperty()
   summary: string;
 
   @Column()
   @Index()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: "Text content (Supports Markdown)" })
+  @ApiProperty()
   description: string;
 
   @Transform(parseStringInt)
   @Column()
   @IsInt()
   @IsPositive()
-  @ApiProperty({ example: 1e4, description: "Cost Of Service" })
+  @ApiProperty()
   price: number;
+
+  @Transform(parseStringInt)
+  @ValidateIf((_, value) => value !== null)
+  @Column({ nullable: true })
+  @IsInt()
+  @IsPositive()
+  @IsOptional()
+  @ApiProperty({ nullable: true, required: false })
+  priceTo?: number;
 
   @Transform(parseStringBoolean)
   @Column({ default: false })
@@ -75,7 +86,7 @@ export class Service {
   active: boolean;
 
   @JoinColumn()
-  @ManyToOne(() => KulUnit, (unit) => unit.services, { eager: true })
+  @ManyToOne(() => KulUnit, (unit) => unit.services)
   @ApiProperty({ type: () => KulUnit })
   unit: KulUnit;
 
@@ -83,7 +94,6 @@ export class Service {
   @OneToOne(() => KulImage, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => KulImage, nullable: true })
   cover?: KulImage;
@@ -98,7 +108,7 @@ export class Service {
   @ApiProperty()
   shopId: string;
 
-  @ManyToOne(() => Category, (category) => category.services, { eager: true })
+  @ManyToOne(() => Category, (category) => category.services)
   @ApiProperty({ type: () => Category })
   category: Category;
 

@@ -1,0 +1,152 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
+  Param,
+  Post,
+  Query,
+} from "@nestjs/common";
+import {
+  ApiBody,
+  ApiExtraModels,
+  ApiOkResponse,
+  ApiOperation,
+  ApiTags,
+} from "@nestjs/swagger";
+import { AuthType, Tag, UserRole } from "@app/enums";
+import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { JoinConversationDto } from "@app/dto/join-conversation.dto";
+import { ChatService } from "@app/services/chat/chat.service";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { ParseIntGenericPipe } from "@app/pipes";
+import {
+  FindChatConversationsQueryDto,
+  FindManyChatConversationsDto,
+} from "@app/dto/find-chat-conversations-query.dto";
+import { ChatConversationMinimalDto } from "@app/dto/chat-conversation.dto";
+import { ChatEventsDto } from "@app/dto/chat-events.dto";
+import {
+  CreateMediaMessage,
+  CreateTextMessageDto,
+} from "@app/dto/create-media.message";
+import { ChatMessageStatus } from "@app/dto/chat-message.dto";
+
+@Controller("chat")
+@ApiTags(Tag.Chat)
+@Roles(UserRole.USER)
+@Auth(AuthType.Bearer, AuthType.Cookie)
+@ApiInternalServerErrorGenericResponse()
+@ApiUnauthorizedGenericResponse()
+@ApiExtraModels(
+  ChatEventsDto,
+  CreateTextMessageDto,
+  CreateMediaMessage,
+  ChatMessageStatus,
+)
+export class ChatController {
+  constructor(private readonly chatService: ChatService) {}
+
+  @Post("start-conversation")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    operationId: "startConversation",
+    summary: "Start a conversation with a shop",
+  })
+  @ApiBody({ type: JoinConversationDto })
+  @ApiOkResponse({
+    type: ChatConversationMinimalDto,
+    description: "The conversation entity to use to send messages",
+  })
+  @ApiBadRequestGenericResponse()
+  async startConversation(
+    @Body() dto: JoinConversationDto,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<ChatConversationMinimalDto> {
+    const existingConversation =
+      await this.chatService.findConversationWithShop(activeUser, dto.shopId);
+    if (existingConversation) return existingConversation;
+
+    return this.chatService.createConversation(activeUser, dto.shopId);
+  }
+
+  @Get("by-id/:id")
+  @ApiOperation({
+    operationId: "getConversationById",
+    summary: "Get a conversation by id",
+  })
+  @ApiOkResponse({
+    type: ChatConversation,
+    description: "The conversation entity",
+  })
+  @ApiBadRequestGenericResponse()
+  async getConversationById(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<ChatConversation> {
+    const conversation = await this.chatService.findConversationById(
+      id,
+      activeUser,
+    );
+    if (!conversation) throw new NotFoundException();
+    return conversation;
+  }
+
+  @Get("conversations")
+  @ApiOperation({
+    operationId: "getConversationsAsUser",
+    summary: "Get all conversations for the current user",
+  })
+  @ApiOkResponse({
+    type: FindManyChatConversationsDto,
+    description: "All conversations for the current user",
+  })
+  getConversationsAsUser(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Query() params: FindChatConversationsQueryDto = {},
+  ): Promise<FindManyResponse<ChatConversation>> {
+    return this.chatService.findAllChatConversationsAsUser(activeUser, params);
+  }
+
+  @Get("conversations-as-shop")
+  @Roles(UserRole.SHOP)
+  @ApiOperation({
+    operationId: "getConversationsAsShop",
+    summary: "Get all conversations for the current shop",
+  })
+  @ApiOkResponse({
+    type: FindManyChatConversationsDto,
+    description: "All conversations for the current shop",
+  })
+  getConversationsAsShopOwner(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Query() params: FindChatConversationsQueryDto = {},
+  ): Promise<FindManyResponse<ChatConversation>> {
+    return this.chatService.findAllChatConversationsAsShop(activeUser, params);
+  }
+
+  @Delete("conversations/:id")
+  @ApiOperation({
+    operationId: "deleteConversation",
+    summary: "Delete a conversation by id",
+  })
+  @ApiNoContentGenericResponse()
+  @ApiBadRequestGenericResponse()
+  async deleteConversation(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param("id", ParseIntGenericPipe) id: number,
+  ) {
+    return this.chatService.deleteConversation(id, activeUser);
+  }
+}

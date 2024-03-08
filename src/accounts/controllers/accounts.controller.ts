@@ -1,26 +1,33 @@
-import { Controller, Get, UnauthorizedException } from "@nestjs/common";
+import { Controller, Get, Param, UnauthorizedException } from "@nestjs/common";
 import {
   ActiveUser,
+  ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
   ApiUnauthorizedGenericResponse,
   Auth,
   Roles,
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
-import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiParam,
+  ApiTags,
+} from "@nestjs/swagger";
 import { UsersService } from "@app/services/users.service";
 import { AccountsDto } from "@app/dto/accounts.dto";
+import { ParseUUIDGenericPipe } from "@app/pipes";
 
 @Controller("accounts")
 @ApiTags(Tag.Accounts)
 @Auth(AuthType.Bearer, AuthType.Cookie)
-@Roles(UserRole.USER)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class AccountsController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
+  @Roles(UserRole.USER)
   @ApiOperation({
     summary: "Get current user accounts",
     operationId: "getCurrentUserAccounts",
@@ -33,6 +40,40 @@ export class AccountsController {
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<AccountsDto> {
     const user = await this.usersService.findOneById(activeUser.sub, {
+      relations: {
+        facebookAccount: true,
+        googleAccount: true,
+      },
+    });
+    if (!user) throw new UnauthorizedException();
+
+    return {
+      googleAccount: user.googleAccount,
+      facebookAccount: user.facebookAccount,
+    };
+  }
+
+  @Get("by-id/:id")
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({
+    summary: "Get accounts for a user",
+    operationId: "getAccountsForUser",
+  })
+  @ApiParam({
+    name: "id",
+    type: String,
+    description: "User ID",
+    format: "uuid",
+  })
+  @ApiOkResponse({
+    description: "Accounts of the given user",
+    type: AccountsDto,
+  })
+  @ApiBadRequestGenericResponse()
+  async getAccountsForUser(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<AccountsDto> {
+    const user = await this.usersService.findOneById(id, {
       relations: {
         facebookAccount: true,
         googleAccount: true,

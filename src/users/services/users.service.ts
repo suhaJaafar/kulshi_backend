@@ -55,18 +55,39 @@ export class UsersService {
     id: string,
     options?: FindOneOptions<User>,
   ): Promise<User | null> {
-    return this.userRepo.findOne({ where: { id }, ...options });
+    return this.userRepo.findOne({
+      ...options,
+      where: { ...options?.where, id },
+    });
   }
 
   findOneByEmail(
     email: string,
     options?: FindOneOptions<User>,
   ): Promise<User | null> {
-    return this.userRepo.findOne({ where: { email }, ...options });
+    return this.userRepo.findOne({
+      ...options,
+      where: { ...options?.where, email },
+    });
+  }
+
+  findOneByShopId(
+    shopId: string,
+    options?: FindOneOptions<User>,
+  ): Promise<User | null> {
+    return this.userRepo.findOne({
+      where: { shop: { id: shopId } },
+      ...options,
+    });
   }
 
   findSelf(activeUser: ActiveUserData): Promise<User | null> {
-    return this.findOneById(activeUser.sub, { relations: ["shop"] });
+    return this.findOneById(activeUser.sub, {
+      relations: {
+        shop: true,
+        phoneNumber: true,
+      },
+    });
   }
 
   async create(dto: CreateUserDto): Promise<User> {

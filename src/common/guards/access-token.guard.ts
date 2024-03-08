@@ -19,6 +19,19 @@ export class AccessTokenGuard implements CanActivate {
     private readonly jwtConfiguration: ConfigType<typeof jwtConfig>,
   ) {}
 
+  static async validateAccessToken(
+    jwtService: JwtService,
+    accessToken: string,
+    jwtConfiguration: ConfigType<typeof jwtConfig>,
+  ): Promise<boolean> {
+    try {
+      await jwtService.verifyAsync(accessToken, jwtConfiguration);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
     const accessToken = extractTokenFromHeader(request);

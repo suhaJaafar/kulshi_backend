@@ -1,7 +1,11 @@
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { MiddlewareConsumer, Module, NestModule } from "@nestjs/common";
-import { typeORMFactory, validationSchema } from "@app/configs";
+import {
+  mailConfigFactory,
+  typeORMFactory,
+  validationSchema,
+} from "@app/configs";
 import { AdminService } from "@app/services/admin.service";
 import { AlgoliaModule } from "@app/vendors/algolia/algolia.module";
 import { AppLoggerMiddleware } from "@app/middlewares";
@@ -32,17 +36,14 @@ import { ShopsModule } from "./shops/shops.module";
 import { TwilioModule } from "@app/vendors/twilio/twilio.module";
 import { UnitsModule } from "./units/units.module";
 import { UsersModule } from "./users/users.module";
-import { BundleSubscriber } from "./bundles/subscribers/bundles.subscriber";
-import { ServiceSubscriber } from "./services/subscribers/services.subscriber";
-import { ShopSubscriber } from "./shops/subscribers/shops.subscriber";
-import { UserSubscriber } from "./users/subscribers/users.subscriber";
 import { SearchController } from "./search/controllers/search.controller";
 import { AdminController } from "./admin/controllers/admin.controller";
 import { OrdersModule } from "./orders/orders.module";
 import { ViewsModule } from "./views/views.module";
-import { NotifyModule } from "./notify/notify.module";
 import { MessagingModule } from "./messaging/messaging.module";
-import { MailingModule } from "./mailing/mailing.module";
+import { SupportModule } from "./support/support.module";
+import { MailerModule } from "@nestjs-modules/mailer";
+import { EventsModule } from "./events/events.module";
 
 @Module({
   imports: [
@@ -55,6 +56,11 @@ import { MailingModule } from "./mailing/mailing.module";
     CategoriesModule,
     CloudinaryModule,
     ConfigModule.forRoot({ validationSchema }),
+    MailerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: mailConfigFactory,
+    }),
     FaqModule,
     GeolocationModule,
     GoogleAccountsModule,
@@ -81,19 +87,12 @@ import { MailingModule } from "./mailing/mailing.module";
     OrdersModule,
     AdminModule,
     ViewsModule,
-    NotifyModule,
     MessagingModule,
-    MailingModule,
+    SupportModule,
+    EventsModule,
   ],
   controllers: [AdminController, AppController, SearchController],
-  providers: [
-    AdminService,
-    BundleSubscriber,
-    DbTransactionService,
-    ServiceSubscriber,
-    ShopSubscriber,
-    UserSubscriber,
-  ],
+  providers: [AdminService, DbTransactionService],
   exports: [RedisModule],
 })
 export class AppModule implements NestModule {

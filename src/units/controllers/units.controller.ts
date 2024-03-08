@@ -22,7 +22,6 @@ import {
 import { UnitsService } from "@app/services/units.service";
 import { CreateUnitDto } from "@app/dto/create-unit.dto";
 import { UpdateUnitDto } from "@app/dto/update-unit.dto";
-import { KulUnit } from "@app/entities/unit.entity";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import {
   ApiBadRequestGenericResponse,
@@ -38,6 +37,7 @@ import {
   FindUnitsQueryDto,
 } from "@app/dto/find-units-query.dto";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { UnitDto } from "@app/dto/Unit.dto";
 
 @Controller("units")
 @ApiTags(Tag.Units)
@@ -50,7 +50,7 @@ export class UnitsController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: "Create units", operationId: "createUnit" })
   @ApiBody({ type: CreateUnitDto })
-  @ApiCreatedResponse({ type: KulUnit })
+  @ApiCreatedResponse({ type: UnitDto })
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   create(@Body() createUnitDto: CreateUnitDto) {
@@ -64,7 +64,7 @@ export class UnitsController {
   @ApiUnauthorizedGenericResponse()
   async findAll(
     @Query() params?: FindUnitsQueryDto,
-  ): Promise<FindManyResponse<KulUnit>> {
+  ): Promise<FindManyResponse<UnitDto>> {
     return this.unitsService.findAll(params);
   }
 
@@ -72,12 +72,12 @@ export class UnitsController {
   @Roles(UserRole.ADMIN)
   @ApiOperation({ summary: "Get a unit by ID", operationId: "getUnitById" })
   @ApiParam({ name: "id", type: Number })
-  @ApiOkResponse({ type: KulUnit })
+  @ApiOkResponse({ type: UnitDto })
   @ApiNotFoundGenericResponse()
   @ApiUnauthorizedGenericResponse()
   async findOneById(
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<KulUnit> {
+  ): Promise<UnitDto> {
     const unit = await this.unitsService.findOneById(id);
     if (!unit) throw new NotFoundException();
     return unit;
@@ -91,14 +91,14 @@ export class UnitsController {
   })
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateUnitDto })
-  @ApiOkResponse({ type: KulUnit })
+  @ApiOkResponse({ type: UnitDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   updateUnit(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateUnitDto: UpdateUnitDto,
-  ): Promise<KulUnit> {
+  ): Promise<UnitDto> {
     return this.unitsService.updateById(id, updateUnitDto);
   }
 

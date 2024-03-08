@@ -67,6 +67,6 @@ import { MessagingModule } from "../messaging/messaging.module";
     FacebookAuthenticationController,
     AccountsController,
   ],
-  exports: [IdentityService],
+  exports: [IdentityService, AuthenticationService],
 })
 export class IamModule {}

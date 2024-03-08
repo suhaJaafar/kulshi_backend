@@ -22,7 +22,6 @@ import {
 import { CategoriesService } from "@app/services/categories.service";
 import { CreateCategoryDto } from "@app/dto/create-category.dto";
 import { UpdateCategoryDto } from "@app/dto/update-category.dto";
-import { Category } from "@app/entities/category.entity";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import {
   FindCategoriesQueryDto,
@@ -38,6 +37,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { CategoryDto } from "@app/dto/category.dto";
 
 @Controller("categories")
 @ApiTags(Tag.Categories)
@@ -51,7 +51,7 @@ export class CategoriesController {
   @ApiOkResponse({ type: FindManyCategoriesDto })
   getCategories(
     @Query() params?: FindCategoriesQueryDto,
-  ): Promise<FindManyResponse<Category>> {
+  ): Promise<FindManyResponse<CategoryDto>> {
     return this.categoriesService.findAll(params);
   }
 
@@ -62,12 +62,12 @@ export class CategoriesController {
     operationId: "getCategoryById",
   })
   @ApiParam({ name: "id", type: Number })
-  @ApiOkResponse({ type: Category })
+  @ApiOkResponse({ type: CategoryDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   async getCategoryById(
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<Category> {
+  ): Promise<CategoryDto> {
     const category = await this.categoriesService.findOneById(id);
     if (!category) throw new NotFoundException();
     return category;
@@ -81,12 +81,12 @@ export class CategoriesController {
     operationId: "createCategory",
   })
   @ApiBody({ type: CreateCategoryDto })
-  @ApiCreatedResponse({ type: Category })
+  @ApiCreatedResponse({ type: CategoryDto })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
   createCategory(
     @Body() createCategoryDto: CreateCategoryDto,
-  ): Promise<Category> {
+  ): Promise<CategoryDto> {
     return this.categoriesService.create(createCategoryDto);
   }
 
@@ -99,14 +99,14 @@ export class CategoriesController {
   })
   @ApiParam({ name: "id", type: Number })
   @ApiBody({ type: UpdateCategoryDto })
-  @ApiOkResponse({ type: Category })
+  @ApiOkResponse({ type: CategoryDto })
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   updateCategory(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateCategoryDto: UpdateCategoryDto,
-  ): Promise<Category> {
+  ): Promise<CategoryDto> {
     return this.categoriesService.updateById(id, updateCategoryDto);
   }
 

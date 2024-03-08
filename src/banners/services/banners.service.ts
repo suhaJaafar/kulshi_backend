@@ -18,6 +18,8 @@ import {
 import { getPaginationResult } from "@app/utils";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { CloudinaryService } from "@app/vendors/cloudinary";
+import { BannerDto } from "@app/dto/banner.dto";
+import { GetBannersDto } from "@app/dto/get-banners.dto";
 
 @Injectable()
 export class BannersService {
@@ -27,11 +29,14 @@ export class BannersService {
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
     @InjectRepository(Banner)
-    private readonly bannerRepository: Repository<Banner>,
+    private readonly repo: Repository<Banner>,
   ) {}
 
   /** Create new banner */
-  async create({ file, ...createBannerDto }: CreateBannerDto): Promise<Banner> {
+  async create({
+    file,
+    ...createBannerDto
+  }: CreateBannerDto): Promise<BannerDto> {
     const newBanner = Banner.create(createBannerDto);
     let uploadedImage: CloudinaryResponse | undefined;
 
@@ -51,7 +56,8 @@ export class BannersService {
 
     // Try to save all changes
     try {
-      return await this.bannerRepository.save(newBanner);
+      const savedBanner = await this.repo.save(newBanner);
+      return BannerDto.fromEntity(savedBanner);
     } catch (error) {
       this.logger.error(error);
       // Delete uploaded image if failed to save banner
@@ -62,16 +68,16 @@ export class BannersService {
     }
   }
 
-  /** Find all banners */
   async findAll(params: FindBannersQueryDto): Promise<FindManyBannersDto> {
     const { offset = 0, limit = 10 } = params;
 
-    const [data, total] = await getPaginationResult<Banner>({
-      repo: this.bannerRepository,
+    const [data, total] = await getPaginationResult<GetBannersDto>({
+      repo: this.repo,
+      select: GetBannersDto.Select,
       params,
       queryFields: ["title", "summary"],
       filters: {
-        active: params.active,
+        active: true,
       },
       customQuery: (query) => {
         if (params.current) {
@@ -87,19 +93,26 @@ export class BannersService {
   }
 
   /** Find one banner by ID */
-  async findOneById(id: number): Promise<Banner | null> {
-    return this.bannerRepository.findOneBy({ id });
+  async findOneById(id: number): Promise<BannerDto | null> {
+    return this.repo.findOne({
+      where: { id },
+      relations: BannerDto.Relations,
+      select: BannerDto.Select,
+    });
   }
 
   /** Update banner and its cover image */
   async updateBanner(
     id: number,
     { file, ...updateBannerDto }: UpdateBannerDto,
-  ): Promise<Banner> {
-    let banner = await this.bannerRepository.findOneBy({ id });
+  ): Promise<BannerDto> {
+    let banner = await this.repo.findOne({
+      where: { id },
+      relations: BannerDto.Relations,
+    });
     if (!banner) throw new NotFoundException();
 
-    banner = this.bannerRepository.merge(banner, updateBannerDto);
+    banner = this.repo.merge(banner, updateBannerDto);
 
     let imageToDelete: KulImage | undefined;
     let uploadedImage: CloudinaryResponse | undefined;
@@ -120,12 +133,12 @@ export class BannersService {
 
     try {
       return this.dbTransactionService.runInTransaction(async (runner) => {
-        banner = await this.bannerRepository.save(banner as Banner);
+        banner = await this.repo.save(banner as Banner);
 
         // Delete old image
         if (imageToDelete) await runner.manager.remove(imageToDelete);
 
-        return banner;
+        return BannerDto.fromEntity(banner);
       });
     } catch (error) {
       this.logger.error(error);
@@ -139,15 +152,15 @@ export class BannersService {
 
   /** Delete banner and its cover image */
   async deleteBanner(id: number): Promise<void> {
-    const banner = await this.findOneById(id);
+    const banner = await this.repo.findOneBy({ id });
     if (!banner) throw new NotFoundException();
-    await this.bannerRepository.remove(banner);
+    await this.repo.remove(banner);
     return;
   }
 
   /** Update status for all banners based on their start and expire date */
   async updateStatusForAllBasedOnExpiry(): Promise<void> {
-    const banners = await this.bannerRepository.findBy({ active: true });
+    const banners = await this.repo.findBy({ active: true });
     const currentDate = new Date();
 
     banners.forEach((banner) => {

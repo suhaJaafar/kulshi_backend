@@ -9,8 +9,13 @@ export function typeORMFactory(config: ConfigService): TypeOrmModuleOptions {
     username: config.getOrThrow("DATABASE_USER"),
     password: config.getOrThrow("DATABASE_PASSWORD"),
     database: config.getOrThrow("DATABASE_NAME"),
-    synchronize: config.get("NODE_ENV") === "development",
+    synchronize: false,
     autoLoadEntities: true,
     subscribers: [__dirname + "/subscribers/*.subscriber{.ts,.js}"],
+    logging: ["error", "warn"],
+    ssl:
+      config.get("DATABASE_SSL") === "true"
+        ? { rejectUnauthorized: false }
+        : false,
   };
 }

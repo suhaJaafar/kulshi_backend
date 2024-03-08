@@ -33,6 +33,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { ParseUUIDGenericPipe } from "@app/pipes";
+import { ShopInfoDto } from "@app/dto/shop-info.dto";
 
 @Controller("admin/shops")
 @Roles(UserRole.ADMIN)
@@ -57,13 +58,13 @@ export class ShopsAdminController {
   @ApiOperation({ summary: "Update shop by Id", operationId: "updateShopById" })
   @ApiParam({ name: "id", type: String })
   @ApiBody({ type: UpdateShopDto })
-  @ApiOkResponse({ type: Shop })
+  @ApiOkResponse({ type: ShopInfoDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   async updateById(
     @Param("id") id: string,
     @Body() dto: UpdateShopDto,
-  ): Promise<Shop> {
+  ): Promise<ShopInfoDto> {
     return this.shopsService.update(id, dto);
   }
 

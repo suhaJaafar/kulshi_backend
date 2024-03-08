@@ -23,6 +23,7 @@ import { Bundle } from "@app/entities/bundle.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { unitsNames } from "../constants";
 import { ArabicLorem } from "../utils/arabic-lorem-generator";
+import { CategoryUses } from "src/categories/category.enum";
 
 @Injectable()
 export class SeederService {
@@ -59,19 +60,24 @@ export class SeederService {
           gender,
           phoneNumber: PhoneNumber.create({
             countryCode: +faker.phone.number("###"),
-            phoneNumber: faker.phone.number("0#########"),
+            phoneNumber: faker.phone.number("#########"),
             phoneVerified: new Date(),
           }),
           seed: Seed.create(),
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
-            lng: +faker.location.longitude(),
-            lat: +faker.location.latitude(),
             seed: Seed.create(),
+            point: {
+              type: "Point",
+              coordinates: [
+                faker.location.latitude(),
+                faker.location.longitude(),
+              ],
+            },
           }),
           favoriteShops: [],
         });
@@ -136,7 +142,7 @@ export class SeederService {
         const shopCategories: Category[] = categories.slice(
           randomIndex,
           randomIndex + 2,
-        );
+        ) as Category[];
 
         const shop = Shop.create({
           name: faker.company.name(),
@@ -161,9 +167,10 @@ export class SeederService {
               seed: Seed.create(),
             }),
           ),
+          email: faker.internet.email(),
           phoneNumbers: [
             PhoneNumber.create({
-              phoneNumber: faker.phone.number("0#########"),
+              phoneNumber: faker.phone.number("#########"),
               countryCode: faker.number.int({ min: 1000, max: 9999 }),
               phoneVerified: faker.date.past(),
               seed: Seed.create(),
@@ -172,12 +179,17 @@ export class SeederService {
           location: KulGeolocation.create({
             country: faker.location.country(),
             state: faker.location.state(),
-            postCode: faker.number.int({ min: 1e5, max: 1e6 - 1 }),
+            postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
-            lng: +faker.location.longitude(),
-            lat: +faker.location.latitude(),
             seed: Seed.create(),
+            point: {
+              type: "Point",
+              coordinates: [
+                faker.location.latitude(),
+                faker.location.longitude(),
+              ],
+            },
           }),
           categories: shopCategories,
           seed: Seed.create(),
@@ -203,6 +215,7 @@ export class SeederService {
           );
         }
         shop.images = images;
+        shop.coverId = images[0].id;
 
         // // Generate 3 services for each shop
         shop.services = Array(3)
@@ -336,6 +349,7 @@ export class SeederService {
             .map(() => ArabicLorem.word()),
           image: images.data[faker.number.int(images.data.length - 1)],
           seed: Seed.create(),
+          usedFor: CategoryUses.Shop,
         }),
       );
     return await this.dbTransactionService.runInTransaction((runner) => {
