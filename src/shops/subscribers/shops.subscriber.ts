@@ -36,6 +36,8 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   }
 
   async afterUpdate(event: UpdateEvent<Shop>): Promise<void> {
+    // No changes to the entity, probably a relation update
+    if (!event.databaseEntity?.id) return;
     try {
       await this.searchIndexService.insertOrUpdateShopIndex(
         event.databaseEntity,
@@ -47,6 +49,8 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   }
 
   async beforeRemove(event: RemoveEvent<Shop>): Promise<void> {
+    // No changes to the entity, probably a relation update
+    if (!event.databaseEntity?.id) return;
     try {
       const shop = await event.manager.findOne(Shop, {
         where: { id: event.databaseEntity.id },

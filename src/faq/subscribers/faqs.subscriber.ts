@@ -34,6 +34,8 @@ export class FAQsSubscriber implements EntitySubscriberInterface<Faq> {
   }
 
   async afterUpdate(event: UpdateEvent<Faq>): Promise<void> {
+    // No changes to the entity, probably a relation update
+    if (!event.databaseEntity?.id) return;
     try {
       await this.searchIndexService.insertOrUpdateFAQIndex(
         event.databaseEntity,
@@ -45,6 +47,8 @@ export class FAQsSubscriber implements EntitySubscriberInterface<Faq> {
   }
 
   async afterRemove(event: RemoveEvent<Faq>): Promise<void> {
+    // No changes to the entity, probably a relation update
+    if (!event.databaseEntity?.id) return;
     try {
       await this.searchIndexService.removeFAQIndex(event.databaseEntity);
       this.logger.log(`FAQ index removed: ${event.databaseEntity}`);

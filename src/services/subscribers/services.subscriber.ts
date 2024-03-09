@@ -34,6 +34,8 @@ export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
   }
 
   async afterUpdate(event: UpdateEvent<Service>): Promise<void> {
+    // No changes to the entity, probably a relation update
+    if (!event.databaseEntity?.id) return;
     try {
       await this.searchIndexService.insertOrUpdateServiceIndex(
         event.databaseEntity,
@@ -45,9 +47,11 @@ export class ServiceSubscriber implements EntitySubscriberInterface<Service> {
   }
 
   async afterRemove(event: RemoveEvent<Service>): Promise<void> {
+    // No changes to the entity, probably a relation update
+    if (!event.databaseEntity?.id) return;
     try {
       await this.searchIndexService.removeServiceIndex(event.databaseEntity);
-      this.logger.log(`Service index removed: ${event.databaseEntity.id}`);
+      this.logger.log(`Service index removed: ${event.databaseEntity?.id}`);
     } catch (error) {
       this.logger.error(`Error removing service from Algolia: ${error}`);
     }

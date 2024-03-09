@@ -319,18 +319,16 @@ export class ServicesService {
     id: number,
     user: ActiveUserData,
   ): Promise<void> {
-    await this.dbTransactionService.runInTransaction(async (runner) => {
-      const image = await runner.manager.findOne(KulImage, {
-        where: {
-          service: { id },
-          shop: { user: { id: user.sub } },
-        },
-      });
-      if (!image) throw new NotFoundException();
-
-      await runner.manager.remove(image);
-      return;
+    const service = await this.repo.findOne({
+      where: { id, shop: { user: { id: user.sub } } },
+      relations: { cover: true, shop: { user: true } },
+      select: { id: true, cover: { id: true }, shop: { user: { id: true } } },
     });
-    return;
+    if (!service?.cover) throw new NotFoundException();
+
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      await runner.manager.update(Service, { id }, { cover: null as any });
+      await runner.manager.remove(KulImage, service.cover);
+    });
   }
 }

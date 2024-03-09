@@ -34,6 +34,8 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   }
 
   async afterUpdate(event: UpdateEvent<Bundle>): Promise<void> {
+    // No changes to the entity, probably a relation update
+    if (!event.databaseEntity?.id) return;
     try {
       await this.searchIndexService.insertOrUpdateBundleIndex(
         event.databaseEntity,
@@ -45,6 +47,8 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   }
 
   async afterRemove(event: RemoveEvent<Bundle>): Promise<void> {
+    // No changes to the entity, probably a relation update
+    if (!event.databaseEntity?.id) return;
     try {
       await this.searchIndexService.removeBundleIndex(event.databaseEntity);
       this.logger.log(`Bundle index removed: ${event.databaseEntity.id}`);
