@@ -170,7 +170,12 @@ export class UsersService {
           url: uploadedImage.url,
           publicId: uploadedImage.public_id,
         });
-        const savedUser = await runner.manager.save(User, user);
+        await runner.manager.save(User, user);
+        const savedUser = await this.repo.findOneOrFail({
+          where: { id: user.id },
+          relations: UserProfileDto.Relations,
+          select: UserProfileDto.Select,
+        });
         return UserProfileDto.fromEntity(savedUser);
       })
       .catch(async (err) => {
