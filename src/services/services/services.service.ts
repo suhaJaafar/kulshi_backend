@@ -213,6 +213,13 @@ export class ServicesService {
           changes.category = category;
         }
 
+        if (typeof changes.priceTo === "number" && changes.priceTo < 0) {
+          changes.priceTo = null as any;
+        }
+
+        this.logger.debug(`DTO: ${JSON.stringify(dto)}`);
+        this.logger.debug(`Changes: ${JSON.stringify(changes)}`);
+
         await runner.manager.save(Service, { id, ...changes });
         const newService = await runner.manager.findOneOrFail(Service, {
           where: { id },

@@ -14,9 +14,8 @@ import {
 } from "typeorm";
 import {
   IsBoolean,
-  IsInt,
   IsNotEmpty,
-  IsOptional,
+  IsNumber,
   IsPositive,
   IsString,
   ValidateIf,
@@ -62,16 +61,14 @@ export class Service {
   description: string;
 
   @Column()
-  @IsInt()
+  @IsNumber()
   @IsPositive()
   @ApiProperty({ format: "double" })
   price: number;
 
   @ValidateIf((_, value) => value !== null)
   @Column({ nullable: true })
-  @IsInt()
-  @IsPositive()
-  @IsOptional()
+  @IsNumber()
   @ApiProperty({ nullable: true, required: false, format: "double" })
   priceTo?: number;
 
