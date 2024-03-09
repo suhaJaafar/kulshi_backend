@@ -107,12 +107,12 @@ export class UsersController {
     summary: "Update current user profile image",
     operationId: "updateProfileImage",
   })
-  @ApiCreatedResponse({ type: User })
+  @ApiCreatedResponse({ type: UserProfileDto })
   @ApiBadRequestGenericResponse()
   updateProfileImage(
     @UploadedFile(ParseFileGenericPipe) file: Express.Multer.File,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<User> {
+  ): Promise<UserProfileDto> {
     return this.usersService.updateSelfProfileImage(activeUser, file);
   }
 
