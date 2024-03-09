@@ -230,6 +230,20 @@ export class BundlesService {
     return BundleDto.fromEntity(bundle);
   }
 
+  async findOwnShopBundles(activeUser: ActiveUserData): Promise<BundleDto[]> {
+    const services = await this.repo.find({
+      where: {
+        shop: {
+          user: { id: activeUser.sub },
+        },
+      },
+      select: BundleDto.Select,
+      relations: BundleDto.Relations,
+    });
+
+    return services.map(BundleDto.fromEntity);
+  }
+
   async deleteById(id: number): Promise<void> {
     const bundle = await this.repo.findOneBy({ id });
     if (!bundle) throw new NotFoundException();
