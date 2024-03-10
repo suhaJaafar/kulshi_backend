@@ -21,7 +21,6 @@ export class AppLoggerMiddleware implements NestMiddleware {
       const output = [
         `${method} ${url} ${statusCode}`,
         `User Agent: ${userAgent}`,
-        stringBody ? `Body: ${stringBody}` : "",
       ]
         .filter(Boolean)
         .join(" | ");
@@ -62,7 +61,7 @@ export class AppLoggerMiddleware implements NestMiddleware {
     }
 
     if (Object.keys(output).length === 0) return;
-    return JSON.stringify(output);
+    return `Body: ${JSON.stringify(output)}`;
   }
 
   private filesReport(request: Request): string | undefined {
