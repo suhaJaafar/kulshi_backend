@@ -12,8 +12,10 @@ import { GoogleAuthenticationService } from "@app/services/google-authentication
 import { TokenDto } from "../dto/token.dto";
 import {
   ApiBody,
+  ApiCreatedResponse,
   ApiForbiddenResponse,
   ApiHeader,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -25,6 +27,7 @@ import {
   ApiBadRequestGenericResponse,
   ApiConflictGenericResponse,
   ApiInternalServerErrorGenericResponse,
+  ApiNotFoundGenericResponse,
   ApiUnauthorizedGenericResponse,
   Auth,
   Roles,
@@ -58,10 +61,10 @@ export class GoogleAuthenticationController {
     summary: "Signup with Google",
     operationId: "signupWithGoogle",
   })
-  @ApiOkResponse({ type: AuthTokensDto })
+  @ApiCreatedResponse({ type: AuthTokensDto })
   @ApiBadRequestGenericResponse()
   @ApiConflictGenericResponse()
-  @ApiUnauthorizedGenericResponse()
+  @ApiForbiddenResponse()
   @ApiBody({ type: TokenDto })
   @ApiHeader({
     name: "accept",
@@ -92,15 +95,14 @@ export class GoogleAuthenticationController {
     return returnTokensInPreferredFormat(accept, tokens, response);
   }
 
-  @HttpCode(HttpStatus.OK)
   @Post("login")
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: "Login with Google",
     operationId: "loginWithGoogle",
   })
   @ApiOkResponse({ type: AuthTokensDto })
   @ApiBadRequestGenericResponse()
-  @ApiConflictGenericResponse()
   @ApiUnauthorizedGenericResponse()
   @ApiBody({ type: TokenDto })
   @ApiHeader({
@@ -134,11 +136,10 @@ export class GoogleAuthenticationController {
     summary: "Link Google account",
     operationId: "linkGoogle",
   })
-  @ApiOkResponse({ description: "Google account linked successfully" })
+  @ApiCreatedResponse()
   @ApiBadRequestGenericResponse()
   @ApiConflictGenericResponse()
-  @ApiInternalServerErrorGenericResponse()
-  @ApiForbiddenResponse()
+  @ApiUnauthorizedGenericResponse()
   async linkGoogle(
     @Body() tokenDto: TokenDto,
     @ActiveUser() activeUser: ActiveUserData,
@@ -154,15 +155,16 @@ export class GoogleAuthenticationController {
   }
 
   @Post("unlink")
+  @HttpCode(HttpStatus.OK)
   @Auth(AuthType.Bearer, AuthType.Cookie)
   @Roles(UserRole.User)
   @ApiOperation({
     summary: "Unlink Google account",
     operationId: "unlinkGoogle",
   })
-  @ApiOkResponse({ description: "Google account unlinked successfully" })
-  @ApiBadRequestGenericResponse()
-  @ApiConflictGenericResponse()
+  @ApiOkResponse()
+  @ApiNotAcceptableResponse()
+  @ApiNotFoundGenericResponse()
   async unlinkGoogle(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.googleAuthService.unlinkGoogleFromUser(activeUser);
 
