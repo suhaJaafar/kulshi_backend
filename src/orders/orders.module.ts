@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { OrdersService } from "./services/orders.service";
 import { OrdersController } from "./controllers/orders.controller";
 import { Order } from "./entities/order.entity";
@@ -11,6 +11,8 @@ import { OrderStatus } from "./entities/orderStatus.entity";
 import { OrderStatusService } from "./services/orderStatus.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { OrderStatusController } from "./controllers/order-status.controller";
+import { EventsModule } from "src/events/events.module";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
 
 @Module({
   imports: [
@@ -19,6 +21,7 @@ import { OrderStatusController } from "./controllers/order-status.controller";
     BundlesModule,
     UsersModule,
     ShopsModule,
+    forwardRef(() => EventsModule)
   ],
   controllers: [OrdersController, OrderStatusController],
   providers: [OrdersService, OrderStatusService, DbTransactionService],

@@ -112,7 +112,10 @@ export class ChatService {
     }
 
     const newConversation = await this.conversationRepo.save(
-      ChatConversation.create({ user, shop }),
+      ChatConversation.create({
+        user, shop,
+        orders: []
+      }),
     );
     return {
       id: newConversation.id,
@@ -120,6 +123,7 @@ export class ChatService {
       updatedAt: newConversation.updatedAt,
       closedBy: newConversation.closedBy,
       shop: newConversation.shop,
+      orders: newConversation.orders,
     };
   }
 
@@ -216,6 +220,7 @@ export class ChatService {
       updatedAt: openConversation.updatedAt,
       closedBy: openConversation.closedBy,
       shop: openConversation.shop,
+      orders: openConversation.orders,
     };
   }
 

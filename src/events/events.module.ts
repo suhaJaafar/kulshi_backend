@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { EventsGateway } from "./events.gateway";
 import { ChatService } from "./services/chat/chat.service";
 import { TypeOrmModule } from "@nestjs/typeorm";
@@ -13,6 +13,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { jwtConfig } from "@app/configs";
 import { ConfigModule } from "@nestjs/config";
 import { CloudinaryModule } from "@app/vendors/cloudinary";
+import { OrdersModule } from "src/orders/orders.module";
 
 @Module({
   imports: [
@@ -22,7 +23,10 @@ import { CloudinaryModule } from "@app/vendors/cloudinary";
     CloudinaryModule,
     UsersModule,
     ShopsModule,
+    forwardRef(() => OrdersModule)
+
   ],
+  exports: [ChatService],
   providers: [
     EventsGateway,
     ChatService,

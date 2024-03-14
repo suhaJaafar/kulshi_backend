@@ -26,6 +26,8 @@ import {
 import { CreateTextMessageDto } from "@app/dto/create-media.message";
 import { ChatMessageDto, ChatMessageStatus } from "@app/dto/chat-message.dto";
 import { Errors } from "@app/constants";
+import { CreateOrderDto } from "src/orders/dto/create-order.dto";
+import { OrdersService } from "src/orders/services/orders.service";
 
 @WebSocketGateway({
   namespace: "events",
@@ -48,6 +50,8 @@ export class EventsGateway
   constructor(
     private readonly wsAuthGuard: WebsocketAuthenticationGuard,
     private readonly chatService: ChatService,
+    private readonly ordersService: OrdersService,
+
   ) {}
 
   async afterInit(server: Server) {
@@ -129,4 +133,17 @@ export class EventsGateway
     const conversationId = client.handshake.query.conversationId;
     return `conversation-${conversationId}`;
   }
+
+
+  @SubscribeMessage(EmitEvents.OrderMessage)
+async handleCreateOrder(@MessageBody() createOrderDto: CreateOrderDto, @ConnectedSocket() client: Socket): Promise<void> {
+  try {
+    const activeUser = client.handshake.auth as ActiveUserData; 
+    const order = await this.ordersService.create(activeUser, createOrderDto); 
+    const orderDto = new CreateOrderDto(order);
+    this.server.to(this.getRoomId(client)).emit(EmitEvents.OrderMessage, orderDto);
+  } catch (error) {
+    this.server.to(client.id).emit('chat_error', { status: 400, message: error.message });
+  }
+}
 }

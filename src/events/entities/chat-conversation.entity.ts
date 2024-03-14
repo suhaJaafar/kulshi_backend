@@ -14,6 +14,7 @@ import { ChatMessage } from "@app/entities/chat-message.entity";
 import { ApiProperty } from "@nestjs/swagger";
 import { Shop } from "@app/entities/shop.entity";
 import { ChatParticipantType } from "../../common/enums/chat.enum";
+import { Order } from "src/orders/entities/order.entity";
 
 type Relations = keyof Pick<ChatConversation, "user" | "shop" | "messages">;
 type PartialRelations = Partial<Pick<ChatConversation, Relations>>;
@@ -53,6 +54,10 @@ export class ChatConversation {
     nullable: true,
   })
   closedBy?: ChatParticipantType | null;
+
+  @OneToMany(() => Order, (order) => order.conversation)
+  @ApiProperty({ type: () => [Order] })
+  orders: Order[];
 
   @ApiProperty()
   @CreateDateColumn()

@@ -15,6 +15,7 @@ import { User } from "@app/entities/user.entity";
 import { IsNotEmpty, IsNumber, IsOptional } from "class-validator";
 import { Shop } from "@app/entities/shop.entity";
 import { OrderStatus } from "./orderStatus.entity";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
 
 type Relations = keyof Pick<Order, "user" | "seed" | "shop" | "orderStatuses">;
 type PartialRelations = Partial<Pick<Order, Relations>>;
@@ -62,6 +63,11 @@ export class Order {
     nullable: true,
   })
   seed?: Seed;
+
+  @ManyToOne(() => ChatConversation, (conversation) => conversation.orders, {
+    onDelete: "SET NULL",
+  })
+  conversation: ChatConversation;
 
   @CreateDateColumn()
   @ApiProperty()

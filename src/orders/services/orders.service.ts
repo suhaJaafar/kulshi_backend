@@ -19,6 +19,8 @@ import { FindOrdersQueryDto } from "../dto/find-orders-query.dto";
 import { OrderStatusService } from "./orderStatus.service";
 import { CreateOrderStatusDto } from "../dto/create-orderStatus.dto";
 import { getPaginationResult } from "@app/utils";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { ChatService } from "@app/services/chat/chat.service";
 
 interface ServiceDetail {
   serviceId: number;
@@ -40,11 +42,12 @@ export class OrdersService {
     private readonly shopService: ShopsService,
     private readonly servicesService: ServicesService,
     private readonly bundlesService: BundlesService,
+    private readonly chatService: ChatService,
   ) {}
 
   async create(
     activeUser: ActiveUserData,
-    { shopId, services, bundles, ...dto }: CreateOrderDto,
+    { shopId, services, bundles,conversationId,  ...dto }: CreateOrderDto,
   ): Promise<Order> {
     const user = await this.usersService.findOneById(activeUser.sub);
     if (!user) throw new UnauthorizedException();
@@ -52,6 +55,11 @@ export class OrdersService {
     const shop = await this.shopService.findOneById(shopId);
     if (!shop) {
       throw new BadRequestException(`No shop found matching the ID: ${shop}`);
+    }
+
+    const conversation = await this.chatService.findConversationWithShop(activeUser, shopId);
+    if (!conversation) {
+      throw new BadRequestException(`The shop is not part of the conversation ${conversationId}`);
     }
 
     try {
@@ -78,6 +86,7 @@ export class OrdersService {
           services: serviceDetails.details,
           bundles: bundleDetails.details,
         },
+        conversation: new ChatConversation
       });
 
       return await this.repo.save(newOrder);
