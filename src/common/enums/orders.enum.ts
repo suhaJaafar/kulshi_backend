@@ -5,4 +5,6 @@ export enum OrderStatusTypes {
   Accepted = "ACCEPTED",
   Started = "STARTED",
   Completed = "COMPLETED",
+  Offer = "OFFER",
+  Order = "ORDER",
 }

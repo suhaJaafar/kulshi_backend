@@ -1,6 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsEnum, IsNotEmpty } from "class-validator";
+import { IsEnum, IsNotEmpty, IsNumber } from "class-validator";
 import { OrderStatusTypes } from "src/common/enums/orders.enum";
+import { Order } from "../entities/order.entity";
 
 export class CreateOrderStatusDto {
   @IsNotEmpty()
@@ -11,4 +12,9 @@ export class CreateOrderStatusDto {
     description: "The name of the order status",
   })
   status: OrderStatusTypes;
+
+  @IsNotEmpty()
+  @IsNumber()
+  @ApiProperty()
+  orderId: number;
 }

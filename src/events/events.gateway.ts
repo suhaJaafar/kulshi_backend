@@ -22,12 +22,16 @@ import {
   ChatEmitEvents,
   ChatListenEvents,
   EmitEvents,
+  ListenEvents,
 } from "@app/dto/chat-events.dto";
 import { CreateTextMessageDto } from "@app/dto/create-media.message";
 import { ChatMessageDto, ChatMessageStatus } from "@app/dto/chat-message.dto";
 import { Errors } from "@app/constants";
 import { CreateOrderDto } from "src/orders/dto/create-order.dto";
 import { OrdersService } from "src/orders/services/orders.service";
+import { OrderStatusService } from "src/orders/services/orderStatus.service";
+import { OrderStatusTypes } from "src/common/enums/orders.enum";
+import { UserRole } from "@app/enums";
 
 @WebSocketGateway({
   namespace: "events",
@@ -51,7 +55,7 @@ export class EventsGateway
     private readonly wsAuthGuard: WebsocketAuthenticationGuard,
     private readonly chatService: ChatService,
     private readonly ordersService: OrdersService,
-
+    private readonly orderStatusService: OrderStatusService
   ) {}
 
   async afterInit(server: Server) {
@@ -145,5 +149,64 @@ async handleCreateOrder(@MessageBody() createOrderDto: CreateOrderDto, @Connecte
   } catch (error) {
     this.server.to(client.id).emit('chat_error', { status: 400, message: error.message });
   }
+  }
+
+
+  
+@SubscribeMessage(ListenEvents.UpdateOrderStatus)
+async handleUpdateOrderStatus(@MessageBody() data: { orderId: number, status: OrderStatusTypes, statusMessage?: string }, @ConnectedSocket() client: Socket): Promise<void> {
+    try {
+        const activeUser = client.handshake.auth as ActiveUserData;
+
+        switch (data.status) {
+            case OrderStatusTypes.Accepted:
+                if (!activeUser.roles.includes(UserRole.User)) {
+                    throw new Error("Unauthorized: Only users can accept orders.");
+                }
+                await this.orderStatusService.acceptOrder(data.orderId);
+                break;
+
+            case OrderStatusTypes.Started:
+                if (!activeUser.roles.includes(UserRole.Shop)) {
+                    throw new Error("Unauthorized: Only shops can start orders.");
+                }
+                await this.orderStatusService.startedOrder(data.orderId);
+                break;
+
+            case OrderStatusTypes.Completed:
+                if (!activeUser.roles.includes(UserRole.Shop)) {
+                    throw new Error("Unauthorized: Only shops can complete orders.");
+                }
+                await this.orderStatusService.completedOrder(data.orderId);
+                break;
+
+            case OrderStatusTypes.Canceled:
+              if (!activeUser.roles.includes(UserRole.Shop)) {
+                throw new Error("Unauthorized: Only shops can cancel orders.");
+            }
+            await this.orderStatusService.cancelOrder(data.orderId, { statusMessage: data.statusMessage || "" });
+                break;
+
+            case OrderStatusTypes.Rejected:
+                if (!activeUser.roles.includes(UserRole.Shop)) {
+                    throw new Error("Unauthorized: Only shops can reject orders.");
+                }
+                await this.orderStatusService.rejectOrder(data.orderId, { statusMessage: data.statusMessage || "" });
+                break;
+
+
+            default:
+                throw new Error("Invalid order status.");
+        }
+
+        // Emit an event back to the client indicating success
+        this.server.to(this.getRoomId(client)).emit(EmitEvents.OrderStatusUpdated, data);
+    } catch (error) {
+        this.server.to(client.id).emit(EmitEvents.OrderStatusError, {
+            message: error.message,
+            status: 0, // Consider using an appropriate status code or custom error object
+        });
+    }
 }
+
 }

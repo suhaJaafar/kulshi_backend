@@ -86,7 +86,7 @@ export class OrdersService {
           services: serviceDetails.details,
           bundles: bundleDetails.details,
         },
-        conversation: new ChatConversation
+        conversation: new ChatConversation,
       });
 
       return await this.repo.save(newOrder);

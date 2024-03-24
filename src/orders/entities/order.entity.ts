@@ -41,6 +41,9 @@ export class Order {
   @IsOptional()
   statusMessage?: string;
 
+  @Column()
+  cancelationReason: string
+
   @ManyToOne(() => Shop, (shop) => shop.orders, {
     cascade: true,
     onDelete: "SET NULL",
