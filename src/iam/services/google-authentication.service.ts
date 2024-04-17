@@ -2,6 +2,8 @@ import {
   ConflictException,
   Injectable,
   Logger,
+  NotAcceptableException,
+  NotFoundException,
   OnModuleInit,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -9,7 +11,7 @@ import { ConfigService } from "@nestjs/config";
 import { TokenPayload } from "google-auth-library";
 import { isJWT } from "class-validator";
 import { AuthenticationService } from "@app/services/authentication.service";
-import { ImageOwnerType, UserRole } from "@app/enums";
+import { ImageOwnerType, UserGender, UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
@@ -83,21 +85,22 @@ export class GoogleAuthenticationService implements OnModuleInit {
         familyName,
         email,
         googleAccount,
+        gender: UserGender.None,
       });
 
       // Create an image if it exists
       if (picture) {
         userToSave.image = KulImage.create({
           url: picture,
-          ownerType: ImageOwnerType.USER,
+          ownerType: ImageOwnerType.User,
         });
       }
 
       // Set roles
       if (this.superUsers?.includes(email)) {
-        userToSave.roles = [UserRole.USER, UserRole.ADMIN, UserRole.SUPER];
+        userToSave.roles = [UserRole.User, UserRole.Admin, UserRole.SuperUser];
       } else {
-        userToSave.roles = [UserRole.USER];
+        userToSave.roles = [UserRole.User];
       }
 
       return await runner.manager.save(User, userToSave);
@@ -166,11 +169,11 @@ export class GoogleAuthenticationService implements OnModuleInit {
     if (!user) throw new UnauthorizedException();
 
     if (!user.googleAccount) {
-      throw new ConflictException("User does not have a google account linked");
+      throw new NotFoundException("User does not have a google account linked");
     }
 
     if (!user.facebookAccount && !user.phoneNumber) {
-      throw new ConflictException(
+      throw new NotAcceptableException(
         "This account cannot be unlinked because it is the only authentication option linked to this user",
       );
     }

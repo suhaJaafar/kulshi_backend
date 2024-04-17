@@ -13,8 +13,10 @@ import {
 import {
   ApiBody,
   ApiExtraModels,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
 import { AuthType, Tag, UserRole } from "@app/enums";
@@ -41,16 +43,17 @@ import {
   CreateMediaMessage,
   CreateTextMessageDto,
 } from "@app/dto/create-media.message";
-import { ChatMessageStatus } from "@app/dto/chat-message.dto";
+import { ChatMessageDto, ChatMessageStatus } from "@app/dto/chat-message.dto";
 
 @Controller("chat")
 @ApiTags(Tag.Chat)
-@Roles(UserRole.USER)
+@Roles(UserRole.User)
 @Auth(AuthType.Bearer, AuthType.Cookie)
 @ApiInternalServerErrorGenericResponse()
 @ApiUnauthorizedGenericResponse()
 @ApiExtraModels(
   ChatEventsDto,
+  ChatMessageDto,
   CreateTextMessageDto,
   CreateMediaMessage,
   ChatMessageStatus,
@@ -69,6 +72,7 @@ export class ChatController {
     type: ChatConversationMinimalDto,
     description: "The conversation entity to use to send messages",
   })
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async startConversation(
     @Body() dto: JoinConversationDto,
@@ -86,6 +90,7 @@ export class ChatController {
     operationId: "getConversationById",
     summary: "Get a conversation by id",
   })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({
     type: ChatConversation,
     description: "The conversation entity",
@@ -120,7 +125,7 @@ export class ChatController {
   }
 
   @Get("conversations-as-shop")
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     operationId: "getConversationsAsShop",
     summary: "Get all conversations for the current shop",
@@ -141,7 +146,9 @@ export class ChatController {
     operationId: "deleteConversation",
     summary: "Delete a conversation by id",
   })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async deleteConversation(
     @ActiveUser() activeUser: ActiveUserData,

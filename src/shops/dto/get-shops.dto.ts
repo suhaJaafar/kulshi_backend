@@ -1,0 +1,65 @@
+import { ApiProperty, PickType } from "@nestjs/swagger";
+import { Shop } from "@app/entities/shop.entity";
+import { ImageDto } from "@app/dto/image.dto";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { IsIn, IsNumber, IsOptional, IsString } from "class-validator";
+import { Transform } from "class-transformer";
+import { parseStringIntArray } from "@app/utils";
+import { FindOptionsSelect, SelectQueryBuilder } from "typeorm";
+
+export class GetShopsDto extends PickType(Shop, [
+  "id",
+  "name",
+  "bio",
+  "active",
+]) {
+  @ApiProperty({ type: ImageDto, nullable: true })
+  cover?: ImageDto;
+
+  static get Select(): FindOptionsSelect<Shop> {
+    return {
+      id: true,
+      name: true,
+      bio: true,
+      active: true,
+      // Selected to be used in the queryCover method
+      coverId: true,
+    };
+  }
+
+  /**
+   * Add 'cover' which is an image from 'images' relation where its id matches 'coverId'
+   * @param query The query builder query
+   */
+  static queryCover(query: SelectQueryBuilder<Shop>): void {
+    query
+      .leftJoin("query.images", "cover", "cover.id = query.coverId")
+      .addSelect(["cover.id", "cover.url", "cover.alt"]);
+  }
+
+  static fromEntity(entity: Shop): GetShopsDto {
+    return {
+      id: entity.id,
+      name: entity.name,
+      bio: entity.bio,
+      active: entity.active,
+      cover: entity.images?.[0],
+    };
+  }
+}
+
+const OrderProps: Array<keyof GetShopsDto> = ["id", "name", "bio"];
+
+export class GetShopsQueryDto extends PaginationQueryDto {
+  @IsOptional()
+  @IsString()
+  @IsIn(OrderProps)
+  @ApiProperty({ required: false, enum: OrderProps })
+  orderBy?: keyof Shop;
+
+  @Transform(parseStringIntArray)
+  @IsOptional()
+  @IsNumber({}, { each: true })
+  @ApiProperty({ required: false, isArray: true, type: "integer" })
+  categoriesIds?: number[];
+}

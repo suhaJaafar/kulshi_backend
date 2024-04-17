@@ -25,7 +25,7 @@ export enum IraqiProvinces {
 }
 
 export enum ShopRequestStatus {
-  APPROVED = "APPROVED",
-  PENDING = "PENDING",
-  REJECTED = "REJECTED",
+  Approved = "APPROVED",
+  Pending = "PENDING",
+  Rejected = "REJECTED",
 }

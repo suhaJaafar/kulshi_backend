@@ -23,13 +23,13 @@ type PartialRelations = Partial<Pick<PhoneNumber, Relations>>;
 @Unique(["user", "shop", "countryCode", "phoneNumber"])
 export class PhoneNumber {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
   @IsInt()
   @IsPositive()
-  @ApiProperty({ example: 964 })
+  @ApiProperty({ example: 964, type: "integer" })
   countryCode: number;
 
   @Column()

@@ -34,7 +34,7 @@ import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
 
 @Controller("shop-requests")
 @ApiTags(Tag.ShopRequests)
-@Roles(UserRole.USER)
+@Roles(UserRole.User)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()

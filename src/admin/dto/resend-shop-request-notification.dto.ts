@@ -4,7 +4,7 @@ import { NotificationChannel } from "@app/enums";
 
 export class ResendShopRequestNotificationDto {
   @IsInt()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   shopRequestId: number;
 
   @IsEnum(NotificationChannel)

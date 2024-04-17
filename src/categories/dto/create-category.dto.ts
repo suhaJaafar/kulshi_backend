@@ -10,6 +10,6 @@ export class CreateCategoryDto extends PickType(Category, [
 ]) {
   @IsNumber()
   @IsInt()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   imageId: number;
 }

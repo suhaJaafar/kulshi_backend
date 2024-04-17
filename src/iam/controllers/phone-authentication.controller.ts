@@ -11,6 +11,7 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
 } from "@nestjs/common";
 import {
   ApiAcceptedResponse,
@@ -48,6 +49,7 @@ import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { PhoneAcceptedDto } from "@app/dto/phone-accepted.dto";
 import { RedisService } from "@app/vendors/redis";
 import { MessagingService } from "@app/services/messaging.service";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Auth(AuthType.None)
 @Controller("authentication/phone")
@@ -130,7 +132,7 @@ export class PhoneAuthenticationController {
     const isPhoneExist =
       await this.phoneAuthenticationService.isPhoneNumberRegistered(phoneDto);
     if (!isPhoneExist) {
-      throw new BadRequestException("Account not found");
+      throw new UnauthorizedException("Account not found");
     }
 
     // Send OTP
@@ -184,12 +186,21 @@ export class PhoneAuthenticationController {
     try {
       result = await this.messagingService.verifyOtp(verifyOtpDto);
     } catch (error) {
-      this.logger.error(error);
-      throw new BadRequestException("Verification expired");
+      this.logger.error(`Failed to verify OTP: ${error}`);
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "otp",
+          message: "Verification expired",
+        }),
+      );
     }
     if (!result.valid || result.status !== "approved") {
-      this.logger.log("Twilio Response:", JSON.stringify(result));
-      throw new BadRequestException("Invalid OTP");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "otp",
+          message: "Invalid OTP",
+        }),
+      );
     }
 
     // Generate the Redis key using makeRedisKey
@@ -197,7 +208,12 @@ export class PhoneAuthenticationController {
 
     const purpose = await this.redisService.getPhoneVerification(redisKey);
     if (!purpose) {
-      throw new BadRequestException("Session expired, please try again");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "otp",
+          message: "Session expired, please try again",
+        }),
+      );
     }
 
     const adminPanelURL = this.configService.getOrThrow("PLATFORM_ADMIN_PANEL");
@@ -217,7 +233,12 @@ export class PhoneAuthenticationController {
         break;
     }
     if (!tokens) {
-      throw new BadRequestException("Session expired, please try again");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "otp",
+          message: "Session expired, please try again",
+        }),
+      );
     }
 
     // Clean up the Redis key

@@ -10,6 +10,6 @@ export class NotFoundErrorDto {
   })
   error?: string;
 
-  @ApiProperty({ default: 404 })
+  @ApiProperty({ default: 404, type: "integer" })
   statusCode: number;
 }

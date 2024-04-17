@@ -1,16 +1,14 @@
 import { IsIn, IsOptional, IsString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
-import { Archive } from "@app/entities/archive.entity";
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { findManyDto } from "@app/dto/find-many.dto";
+import { GetArchivesDto } from "@app/dto/get-archives.dto";
 
-const OrderProps: Array<keyof Archive> = [
+const OrderProps: Array<keyof GetArchivesDto> = [
   "id",
   "name",
-  "content",
   "lang",
   "slug",
-  "createdAt",
   "updatedAt",
 ];
 
@@ -26,4 +24,4 @@ export class FindArchivesQueryDto extends PaginationQueryDto {
   orderBy?: (typeof OrderProps)[number];
 }
 
-export class FindManyArchivesDto extends findManyDto(Archive) {}
+export class FindManyArchivesDto extends findManyDto(GetArchivesDto) {}

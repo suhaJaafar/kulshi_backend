@@ -14,6 +14,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -22,13 +23,13 @@ import {
 import { CategoriesService } from "@app/services/categories.service";
 import { CreateCategoryDto } from "@app/dto/create-category.dto";
 import { UpdateCategoryDto } from "@app/dto/update-category.dto";
-import { Category } from "@app/entities/category.entity";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import {
   FindCategoriesQueryDto,
   FindManyCategoriesDto,
 } from "@app/dto/find-categories-query.dto";
 import {
+  ActiveUser,
   ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
   ApiNoContentGenericResponse,
@@ -38,6 +39,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { ParseIntGenericPipe } from "@app/pipes";
+import { CategoryDto } from "@app/dto/category.dto";
 
 @Controller("categories")
 @ApiTags(Tag.Categories)
@@ -51,7 +53,7 @@ export class CategoriesController {
   @ApiOkResponse({ type: FindManyCategoriesDto })
   getCategories(
     @Query() params?: FindCategoriesQueryDto,
-  ): Promise<FindManyResponse<Category>> {
+  ): Promise<FindManyResponse<CategoryDto>> {
     return this.categoriesService.findAll(params);
   }
 
@@ -61,64 +63,80 @@ export class CategoriesController {
     summary: "Get category by ID",
     operationId: "getCategoryById",
   })
-  @ApiParam({ name: "id", type: Number })
-  @ApiOkResponse({ type: Category })
+  @ApiParam({ name: "id", type: "integer" })
+  @ApiOkResponse({ type: CategoryDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   async getCategoryById(
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<Category> {
+  ): Promise<CategoryDto> {
     const category = await this.categoriesService.findOneById(id);
     if (!category) throw new NotFoundException();
     return category;
   }
 
+  @Get("shop-categories")
+  @Roles(UserRole.Shop)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Get shop categories",
+    operationId: "getShopCategories",
+  })
+  @ApiOkResponse({ type: CategoryDto, isArray: true })
+  @ApiUnauthorizedGenericResponse()
+  @ApiNotAcceptableResponse()
+  getShopCategories(
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<CategoryDto[]> {
+    return this.categoriesService.findShopCategories(user);
+  }
+
   @Post()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Create category",
     operationId: "createCategory",
   })
   @ApiBody({ type: CreateCategoryDto })
-  @ApiCreatedResponse({ type: Category })
+  @ApiCreatedResponse({ type: CategoryDto })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
   createCategory(
     @Body() createCategoryDto: CreateCategoryDto,
-  ): Promise<Category> {
+  ): Promise<CategoryDto> {
     return this.categoriesService.create(createCategoryDto);
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Update category by ID",
     operationId: "updateCategory",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateCategoryDto })
-  @ApiOkResponse({ type: Category })
+  @ApiOkResponse({ type: CategoryDto })
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   updateCategory(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateCategoryDto: UpdateCategoryDto,
-  ): Promise<Category> {
+  ): Promise<CategoryDto> {
     return this.categoriesService.updateById(id, updateCategoryDto);
   }
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Remove category by ID",
     operationId: "removeCategory",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()

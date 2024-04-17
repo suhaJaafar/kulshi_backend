@@ -1,6 +1,5 @@
 import {
-  BeforeInsert,
-  BeforeUpdate,
+  AfterLoad,
   Column,
   CreateDateColumn,
   DeleteDateColumn,
@@ -20,7 +19,7 @@ import {
   IsOptional,
   IsString,
 } from "class-validator";
-import { Gender, UserRole } from "@app/enums";
+import { UserGender, UserRole } from "@app/enums";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { Shop } from "@app/entities/shop.entity";
@@ -69,15 +68,18 @@ export class User {
   @ApiProperty({ example: "Doe", nullable: true })
   familyName?: string;
 
-  @Column()
   @ApiProperty({ example: "John Doe" })
   displayName: string;
 
-  @Column({ nullable: true, type: "enum", enum: Gender })
+  @Column({
+    type: "enum",
+    enum: UserGender,
+    default: UserGender.None,
+  })
   @IsOptional()
-  @IsEnum(Gender)
-  @ApiProperty({ enum: Gender, nullable: true })
-  gender?: Gender | null;
+  @IsEnum(UserGender)
+  @ApiProperty({ enum: UserGender, enumName: "UserGender" })
+  gender: UserGender;
 
   @Column({ nullable: true, type: String })
   @IsOptional()
@@ -89,9 +91,9 @@ export class User {
     type: "enum",
     enum: UserRole,
     array: true,
-    default: [UserRole.USER],
+    default: [UserRole.User],
   })
-  @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.USER] })
+  @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.User] })
   roles: UserRole[];
 
   @OneToOne(() => GoogleAccount, (googleAccount) => googleAccount.user, {
@@ -109,7 +111,6 @@ export class User {
   @OneToOne(() => KulImage, (image) => image.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => KulImage, nullable: true })
   image?: KulImage;
@@ -117,7 +118,6 @@ export class User {
   @OneToOne(() => Shop, (shop) => shop.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => Shop, nullable: true })
   shop?: Shop;
@@ -125,7 +125,6 @@ export class User {
   @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => PhoneNumber, nullable: true })
   phoneNumber?: PhoneNumber;
@@ -145,7 +144,6 @@ export class User {
   @OneToOne(() => KulGeolocation, (location) => location.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
@@ -186,8 +184,7 @@ export class User {
     return user;
   }
 
-  @BeforeInsert()
-  @BeforeUpdate()
+  @AfterLoad()
   prepare() {
     this.displayName = this.familyName
       ? `${this.givenName} ${this.familyName}`

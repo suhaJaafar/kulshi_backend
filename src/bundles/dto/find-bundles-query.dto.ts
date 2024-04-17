@@ -2,18 +2,16 @@ import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
 import { Transform } from "class-transformer";
 import { ApiProperty } from "@nestjs/swagger";
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
-import { Bundle } from "@app/entities/bundle.entity";
 import { findManyDto } from "@app/dto/find-many.dto";
 import { parseStringBoolean } from "@app/utils";
+import { BundleDto } from "@app/dto/bundle.dto";
 
-const OrderProps: Array<keyof Bundle> = [
+const OrderProps: Array<keyof BundleDto> = [
   "id",
   "name",
   "description",
   "price",
   "active",
-  "createdAt",
-  "updatedAt",
 ];
 
 export class FindBundlesQueryDto extends PaginationQueryDto {
@@ -21,7 +19,7 @@ export class FindBundlesQueryDto extends PaginationQueryDto {
   @IsString()
   @IsIn(OrderProps)
   @ApiProperty({ required: false, enum: OrderProps })
-  orderBy?: keyof Bundle;
+  orderBy?: keyof BundleDto;
 
   @Transform(parseStringBoolean)
   @IsOptional()
@@ -30,4 +28,4 @@ export class FindBundlesQueryDto extends PaginationQueryDto {
   active?: boolean;
 }
 
-export class FindManyBundlesDto extends findManyDto<Bundle>(Bundle) {}
+export class FindManyBundlesDto extends findManyDto<BundleDto>(BundleDto) {}

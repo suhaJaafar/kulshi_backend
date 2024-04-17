@@ -16,7 +16,7 @@ type PartialRelations = Partial<Pick<Faq, Relations>>;
 @Entity()
 export class Faq {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
@@ -34,7 +34,6 @@ export class Faq {
   @ManyToOne(() => Category, (category) => category.faqs, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
-    eager: true,
   })
   @ApiProperty({ type: () => Category })
   category: Category;

@@ -1,7 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsBoolean, IsInt, IsNotEmpty, IsString } from "class-validator";
 import {
-  AfterLoad,
   Column,
   CreateDateColumn,
   Entity,
@@ -26,26 +25,26 @@ type PartialRelations = Partial<Pick<Bundle, Relations>>;
 @Entity()
 export class Bundle {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
   @Index()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: "Holiday bundle" })
+  @ApiProperty()
   name: string;
 
   @Column()
   @Index()
   @IsString()
   @IsNotEmpty()
-  @ApiProperty({ example: "A bundle for the holidays" })
+  @ApiProperty()
   description: string;
 
   @Column()
   @IsInt()
-  @ApiProperty({ example: 1e4 })
+  @ApiProperty({ format: "double" })
   price: number;
 
   @Column({ default: false })
@@ -64,10 +63,7 @@ export class Bundle {
   shopId: string;
 
   @JoinTable()
-  @ManyToMany(() => Service, {
-    cascade: true,
-    eager: true,
-  })
+  @ManyToMany(() => Service, { cascade: true })
   @ApiProperty({ type: () => Service, isArray: true })
   services: Service[];
 
@@ -90,11 +86,6 @@ export class Bundle {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
-
-  @AfterLoad()
-  setDefaultValues() {
-    if (!this.services) this.services = [];
-  }
 
   static create(
     data: Omit<Bundle, ExcludedEntityFields | Relations> & PartialRelations,
