@@ -173,7 +173,7 @@ export class User {
   updatedAt: Date;
 
   @DeleteDateColumn({ default: null })
-  deletedAt?: Date | null;
+  deletedAt: Date | null;
 
   static create(
     data: Omit<User, ExcludedEntityFields | CreateOmittedParams | Relations> &
