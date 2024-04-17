@@ -1,6 +1,7 @@
 import { ArgumentMetadata, ParseEnumPipe } from "@nestjs/common";
-import { getPropertyPlace, makeGenericError } from "@app/utils";
+import { getPropertyPlace } from "@app/utils";
 import { ValidationConstraint } from "@app/enums";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 export class ParseEnumGenericPipe extends ParseEnumPipe {
   transform(
@@ -8,17 +9,12 @@ export class ParseEnumGenericPipe extends ParseEnumPipe {
     metadata: ArgumentMetadata,
   ): Promise<typeof this.enumType> {
     this.exceptionFactory = (message) =>
-      makeGenericError(
-        [
-          {
-            property: metadata.data as string,
-            constraints: {
-              [ValidationConstraint.IsEnum]: message,
-            },
-          },
-        ],
-        getPropertyPlace(metadata.type),
-      );
+      GenericValidationError.errorFrom({
+        property: metadata.data as string,
+        message,
+        constraint: ValidationConstraint.IsEnum,
+        propertyPlace: getPropertyPlace(metadata.type),
+      });
     return super.transform(value, metadata);
   }
 }

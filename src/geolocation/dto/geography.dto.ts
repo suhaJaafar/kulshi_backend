@@ -5,6 +5,11 @@ export class GeographyDto implements Point {
   @ApiProperty({ default: "Point" })
   type: "Point";
 
-  @ApiProperty({ type: Number, isArray: true, example: [-73.935242, 40.73061] })
+  @ApiProperty({
+    type: Number,
+    format: "double",
+    isArray: true,
+    example: [-73.935242, 40.73061],
+  })
   coordinates: [number, number];
 }

@@ -21,7 +21,7 @@ type PartialRelations = Partial<Pick<ChatMessage, Relations>>;
 @Entity()
 export class ChatMessage {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column({ nullable: true })
@@ -47,7 +47,6 @@ export class ChatMessage {
   @OneToOne(() => KulImage, (image) => image.chatMessage, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => KulImage, nullable: true })
   image?: KulImage;

@@ -11,12 +11,12 @@ import {
   Post,
   Query,
   UploadedFile,
-  UploadedFiles,
   UseInterceptors,
 } from "@nestjs/common";
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -27,6 +27,7 @@ import { ImagesService } from "@app/services/images.service";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { AuthType, ImageOwnerType, Tag, UserRole } from "@app/enums";
 import {
+  ActiveUser,
   ApiBadRequestGenericResponse,
   ApiFile,
   ApiInternalServerErrorGenericResponse,
@@ -38,23 +39,22 @@ import {
 import { CreateCategoryImageDto } from "@app/dto/create-category-image.dto";
 import { UpdateImageDto } from "@app/dto/update-image.dto";
 import { ParseFileGenericPipe, ParseIntGenericPipe } from "@app/pipes";
-import { FileValidatorInterceptor } from "@app/interceptors";
 import {
   FindImagesQueryDto,
   FindManyImagesDto,
 } from "@app/dto/find-images-query.dto";
-import { CreateImagesDto } from "@app/dto/create-image.dto";
+import { ShopImageDto } from "@app/dto/shop-image.dto";
 
 @Controller("images")
 @ApiTags(Tag.Images)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
 @ApiInternalServerErrorGenericResponse()
 export class ImagesController {
   constructor(private readonly imagesService: ImagesService) {}
 
   @Post("category")
-  @UseInterceptors(FileInterceptor("file"), FileValidatorInterceptor)
+  @Roles(UserRole.Admin)
+  @UseInterceptors(FileInterceptor("file"))
   @ApiFile({ description: "Image to upload", required: true })
   @ApiBody({ type: CreateCategoryImageDto })
   @ApiOperation({
@@ -71,27 +71,17 @@ export class ImagesController {
     return this.imagesService.create({
       ...createImageDto,
       file,
-      ownerType: ImageOwnerType.CATEGORY,
-    });
-  }
-
-  createChatImages(
-    @UploadedFiles() files: Express.Multer.File[],
-    @Body() { files: _, ...dto }: CreateImagesDto,
-  ) {
-    return this.imagesService.createMultiple({
-      ...dto,
-      files,
-      ownerType: ImageOwnerType.CHAT,
+      ownerType: ImageOwnerType.Category,
     });
   }
 
   @Patch("by-id/:id")
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update image by ID",
     operationId: "updateImageById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateImageDto })
   @ApiOkResponse({ type: KulImage })
   @ApiBadRequestGenericResponse()
@@ -104,15 +94,32 @@ export class ImagesController {
   }
 
   @Get()
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get all images", operationId: "getImages" })
   @ApiOkResponse({ type: FindManyImagesDto })
   getImages(@Query() params: FindImagesQueryDto) {
     return this.imagesService.findAll(params);
   }
 
+  @Get("own/shop")
+  @Roles(UserRole.Shop)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @ApiOperation({
+    summary: "Get all images of own shop",
+    operationId: "getOwnShopImages",
+  })
+  @ApiOkResponse({ type: ShopImageDto, isArray: true })
+  @ApiNotAcceptableResponse()
+  getOwnShopImages(
+    @ActiveUser() user: ActiveUserData,
+  ): Promise<ShopImageDto[]> {
+    return this.imagesService.getOwnShopImages(user);
+  }
+
   @Get("by-id/:id")
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get image by ID", operationId: "getImageById" })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: KulImage })
   @ApiBadRequestGenericResponse()
   async getImageById(@Param("id", ParseIntGenericPipe) id: number) {
@@ -122,12 +129,13 @@ export class ImagesController {
   }
 
   @Delete("by-id/:id")
+  @Roles(UserRole.Admin)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Delete image by ID",
     operationId: "removeImageById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   async removeImageById(

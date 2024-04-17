@@ -10,6 +10,6 @@ export class UnauthorizedErrorDto {
   })
   error?: string;
 
-  @ApiProperty({ default: 401 })
+  @ApiProperty({ default: 401, type: "integer" })
   statusCode: number;
 }

@@ -35,4 +35,6 @@ export enum ValidationConstraint {
   IsUUID = IS_UUID,
   IsUrl = IS_URL,
   MinLength = MIN_LENGTH,
+  IsInvalid = "isInvalid",
+  IsRequired = "isRequired",
 }

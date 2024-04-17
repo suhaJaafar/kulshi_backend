@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Logger,
   NotFoundException,
   Param,
   Patch,
@@ -16,12 +17,12 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { FileInterceptor } from "@nestjs/platform-express";
 import { UsersService } from "@app/services/users.service";
 import { CreateUserDto } from "@app/dto/create-user.dto";
 import { UpdateUserDto } from "@app/dto/update-user.dto";
@@ -42,9 +43,10 @@ import {
   FindManyUsersDto,
   FindUsersQueryDto,
 } from "@app/dto/find-users-query.dto";
-import { FileValidatorInterceptor } from "@app/interceptors";
-import { UploadUserImageDto } from "@app/dto/upload-user-image.dto";
+import { UploadImageDto } from "@app/dto/upload-image.dto";
 import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
+import { UserProfileDto } from "@app/dto/user-profile.dto";
+import { FileInterceptor } from "@nestjs/platform-express";
 
 @Controller("users")
 @ApiTags(Tag.Users)
@@ -52,10 +54,12 @@ import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class UsersController {
+  private readonly logger = new Logger(UsersController.name);
+
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get all users", operationId: "getUsers" })
   @ApiOkResponse({ type: FindManyUsersDto })
   getUsers(
@@ -65,53 +69,55 @@ export class UsersController {
   }
 
   @Get("profile")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Get current user profile",
     operationId: "getProfile",
   })
-  @ApiOkResponse({ type: User })
-  async getProfile(@ActiveUser() activeUser: ActiveUserData): Promise<User> {
+  @ApiOkResponse({ type: UserProfileDto })
+  async getProfile(
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<UserProfileDto> {
     const user = await this.usersService.findSelf(activeUser);
     if (!user) throw new NotFoundException();
     return user;
   }
 
   @Patch("profile")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Update current user profile",
     operationId: "updateProfile",
   })
-  @ApiOkResponse({ type: User })
+  @ApiOkResponse({ type: UserProfileDto })
   @ApiBadRequestGenericResponse()
   updateProfile(
     @ActiveUser() activeUser: ActiveUserData,
     @Body() updateUserDto: UpdateUserDto,
-  ): Promise<User> {
+  ): Promise<UserProfileDto> {
     return this.usersService.updateSelf(activeUser, updateUserDto);
   }
 
   @Post("profile/image")
-  @Roles(UserRole.USER)
-  @UseInterceptors(FileInterceptor("file"), FileValidatorInterceptor)
+  @Roles(UserRole.User)
+  @UseInterceptors(FileInterceptor("file"))
   @ApiFile({ description: "The profile image", required: true })
-  @ApiBody({ type: UploadUserImageDto })
+  @ApiBody({ type: UploadImageDto })
   @ApiOperation({
     summary: "Update current user profile image",
     operationId: "updateProfileImage",
   })
-  @ApiCreatedResponse({ type: User })
+  @ApiCreatedResponse({ type: UserProfileDto })
   @ApiBadRequestGenericResponse()
   updateProfileImage(
     @UploadedFile(ParseFileGenericPipe) file: Express.Multer.File,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<User> {
+  ): Promise<UserProfileDto> {
     return this.usersService.updateSelfProfileImage(activeUser, file);
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get a user by ID", operationId: "getUserById" })
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
@@ -125,7 +131,7 @@ export class UsersController {
   }
 
   @Post()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Create a new user", operationId: "createUser" })
   @ApiBody({ type: CreateUserDto })
   @ApiCreatedResponse({ type: User })
@@ -135,7 +141,7 @@ export class UsersController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update a user by ID",
     operationId: "updateUserById",
@@ -155,7 +161,7 @@ export class UsersController {
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Delete a user by ID",
     operationId: "removeUserById",
@@ -172,7 +178,7 @@ export class UsersController {
 
   @Post("promote/:id")
   @HttpCode(HttpStatus.OK)
-  @Roles(UserRole.SUPER)
+  @Roles(UserRole.SuperUser)
   @ApiOperation({
     summary: "Promote a user by ID",
     operationId: "promoteUserById",
@@ -180,13 +186,14 @@ export class UsersController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
   @ApiNotFoundGenericResponse()
+  @ApiNotAcceptableResponse()
   promoteUserById(@Param("id", ParseUUIDGenericPipe) id: string) {
     return this.usersService.promoteToAdmin(id);
   }
 
   @Post("demote/:id")
   @HttpCode(HttpStatus.OK)
-  @Roles(UserRole.SUPER)
+  @Roles(UserRole.SuperUser)
   @ApiOperation({
     summary: "Demote a user by ID",
     operationId: "demoteUserById",
@@ -194,6 +201,7 @@ export class UsersController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
   @ApiNotFoundGenericResponse()
+  @ApiNotAcceptableResponse()
   demoteUserById(@Param("id", ParseUUIDGenericPipe) id: string) {
     return this.usersService.demoteUser(id);
   }

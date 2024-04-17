@@ -1,5 +1,4 @@
 import {
-  AfterLoad,
   Column,
   CreateDateColumn,
   Entity,
@@ -22,8 +21,8 @@ type PartialRelations = Partial<Pick<ChatConversation, Relations>>;
 @Entity()
 @Unique(["user", "shop"])
 export class ChatConversation {
-  @ApiProperty()
   @PrimaryGeneratedColumn()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @ManyToOne(() => User, (user) => user.chatConversations, {
@@ -73,10 +72,5 @@ export class ChatConversation {
     const entity = new ChatConversation();
     Object.assign(entity, data);
     return entity;
-  }
-
-  @AfterLoad()
-  private setDefaultValues() {
-    if (!this.messages) this.messages = [];
   }
 }

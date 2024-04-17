@@ -1,5 +1,4 @@
 import {
-  AfterLoad,
   AfterRemove,
   Column,
   CreateDateColumn,
@@ -25,6 +24,7 @@ import { ConfigService } from "@nestjs/config";
 import { Seed } from "@app/entities/seed.entity";
 import { parseSimpleArray } from "@app/utils";
 import { ChatMessage } from "@app/entities/chat-message.entity";
+import { Logger } from "@nestjs/common";
 
 type Relations = keyof Pick<
   KulImage,
@@ -36,7 +36,7 @@ type PartialRelations = Partial<Pick<KulImage, Relations>>;
 @Entity({ name: "image" })
 export class KulImage {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
@@ -127,15 +127,16 @@ export class KulImage {
   @AfterRemove()
   async cleanup() {
     if (this.publicId) {
+      const logger = new Logger(KulImage.name);
       const configService = new ConfigService();
       const cloudinaryService = new CloudinaryService(configService);
 
-      await cloudinaryService.deleteFile(this.publicId);
+      try {
+        await cloudinaryService.deleteFile(this.publicId);
+        logger.log(`Image deleted from Cloudinary: ${this.publicId}`);
+      } catch (error) {
+        logger.error(`Error deleting image from Cloudinary: ${error}`);
+      }
     }
-  }
-
-  @AfterLoad()
-  setDefaultValues() {
-    if (!this.keywords) this.keywords = [];
   }
 }

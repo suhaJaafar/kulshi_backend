@@ -3,19 +3,15 @@ import { Transform } from "class-transformer";
 import { IsBoolean, IsIn, IsOptional, IsString } from "class-validator";
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { findManyDto } from "@app/dto/find-many.dto";
-import { Banner } from "@app/entities/banner.entity";
 import { parseStringBoolean } from "@app/utils";
+import { GetBannersDto } from "@app/dto/get-banners.dto";
 
-const OrderProps: Array<keyof Banner> = [
+const OrderProps: Array<keyof GetBannersDto> = [
   "id",
   "title",
-  "content",
   "summary",
   "active",
-  "startAt",
   "expireAt",
-  "createdAt",
-  "updatedAt",
 ];
 
 export class FindBannersQueryDto extends PaginationQueryDto {
@@ -23,7 +19,7 @@ export class FindBannersQueryDto extends PaginationQueryDto {
   @IsString()
   @IsIn(OrderProps)
   @ApiProperty({ required: false, enum: OrderProps })
-  orderBy?: keyof Banner;
+  orderBy?: keyof GetBannersDto;
 
   @Transform(parseStringBoolean)
   @IsOptional()
@@ -37,4 +33,6 @@ export class FindBannersQueryDto extends PaginationQueryDto {
   current?: boolean;
 }
 
-export class FindManyBannersDto extends findManyDto<Banner>(Banner) {}
+export class FindManyBannersDto extends findManyDto<GetBannersDto>(
+  GetBannersDto,
+) {}

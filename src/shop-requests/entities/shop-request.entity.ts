@@ -35,7 +35,7 @@ type PartialRelations = Partial<Pick<ShopRequest, Relations>>;
 @Entity()
 export class ShopRequest {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
@@ -60,7 +60,7 @@ export class ShopRequest {
   @IsInt()
   @IsPositive()
   @IsNotEmpty()
-  @ApiProperty({ example: 964 })
+  @ApiProperty({ example: 964, type: "integer" })
   countryCode: number;
 
   @Column()
@@ -102,7 +102,10 @@ export class ShopRequest {
   state: IraqiProvinces;
 
   @ApiProperty({ type: GeographyDto, description: "[Latitude, Longitude]" })
-  @Column("geography")
+  @Column("geography", {
+    spatialFeatureType: "Point",
+    srid: 4326,
+  })
   point: Point;
 
   @Column({ nullable: true })
@@ -119,13 +122,13 @@ export class ShopRequest {
     type: "enum",
     enum: ShopRequestStatus,
     enumName: "ShopRequestStatusEnum",
-    default: ShopRequestStatus.PENDING,
+    default: ShopRequestStatus.Pending,
   })
   @IsEnum(ShopRequestStatus)
   @ApiProperty({
     enum: ShopRequestStatus,
     enumName: "ShopRequestStatusEnum",
-    default: ShopRequestStatus.PENDING,
+    default: ShopRequestStatus.Pending,
   })
   status: ShopRequestStatus;
 

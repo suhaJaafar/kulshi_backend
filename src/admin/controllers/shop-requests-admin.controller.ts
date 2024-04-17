@@ -43,7 +43,7 @@ import { ResendShopRequestNotificationDto } from "@app/dto/resend-shop-request-n
 
 @Controller("admin/shop-requests")
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @ApiTags(Tag.Admin)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
@@ -58,7 +58,7 @@ export class ShopRequestsAdminController {
   })
   @ApiBody({ type: ReviewShopRequestDto })
   @ApiCreatedResponse({ type: ShopRequest })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBadRequestGenericResponse()
   async reviewShopRequest(
     @Param("id", ParseIntGenericPipe) id: number,
@@ -68,7 +68,7 @@ export class ShopRequestsAdminController {
   }
 
   @Post("resend-notification")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Resend shop request notification",
     operationId: "resendShopRequestNotification",
@@ -85,7 +85,7 @@ export class ShopRequestsAdminController {
     operationId: "updateShopRequestAsAdmin",
   })
   @ApiOkResponse({ type: ShopRequest })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateShopRequestDto })
   async updateShopRequestAsAdmin(
     @Param("id", ParseIntGenericPipe) id: number,
@@ -112,7 +112,7 @@ export class ShopRequestsAdminController {
     operationId: "getShopRequestById",
   })
   @ApiOkResponse({ type: ShopRequest })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiQuery({ name: "includeResolved", type: Boolean, required: false })
   @ApiBadRequestGenericResponse()
   async getShopRequestById(
@@ -134,7 +134,7 @@ export class ShopRequestsAdminController {
     operationId: "deleteShopRequestById",
   })
   @ApiNoContentGenericResponse()
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBadRequestGenericResponse()
   async deleteShopRequestById(
     @Param("id", ParseIntGenericPipe) id: number,

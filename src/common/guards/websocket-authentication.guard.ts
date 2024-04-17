@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  NotAcceptableException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { Observable } from "rxjs";
@@ -19,6 +20,7 @@ import { Errors } from "@app/constants";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { Repository } from "typeorm";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class WebsocketAuthenticationGuard {
@@ -43,13 +45,16 @@ export class WebsocketAuthenticationGuard {
           conversationId === undefined ||
           typeof conversationId !== "string"
         ) {
-          next(
-            new BadRequestException(Errors.MISSING_OR_INVALID_CONVERSATION_ID),
+          const exception = new BadRequestException(
+            GenericValidationError.errorFrom({
+              property: "conversationId",
+              message: "Missing or invalid conversationId",
+            }),
           );
+          next(exception);
           return;
         }
         const conversation = await this.conversationRepo.findOne({
-          loadEagerRelations: false,
           where: { id: +conversationId },
           relations: {
             user: true,
@@ -61,18 +66,18 @@ export class WebsocketAuthenticationGuard {
 
         // Conversation not found
         if (!conversation) {
-          throw new BadRequestException(Errors.CONVERSATION_NOT_FOUND);
+          throw new NotAcceptableException(Errors.ConversationNotFound);
         }
 
         // Conversation is closed
         if (conversation.closedBy) {
-          throw new BadRequestException(Errors.CHAT_CONVERSATION_CLOSED);
+          throw new NotAcceptableException(Errors.ChatConversationClosed);
         }
 
         // A participant is no longer available
         if (!conversation.user || !conversation.shop?.user) {
-          throw new BadRequestException(
-            Errors.CHAT_PARTICIPANT_NO_LONGER_AVAILABLE,
+          throw new NotAcceptableException(
+            Errors.ChatParticipantNoLongerAvailable,
           );
         }
 

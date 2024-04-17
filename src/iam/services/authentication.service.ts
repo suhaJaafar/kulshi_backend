@@ -13,6 +13,7 @@ import { jwtConfig as jwtConfiguration } from "@app/configs";
 import { RefreshTokenDto } from "@app/dto/refresh-token.dto";
 import { UsersService } from "@app/services/users.service";
 import { RefreshTokenIdsStorage } from "../storage/refresh-token-ids.storage";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class AuthenticationService {
@@ -75,23 +76,13 @@ export class AuthenticationService {
       return this.generateTokens(user);
     } catch (err) {
       this.logger.error(err);
-      throw new BadRequestException((err as Error).message);
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "refreshToken",
+          message: (err as Error).message,
+        }),
+      );
     }
-  }
-
-  private async signToken<T>(userId: string, expiresIn: number, payload?: T) {
-    return await this.jwtService.signAsync(
-      {
-        sub: userId,
-        ...payload,
-      },
-      {
-        audience: this.jwtConfig.audience,
-        issuer: this.jwtConfig.issuer,
-        secret: this.jwtConfig.secret,
-        expiresIn,
-      },
-    );
   }
 
   async verifyToken(token: string): Promise<ActiveUserData> {
@@ -131,5 +122,20 @@ export class AuthenticationService {
       this.logger.error(err);
       throw new UnauthorizedException("Invalid token");
     }
+  }
+
+  private async signToken<T>(userId: string, expiresIn: number, payload?: T) {
+    return await this.jwtService.signAsync(
+      {
+        sub: userId,
+        ...payload,
+      },
+      {
+        audience: this.jwtConfig.audience,
+        issuer: this.jwtConfig.issuer,
+        secret: this.jwtConfig.secret,
+        expiresIn,
+      },
+    );
   }
 }

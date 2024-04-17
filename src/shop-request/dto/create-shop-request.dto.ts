@@ -1,21 +1,16 @@
 import { ShopRequest } from "@app/entities/shop-request.entity";
-import { ApiProperty, OmitType } from "@nestjs/swagger";
-import { IsNumber } from "class-validator";
+import { IntersectionType, OmitType } from "@nestjs/swagger";
+import { GeolocationCoordinatesDto } from "@app/dto/geolocation-coordinates.dto";
 
-export class CreateShopRequestDto extends OmitType(ShopRequest, [
-  "id",
-  "country",
-  "user",
-  "deletedAt",
-  "createdAt",
-  "updatedAt",
-  "point",
-]) {
-  @ApiProperty({ example: 12.37287323 })
-  @IsNumber()
-  lat: number;
-
-  @ApiProperty({ example: 0.237848734 })
-  @IsNumber()
-  lng: number;
-}
+export class CreateShopRequestDto extends IntersectionType(
+  OmitType(ShopRequest, [
+    "id",
+    "country",
+    "user",
+    "deletedAt",
+    "createdAt",
+    "updatedAt",
+    "point",
+  ]),
+  GeolocationCoordinatesDto,
+) {}

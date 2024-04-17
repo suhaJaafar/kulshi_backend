@@ -23,7 +23,6 @@ import { ArchivesService } from "@app/services/archives.service";
 import { CreateArchiveDto } from "@app/dto/create-archive.dto";
 import { UpdateArchiveDto } from "@app/dto/update-archive.dto";
 import { AuthType, SupportedLanguages, Tag, UserRole } from "@app/enums";
-import { Archive } from "@app/entities/archive.entity";
 import {
   FindArchivesQueryDto,
   FindManyArchivesDto,
@@ -40,6 +39,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { ParseEnumGenericPipe, ParseIntGenericPipe } from "@app/pipes";
+import { ArchiveDto } from "@app/dto/archive.dto";
 
 @Controller("archives")
 @Auth(AuthType.Bearer, AuthType.Cookie)
@@ -49,21 +49,21 @@ export class ArchivesController {
   constructor(private readonly archivesService: ArchivesService) {}
 
   @Post()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Create an archive",
     operationId: "createArchive",
   })
   @ApiBody({ type: CreateArchiveDto, description: "Create archive DTO" })
-  @ApiCreatedGenericResponse({ type: Archive })
+  @ApiCreatedGenericResponse({ type: ArchiveDto })
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  create(@Body() createArchiveDto: CreateArchiveDto): Promise<Archive> {
+  create(@Body() createArchiveDto: CreateArchiveDto): Promise<ArchiveDto> {
     return this.archivesService.create(createArchiveDto);
   }
 
   @Get()
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Get all archives",
     operationId: "getArchives",
@@ -76,18 +76,18 @@ export class ArchivesController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Get an archive by ID",
     operationId: "getArchiveById",
   })
-  @ApiParam({ name: "id", type: Number })
-  @ApiOkResponse({ type: Archive, description: "Archive found" })
+  @ApiParam({ name: "id", type: "integer" })
+  @ApiOkResponse({ type: ArchiveDto, description: "Archive found" })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
   async findOne(
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<Archive> {
+  ): Promise<ArchiveDto> {
     const archive = await this.archivesService.findOneById(+id);
     if (!archive) throw new NotFoundException();
     return archive;
@@ -101,14 +101,14 @@ export class ArchivesController {
   })
   @ApiParam({ name: "slug", type: String, example: "privacy-policy" })
   @ApiAcceptLanguageHeader()
-  @ApiOkResponse({ type: Archive, description: "Found Archive" })
+  @ApiOkResponse({ type: ArchiveDto, description: "Found Archive" })
   @ApiBadRequestGenericResponse({ description: "Language not supported" })
   @ApiNotFoundGenericResponse()
   async findOneBySlug(
     @Param("slug") slug: string,
     @Headers("accept-language")
     headerLang: SupportedLanguages = SupportedLanguages.Arabic,
-  ): Promise<Archive> {
+  ): Promise<ArchiveDto> {
     const pipe = new ParseEnumGenericPipe(SupportedLanguages);
     const lang = await pipe.transform(headerLang, {
       data: "accept-language",
@@ -121,32 +121,32 @@ export class ArchivesController {
   }
 
   @Patch("by-id/:id")
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update an archive by ID",
     operationId: "updateArchiveById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateArchiveDto })
-  @ApiOkResponse({ type: Archive, description: "Updated Archive" })
+  @ApiOkResponse({ type: ArchiveDto, description: "Updated Archive" })
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()
   update(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() updateArchiveDto: UpdateArchiveDto,
-  ): Promise<Archive> {
+  ): Promise<ArchiveDto> {
     return this.archivesService.update(id, updateArchiveDto);
   }
 
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.ADMIN)
+  @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Delete an archive by ID",
     operationId: "deleteArchiveById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()

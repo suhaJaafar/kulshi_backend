@@ -2,7 +2,7 @@ import { ApiProperty } from "@nestjs/swagger";
 import { IsEnum, IsIn, IsOptional, IsString } from "class-validator";
 import { Transform } from "class-transformer";
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
-import { Gender, UserRole } from "@app/enums";
+import { UserGender, UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { findManyDto } from "@app/dto/find-many.dto";
 import { parseUserRoles } from "@app/utils";
@@ -37,8 +37,13 @@ export class FindUsersQueryDto extends PaginationQueryDto {
   excludeRoles?: UserRole[];
 
   @IsOptional()
-  @IsEnum(Gender)
-  @ApiProperty({ enum: Gender, required: false })
-  gender?: Gender;
+  @IsEnum(UserGender)
+  @ApiProperty({
+    nullable: true,
+    enum: UserGender,
+    enumName: "UserGender",
+    required: false,
+  })
+  gender?: UserGender;
 }
 export class FindManyUsersDto extends findManyDto<User>(User) {}

@@ -18,12 +18,13 @@ import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { PhoneDto } from "@app/dto/phone.dto";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
+import { UserProfileDto } from "@app/dto/user-profile.dto";
 
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
   constructor(
-    @InjectRepository(User) private readonly userRepo: Repository<User>,
+    @InjectRepository(User) private readonly repo: Repository<User>,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
@@ -33,7 +34,7 @@ export class UsersService {
   ): Promise<FindManyResponse<User>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<User>({
-      repo: this.userRepo,
+      repo: this.repo,
       params,
       queryFields: ["id", "displayName", "email"],
       filters: {
@@ -55,7 +56,7 @@ export class UsersService {
     id: string,
     options?: FindOneOptions<User>,
   ): Promise<User | null> {
-    return this.userRepo.findOne({
+    return this.repo.findOne({
       ...options,
       where: { ...options?.where, id },
     });
@@ -65,7 +66,7 @@ export class UsersService {
     email: string,
     options?: FindOneOptions<User>,
   ): Promise<User | null> {
-    return this.userRepo.findOne({
+    return this.repo.findOne({
       ...options,
       where: { ...options?.where, email },
     });
@@ -75,21 +76,26 @@ export class UsersService {
     shopId: string,
     options?: FindOneOptions<User>,
   ): Promise<User | null> {
-    return this.userRepo.findOne({
+    return this.repo.findOne({
       where: { shop: { id: shopId } },
       ...options,
     });
   }
 
-  findSelf(activeUser: ActiveUserData): Promise<User | null> {
-    return this.findOneById(activeUser.sub, { relations: ["shop"] });
+  async findSelf(activeUser: ActiveUserData): Promise<UserProfileDto | null> {
+    const user = await this.repo.findOne({
+      where: { id: activeUser.sub },
+      select: UserProfileDto.Select,
+      relations: UserProfileDto.Relations,
+    });
+    return user && UserProfileDto.fromEntity(user);
   }
 
   async create(dto: CreateUserDto): Promise<User> {
     const newUser = User.create(dto);
 
     try {
-      return this.userRepo.save(newUser);
+      return this.repo.save(newUser);
     } catch (error) {
       conflictBoundary(error);
       throw new InternalServerErrorException(error);
@@ -100,10 +106,10 @@ export class UsersService {
     const user = await this.findOneById(id);
     if (!user) throw new NotFoundException();
 
-    const updatedUser = this.userRepo.merge(user, dto);
+    const updatedUser = this.repo.merge(user, dto);
 
     try {
-      return this.userRepo.save(updatedUser);
+      return this.repo.save(updatedUser);
     } catch (error) {
       conflictBoundary(error);
       throw new InternalServerErrorException(error);
@@ -111,16 +117,17 @@ export class UsersService {
   }
 
   async updateSelf(
-    activeUser: ActiveUserData,
+    { sub: id }: ActiveUserData,
     dto: UpdateUserDto,
-  ): Promise<User> {
-    const user = await this.findOneById(activeUser.sub);
-    if (!user) throw new NotFoundException();
-
-    const updatedUser = this.userRepo.merge(user, dto);
-
+  ): Promise<UserProfileDto> {
     try {
-      return this.userRepo.save(updatedUser);
+      await this.repo.update({ id }, dto);
+      const saved = await this.repo.findOneOrFail({
+        where: { id },
+        select: UserProfileDto.Select,
+        relations: UserProfileDto.Relations,
+      });
+      return UserProfileDto.fromEntity(saved);
     } catch (error) {
       conflictBoundary(error);
       throw new InternalServerErrorException(error);
@@ -131,50 +138,55 @@ export class UsersService {
     const user = await this.findOneById(id);
     if (!user) throw new NotFoundException();
 
-    await this.userRepo.remove(user);
+    await this.repo.remove(user);
     return;
   }
 
   async updateSelfProfileImage(
     activeUser: ActiveUserData,
     file: Express.Multer.File,
-  ): Promise<User> {
-    const user = await this.findOneById(activeUser.sub);
+  ): Promise<UserProfileDto> {
+    const user = await this.repo.findOne({
+      where: {
+        id: activeUser.sub,
+      },
+      relations: { image: true },
+      select: { id: true, image: { id: true } },
+    });
     if (!user) throw new NotFoundException();
 
     let uploadedImage: CloudinaryResponse;
-
-    try {
-      uploadedImage = await this.cloudinaryService.uploadFile(file, {
-        width: 300,
-        height: 300,
+    return await this.dbTransactionService
+      .runInTransaction(async (runner) => {
+        if (user.image) {
+          await runner.manager.remove(KulImage, user.image);
+        }
+        uploadedImage = await this.cloudinaryService.uploadFile(file, {
+          width: 300,
+          height: 300,
+        });
+        user.image = KulImage.create({
+          ownerType: ImageOwnerType.User,
+          url: uploadedImage.url,
+          publicId: uploadedImage.public_id,
+        });
+        await runner.manager.save(User, user);
+        const savedUser = await this.repo.findOneOrFail({
+          where: { id: user.id },
+          relations: UserProfileDto.Relations,
+          select: UserProfileDto.Select,
+        });
+        return UserProfileDto.fromEntity(savedUser);
+      })
+      .catch(async (err) => {
+        this.logger.error(err);
+        try {
+          await this.cloudinaryService.deleteFile(uploadedImage.public_id);
+        } catch (error) {
+          this.logger.error(error);
+        }
+        throw new InternalServerErrorException("Error updating user's image");
       });
-    } catch (error) {
-      this.logger.error(error);
-      throw new InternalServerErrorException("Error uploading image");
-    }
-
-    try {
-      return await this.dbTransactionService.runInTransaction(
-        async (runner) => {
-          if (user.image) await runner.manager.remove(KulImage, user.image);
-          user.image = KulImage.create({
-            ownerType: ImageOwnerType.USER,
-            url: uploadedImage.url,
-            publicId: uploadedImage.public_id,
-          });
-          return await runner.manager.save(User, user);
-        },
-      );
-    } catch (err) {
-      this.logger.error(err);
-      try {
-        await this.cloudinaryService.deleteFile(uploadedImage.public_id);
-      } catch (error) {
-        this.logger.error(error);
-      }
-      throw new InternalServerErrorException("Error updating user's image");
-    }
   }
 
   async updateOwnPhone(activeUser: ActiveUserData, dto: PhoneDto) {
@@ -199,21 +211,21 @@ export class UsersService {
     const user = await this.findOneById(userId);
     if (!user) throw new NotFoundException();
 
-    if (user.roles.includes(UserRole.ADMIN))
+    if (user.roles.includes(UserRole.Admin))
       throw new NotAcceptableException("User is already an admin");
 
-    user.roles.push(UserRole.ADMIN);
-    return this.userRepo.save(user);
+    user.roles.push(UserRole.Admin);
+    return this.repo.save(user);
   }
 
   async demoteUser(userId: string): Promise<User> {
     const user = await this.findOneById(userId);
     if (!user) throw new NotFoundException();
 
-    if (!user.roles.includes(UserRole.ADMIN))
+    if (!user.roles.includes(UserRole.Admin))
       throw new NotAcceptableException("User is already not an admin");
 
-    user.roles = user.roles.filter((role) => role !== UserRole.ADMIN);
-    return this.userRepo.save(user);
+    user.roles = user.roles.filter((role) => role !== UserRole.Admin);
+    return this.repo.save(user);
   }
 }

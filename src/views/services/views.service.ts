@@ -2,10 +2,6 @@ import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { MoreThanOrEqual, Repository } from "typeorm";
 import { PlatformView } from "../entities/view.entity";
-import { Service } from "@app/entities/service.entity";
-import { Shop } from "@app/entities/shop.entity";
-import { Bundle } from "@app/entities/bundle.entity";
-import { Category } from "@app/entities/category.entity";
 import { GetTotalViewsDto } from "@app/dto/get-total-views.dto";
 
 @Injectable()
@@ -59,24 +55,25 @@ export class ViewsService {
     return { total };
   }
 
-  async recordViewOf(
-    targets: Array<Shop | Service | Bundle | Category>,
+  async recordViewOf<T extends { id: string } | { id: number }>(
+    targets: Array<T>,
+    type: "shop" | "service" | "bundle" | "category",
   ): Promise<void> {
     const views: PlatformView[] = [];
 
     targets.forEach((target) => {
-      switch (true) {
-        case target instanceof Shop:
-          views.push(PlatformView.create({ shop: target as Shop }));
+      switch (type) {
+        case "shop":
+          views.push(PlatformView.create({ shop: target as any }));
           break;
-        case target instanceof Service:
-          views.push(PlatformView.create({ service: target as Service }));
+        case "service":
+          views.push(PlatformView.create({ service: target as any }));
           break;
-        case target instanceof Bundle:
-          views.push(PlatformView.create({ bundle: target as Bundle }));
+        case "bundle":
+          views.push(PlatformView.create({ bundle: target as any }));
           break;
-        case target instanceof Category:
-          views.push(PlatformView.create({ category: target as Category }));
+        case "category":
+          views.push(PlatformView.create({ category: target as any }));
           break;
       }
     });

@@ -14,7 +14,7 @@ import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 
 @Controller("admin/banners")
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @ApiTags(Tag.Admin)
 @ApiInternalServerErrorGenericResponse()
 export class BannersAdminController {

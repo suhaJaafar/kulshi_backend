@@ -7,61 +7,69 @@ import { Archive } from "@app/entities/archive.entity";
 import { SupportedLanguages } from "@app/enums";
 import { FindArchivesQueryDto } from "@app/dto/find-archives-query.dto";
 import { getPaginationResult } from "@app/utils";
+import { ArchiveDto } from "@app/dto/archive.dto";
+import { GetArchivesDto } from "@app/dto/get-archives.dto";
 
 @Injectable()
 export class ArchivesService {
   constructor(
     @InjectRepository(Archive)
-    private readonly archiveRepository: Repository<Archive>,
+    private readonly repo: Repository<Archive>,
   ) {}
 
-  create(createArchiveDto: CreateArchiveDto): Promise<Archive> {
+  async create(createArchiveDto: CreateArchiveDto): Promise<ArchiveDto> {
     const newArchive = Archive.create(createArchiveDto);
-    return this.archiveRepository.save(newArchive);
+    const savedArchive = await this.repo.save(newArchive);
+    return ArchiveDto.fromEntity(savedArchive);
   }
 
   async findAll(
     params: FindArchivesQueryDto = {},
-  ): Promise<FindManyResponse<Archive>> {
+  ): Promise<FindManyResponse<GetArchivesDto>> {
     const { offset = 0, limit = 10 } = params;
 
-    const [data, total] = await getPaginationResult<Archive>({
-      repo: this.archiveRepository,
+    const [data, total] = await getPaginationResult<GetArchivesDto>({
+      repo: this.repo,
       params,
       queryFields: ["name", "slug"],
+      select: GetArchivesDto.Select,
     });
 
     return { data, total, offset, limit };
   }
 
-  findOneById(id: number): Promise<Archive | null> {
-    return this.archiveRepository.findOneBy({ id });
+  findOneById(id: number): Promise<ArchiveDto | null> {
+    return this.repo.findOne({
+      where: { id },
+      select: ArchiveDto.Select,
+    });
   }
 
   findOneBySlug(
     slug: string,
     lang: SupportedLanguages,
-  ): Promise<Archive | null> {
-    return this.archiveRepository.findOneBy({ slug, lang });
+  ): Promise<ArchiveDto | null> {
+    return this.repo.findOne({
+      where: { slug, lang },
+      select: ArchiveDto.Select,
+    });
   }
 
   async update(
     id: number,
     updateArchiveDto: UpdateArchiveDto,
-  ): Promise<Archive> {
-    const archive = await this.findOneById(id);
+  ): Promise<ArchiveDto> {
+    const archive = await this.repo.findOneBy({ id });
     if (!archive) throw new NotFoundException();
-    const updatedArchive = this.archiveRepository.merge(
-      archive,
-      updateArchiveDto,
-    );
-    return this.archiveRepository.save(updatedArchive);
+    const updatedArchive = this.repo.merge(archive, updateArchiveDto);
+    const savedArchive = await this.repo.save(updatedArchive);
+    return ArchiveDto.fromEntity(savedArchive);
   }
 
   async remove(id: number): Promise<void> {
     const archive = await this.findOneById(id);
     if (!archive) throw new NotFoundException();
-    await this.archiveRepository.delete(id);
+    await this.repo.delete(id);
     return;
   }
 }

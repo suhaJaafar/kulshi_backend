@@ -27,7 +27,7 @@ export class RedisIoAdapter extends IoAdapter {
       host,
       password,
       port,
-      db: RedisDB.CHAT_CLIENTS,
+      db: RedisDB.ChatClients,
     });
     const subClient = pubClient.duplicate();
 

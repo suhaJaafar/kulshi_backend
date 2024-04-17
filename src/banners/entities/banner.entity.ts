@@ -24,7 +24,7 @@ type PartialRelations = Partial<Pick<Banner, Relations>>;
 @Entity()
 export class Banner {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
@@ -64,10 +64,7 @@ export class Banner {
   expireAt: Date;
 
   @JoinColumn()
-  @OneToOne(() => KulImage, {
-    cascade: true,
-    eager: true,
-  })
+  @OneToOne(() => KulImage, { cascade: true })
   @ApiProperty({ type: () => KulImage })
   cover: KulImage;
 

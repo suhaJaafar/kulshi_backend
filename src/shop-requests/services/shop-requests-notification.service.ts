@@ -33,8 +33,7 @@ export class ShopRequestsNotificationService {
       );
     } catch (error) {
       this.logger.error(
-        `Failed to send email acceptance notification to ${shopRequest.email}`,
-        error,
+        `Failed to send email acceptance notification to ${shopRequest.email} - Error: ${error}`,
       );
       throw error;
     }
@@ -57,8 +56,7 @@ export class ShopRequestsNotificationService {
       this.logger.log(`Acceptance SMS sent successfully to: ${phone}`);
     } catch (error) {
       this.logger.error(
-        `Failed to send SMS acceptance notification to ${shopRequest.phoneNumber}`,
-        error,
+        `Failed to send SMS acceptance notification to ${shopRequest.phoneNumber} - Error: ${error}`,
       );
       throw error;
     }
@@ -86,8 +84,7 @@ export class ShopRequestsNotificationService {
       );
     } catch (error) {
       this.logger.error(
-        `Failed to send email rejection notification to ${shopRequest.email}`,
-        error,
+        `Failed to send email rejection notification to ${shopRequest.email} - Error: ${error}`,
       );
       throw error;
     }
@@ -110,8 +107,7 @@ export class ShopRequestsNotificationService {
       this.logger.log(`Rejection SMS sent successfully to: ${phone}`);
     } catch (error) {
       this.logger.error(
-        `Failed to send SMS rejection notification to ${shopRequest.phoneNumber}`,
-        error,
+        `Failed to send SMS rejection notification to ${shopRequest.phoneNumber} - Error: ${error}`,
       );
       throw error;
     }

@@ -1,13 +1,14 @@
 import {
   ConflictException,
   Injectable,
+  InternalServerErrorException,
   Logger,
   OnModuleInit,
   UnauthorizedException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { AuthenticationService } from "@app/services/authentication.service";
-import { Gender, ImageOwnerType, UserRole } from "@app/enums";
+import { ImageOwnerType, UserGender, UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
@@ -80,27 +81,28 @@ export class FacebookAuthenticationService implements OnModuleInit {
         familyName,
         email,
         facebookAccount,
+        gender: UserGender.None,
       });
 
       // Assign gender, if it exists
       if (payload.gender) {
         userToSave.gender =
-          payload.gender === "male" ? Gender.MALE : Gender.FEMALE;
+          payload.gender === "male" ? UserGender.Male : UserGender.Female;
       }
 
       // Create an image if it exists
       if (picture?.data?.url) {
         userToSave.image = KulImage.create({
           url: picture.data.url,
-          ownerType: ImageOwnerType.USER,
+          ownerType: ImageOwnerType.User,
         });
       }
 
       // Set roles
       if (this.superUsers?.includes(email)) {
-        userToSave.roles = [UserRole.USER, UserRole.ADMIN, UserRole.SUPER];
+        userToSave.roles = [UserRole.User, UserRole.Admin, UserRole.SuperUser];
       } else {
-        userToSave.roles = [UserRole.USER];
+        userToSave.roles = [UserRole.User];
       }
 
       return await runner.manager.save(User, userToSave);
@@ -194,9 +196,15 @@ export class FacebookAuthenticationService implements OnModuleInit {
   ): Promise<FBPublicProfileResponse> {
     try {
       const response = await this.facebookService.getUserData(token);
+      if (!response?.data?.id) {
+        throw new InternalServerErrorException(
+          "Failed to fetch Facebook Account ID",
+        );
+      }
       return response?.data;
     } catch (error) {
       this.logger.error(error);
+      if (error instanceof InternalServerErrorException) throw error;
       throw new UnauthorizedException("Invalid Facebook token");
     }
   }

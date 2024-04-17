@@ -23,7 +23,7 @@ type PartialRelations = Partial<Pick<OpeningHour, Relations>>;
 @Unique(["day", "shop"])
 export class OpeningHour {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
