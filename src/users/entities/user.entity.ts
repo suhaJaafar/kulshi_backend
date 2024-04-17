@@ -81,11 +81,11 @@ export class User {
   @ApiProperty({ enum: UserGender, enumName: "UserGender" })
   gender: UserGender;
 
-  @Column({ nullable: true, type: String })
+  @Column({ nullable: true })
   @IsOptional()
   @IsEmail()
   @ApiProperty({ format: "email", nullable: true })
-  email?: string | null;
+  email?: string;
 
   @Column({
     type: "enum",
