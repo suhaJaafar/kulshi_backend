@@ -5,7 +5,7 @@ import { Shop } from "@app/entities/shop.entity";
 
 export class ShopIndex {
   static fromEntity(entity: Shop): IShopIndex {
-    const [lat, lng] = entity.location?.point.coordinates ?? [0, 0];
+    const [lng, lat] = entity.location?.point.coordinates ?? [0, 0];
     return {
       objectID: entity.id,
       name: entity.name,
@@ -19,7 +19,7 @@ export class ShopIndex {
 
 export class ServiceIndex {
   static fromEntity(entity: Service, location?: KulGeolocation): IServiceIndex {
-    const [lat, lng] = location?.point.coordinates ?? [0, 0];
+    const [lng, lat] = location?.point.coordinates ?? [0, 0];
     return {
       objectID: String(entity.id),
       name: entity.name,
@@ -33,7 +33,7 @@ export class ServiceIndex {
 
 export class BundleIndex {
   static fromEntity(entity: Bundle, location?: KulGeolocation): IBundleIndex {
-    const [lat, lng] = location?.point.coordinates ?? [0, 0];
+    const [lng, lat] = location?.point.coordinates ?? [0, 0];
     return {
       objectID: String(entity.id),
       name: entity.name,
