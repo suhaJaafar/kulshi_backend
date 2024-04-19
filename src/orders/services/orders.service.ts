@@ -69,9 +69,7 @@ export class OrdersService {
       const orderStatusDto = new CreateOrderStatusDto();
       const newOrderStatus =
         await this.orderStatusService.create(orderStatusDto);
-
       const totalPrice = serviceDetails.totalPrice + bundleDetails.totalPrice;
-
       const newOrder = Order.create({
         ...dto,
         user: user,
@@ -86,7 +84,6 @@ export class OrdersService {
           services: serviceDetails.details,
           bundles: bundleDetails.details,
         },
-        conversation: new ChatConversation,
       });
 
       return await this.repo.save(newOrder);

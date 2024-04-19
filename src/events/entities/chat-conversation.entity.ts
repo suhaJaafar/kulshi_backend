@@ -55,10 +55,6 @@ export class ChatConversation {
   })
   closedBy?: ChatParticipantType | null;
 
-  @OneToMany(() => Order, (order) => order.conversation)
-  @ApiProperty({ type: () => [Order] })
-  orders: Order[];
-
   @ApiProperty()
   @CreateDateColumn()
   createdAt: Date;

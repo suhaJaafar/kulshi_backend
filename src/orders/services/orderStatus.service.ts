@@ -218,54 +218,5 @@ export class OrderStatusService {
       this.logger.error(err);
       throw new InternalServerErrorException("Failed to cancel order");
     }
-  }
-
-
-  async updateOrderStatus(orderId: number, newStatus: OrderStatusTypes, activeUser: ActiveUserData): Promise<OrderStatus> {
-    const order = await this.getRequestMatchingOrder(orderId);
-    if (!order) throw new NotFoundException("Order not found.");
-
-    const latestOrderStatus = order.orderStatuses[order.orderStatuses.length - 1];
-
-    // Validate the status transition
-    if (!this.isValidTransition(latestOrderStatus.status, newStatus, activeUser)) {
-        throw new BadRequestException("Invalid status transition.");
-    }
-
-    // Create the new order status
-    const orderStatus = this.repo.create({
-        order: order,
-        status: newStatus,
-    });
-
-    await this.repo.save(orderStatus);
-    return orderStatus;
-  }
-
-  private isValidTransition(currentStatus: OrderStatusTypes, newStatus: OrderStatusTypes, user: ActiveUserData): boolean {
-    const allowedTransitions: AllowedTransitions = {
-      [UserRole.Shop]: {
-          [OrderStatusTypes.Pending]: [OrderStatusTypes.Canceled],
-          [OrderStatusTypes.Accepted]: [OrderStatusTypes.Started],
-          [OrderStatusTypes.Started]: [OrderStatusTypes.Completed],
-      },
-      [UserRole.User]: {
-        [OrderStatusTypes.Pending]: [OrderStatusTypes.Accepted, OrderStatusTypes.Rejected, OrderStatusTypes.Canceled],
-
-      },
-      [UserRole.Admin]: {},
-      [UserRole.SuperUser]: {},
-  };
-  
-    type AllowedTransitions = {
-      [role in UserRole]: { [status in OrderStatusTypes]?: OrderStatusTypes[] };
-  };
-  
-    return user.roles.some(role => {
-      const allowedNextStatuses = allowedTransitions[role]?.[currentStatus];
-      return allowedNextStatuses?.includes(newStatus) ?? false;
-  });
-}
-
-  
+  }  
 }

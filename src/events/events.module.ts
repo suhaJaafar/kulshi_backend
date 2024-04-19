@@ -14,6 +14,8 @@ import { jwtConfig } from "@app/configs";
 import { ConfigModule } from "@nestjs/config";
 import { CloudinaryModule } from "@app/vendors/cloudinary";
 import { OrdersModule } from "src/orders/orders.module";
+import { Order } from "src/orders/entities/order.entity";
+import { OrdersService } from "src/orders/services/orders.service";
 
 @Module({
   imports: [
@@ -24,7 +26,6 @@ import { OrdersModule } from "src/orders/orders.module";
     UsersModule,
     ShopsModule,
     forwardRef(() => OrdersModule)
-
   ],
   exports: [ChatService],
   providers: [

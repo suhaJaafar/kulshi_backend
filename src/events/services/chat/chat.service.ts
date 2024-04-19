@@ -27,6 +27,9 @@ import { ImageOwnerType } from "@app/enums";
 import { validate } from "class-validator";
 import { Errors } from "@app/constants";
 import { ChatMessageDto } from "@app/dto/chat-message.dto";
+import { Order } from "src/orders/entities/order.entity";
+import { CreateOrderDto } from "src/orders/dto/create-order.dto";
+import { OrdersService } from "src/orders/services/orders.service";
 
 @Injectable()
 export class ChatService {
@@ -41,6 +44,7 @@ export class ChatService {
     private readonly shopsService: ShopsService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
+    private readonly ordersService: OrdersService,
   ) {}
 
   async findConversationById(
@@ -113,8 +117,8 @@ export class ChatService {
 
     const newConversation = await this.conversationRepo.save(
       ChatConversation.create({
-        user, shop,
-        orders: []
+        user,
+        shop,
       }),
     );
     return {
@@ -123,7 +127,6 @@ export class ChatService {
       updatedAt: newConversation.updatedAt,
       closedBy: newConversation.closedBy,
       shop: newConversation.shop,
-      orders: newConversation.orders,
     };
   }
 
@@ -220,7 +223,6 @@ export class ChatService {
       updatedAt: openConversation.updatedAt,
       closedBy: openConversation.closedBy,
       shop: openConversation.shop,
-      orders: openConversation.orders,
     };
   }
 
@@ -281,6 +283,33 @@ export class ChatService {
     return newMessage;
   }
 
+    async createOrderMessage(
+      conversationId: number,
+      dto: CreateOrderDto,
+      activeUser: ActiveUserData,
+    ): Promise<ChatMessageDto> {
+      const errors = await validate(dto);
+      if (errors.length) throw new BadRequestException(errors);
+      const order = await this.ordersService.create(activeUser, dto);
+      try {
+        const chatMessage = await this.verifyAndMakeMessage(
+        conversationId,
+        activeUser,
+      );
+      chatMessage.order = order;
+      const {
+        conversation: _conversation,
+        user: _user,
+        shop: _shop,
+        ...newMessage
+      } = await this.messageRepo.save(chatMessage);
+      return newMessage;
+      } catch (error) {
+        this.logger.error(error);
+        throw new InternalServerErrorException("Failed to creste order");
+      }
+    }
+  
   async createMediaMessage(
     conversationId: number,
     dto: CreateMediaMessage,
@@ -353,6 +382,7 @@ export class ChatService {
         conversation,
         user,
         participantType: ChatParticipantType.User,
+        order: new Order(),
       });
     }
     // The sender is the shop owner
@@ -361,6 +391,7 @@ export class ChatService {
         conversation,
         shop,
         participantType: ChatParticipantType.Shop,
+        order: new Order(),
       });
     }
     // The sender is not in the conversation
