@@ -25,6 +25,7 @@ import { cityCoordinates } from "../constants";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { ResendShopRequestNotificationDto } from "@app/dto/resend-shop-request-notification.dto";
 import { ShopRequestsNotificationService } from "@app/services/shop-requests-notification.service";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class ShopRequestsService {
@@ -58,7 +59,12 @@ export class ShopRequestsService {
     const cityCoordinatesForSelectedCity = cityCoordinates.get(state);
 
     if (!cityCoordinatesForSelectedCity) {
-      throw new BadRequestException("Invalid city");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "state",
+          message: "Invalid city",
+        }),
+      );
     }
 
     try {
@@ -101,7 +107,12 @@ export class ShopRequestsService {
     if (state) {
       cityCoordinatesForSelectedCity = cityCoordinates.get(state);
       if (!cityCoordinatesForSelectedCity) {
-        throw new BadRequestException("Invalid city");
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "state",
+            message: "Invalid city",
+          }),
+        );
       }
     }
 
@@ -236,7 +247,12 @@ export class ShopRequestsService {
 
             return;
           default:
-            throw new BadRequestException("Invalid decision");
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "decision",
+                message: "Invalid decision",
+              }),
+            );
         }
       },
     );
@@ -302,7 +318,13 @@ export class ShopRequestsService {
       where: { id: shopRequestId },
       withDeleted: true,
     });
-    if (!shopRequest) throw new BadRequestException("Invalid shop request");
+    if (!shopRequest)
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "shopRequestId",
+          message: "Invalid shop request",
+        }),
+      );
 
     switch (`${shopRequest.status}:${channel}`) {
       case `${ShopRequestStatus.Approved}:${NotificationChannel.Email}`:
@@ -324,7 +346,12 @@ export class ShopRequestsService {
         );
         return;
       default:
-        throw new BadRequestException("Invalid request");
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "channel",
+            message: "Invalid channel",
+          }),
+        );
     }
   }
 

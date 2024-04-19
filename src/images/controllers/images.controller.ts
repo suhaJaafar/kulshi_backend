@@ -16,6 +16,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -108,6 +109,7 @@ export class ImagesController {
     operationId: "getOwnShopImages",
   })
   @ApiOkResponse({ type: ShopImageDto, isArray: true })
+  @ApiNotAcceptableResponse()
   getOwnShopImages(
     @ActiveUser() user: ActiveUserData,
   ): Promise<ShopImageDto[]> {

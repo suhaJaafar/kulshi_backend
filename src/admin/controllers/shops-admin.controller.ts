@@ -12,6 +12,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -49,6 +50,7 @@ export class ShopsAdminController {
   @ApiBody({ type: CreateShopDto })
   @ApiCreatedResponse({ type: Shop })
   @ApiBadRequestGenericResponse()
+  @ApiNotAcceptableResponse()
   @UseInterceptors(FilesInterceptor("imageFiles"))
   async createShop(@Body() createShopDto: CreateShopDto) {
     return await this.shopsService.create(createShopDto);
@@ -60,6 +62,7 @@ export class ShopsAdminController {
   @ApiBody({ type: UpdateShopDto })
   @ApiOkResponse({ type: ShopInfoDto })
   @ApiNotFoundGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async updateById(
     @Param("id") id: string,

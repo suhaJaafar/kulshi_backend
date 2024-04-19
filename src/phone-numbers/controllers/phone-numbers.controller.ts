@@ -12,6 +12,7 @@ import {
   Query,
 } from "@nestjs/common";
 import {
+  ApiAcceptedResponse,
   ApiBody,
   ApiCreatedResponse,
   ApiOkResponse,
@@ -52,13 +53,14 @@ export class PhoneNumbersController {
   constructor(private readonly phoneNumbersService: PhoneNumbersService) {}
 
   @Post()
+  @HttpCode(HttpStatus.ACCEPTED)
   @Roles(UserRole.User)
   @ApiOperation({
     summary: "Create phone number",
     operationId: "updateOwnPhone",
   })
   @ApiBody({ type: PhoneDto })
-  @ApiCreatedResponse({ type: PhoneAcceptedDto })
+  @ApiAcceptedResponse({ type: PhoneAcceptedDto })
   @ApiBadRequestGenericResponse()
   updateOwnPhone(
     @ActiveUser() activeUser: ActiveUserData,

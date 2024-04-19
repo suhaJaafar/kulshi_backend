@@ -3,6 +3,7 @@ import {
   Inject,
   Injectable,
   Logger,
+  NotAcceptableException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { Observable } from "rxjs";
@@ -19,6 +20,7 @@ import { Errors } from "@app/constants";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { Repository } from "typeorm";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class WebsocketAuthenticationGuard {
@@ -43,7 +45,13 @@ export class WebsocketAuthenticationGuard {
           conversationId === undefined ||
           typeof conversationId !== "string"
         ) {
-          next(new BadRequestException(Errors.MissingOrInvalidConversationID));
+          const exception = new BadRequestException(
+            GenericValidationError.errorFrom({
+              property: "conversationId",
+              message: "Missing or invalid conversationId",
+            }),
+          );
+          next(exception);
           return;
         }
         const conversation = await this.conversationRepo.findOne({
@@ -58,17 +66,17 @@ export class WebsocketAuthenticationGuard {
 
         // Conversation not found
         if (!conversation) {
-          throw new BadRequestException(Errors.ConversationNotFound);
+          throw new NotAcceptableException(Errors.ConversationNotFound);
         }
 
         // Conversation is closed
         if (conversation.closedBy) {
-          throw new BadRequestException(Errors.ChatConversationClosed);
+          throw new NotAcceptableException(Errors.ChatConversationClosed);
         }
 
         // A participant is no longer available
         if (!conversation.user || !conversation.shop?.user) {
-          throw new BadRequestException(
+          throw new NotAcceptableException(
             Errors.ChatParticipantNoLongerAvailable,
           );
         }

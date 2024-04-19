@@ -145,43 +145,48 @@ export class UsersService {
   async updateSelfProfileImage(
     activeUser: ActiveUserData,
     file: Express.Multer.File,
-  ): Promise<User> {
-    const user = await this.findOneById(activeUser.sub);
+  ): Promise<UserProfileDto> {
+    const user = await this.repo.findOne({
+      where: {
+        id: activeUser.sub,
+      },
+      relations: { image: true },
+      select: { id: true, image: { id: true } },
+    });
     if (!user) throw new NotFoundException();
 
     let uploadedImage: CloudinaryResponse;
-
-    try {
-      uploadedImage = await this.cloudinaryService.uploadFile(file, {
-        width: 300,
-        height: 300,
+    return await this.dbTransactionService
+      .runInTransaction(async (runner) => {
+        if (user.image) {
+          await runner.manager.remove(KulImage, user.image);
+        }
+        uploadedImage = await this.cloudinaryService.uploadFile(file, {
+          width: 300,
+          height: 300,
+        });
+        user.image = KulImage.create({
+          ownerType: ImageOwnerType.User,
+          url: uploadedImage.url,
+          publicId: uploadedImage.public_id,
+        });
+        await runner.manager.save(User, user);
+        const savedUser = await this.repo.findOneOrFail({
+          where: { id: user.id },
+          relations: UserProfileDto.Relations,
+          select: UserProfileDto.Select,
+        });
+        return UserProfileDto.fromEntity(savedUser);
+      })
+      .catch(async (err) => {
+        this.logger.error(err);
+        try {
+          await this.cloudinaryService.deleteFile(uploadedImage.public_id);
+        } catch (error) {
+          this.logger.error(error);
+        }
+        throw new InternalServerErrorException("Error updating user's image");
       });
-    } catch (error) {
-      this.logger.error(error);
-      throw new InternalServerErrorException("Error uploading image");
-    }
-
-    try {
-      return await this.dbTransactionService.runInTransaction(
-        async (runner) => {
-          if (user.image) await runner.manager.remove(KulImage, user.image);
-          user.image = KulImage.create({
-            ownerType: ImageOwnerType.User,
-            url: uploadedImage.url,
-            publicId: uploadedImage.public_id,
-          });
-          return await runner.manager.save(User, user);
-        },
-      );
-    } catch (err) {
-      this.logger.error(err);
-      try {
-        await this.cloudinaryService.deleteFile(uploadedImage.public_id);
-      } catch (error) {
-        this.logger.error(error);
-      }
-      throw new InternalServerErrorException("Error updating user's image");
-    }
   }
 
   async updateOwnPhone(activeUser: ActiveUserData, dto: PhoneDto) {

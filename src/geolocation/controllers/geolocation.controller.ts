@@ -6,11 +6,11 @@ import {
   HttpCode,
   HttpStatus,
   Patch,
-  Post,
 } from "@nestjs/common";
 import {
   ApiBody,
-  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -26,9 +26,8 @@ import {
   Auth,
   Roles,
 } from "@app/decorators";
-import { CreateGeolocationDto } from "@app/dto/create-geolocation.dto";
-import { UpdateGeolocationDto } from "@app/dto/update-geolocation.dto";
 import { GeolocationDto } from "@app/dto/geolocation.dto";
+import { UpdateGeolocationDto } from "@app/dto/update-geolocation.dto";
 
 @Controller("geolocation")
 @ApiTags(Tag.Geolocation)
@@ -52,23 +51,8 @@ export class GeolocationController {
     return this.geolocationService.getOwnShopLocation(activeUser);
   }
 
-  @Post("shop")
-  @Roles(UserRole.Shop)
-  @ApiOperation({
-    summary: "Create shop Geolocation",
-    operationId: "createShopLocation",
-  })
-  @ApiBody({ type: CreateGeolocationDto })
-  @ApiCreatedResponse({ type: GeolocationDto })
-  @ApiBadRequestGenericResponse()
-  async createShopLocation(
-    @Body() dto: CreateGeolocationDto,
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<GeolocationDto> {
-    return this.geolocationService.createShopLocation(activeUser, dto);
-  }
-
   @Patch("shop")
+  @HttpCode(HttpStatus.OK)
   @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update shop Geolocation",
@@ -77,27 +61,12 @@ export class GeolocationController {
   @ApiBody({ type: UpdateGeolocationDto })
   @ApiOkResponse({ type: GeolocationDto })
   @ApiBadRequestGenericResponse()
+  @ApiForbiddenResponse()
   async updateShopLocation(
     @Body() dto: UpdateGeolocationDto,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<GeolocationDto> {
     return this.geolocationService.updateShopLocation(activeUser, dto);
-  }
-
-  @Post("user")
-  @Roles(UserRole.User)
-  @ApiOperation({
-    summary: "Create user Geolocation",
-    operationId: "createUserLocation",
-  })
-  @ApiBody({ type: CreateGeolocationDto })
-  @ApiCreatedResponse({ type: GeolocationDto })
-  @ApiBadRequestGenericResponse()
-  async createUserLocation(
-    @Body() dto: CreateGeolocationDto,
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<GeolocationDto> {
-    return this.geolocationService.createUserLocation(activeUser, dto);
   }
 
   @Patch("user")
@@ -110,6 +79,7 @@ export class GeolocationController {
   @ApiBody({ type: UpdateGeolocationDto })
   @ApiOkResponse({ type: GeolocationDto })
   @ApiBadRequestGenericResponse()
+  @ApiForbiddenResponse()
   async updateUserLocation(
     @Body() dto: UpdateGeolocationDto,
     @ActiveUser() activeUser: ActiveUserData,
@@ -124,6 +94,7 @@ export class GeolocationController {
     summary: "Delete shop Geolocation of current user",
     operationId: "deleteShopGeolocation",
   })
+  @ApiNotAcceptableResponse()
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   async deleteShopGeolocation(
@@ -141,6 +112,7 @@ export class GeolocationController {
     operationId: "deleteUserGeolocation",
   })
   @ApiNoContentGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async deleteUserGeolocation(
     @ActiveUser() activeUser: ActiveUserData,

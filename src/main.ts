@@ -1,5 +1,6 @@
 import { NestFactory } from "@nestjs/core";
 import {
+  BadRequestException,
   ValidationPipe,
   VERSION_NEUTRAL,
   VersioningType,
@@ -17,8 +18,9 @@ import * as hbs from "handlebars";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import * as configureMemoryStore from "memorystore";
-import { makeGenericError } from "@app/utils";
 import { RedisIoAdapter } from "@app/adapters";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
+import { ValidationConstraint, ValidationPropertyPlace } from "@app/enums";
 
 const MemoryStore = configureMemoryStore(session);
 
@@ -73,7 +75,19 @@ async function bootstrap() {
       whitelist: true,
       transform: true,
       forbidNonWhitelisted: true,
-      exceptionFactory: makeGenericError,
+      exceptionFactory: (errors) => {
+        const enhancedErrors: GenericValidationError[] = errors.map((err) => {
+          return {
+            property: err.property,
+            propertyPlace: ValidationPropertyPlace.Body,
+            message: Object.values(err.constraints ?? {})[0],
+            constraint: Object.keys(
+              err.constraints ?? {},
+            )[0] as ValidationConstraint,
+          };
+        });
+        return new BadRequestException(enhancedErrors, "VALIDATION_ERROR");
+      },
     }),
   );
 

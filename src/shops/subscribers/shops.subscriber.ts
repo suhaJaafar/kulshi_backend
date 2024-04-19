@@ -31,22 +31,26 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
       await this.searchIndexService.insertOrUpdateShopIndex(event.entity);
       this.logger.log("Shop index inserted");
     } catch (error) {
-      this.logger.error("Error inserting shop into Algolia:", error);
+      this.logger.error(`Error inserting shop into Algolia: ${error}`);
     }
   }
 
   async afterUpdate(event: UpdateEvent<Shop>): Promise<void> {
+    // No changes to the entity, probably a relation update
+    if (!event.databaseEntity?.id) return;
     try {
       await this.searchIndexService.insertOrUpdateShopIndex(
         event.databaseEntity,
       );
-      this.logger.log("Shop index updated");
+      this.logger.log(`Shop index updated: ${event.databaseEntity.id}`);
     } catch (error) {
-      this.logger.error("Error updating shop in Algolia:", error);
+      this.logger.error(`Error updating shop in Algolia: ${error}`);
     }
   }
 
   async beforeRemove(event: RemoveEvent<Shop>): Promise<void> {
+    // No changes to the entity, probably a relation update
+    if (!event.databaseEntity?.id) return;
     try {
       const shop = await event.manager.findOne(Shop, {
         where: { id: event.databaseEntity.id },
@@ -65,10 +69,7 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
             (role) => role !== UserRole.Shop,
           );
           await event.manager.save(User, updatedUser);
-          this.logger.log(
-            "Shop owner demoted to user:",
-            updatedUser.displayName,
-          );
+          this.logger.log(`Shop owner demoted to user: ${updatedUser.id}`);
         }
       }
 
@@ -77,24 +78,17 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
       // Remove service indexes
       if (shop?.services?.length) {
         await this.searchIndexService.removeServiceIndexInBatch(shop.services);
-        this.logger.log(
-          "Shop services indexes removed:",
-          shop.services.map((s) => `\n- (${s.id}) ${s.name}`),
-        );
+        this.logger.log("Shop services indexes removed");
       }
 
       // Remove bundle indexes
       if (shop?.bundles?.length) {
         await this.searchIndexService.removeBundleIndexInBatch(shop.bundles);
-        this.logger.log(
-          "Shop bundles indexes removed:",
-          shop.bundles.map((b) => `\n- (${b.id}) ${b.name}`),
-        );
+        this.logger.log("Shop bundles indexes removed");
       }
     } catch (error) {
       this.logger.error(
-        "An error occurred while attempting to cleanup shop resources:",
-        error,
+        `An error occurred while attempting to cleanup shop resources: ${error}`,
       );
     }
   }
@@ -102,9 +96,9 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
   async afterRemove(event: RemoveEvent<Shop>): Promise<void> {
     try {
       await this.searchIndexService.removeShopIndex(event.databaseEntity);
-      this.logger.log("Shop index removed:", event.databaseEntity);
+      this.logger.log(`Shop index removed: ${event.databaseEntity.id}`);
     } catch (error) {
-      this.logger.error("Error removing shop from Algolia:", error);
+      this.logger.error(`Error removing shop from Algolia: ${error}`);
     }
   }
 }

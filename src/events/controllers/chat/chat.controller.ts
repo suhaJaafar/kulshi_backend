@@ -13,6 +13,7 @@ import {
 import {
   ApiBody,
   ApiExtraModels,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -71,6 +72,7 @@ export class ChatController {
     type: ChatConversationMinimalDto,
     description: "The conversation entity to use to send messages",
   })
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async startConversation(
     @Body() dto: JoinConversationDto,
@@ -146,6 +148,7 @@ export class ChatController {
   })
   @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async deleteConversation(
     @ActiveUser() activeUser: ActiveUserData,

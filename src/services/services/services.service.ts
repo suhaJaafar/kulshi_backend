@@ -27,6 +27,7 @@ import {
 import { Category } from "@app/entities/category.entity";
 import { ServiceDto } from "@app/dto/service.dto";
 import { ImageOwnerType } from "@app/enums";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class ServicesService {
@@ -49,12 +50,24 @@ export class ServicesService {
           const unit = await runner.manager.findOneBy(KulUnit, {
             id: dto.unitId,
           });
-          if (!unit) throw new BadRequestException("Unit not found");
+          if (!unit)
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "unitId",
+                message: "Unit not found",
+              }),
+            );
 
           const category = await categoryRepo.findOne({
             where: { id: dto.categoryId },
           });
-          if (!category) throw new BadRequestException("Category not found");
+          if (!category)
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "categoryId",
+                message: "Category not found",
+              }),
+            );
 
           const newService = Service.create({
             ...dto,
@@ -173,7 +186,13 @@ export class ServicesService {
 
         if (typeof unitId === "number") {
           const unit = await runner.manager.findOneBy(KulUnit, { id: unitId });
-          if (!unit) throw new BadRequestException("Unit not found");
+          if (!unit)
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "unitId",
+                message: "Unit not found",
+              }),
+            );
 
           changes.unit = unit;
         }
@@ -183,11 +202,23 @@ export class ServicesService {
             (c) => c.id === categoryId,
           );
           if (!category) {
-            throw new BadRequestException("Category not found in shop");
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "categoryId",
+                message: "Category not found",
+              }),
+            );
           }
 
           changes.category = category;
         }
+
+        if (typeof changes.priceTo === "number" && changes.priceTo < 0) {
+          changes.priceTo = null as any;
+        }
+
+        this.logger.debug(`DTO: ${JSON.stringify(dto)}`);
+        this.logger.debug(`Changes: ${JSON.stringify(changes)}`);
 
         await runner.manager.save(Service, { id, ...changes });
         const newService = await runner.manager.findOneOrFail(Service, {
@@ -268,41 +299,36 @@ export class ServicesService {
   }
 
   async removeAsShopOwner(id: number, user: ActiveUserData): Promise<void> {
-    try {
-      await this.dbTransactionService.runInTransaction(async (runner) => {
-        const service = await runner.manager.findOne(Service, {
-          where: {
-            id,
-            shop: { user: { id: user.sub } },
-          },
-          relations: { cover: true },
-        });
-        if (!service) throw new NotFoundException();
-
-        await runner.manager.remove(service);
-        await runner.manager.remove(service.cover);
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      const service = await runner.manager.findOne(Service, {
+        where: {
+          id,
+          shop: { user: { id: user.sub } },
+        },
+        relations: { cover: true },
+        select: { id: true, cover: { id: true } },
       });
-    } catch (error) {
-      this.logger.error(error);
-    }
+      if (!service) throw new NotFoundException();
+
+      await runner.manager.remove(Service, service);
+      if (service.cover) await runner.manager.remove(KulImage, service.cover);
+    });
   }
 
   async removeCoverAsShopOwner(
     id: number,
     user: ActiveUserData,
   ): Promise<void> {
-    await this.dbTransactionService.runInTransaction(async (runner) => {
-      const image = await runner.manager.findOne(KulImage, {
-        where: {
-          service: { id },
-          shop: { user: { id: user.sub } },
-        },
-      });
-      if (!image) throw new NotFoundException();
-
-      await runner.manager.remove(image);
-      return;
+    const service = await this.repo.findOne({
+      where: { id, shop: { user: { id: user.sub } } },
+      relations: { cover: true, shop: { user: true } },
+      select: { id: true, cover: { id: true }, shop: { user: { id: true } } },
     });
-    return;
+    if (!service?.cover) throw new NotFoundException();
+
+    await this.dbTransactionService.runInTransaction(async (runner) => {
+      await runner.manager.update(Service, { id }, { cover: null as any });
+      await runner.manager.remove(KulImage, service.cover);
+    });
   }
 }

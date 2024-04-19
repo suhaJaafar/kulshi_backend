@@ -8,6 +8,7 @@ import { UserGender, UserRole } from "@app/enums";
 import { restrictUserAccessToRoles } from "@app/utils";
 import { PhoneNumbersService } from "@app/services/phone-numbers.service";
 import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class PhoneAuthenticationService {
@@ -56,7 +57,12 @@ export class PhoneAuthenticationService {
       ["user"],
     );
     if (!phoneNumber?.user) {
-      throw new BadRequestException("Account not found");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "phoneNumber",
+          message: `Account not found`,
+        }),
+      );
     }
     restrictUserAccessToRoles(phoneNumber.user, restrictToRoles);
     return this.authService.generateTokens(phoneNumber.user);

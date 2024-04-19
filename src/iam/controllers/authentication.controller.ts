@@ -8,6 +8,7 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
 } from "@nestjs/common";
 import { CookieOptions, Request, Response } from "express";
 import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
@@ -71,7 +72,7 @@ export class AuthenticationController {
     if (userTicket !== null && typeof userTicket !== "string") {
       await this.refreshTokenIdsStorage.invalidate(userTicket.sub);
     } else {
-      throw new BadRequestException();
+      throw new UnauthorizedException();
     }
 
     if (cookieToken) {
@@ -106,11 +107,11 @@ export class AuthenticationController {
     }
     if (!refreshToken) {
       throw new BadRequestException(
-        GenericValidationError.new(
-          "refreshToken",
-          "Refresh token is required",
-          ValidationConstraint.IsNotEmpty,
-        ),
+        GenericValidationError.errorFrom({
+          property: "refreshToken",
+          message: "Refresh token is required",
+          constraint: ValidationConstraint.IsNotEmpty,
+        }),
       );
     }
 
@@ -119,11 +120,10 @@ export class AuthenticationController {
       tokens = await this.authService.refreshToken({ refreshToken });
     } catch (e) {
       throw new BadRequestException(
-        GenericValidationError.new(
-          "refreshToken",
-          "Invalid refresh token",
-          ValidationConstraint.IsInvalid,
-        ),
+        GenericValidationError.errorFrom({
+          property: "refreshToken",
+          message: "Invalid refresh token",
+        }),
       );
     }
 

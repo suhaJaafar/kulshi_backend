@@ -2,6 +2,8 @@ import {
   ConflictException,
   Injectable,
   Logger,
+  NotAcceptableException,
+  NotFoundException,
   OnModuleInit,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -167,11 +169,11 @@ export class GoogleAuthenticationService implements OnModuleInit {
     if (!user) throw new UnauthorizedException();
 
     if (!user.googleAccount) {
-      throw new ConflictException("User does not have a google account linked");
+      throw new NotFoundException("User does not have a google account linked");
     }
 
     if (!user.facebookAccount && !user.phoneNumber) {
-      throw new ConflictException(
+      throw new NotAcceptableException(
         "This account cannot be unlinked because it is the only authentication option linked to this user",
       );
     }

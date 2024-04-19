@@ -4,6 +4,7 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotAcceptableException,
   UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -30,6 +31,7 @@ import { ChatMessageDto } from "@app/dto/chat-message.dto";
 import { Order } from "src/orders/entities/order.entity";
 import { CreateOrderDto } from "src/orders/dto/create-order.dto";
 import { OrdersService } from "src/orders/services/orders.service";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class ChatService {
@@ -109,10 +111,10 @@ export class ChatService {
       }),
     ]);
     if (!user) throw new UnauthorizedException();
-    if (!shop) throw new BadRequestException("Shop not found");
-    if (!shop.user) throw new BadRequestException("Invalid shop");
+    if (!shop) throw new NotAcceptableException("Shop not found");
+    if (!shop.user) throw new NotAcceptableException("Invalid shop");
     if (user.id === shop.user.id) {
-      throw new BadRequestException("You cannot chat with yourself");
+      throw new NotAcceptableException("You cannot chat with yourself");
     }
 
     const newConversation = await this.conversationRepo.save(
@@ -231,7 +233,13 @@ export class ChatService {
       where: { id },
       relations: { user: true, shop: { user: true } },
     });
-    if (!conversation) throw new BadRequestException("Conversation not found");
+    if (!conversation)
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "id",
+          message: "Conversation not found",
+        }),
+      );
 
     switch (true) {
       case activeUser.sub === conversation.user?.id:
@@ -241,7 +249,7 @@ export class ChatService {
         } else if (conversation.closedBy === ChatParticipantType.Shop) {
           await this.conversationRepo.delete({ id });
         } else {
-          throw new BadRequestException("Conversation already deleted");
+          throw new NotAcceptableException("Conversation already deleted");
         }
         break;
       case activeUser.sub === conversation.shop?.user?.id:
@@ -251,7 +259,7 @@ export class ChatService {
         } else if (conversation.closedBy === ChatParticipantType.User) {
           await this.conversationRepo.delete({ id });
         } else {
-          throw new BadRequestException("Conversation already deleted");
+          throw new NotAcceptableException("Conversation already deleted");
         }
         break;
       default:
@@ -265,7 +273,11 @@ export class ChatService {
     activeUser: ActiveUserData,
   ): Promise<ChatMessageDto> {
     const errors = await validate(dto);
-    if (errors.length) throw new BadRequestException(errors);
+    if (errors.length) {
+      throw new BadRequestException(
+        GenericValidationError.errorFrom(errors as any),
+      );
+    }
 
     const chatMessage = await this.verifyAndMakeMessage(
       conversationId,
@@ -316,7 +328,10 @@ export class ChatService {
     activeUser: ActiveUserData,
   ): Promise<ChatMessageDto> {
     const errors = await validate(dto);
-    if (errors.length) throw new BadRequestException(errors);
+    if (errors.length)
+      throw new BadRequestException(
+        GenericValidationError.errorFrom(errors as any),
+      );
     // TODO: Implement file validation
     // const filePipe = new ParseFileGenericPipe();
     // await filePipe.transform(dto.file);
@@ -356,7 +371,12 @@ export class ChatService {
     activeUser: ActiveUserData,
   ): Promise<ChatMessage> {
     if (typeof conversationId !== "number")
-      throw new BadRequestException(Errors.MissingOrInvalidConversationID);
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "conversationId",
+          message: Errors.MissingOrInvalidConversationID,
+        }),
+      );
     const sender = await this.usersService.findOneById(activeUser.sub, {
       relations: { shop: true },
     });
@@ -368,12 +388,18 @@ export class ChatService {
       relations: { user: true, shop: true },
     });
     // Couldn't find the conversation
-    if (!conversation) throw new BadRequestException("Conversation not found");
+    if (!conversation)
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "conversationId",
+          message: "Conversation not found",
+        }),
+      );
 
     // Conversation is already closed or one of the participants is no longer available (i.e. deleted)
     const { user, shop } = conversation;
     if (conversation.closedBy || !(user && shop)) {
-      throw new BadRequestException("Conversation is closed");
+      throw new NotAcceptableException("Conversation is closed");
     }
 
     // The sender is the shop's client

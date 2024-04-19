@@ -37,24 +37,18 @@ export class UserSubscriber implements EntitySubscriberInterface<User> {
 
       if (shop) {
         await this.searchIndexService.removeShopIndex(shop);
-        this.logger.log("Shop index removed:", `(${shop.id}) ${shop.name}`);
+        this.logger.log(`Shop index removed: ${shop.id}`);
 
         if (shop.services) {
           await this.searchIndexService.removeServiceIndexInBatch(
             shop.services,
           );
-          this.logger.log(
-            "Shop services indexes removed:",
-            shop.services.map((s) => `\n- (${s.id}) ${s.name}`),
-          );
+          this.logger.log("Shop services indexes removed");
         }
 
         if (shop.bundles) {
           await this.searchIndexService.removeBundleIndexInBatch(shop.bundles);
-          this.logger.log(
-            "Shop bundles indexes removed:",
-            shop.bundles.map((b) => `\n- (${b.id}) ${b.name}`),
-          );
+          this.logger.log("Shop bundles indexes removed");
         }
       }
     }

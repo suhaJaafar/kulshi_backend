@@ -1,15 +1,14 @@
 import {
   ArgumentMetadata,
+  BadRequestException,
   Injectable,
   Optional,
   PipeTransform,
 } from "@nestjs/common";
-import {
-  getPropertyPlace,
-  makeGenericError,
-  parseStringDate,
-} from "@app/utils";
+import { getPropertyPlace, parseStringDate } from "@app/utils";
 import { ParseEnumPipeOptions } from "@nestjs/common/pipes/parse-enum.pipe";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
+import { ValidationConstraint } from "@app/enums";
 
 type Options = Pick<ParseEnumPipeOptions, "optional">;
 
@@ -30,16 +29,13 @@ export class ParseDateGenericPipe
     if (!value && this.options?.optional) return undefined;
 
     // Required and invalid
-    throw makeGenericError(
-      [
-        {
-          property: metadata.data as string,
-          constraints: {
-            isDate: "Invalid date format",
-          },
-        },
-      ],
-      getPropertyPlace(metadata.type),
+    throw new BadRequestException(
+      GenericValidationError.errorFrom({
+        property: metadata.data as string,
+        message: "Invalid date format",
+        propertyPlace: getPropertyPlace(metadata.type),
+        constraint: ValidationConstraint.IsDate,
+      }),
     );
   }
 }

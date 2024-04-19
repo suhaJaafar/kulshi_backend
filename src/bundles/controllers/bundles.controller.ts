@@ -13,6 +13,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -101,6 +102,7 @@ export class BundlesController {
     operationId: "getOwnedBundles",
   })
   @ApiOkResponse({ type: BundleDto, isArray: true })
+  @ApiNotAcceptableResponse()
   @ApiUnauthorizedGenericResponse()
   async getOwnedBundles(
     @ActiveUser() user: ActiveUserData,
@@ -126,6 +128,19 @@ export class BundlesController {
     return this.bundlesService.findOneById(id);
   }
 
+  @Get("owned")
+  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Roles(UserRole.Shop)
+  @ApiOperation({
+    summary: "Get own shop bundles",
+    operationId: "getOwnShopBundles",
+  })
+  @ApiOkResponse({ type: BundleDto, isArray: true })
+  @ApiUnauthorizedGenericResponse()
+  getOwnShopServices(@ActiveUser() user: ActiveUserData): Promise<BundleDto[]> {
+    return this.bundlesService.findOwnShopBundles(user);
+  }
+
   @Delete("by-id/:id")
   @HttpCode(HttpStatus.NO_CONTENT)
   @Roles(UserRole.Shop)
@@ -136,6 +151,7 @@ export class BundlesController {
   @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse({ description: "Invalid ID in request" })
   @ApiUnauthorizedGenericResponse({ description: "Unauthorized" })
   async deleteBundleById(

@@ -1,6 +1,7 @@
 import {
   ConflictException,
   Injectable,
+  InternalServerErrorException,
   Logger,
   OnModuleInit,
   UnauthorizedException,
@@ -195,9 +196,15 @@ export class FacebookAuthenticationService implements OnModuleInit {
   ): Promise<FBPublicProfileResponse> {
     try {
       const response = await this.facebookService.getUserData(token);
+      if (!response?.data?.id) {
+        throw new InternalServerErrorException(
+          "Failed to fetch Facebook Account ID",
+        );
+      }
       return response?.data;
     } catch (error) {
       this.logger.error(error);
+      if (error instanceof InternalServerErrorException) throw error;
       throw new UnauthorizedException("Invalid Facebook token");
     }
   }

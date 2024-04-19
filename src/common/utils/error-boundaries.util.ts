@@ -1,5 +1,6 @@
-import { BadRequestException, ConflictException, Logger } from "@nestjs/common";
+import { ConflictException, Logger } from "@nestjs/common";
 import { QueryFailedError } from "typeorm";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 const logger = new Logger("Conflict Boundary");
 
@@ -15,14 +16,10 @@ export function intOutOfRangeBoundary(error: any) {
   const pgIntOutOfRangeCode = "22003";
   if (error?.code === pgIntOutOfRangeCode) {
     logger.error(error);
-    throw new BadRequestException([
-      {
-        property: extractPropertyFromDBError(error),
-        propertyPlace: "BODY",
-        message: error.message,
-        constraint: "Max",
-      },
-    ]);
+    throw GenericValidationError.errorFrom({
+      property: extractPropertyFromDBError(error),
+      message: error.message,
+    });
   }
 }
 

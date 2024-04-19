@@ -1,4 +1,15 @@
-import { PartialType } from "@nestjs/swagger";
-import { CreateGeolocationDto } from "@app/dto/create-geolocation.dto";
+import { IntersectionType, PickType } from "@nestjs/swagger";
+import { KulGeolocation } from "../entities/kul-geolocation.entity";
+import { GeolocationCoordinatesDto } from "@app/dto/geolocation-coordinates.dto";
 
-export class UpdateGeolocationDto extends PartialType(CreateGeolocationDto) {}
+export class UpdateGeolocationDto extends IntersectionType(
+  PickType(KulGeolocation, [
+    "country",
+    "postCode",
+    "state",
+    "street",
+    "houseNumber",
+    "extraInfo",
+  ]),
+  GeolocationCoordinatesDto,
+) {}

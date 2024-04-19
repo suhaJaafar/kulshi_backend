@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { SupportRequestDto } from "@app/dto/support-request.dto";
 import { MailerService } from "@nestjs-modules/mailer";
-import { SupportedLanguages } from "@app/enums";
+import { SupportedLanguages, ValidationConstraint } from "@app/enums";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class SupportService {
@@ -19,7 +20,15 @@ export class SupportService {
     lang: SupportedLanguages,
   ) {
     if (!email && !(phoneNumber && countryCode)) {
-      throw new BadRequestException("Email or phone number is required");
+      const message = "Email or phone number is required";
+      const constraint = ValidationConstraint.IsRequired;
+      throw new BadRequestException(
+        GenericValidationError.errorFrom([
+          { property: "email", message, constraint },
+          { property: "phoneNumber", message, constraint },
+          { property: "countryCode", message, constraint },
+        ]),
+      );
     }
     const contactInfo: { email?: string; phone?: string } = {};
     if (email) contactInfo.email = email;

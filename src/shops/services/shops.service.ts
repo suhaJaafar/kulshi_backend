@@ -5,6 +5,7 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotAcceptableException,
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -33,6 +34,7 @@ import { ShopInfoDto } from "@app/dto/shop-info.dto";
 import { ImageDto } from "@app/dto/image.dto";
 import { ShopDetailedDto } from "@app/dto/shop-detailed.dto";
 import { Category } from "@app/entities/category.entity";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class ShopsService {
@@ -53,7 +55,7 @@ export class ShopsService {
     const user = await this.usersService.findOneById(userId);
 
     if (!user) {
-      throw new NotFoundException("User not found");
+      throw new NotAcceptableException("User not found");
     }
 
     if (user.roles.includes(UserRole.Shop)) {
@@ -61,13 +63,23 @@ export class ShopsService {
     }
 
     if (!categoriesIds.length) {
-      throw new BadRequestException("Categories are required");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "categoriesIds",
+          message: "Categories are required",
+        }),
+      );
     }
 
     const categories = await this.categoriesService.findAllByIds(categoriesIds);
 
     if (categories.length !== categoriesIds.length) {
-      throw new BadRequestException("Some categories were not found");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "categoriesIds",
+          message: "Some categories were not found",
+        }),
+      );
     }
 
     try {
@@ -198,7 +210,13 @@ export class ShopsService {
 
     if (typeof coverId === "number") {
       const cover = await this.imagesService.findOneByShopId(coverId, shop.id);
-      if (!cover) throw new BadRequestException("Cover image not found");
+      if (!cover)
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "coverId",
+            message: "Cover image not found",
+          }),
+        );
       changes.coverId = cover.id;
     }
 
@@ -206,14 +224,19 @@ export class ShopsService {
       const categories =
         await this.categoriesService.findAllByIds(categoriesIds);
       if (categories.length !== categoriesIds.length) {
-        throw new BadRequestException("Some categories were not found");
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "categoriesIds",
+            message: "Some categories were not found",
+          }),
+        );
       }
       changes.categories = categories as Category[];
 
       // Check if services now have a category that is not in the shop's categories
       if (shop.services?.length) {
         if (!shop.categories?.length) {
-          throw new BadRequestException(
+          throw new NotAcceptableException(
             "Shop has services, therefore, it must have at least one category",
           );
         }
@@ -231,7 +254,7 @@ export class ShopsService {
     }
 
     if (!Object.keys(changes).length) {
-      throw new BadRequestException("No changes were provided");
+      throw new NotAcceptableException("No changes were provided");
     }
 
     await this.repo.save({ id: shop.id, ...changes });
@@ -378,7 +401,12 @@ export class ShopsService {
     if (!shop) throw new ForbiddenException();
 
     if (!shop.phoneNumbers?.length) {
-      throw new BadRequestException("Phone number not found");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "phoneNumber",
+          message: "Phone number not found",
+        }),
+      );
     }
 
     const phoneNumberToRemove = shop.phoneNumbers?.find(
@@ -386,7 +414,12 @@ export class ShopsService {
     );
 
     if (!phoneNumberToRemove) {
-      throw new BadRequestException("Phone number not found");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "phoneNumber",
+          message: "Phone number not found",
+        }),
+      );
     }
 
     await this.phoneNumbersService.delete(phoneNumberToRemove.id);
@@ -426,7 +459,14 @@ export class ShopsService {
         where: { id: shopId, active: true },
         select: { id: true },
       });
-      if (!shop) throw new BadRequestException("Invalid shop ID");
+      if (!shop) {
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "shopId",
+            message: "Shop not found",
+          }),
+        );
+      }
 
       const user = await this.usersService.findOneById(activeUser.sub, {
         relations: { favoriteShops: true },
@@ -441,7 +481,7 @@ export class ShopsService {
       );
 
       if (isShopAlreadyAdded) {
-        throw new BadRequestException("Shop is already added to favorites");
+        throw new NotAcceptableException("Shop is already added to favorites");
       }
 
       user.favoriteShops.push(shop);

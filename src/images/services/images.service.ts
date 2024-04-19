@@ -1,7 +1,7 @@
 import {
-  BadRequestException,
   Injectable,
   InternalServerErrorException,
+  NotAcceptableException,
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
@@ -54,7 +54,7 @@ export class ImagesService {
           images: ShopImageDto.Select,
         },
       });
-      if (!shop) throw new BadRequestException("User shop not found");
+      if (!shop) throw new NotAcceptableException("User shop not found");
       const images = (shop.images ?? []).map((i) =>
         ShopImageDto.fromEntity(i, shop),
       );
