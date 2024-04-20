@@ -2,7 +2,10 @@ import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { IsIn, IsOptional, IsString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { findManyDto } from "@app/dto/find-many.dto";
-import { ChatConversationAsUserDto } from "@app/dto/chat-conversation.dto";
+import {
+  ChatConversationAsShopDto,
+  ChatConversationAsUserDto,
+} from "@app/dto/chat-conversation.dto";
 
 const OrderProps: Array<keyof ChatConversationAsUserDto> = [
   "id",
@@ -31,11 +34,11 @@ export class FindChatConversationsAsShopQueryDto extends PaginationQueryDto {
   @IsIn(OrderProps)
   @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof Pick<
-    ChatConversationAsUserDto,
+    ChatConversationAsShopDto,
     "updatedAt" | "closedBy" | "totalMessages"
   >;
 }
 
-export class FindManyChatConversationsAsShopDto extends findManyDto<ChatConversationAsUserDto>(
-  ChatConversationAsUserDto,
+export class FindManyChatConversationsAsShopDto extends findManyDto<ChatConversationAsShopDto>(
+  ChatConversationAsShopDto,
 ) {}
