@@ -12,12 +12,10 @@ import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { FindOneOptions, Raw, Repository } from "typeorm";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { UsersService } from "@app/services/users.service";
-import { FindChatConversationsQueryDto } from "@app/dto/find-chat-conversations-query.dto";
 import { getPaginationResult } from "@app/utils";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { ShopsService } from "@app/services/shops.service";
 import { ChatParticipantType } from "../../../common/enums/chat.enum";
-import { ChatConversationMinimalDto } from "@app/dto/chat-conversation.dto";
 import {
   CreateMediaMessage,
   CreateTextMessageDto,
@@ -29,6 +27,15 @@ import { validate } from "class-validator";
 import { Errors } from "@app/constants";
 import { ChatMessageDto } from "@app/dto/chat-message.dto";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
+import {
+  ChatConversationAsShopDto,
+  ChatConversationAsUserDto,
+  ChatConversationDto,
+} from "@app/dto/chat-conversation.dto";
+import {
+  FindChatConversationsAsShopQueryDto,
+  FindChatConversationsAsUserQueryDto,
+} from "@app/dto/find-chat-conversations-query.dto";
 
 @Injectable()
 export class ChatService {
@@ -99,7 +106,7 @@ export class ChatService {
   async createConversation(
     activeUser: ActiveUserData,
     shopId: string,
-  ): Promise<ChatConversationMinimalDto> {
+  ): Promise<ChatConversationDto> {
     const [user, shop] = await Promise.all([
       this.usersService.findOneById(activeUser.sub),
       this.shopsService.findOneById(shopId, {
@@ -118,51 +125,50 @@ export class ChatService {
     );
     return {
       id: newConversation.id,
-      createdAt: newConversation.createdAt,
       updatedAt: newConversation.updatedAt,
       closedBy: newConversation.closedBy,
-      shop: newConversation.shop,
+      totalMessages: 0,
     };
   }
 
   async findAllChatConversationsAsUser(
     activeUser: ActiveUserData,
-    params: FindChatConversationsQueryDto,
-  ): Promise<FindManyResponse<ChatConversation>> {
+    params: FindChatConversationsAsUserQueryDto,
+  ): Promise<FindManyResponse<ChatConversationAsUserDto>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<ChatConversation>({
       repo: this.conversationRepo,
+      select: ChatConversationAsUserDto.Select,
       params,
       queryFields: ["id"],
       filters: {
         user: activeUser.sub,
       },
       customQuery: (query) => {
-        query.andWhere(
-          `"${query.alias}"."closedBy" IS DISTINCT FROM :closedBy`,
-          {
-            closedBy: ChatParticipantType.User,
-          },
-        );
-        // Join shop entity
-        query.innerJoinAndSelect(`${query.alias}.shop`, "shop");
-        // Join shop images entities
-        query.innerJoinAndSelect("shop.images", "shopImages");
+        query
+          .leftJoin(`shop.images`, "cover", "cover.id = shop.coverId")
+          .addSelect(["cover.id", "cover.url", "cover.alt"]);
       },
     });
 
-    return { data, total, offset, limit };
+    return {
+      data: data.map(ChatConversationAsUserDto.fromEntity),
+      total,
+      offset,
+      limit,
+    };
   }
 
   async findAllChatConversationsAsShop(
     activeUser: ActiveUserData,
-    params: FindChatConversationsQueryDto,
-  ): Promise<FindManyResponse<ChatConversation>> {
+    params: FindChatConversationsAsShopQueryDto,
+  ): Promise<FindManyResponse<ChatConversationAsShopDto>> {
     const { offset = 0, limit = 10 } = params;
     const shop = await this.shopsService.findOneByUserId(activeUser.sub);
     if (!shop) throw new UnauthorizedException();
     const [data, total] = await getPaginationResult<ChatConversation>({
       repo: this.conversationRepo,
+      select: ChatConversationAsShopDto.Select,
       params,
       queryFields: ["id"],
       filters: {
@@ -171,35 +177,23 @@ export class ChatService {
       customQuery: (query) => {
         query.andWhere(
           `"${query.alias}"."closedBy" IS DISTINCT FROM :closedBy`,
-          {
-            closedBy: ChatParticipantType.Shop,
-          },
+          { closedBy: ChatParticipantType.Shop },
         );
-        // Join user entity
-        query.innerJoinAndSelect(`${query.alias}.user`, "user");
-        // Select image from table "image" where "userId" = :userId
-        query.leftJoin("user.image", "userImage");
-        query.select([
-          `${query.alias}.id`,
-          `${query.alias}.createdAt`,
-          `${query.alias}.updatedAt`,
-          `${query.alias}.closedBy`,
-          "user.displayName",
-          "userImage",
-        ]);
-
-        // And has at least 1 message
-        query.innerJoinAndSelect(`${query.alias}.messages`, "messages");
       },
     });
 
-    return { data, total, offset, limit };
+    return {
+      data: data.map(ChatConversationAsShopDto.fromEntity),
+      total,
+      offset,
+      limit,
+    };
   }
 
   async findConversationWithShop(
     activeUser: ActiveUserData,
     shopId: string,
-  ): Promise<ChatConversationMinimalDto | null> {
+  ): Promise<ChatConversationDto | null> {
     const openConversation = await this.conversationRepo.findOne({
       relations: { shop: true },
       where: {
@@ -211,13 +205,15 @@ export class ChatService {
       },
     });
     if (!openConversation) return null;
+    const totalMessages = await this.messageRepo.count({
+      where: { conversation: { id: openConversation.id } },
+    });
 
     return {
       id: openConversation.id,
-      createdAt: openConversation.createdAt,
       updatedAt: openConversation.updatedAt,
       closedBy: openConversation.closedBy,
-      shop: openConversation.shop,
+      totalMessages,
     };
   }
 
