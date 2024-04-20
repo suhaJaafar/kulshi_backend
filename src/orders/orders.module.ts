@@ -21,7 +21,7 @@ import { ChatConversation } from "@app/entities/chat-conversation.entity";
     BundlesModule,
     UsersModule,
     ShopsModule,
-    forwardRef(() => EventsModule)
+    forwardRef(() => EventsModule),
   ],
   controllers: [OrdersController, OrderStatusController],
   providers: [OrdersService, OrderStatusService, DbTransactionService],

@@ -47,7 +47,7 @@ export class OrdersService {
 
   async create(
     activeUser: ActiveUserData,
-    { shopId, services, bundles,conversationId,  ...dto }: CreateOrderDto,
+    { shopId, services, bundles, conversationId, ...dto }: CreateOrderDto,
   ): Promise<Order> {
     const user = await this.usersService.findOneById(activeUser.sub);
     if (!user) throw new UnauthorizedException();
@@ -57,9 +57,14 @@ export class OrdersService {
       throw new BadRequestException(`No shop found matching the ID: ${shop}`);
     }
 
-    const conversation = await this.chatService.findConversationWithShop(activeUser, shopId);
+    const conversation = await this.chatService.findConversationWithShop(
+      activeUser,
+      shopId,
+    );
     if (!conversation) {
-      throw new BadRequestException(`The shop is not part of the conversation ${conversationId}`);
+      throw new BadRequestException(
+        `The shop is not part of the conversation ${conversationId}`,
+      );
     }
 
     try {
@@ -130,8 +135,7 @@ export class OrdersService {
     }
   }
 
-  async getBundleDetails(bundles: BundleDetail[],
-) {
+  async getBundleDetails(bundles: BundleDetail[]) {
     try {
       const allBundlesResponse = await this.bundlesService.findAll({});
       const allFetchedBundles = allBundlesResponse.data;

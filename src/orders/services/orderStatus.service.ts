@@ -21,7 +21,6 @@ import { UserRole } from "@app/enums";
 
 @Injectable()
 export class OrderStatusService {
-
   private readonly logger = new Logger(OrderStatusService.name);
 
   constructor(
@@ -218,5 +217,5 @@ export class OrderStatusService {
       this.logger.error(err);
       throw new InternalServerErrorException("Failed to cancel order");
     }
-  }  
+  }
 }

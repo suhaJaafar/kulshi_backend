@@ -43,7 +43,7 @@ export class Order {
   statusMessage?: string;
 
   @Column()
-  cancelationReason: string
+  cancelationReason: string;
 
   @ManyToOne(() => Shop, (shop) => shop.orders, {
     cascade: true,

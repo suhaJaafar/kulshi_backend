@@ -10,10 +10,9 @@ export enum EmitEvents {
   ChatError = "chat_error",
   SocketConnect = "connect",
   SocketConnectError = "connect_error",
-  SocketDisconnect = "disconnect", 
+  SocketDisconnect = "disconnect",
   OrderStatusUpdated = "order_status_updated",
   OrderStatusError = "order_status_error",
-
 }
 
 export enum ListenEvents {
@@ -24,7 +23,6 @@ export enum ListenEvents {
 export class ChatListenEvents implements Record<ListenEvents, any> {
   chat_message: (payload: CreateTextMessageDto | Buffer) => void;
   update_order_status: (payload: CreateOrderDto | Buffer) => void;
-
 }
 
 export class ChatEmitEvents implements Record<EmitEvents, any> {
@@ -33,7 +31,7 @@ export class ChatEmitEvents implements Record<EmitEvents, any> {
   create_order: (payload: CreateOrderDto) => void;
   order_status_updated: (payload: CreateOrderStatusDto) => void;
   order_completed: (orderId: number) => void;
-  order_status_error:  (payload: ChatMessageStatus) => void;
+  order_status_error: (payload: ChatMessageStatus) => void;
   connect: () => void;
   connect_error: () => void;
   disconnect: () => void;

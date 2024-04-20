@@ -10,56 +10,52 @@ import { ShopInfoDto } from "@app/dto/shop-info.dto";
 import { UserProfileDto } from "@app/dto/user-profile.dto";
 
 export class OrderDto extends PickType(Order, [
-    "id",
-    "totalPrice",
-    "statusMessage",
-    "snapshot",
-    "cancelationReason",
-    
-  ]) {
-    @ApiProperty({ type: OrderStatus, nullable: true })
-    orderStatuses?: OrderStatus[];
-  
-    @ApiProperty({ type: ShopInfoDto, nullable: true })
-    shop?: ShopInfoDto;
+  "id",
+  "totalPrice",
+  "statusMessage",
+  "snapshot",
+  "cancelationReason",
+]) {
+  @ApiProperty({ type: OrderStatus, nullable: true })
+  orderStatuses?: OrderStatus[];
 
-    @ApiProperty({ type: ChatConversation, nullable: true })
-    conversation?: ChatConversation;
-  
-    @ApiProperty({ type: UserProfileDto, nullable: true })
-    user?: UserProfileDto;
-  
-    static get Select(): FindOptionsSelect<Order> {
-      return {
-        id: true,
-        totalPrice: true,
-        statusMessage: true,
-        snapshot: true,
-          cancelationReason: true,
-          shop: ShopInfoDto.Select,
-      };
-    }
-  
-    static get Relations(): FindOptionsRelations<Order> {
-        return {
-            shop: true,
-            user: true,
-            orderStatuses: true,
-          };
-      }
+  @ApiProperty({ type: ShopInfoDto, nullable: true })
+  shop?: ShopInfoDto;
 
-    
-  
-    static fromEntity(entity: Order): OrderDto {
+  @ApiProperty({ type: ChatConversation, nullable: true })
+  conversation?: ChatConversation;
+
+  @ApiProperty({ type: UserProfileDto, nullable: true })
+  user?: UserProfileDto;
+
+  static get Select(): FindOptionsSelect<Order> {
     return {
-        id: entity.id,
-        totalPrice: entity.totalPrice,
-        statusMessage: entity.statusMessage,
-        snapshot: entity.snapshot,
-        cancelationReason: entity.cancelationReason,
-        shop: entity.shop ? ShopInfoDto.fromEntity(entity.shop) : undefined,
-        user: entity.user ? UserProfileDto.fromEntity(entity.user) : undefined,
-
-      };
-    }
+      id: true,
+      totalPrice: true,
+      statusMessage: true,
+      snapshot: true,
+      cancelationReason: true,
+      shop: ShopInfoDto.Select,
+    };
   }
+
+  static get Relations(): FindOptionsRelations<Order> {
+    return {
+      shop: true,
+      user: true,
+      orderStatuses: true,
+    };
+  }
+
+  static fromEntity(entity: Order): OrderDto {
+    return {
+      id: entity.id,
+      totalPrice: entity.totalPrice,
+      statusMessage: entity.statusMessage,
+      snapshot: entity.snapshot,
+      cancelationReason: entity.cancelationReason,
+      shop: entity.shop ? ShopInfoDto.fromEntity(entity.shop) : undefined,
+      user: entity.user ? UserProfileDto.fromEntity(entity.user) : undefined,
+    };
+  }
+}

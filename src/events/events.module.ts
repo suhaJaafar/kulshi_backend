@@ -25,7 +25,7 @@ import { OrdersService } from "src/orders/services/orders.service";
     CloudinaryModule,
     UsersModule,
     ShopsModule,
-    forwardRef(() => OrdersModule)
+    forwardRef(() => OrdersModule),
   ],
   exports: [ChatService],
   providers: [

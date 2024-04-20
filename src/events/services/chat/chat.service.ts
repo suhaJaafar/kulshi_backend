@@ -295,16 +295,16 @@ export class ChatService {
     return newMessage;
   }
 
-    async createOrderMessage(
-      conversationId: number,
-      dto: CreateOrderDto,
-      activeUser: ActiveUserData,
-    ): Promise<ChatMessageDto> {
-      const errors = await validate(dto);
-      if (errors.length) throw new BadRequestException(errors);
-      const order = await this.ordersService.create(activeUser, dto);
-      try {
-        const chatMessage = await this.verifyAndMakeMessage(
+  async createOrderMessage(
+    conversationId: number,
+    dto: CreateOrderDto,
+    activeUser: ActiveUserData,
+  ): Promise<ChatMessageDto> {
+    const errors = await validate(dto);
+    if (errors.length) throw new BadRequestException(errors);
+    const order = await this.ordersService.create(activeUser, dto);
+    try {
+      const chatMessage = await this.verifyAndMakeMessage(
         conversationId,
         activeUser,
       );
@@ -316,12 +316,12 @@ export class ChatService {
         ...newMessage
       } = await this.messageRepo.save(chatMessage);
       return newMessage;
-      } catch (error) {
-        this.logger.error(error);
-        throw new InternalServerErrorException("Failed to creste order");
-      }
+    } catch (error) {
+      this.logger.error(error);
+      throw new InternalServerErrorException("Failed to creste order");
     }
-  
+  }
+
   async createMediaMessage(
     conversationId: number,
     dto: CreateMediaMessage,
