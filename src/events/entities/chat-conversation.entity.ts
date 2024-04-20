@@ -51,6 +51,7 @@ export class ChatConversation {
     enum: ChatParticipantType,
     enumName: "ChatParticipantType",
     nullable: true,
+    required: false,
   })
   closedBy?: ChatParticipantType | null;
 
