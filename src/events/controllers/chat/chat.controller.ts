@@ -31,7 +31,6 @@ import {
 } from "@app/decorators";
 import { JoinConversationDto } from "@app/dto/join-conversation.dto";
 import { ChatService } from "@app/services/chat/chat.service";
-import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ParseIntGenericPipe } from "@app/pipes";
 import {
   FindChatConversationsAsShopQueryDto,
@@ -50,6 +49,10 @@ import {
   ChatConversationAsUserDto,
   ChatConversationDto,
 } from "@app/dto/chat-conversation.dto";
+import {
+  ChatConversationDetailedAsShopDto,
+  ChatConversationDetailedAsUserDto,
+} from "@app/dto/chat-conversation-detailed.dto";
 
 @Controller("chat")
 @ApiTags(Tag.Chat)
@@ -93,20 +96,43 @@ export class ChatController {
 
   @Get("by-id/:id")
   @ApiOperation({
-    operationId: "getConversationById",
-    summary: "Get a conversation by id",
+    operationId: "getConversationByIdAsUser",
+    summary: "Get a conversation by id as user",
   })
   @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({
-    type: ChatConversation,
+    type: ChatConversationDetailedAsUserDto,
     description: "The conversation entity",
   })
   @ApiBadRequestGenericResponse()
-  async getConversationById(
+  async getConversationByIdAsUser(
     @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<ChatConversation> {
-    const conversation = await this.chatService.findConversationById(
+  ): Promise<ChatConversationDetailedAsUserDto> {
+    const conversation = await this.chatService.findConversationByIdAsUser(
+      id,
+      activeUser,
+    );
+    if (!conversation) throw new NotFoundException();
+    return conversation;
+  }
+
+  @Get("by-id-as-shop/:id")
+  @ApiOperation({
+    operationId: "getConversationByIdAsShop",
+    summary: "Get a conversation by id as shop",
+  })
+  @ApiParam({ name: "id", type: "integer" })
+  @ApiOkResponse({
+    type: ChatConversationDetailedAsShopDto,
+    description: "The conversation entity",
+  })
+  @ApiBadRequestGenericResponse()
+  async getConversationByIdAsShop(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param("id", ParseIntGenericPipe) id: number,
+  ): Promise<ChatConversationDetailedAsShopDto> {
+    const conversation = await this.chatService.findConversationByIdAsShop(
       id,
       activeUser,
     );

@@ -13,7 +13,6 @@ import { FindOneOptions, Raw, Repository } from "typeorm";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { UsersService } from "@app/services/users.service";
 import { getPaginationResult } from "@app/utils";
-import { DbTransactionService } from "@app/services/db-transaction.service";
 import { ShopsService } from "@app/services/shops.service";
 import { ChatParticipantType } from "../../../common/enums/chat.enum";
 import {
@@ -36,6 +35,10 @@ import {
   FindChatConversationsAsShopQueryDto,
   FindChatConversationsAsUserQueryDto,
 } from "@app/dto/find-chat-conversations-query.dto";
+import {
+  ChatConversationDetailedAsShopDto,
+  ChatConversationDetailedAsUserDto,
+} from "@app/dto/chat-conversation-detailed.dto";
 
 @Injectable()
 export class ChatService {
@@ -48,9 +51,40 @@ export class ChatService {
     private readonly messageRepo: Repository<ChatMessage>,
     private readonly usersService: UsersService,
     private readonly shopsService: ShopsService,
-    private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
   ) {}
+
+  async findConversationByIdAsUser(
+    id: number,
+    activeUser: ActiveUserData,
+  ): Promise<ChatConversationDetailedAsUserDto | null> {
+    const conversation = await this.conversationRepo.findOne({
+      select: ChatConversationDetailedAsUserDto.Select,
+      relations: ChatConversationDetailedAsUserDto.Relations,
+      where: {
+        id,
+        user: { id: activeUser.sub },
+      },
+    });
+    if (!conversation) return null;
+    return ChatConversationDetailedAsUserDto.fromEntity(conversation);
+  }
+
+  async findConversationByIdAsShop(
+    id: number,
+    activeUser: ActiveUserData,
+  ): Promise<ChatConversationDetailedAsShopDto | null> {
+    const conversation = await this.conversationRepo.findOne({
+      select: ChatConversationDetailedAsShopDto.Select,
+      relations: ChatConversationDetailedAsShopDto.Relations,
+      where: {
+        id,
+        shop: { user: { id: activeUser.sub } },
+      },
+    });
+    if (!conversation) return null;
+    return ChatConversationDetailedAsShopDto.fromEntity(conversation);
+  }
 
   async findConversationById(
     id: number,
