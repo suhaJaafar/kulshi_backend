@@ -9,7 +9,7 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
-import { FindOneOptions, Raw, Repository } from "typeorm";
+import { Raw, Repository } from "typeorm";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { UsersService } from "@app/services/users.service";
 import { getPaginationResult } from "@app/utils";
@@ -35,10 +35,10 @@ import {
   FindChatConversationsAsShopQueryDto,
   FindChatConversationsAsUserQueryDto,
 } from "@app/dto/find-chat-conversations-query.dto";
-import {
-  ChatConversationDetailedAsShopDto,
-  ChatConversationDetailedAsUserDto,
-} from "@app/dto/chat-conversation-detailed.dto";
+import { GetShopsDto } from "@app/dto/get-shops.dto";
+import { ChatConversationDetailedDto } from "@app/dto/chat-conversation-detailed.dto";
+import { ImagesService } from "@app/services/images.service";
+import { ImageDto } from "@app/dto/image.dto";
 
 @Injectable()
 export class ChatService {
@@ -51,90 +51,38 @@ export class ChatService {
     private readonly messageRepo: Repository<ChatMessage>,
     private readonly usersService: UsersService,
     private readonly shopsService: ShopsService,
+    private readonly imagesService: ImagesService,
     private readonly cloudinaryService: CloudinaryService,
   ) {}
-
-  async findConversationByIdAsUser(
-    id: number,
-    activeUser: ActiveUserData,
-  ): Promise<ChatConversationDetailedAsUserDto | null> {
-    const conversation = await this.conversationRepo.findOne({
-      select: ChatConversationDetailedAsUserDto.Select,
-      relations: ChatConversationDetailedAsUserDto.Relations,
-      where: {
-        id,
-        user: { id: activeUser.sub },
-      },
-    });
-    if (!conversation) return null;
-    return ChatConversationDetailedAsUserDto.fromEntity(conversation);
-  }
-
-  async findConversationByIdAsShop(
-    id: number,
-    activeUser: ActiveUserData,
-  ): Promise<ChatConversationDetailedAsShopDto | null> {
-    const conversation = await this.conversationRepo.findOne({
-      select: ChatConversationDetailedAsShopDto.Select,
-      relations: ChatConversationDetailedAsShopDto.Relations,
-      where: {
-        id,
-        shop: { user: { id: activeUser.sub } },
-      },
-    });
-    if (!conversation) return null;
-    return ChatConversationDetailedAsShopDto.fromEntity(conversation);
-  }
 
   async findConversationById(
     id: number,
     activeUser: ActiveUserData,
-  ): Promise<ChatConversation | null> {
-    const commonOptions: FindOneOptions<ChatConversation> = {
-      select: {
-        user: {
-          givenName: true,
-          familyName: true,
-        },
-        shop: {
-          id: true,
-          name: true,
-          bio: true,
-          images: true,
-          coverId: true,
-        },
-      },
-      relations: {
-        messages: { image: true },
-        user: { image: true },
-        shop: { images: true },
-      },
-      order: {
-        messages: {
-          createdAt: "ASC",
-        },
-      },
-    };
-
-    const conversationAsUser = await this.conversationRepo.findOne({
-      ...commonOptions,
-      where: {
-        id,
-        user: { id: activeUser.sub },
-      },
+  ): Promise<ChatConversationDetailedDto | null> {
+    const conversation = await this.conversationRepo.findOne({
+      select: ChatConversationDetailedDto.Select,
+      relations: ChatConversationDetailedDto.Relations,
+      where: [
+        { id, user: { id: activeUser.sub } },
+        { id, shop: { user: { id: activeUser.sub } } },
+      ],
     });
-    if (conversationAsUser) return conversationAsUser;
 
-    const conversationAsShop = await this.conversationRepo.findOne({
-      ...commonOptions,
-      where: {
-        id,
-        shop: { user: { id: activeUser.sub } },
-      },
-    });
-    if (conversationAsShop) return conversationAsShop;
+    if (!conversation) return null;
+    const output = ChatConversationDetailedDto.fromEntity(conversation);
 
-    return null;
+    if (output.shop && conversation.shop?.coverId) {
+      const image = await this.imagesService.findOneById(
+        conversation.shop.coverId,
+        { select: ImageDto.Select },
+      );
+
+      if (image) {
+        output.shop.cover = ImageDto.fromEntity(image);
+      }
+    }
+
+    return output;
   }
 
   async createConversation(
@@ -179,9 +127,7 @@ export class ChatService {
         user: activeUser.sub,
       },
       customQuery: (query) => {
-        query
-          .leftJoin(`shop.images`, "cover", "cover.id = shop.coverId")
-          .addSelect(["cover.id", "cover.url", "cover.alt"]);
+        GetShopsDto.queryCover(query, "shop");
       },
     });
 

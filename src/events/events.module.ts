@@ -13,6 +13,7 @@ import { JwtModule } from "@nestjs/jwt";
 import { jwtConfig } from "@app/configs";
 import { ConfigModule } from "@nestjs/config";
 import { CloudinaryModule } from "@app/vendors/cloudinary";
+import { ImagesModule } from "../images/images.module";
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { CloudinaryModule } from "@app/vendors/cloudinary";
     CloudinaryModule,
     UsersModule,
     ShopsModule,
+    ImagesModule,
   ],
   providers: [
     EventsGateway,

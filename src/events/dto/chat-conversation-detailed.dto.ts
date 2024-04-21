@@ -13,18 +13,28 @@ export class ChatConversationDetailedDto extends PickType(ChatConversation, [
   @ApiProperty({ type: ChatMessageDto, isArray: true })
   messages: ChatMessageDto[];
 
+  @ApiProperty({ type: GetShopsDto })
+  shop: GetShopsDto;
+
+  @ApiProperty({ type: UserDto })
+  user: UserDto;
+
   static get Select(): FindOptionsSelect<ChatConversation> {
     return {
       id: true,
       updatedAt: true,
       closedBy: true,
       messages: ChatMessageDto.Select,
+      user: UserDto.Select,
+      shop: GetShopsDto.Select,
     };
   }
 
   static get Relations(): FindOptionsRelations<ChatConversation> {
     return {
       messages: ChatMessageDto.Relations,
+      user: UserDto.Relations,
+      shop: true,
     };
   }
 
@@ -34,62 +44,8 @@ export class ChatConversationDetailedDto extends PickType(ChatConversation, [
       updatedAt: entity.updatedAt,
       closedBy: entity.closedBy,
       messages: entity.messages.map(ChatMessageDto.fromEntity),
-    };
-  }
-}
-
-export class ChatConversationDetailedAsUserDto extends ChatConversationDetailedDto {
-  @ApiProperty({ type: GetShopsDto })
-  shop: GetShopsDto;
-
-  static get Select(): FindOptionsSelect<ChatConversation> {
-    return {
-      ...ChatConversationDetailedDto.Select,
-      shop: GetShopsDto.Select,
-    };
-  }
-
-  static get Relations(): FindOptionsRelations<ChatConversation> {
-    return {
-      ...ChatConversationDetailedDto.Relations,
-      shop: true,
-    };
-  }
-
-  static fromEntity(
-    entity: ChatConversation,
-  ): ChatConversationDetailedAsUserDto {
-    return {
-      ...ChatConversationDetailedDto.fromEntity(entity),
-      shop: GetShopsDto.fromEntity(entity.shop!),
-    };
-  }
-}
-
-export class ChatConversationDetailedAsShopDto extends ChatConversationDetailedDto {
-  @ApiProperty({ type: UserDto })
-  user: UserDto;
-
-  static get Select(): FindOptionsSelect<ChatConversation> {
-    return {
-      ...ChatConversationDetailedDto.Select,
-      user: UserDto.Select,
-    };
-  }
-
-  static get Relations(): FindOptionsRelations<ChatConversation> {
-    return {
-      ...ChatConversationDetailedDto.Relations,
-      user: UserDto.Relations,
-    };
-  }
-
-  static fromEntity(
-    entity: ChatConversation,
-  ): ChatConversationDetailedAsShopDto {
-    return {
-      ...ChatConversationDetailedDto.fromEntity(entity),
       user: UserDto.fromEntity(entity.user!),
+      shop: GetShopsDto.fromEntity(entity.shop!),
     };
   }
 }

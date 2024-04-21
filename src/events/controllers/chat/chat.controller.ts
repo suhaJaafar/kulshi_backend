@@ -49,10 +49,7 @@ import {
   ChatConversationAsUserDto,
   ChatConversationDto,
 } from "@app/dto/chat-conversation.dto";
-import {
-  ChatConversationDetailedAsShopDto,
-  ChatConversationDetailedAsUserDto,
-} from "@app/dto/chat-conversation-detailed.dto";
+import { ChatConversationDetailedDto } from "@app/dto/chat-conversation-detailed.dto";
 
 @Controller("chat")
 @ApiTags(Tag.Chat)
@@ -96,43 +93,20 @@ export class ChatController {
 
   @Get("by-id/:id")
   @ApiOperation({
-    operationId: "getConversationByIdAsUser",
-    summary: "Get a conversation by id as user",
+    operationId: "getConversationById",
+    summary: "Get a conversation by id",
   })
   @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({
-    type: ChatConversationDetailedAsUserDto,
+    type: ChatConversationDetailedDto,
     description: "The conversation entity",
   })
   @ApiBadRequestGenericResponse()
-  async getConversationByIdAsUser(
+  async getConversationById(
     @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<ChatConversationDetailedAsUserDto> {
-    const conversation = await this.chatService.findConversationByIdAsUser(
-      id,
-      activeUser,
-    );
-    if (!conversation) throw new NotFoundException();
-    return conversation;
-  }
-
-  @Get("by-id-as-shop/:id")
-  @ApiOperation({
-    operationId: "getConversationByIdAsShop",
-    summary: "Get a conversation by id as shop",
-  })
-  @ApiParam({ name: "id", type: "integer" })
-  @ApiOkResponse({
-    type: ChatConversationDetailedAsShopDto,
-    description: "The conversation entity",
-  })
-  @ApiBadRequestGenericResponse()
-  async getConversationByIdAsShop(
-    @ActiveUser() activeUser: ActiveUserData,
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<ChatConversationDetailedAsShopDto> {
-    const conversation = await this.chatService.findConversationByIdAsShop(
+  ): Promise<ChatConversationDetailedDto> {
+    const conversation = await this.chatService.findConversationById(
       id,
       activeUser,
     );
