@@ -8,8 +8,10 @@ export class ChatMessageDto extends PickType(ChatMessage, [
   "content",
   "participantType",
   "createdAt",
-  "image",
 ]) {
+  @ApiProperty({ type: ImageDto, nullable: true })
+  image?: ImageDto;
+
   static get Select(): FindOptionsSelect<ChatMessage> {
     return {
       id: true,
