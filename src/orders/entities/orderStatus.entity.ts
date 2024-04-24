@@ -8,6 +8,7 @@ import {
   Index,
   ManyToOne,
   PrimaryGeneratedColumn,
+  Unique,
   UpdateDateColumn,
 } from "typeorm";
 import { Order } from "./order.entity";
@@ -15,6 +16,7 @@ import { Order } from "./order.entity";
 type Relations = keyof Pick<OrderStatus, "order">;
 type PartialRelations = Partial<Pick<OrderStatus, Relations>>;
 
+@Unique(["status", "orderId"])
 @Entity()
 export class OrderStatus {
   @PrimaryGeneratedColumn()

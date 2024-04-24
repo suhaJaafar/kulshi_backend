@@ -23,7 +23,6 @@ import { SnapshotInterface } from "../dto/OrderSnapshot";
 type Relations = keyof Pick<Order, "user" | "seed" | "shop" | "orderStatuses">;
 type PartialRelations = Partial<Pick<Order, Relations>>;
 
-@Unique('orderStatuses', ['orderStatuses'])
 @Entity()
 export class Order {
   @PrimaryGeneratedColumn("uuid")
