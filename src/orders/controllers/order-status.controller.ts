@@ -33,7 +33,7 @@ export class OrderStatusController {
   @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Accept by ID",
-    operationId: "updateOrderToAccept",
+    operationId: "AcceptOrder",
   })
   @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
@@ -50,7 +50,7 @@ export class OrderStatusController {
   @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Start by ID",
-    operationId: "updateOrderToStart",
+    operationId: "StartOrder",
   })
   @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
@@ -68,7 +68,7 @@ export class OrderStatusController {
   @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Complete by ID",
-    operationId: "updateOrderToComplete",
+    operationId: "CompleteOrder",
   })
   @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
@@ -86,7 +86,7 @@ export class OrderStatusController {
   @Roles(UserRole.User)
   @ApiOperation({
     summary: "Update Order To Cancel by ID",
-    operationId: "updateOrderToCancel",
+    operationId: "CancelOrder",
   })
   @ApiParam({ name: "id", type: String })
   @ApiBody({ type: UpdateSatusMessageDto })
@@ -106,7 +106,7 @@ export class OrderStatusController {
   @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update Order To Cancel by Admin",
-    operationId: "updateOrderToCancelAsAdmin",
+    operationId: "CancleOrderAsAdmin",
   })
   @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
@@ -123,7 +123,7 @@ export class OrderStatusController {
   @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Reject by ID",
-    operationId: "updateOrderToReject",
+    operationId: "rejectOrder",
   })
   @ApiParam({ name: "id", type: String })
   @ApiBody({ type: UpdateSatusMessageDto })
