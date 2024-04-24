@@ -38,7 +38,7 @@ import {
   FindManyOrdersDto,
   FindOrdersQueryDto,
 } from "../dto/find-orders-query.dto";
-import { OrderDto } from "../dto/order.dto";
+import { OrderAsShopDto, OrderDto } from "../dto/order.dto";
 
 @Controller("orders")
 @ApiInternalServerErrorGenericResponse()
@@ -52,7 +52,7 @@ export class OrdersController {
   @Roles(UserRole.Shop)
   @ApiOperation({ summary: "Create Order", operationId: "createOrder" })
   @ApiBody({ type: CreateOrderDto })
-  @ApiCreatedResponse({ type: OrderDto })
+  @ApiCreatedResponse({ type: OrderAsShopDto })
   @ApiBadRequestGenericResponse()
   async create(
     @ActiveUser() activeUser: ActiveUserData,

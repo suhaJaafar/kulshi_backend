@@ -1,26 +1,10 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsArray, IsUUID, isUUID } from "class-validator";
-import { ServiceOrderDto } from "./service-order.dto";
 import { BundleOrderDto } from "./bundle-order.dto";
+import { ServiceOrderDto } from "./service-order.dto";
 
-export class OrderSnapshot {
-
-    @ApiProperty({ })
-    @IsUUID()
-    userId: string;
-
-    @ApiProperty({ })
-    @IsUUID()
+export interface SnapshotInterface {
+    user: string;
     shopId: string;
-
-    @ApiProperty({ })
     shopName: string;
-
-    @ApiProperty()
-    @IsArray()
     services: ServiceOrderDto[];
-
-    @ApiProperty()
-    @IsArray()
     bundles: BundleOrderDto[];
-}
+  }

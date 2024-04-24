@@ -64,7 +64,7 @@ export class OrdersService {
             shop,
             orderStatuses: [orderStatus],
             snapshot: {
-              userId: activeUser.sub,
+              user: activeUser.sub,
               shopId: shop.id,
               shopName: shop.name,
               services: services,

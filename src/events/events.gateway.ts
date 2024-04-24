@@ -161,7 +161,7 @@ export class EventsGateway
   @SubscribeMessage(ListenEvents.UpdateOrderStatus)
   async handleUpdateOrderStatus(
     @MessageBody()
-    data: { orderId: string; status: OrderStatusTypes; statusMessage?: string },
+    data: { orderId: string; status: OrderStatusTypes; statusMessage?: string, updatedAt: Date },
     @ConnectedSocket() client: Socket,
   ): Promise<void> {
     try {
@@ -172,28 +172,28 @@ export class EventsGateway
           if (!activeUser.roles.includes(UserRole.User)) {
             throw new Error("Unauthorized: Only users can accept orders.");
           }
-          await this.orderStatusService.acceptOrder(data.orderId);
+          await this.orderStatusService.acceptOrder(data.orderId, activeUser);
           break;
 
         case OrderStatusTypes.Started:
           if (!activeUser.roles.includes(UserRole.Shop)) {
             throw new Error("Unauthorized: Only shops can start orders.");
           }
-          await this.orderStatusService.startedOrder(data.orderId);
+          await this.orderStatusService.startedOrder(data.orderId, activeUser);
           break;
 
         case OrderStatusTypes.Completed:
           if (!activeUser.roles.includes(UserRole.Shop)) {
             throw new Error("Unauthorized: Only shops can complete orders.");
           }
-          await this.orderStatusService.completedOrder(data.orderId);
+          await this.orderStatusService.completedOrder(data.orderId, activeUser);
           break;
 
         case OrderStatusTypes.Canceled:
           if (!activeUser.roles.includes(UserRole.Shop)) {
             throw new Error("Unauthorized: Only shops can cancel orders.");
           }
-          await this.orderStatusService.cancelOrder(data.orderId, {
+          await this.orderStatusService.cancelOrder(activeUser, data.orderId, {
             statusMessage: data.statusMessage || "",
           });
           break;
@@ -204,7 +204,7 @@ export class EventsGateway
           }
           await this.orderStatusService.rejectOrder(data.orderId, {
             statusMessage: data.statusMessage || "",
-          });
+          },activeUser);
           break;
 
         default:

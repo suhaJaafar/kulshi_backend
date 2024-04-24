@@ -5,6 +5,7 @@ import {
   ApiBadRequestGenericResponse,
   ApiUnauthorizedGenericResponse,
   ApiInternalServerErrorGenericResponse,
+  ActiveUser,
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { ParseIntGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
@@ -39,9 +40,10 @@ export class OrderStatusController {
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   acceptOrder(
+    @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.acceptOrder(id);
+    return this.orderStatusService.acceptOrder(id, activeUser);
   }
 
   @Patch("start/:id")
@@ -57,8 +59,9 @@ export class OrderStatusController {
   @ApiUnauthorizedGenericResponse()
   startOrder(
     @Param("id", ParseUUIDGenericPipe) id: string,
+    @ActiveUser() activeUser: ActiveUserData,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.startedOrder(id);
+    return this.orderStatusService.startedOrder(id, activeUser);
   }
 
   @Patch("complete/:id")
@@ -92,10 +95,11 @@ export class OrderStatusController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   cancelOrder(
+    @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseIntGenericPipe) id: string,
     @Body() createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.cancelOrder(id, createStatusMessageDto);
+    return this.orderStatusService.cancelOrder(activeUser,id, createStatusMessageDto);
   }
 
   @Patch("reject/:id")
@@ -111,9 +115,10 @@ export class OrderStatusController {
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   rejectOrder(
+    @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseIntGenericPipe) id: string,
     @Body() createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.rejectOrder(id, createStatusMessageDto);
+    return this.orderStatusService.rejectOrder(id, createStatusMessageDto, activeUser);
   }
 }
