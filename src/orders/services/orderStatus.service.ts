@@ -222,7 +222,7 @@ export class OrderStatusService {
           const user = await this.usersService.findOneById(activeUser.sub);
 
           if (!user) {
-            throw new UnauthorizedException("No shop found for this user.");
+            throw new UnauthorizedException("No user found for this user.");
             }
             if (!latestOrderStatus) {
               throw new NotFoundException("No order status found for this order.");
@@ -251,6 +251,49 @@ export class OrderStatusService {
             status: OrderStatusTypes.Canceled,
           });
           order.statusMessage = createStatusMessageDto.statusMessage;
+
+          await queryRunner.manager.save(order);
+          return await queryRunner.manager.save(newOrderStatus);
+        },
+      );
+    } catch (err) {
+      throw new InternalServerErrorException("Failed to cancel order", err);
+    }
+  }
+
+  async cancelOrderAsAdmin(
+    orderId: string,
+  ): Promise<OrderStatus> {
+    try {
+      return await this.dbTransactionService.runInTransaction(
+        async (queryRunner) => {
+          const latestOrderStatus = await this.repo.findOne({
+            where: { order: { id: orderId } },
+            order: { createdAt: "DESC" },
+            relations: ["order"]
+          });
+            if (!latestOrderStatus) {
+              throw new NotFoundException("No order status found for this order.");
+            }
+            const order = latestOrderStatus.order;
+          if (!order) {
+            throw new NotFoundException("Order not found.");
+          }
+
+          if (latestOrderStatus.status === OrderStatusTypes.Canceled
+          ) {
+            throw new BadRequestException("Your status is already Canceled!");
+          }
+          if (latestOrderStatus.status !== OrderStatusTypes.Pending) {
+            throw new BadRequestException(
+              "You can't cancel your order unless it is Pending!",
+            );
+          }
+
+          const newOrderStatus = OrderStatus.create({
+            order,
+            status: OrderStatusTypes.Canceled,
+          });
 
           await queryRunner.manager.save(order);
           return await queryRunner.manager.save(newOrderStatus);

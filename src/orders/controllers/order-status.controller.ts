@@ -102,6 +102,23 @@ export class OrderStatusController {
     return this.orderStatusService.cancelOrder(activeUser,id, createStatusMessageDto);
   }
 
+  @Patch("cancel/admin/:id")
+  @Roles(UserRole.Admin)
+  @ApiOperation({
+    summary: "Update Order To Cancel by Admin",
+    operationId: "updateOrderToCancelAsAdmin",
+  })
+  @ApiParam({ name: "id", type: String })
+  @ApiOkResponse({ type: OrderStatus })
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiUnauthorizedGenericResponse()
+  cancelOrderAsAdmin(
+    @Param("id", ParseIntGenericPipe) id: string,
+  ): Promise<OrderStatus> {
+    return this.orderStatusService.cancelOrderAsAdmin(id);
+  }
+
   @Patch("reject/:id")
   @Roles(UserRole.Shop)
   @ApiOperation({
