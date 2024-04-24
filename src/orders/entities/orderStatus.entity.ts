@@ -31,7 +31,7 @@ export class OrderStatus {
 
   @ManyToOne(() => Order, (order) => order.orderStatuses, {
     cascade: true,
-    onDelete: "SET NULL",
+    onDelete: "CASCADE",
   })
   order: Order;
 
