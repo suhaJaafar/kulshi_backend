@@ -112,8 +112,7 @@ export class OrderStatusService {
         return await queryRunner.manager.save(newOrderStatus);
       });
     } catch (err) {
-      this.logger.error(err);
-      throw new InternalServerErrorException("Failed to accept order");
+      throw new InternalServerErrorException("Failed to accept order", err);
     }
   }
 
@@ -158,8 +157,7 @@ export class OrderStatusService {
         },
       );
     } catch (err) {
-      this.logger.error(err);
-      throw new InternalServerErrorException("Failed to cancel order");
+      throw new InternalServerErrorException("Failed to start order", err);
     }
   }
 
@@ -204,8 +202,7 @@ export class OrderStatusService {
         },
       );
     } catch (err) {
-      this.logger.error(err);
-      throw new InternalServerErrorException("Failed to cancel order");
+      throw new InternalServerErrorException("Failed to complete order", err);
     }
   }
 
@@ -260,8 +257,7 @@ export class OrderStatusService {
         },
       );
     } catch (err) {
-      this.logger.error(err);
-      throw new InternalServerErrorException("Failed to cancel order");
+      throw new InternalServerErrorException("Failed to cancel order", err);
     }
   }
 
@@ -315,8 +311,7 @@ export class OrderStatusService {
         },
       );
     } catch (err) {
-      this.logger.error(err);
-      throw new InternalServerErrorException("Failed to cancel order");
+      throw new InternalServerErrorException("Failed to reject order", err);
     }
   }
 }
