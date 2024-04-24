@@ -102,8 +102,8 @@ export class OrdersController {
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async delete(@Param("id", ParseUUIDGenericPipe) id: string): Promise<void> {
-    await this.ordersService.remove(id);
+  async delete(@Param("id", ParseUUIDGenericPipe,) id: string, activeUser: ActiveUserData): Promise<void> {
+    await this.ordersService.remove(id, activeUser);
     return;
   }
 }

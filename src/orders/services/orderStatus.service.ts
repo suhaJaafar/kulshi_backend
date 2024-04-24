@@ -222,7 +222,7 @@ export class OrderStatusService {
           const user = await this.usersService.findOneById(activeUser.sub);
 
           if (!user) {
-            throw new UnauthorizedException("No user found for this user.");
+            throw new UnauthorizedException("No user found.");
             }
             if (!latestOrderStatus) {
               throw new NotFoundException("No order status found for this order.");

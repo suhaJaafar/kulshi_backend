@@ -114,7 +114,12 @@ export class OrdersService {
     });
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: string, activeUser: ActiveUserData,): Promise<void> {
+    const user = await this.usersService.findOneById(activeUser.sub);
+
+    if (!user) {
+      throw new UnauthorizedException();
+    }
     const order = await this.findOneById(id);
 
     if (!order) throw new NotFoundException();
