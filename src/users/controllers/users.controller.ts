@@ -5,18 +5,24 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   Logger,
   NotFoundException,
   Param,
   Patch,
   Post,
   Query,
+  Req,
+  Res,
   UploadedFile,
   UseInterceptors,
+  forwardRef,
 } from "@nestjs/common";
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNoContentResponse,
+  ApiNotFoundResponse,
   ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
@@ -47,6 +53,8 @@ import { UploadImageDto } from "@app/dto/upload-image.dto";
 import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
 import { UserProfileDto } from "@app/dto/user-profile.dto";
 import { FileInterceptor } from "@nestjs/platform-express";
+import { AuthenticationService } from "@app/services/authentication.service";
+import { Request, Response } from "express";
 
 @Controller("users")
 @ApiTags(Tag.Users)
@@ -55,8 +63,11 @@ import { FileInterceptor } from "@nestjs/platform-express";
 @ApiInternalServerErrorGenericResponse()
 export class UsersController {
   private readonly logger = new Logger(UsersController.name);
-
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    @Inject(forwardRef(() => AuthenticationService))
+    private readonly authService: AuthenticationService,
+  ) {}
 
   @Get()
   @Roles(UserRole.Admin)
@@ -174,6 +185,54 @@ export class UsersController {
   ): Promise<void> {
     await this.usersService.remove(id);
     return;
+  }
+
+  @Delete("account")
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @Roles(UserRole.User)
+  @ApiOperation({
+    summary: "Delete user account by self",
+    operationId: "removeUserAccount",
+  })
+  @ApiNoContentResponse()
+  @ApiNotFoundResponse()
+  @ApiNotFoundResponse()
+  async deleteUser(
+    @ActiveUser() activeUser: ActiveUserData,
+    @Req() request: Request,
+    @Res() response: Response,
+  ): Promise<void> {
+    await this.usersService.softRemove(activeUser);
+    await this.authService.logout(request, response);
+  }
+
+  @Get("soft-deleted")
+  @Roles(UserRole.Admin)
+  @ApiOperation({
+    summary: "Get deleted users",
+    operationId: "getDeletedUsers",
+  })
+  @ApiOkResponse({ type: FindManyUsersDto })
+  getDeletedUsers() {
+    return this.usersService.getSoftDeletedUsers();
+  }
+
+  @Patch("restore/:id")
+  @Roles(UserRole.Admin)
+  @ApiOperation({
+    summary: "Restore a user by ID",
+    operationId: "restoreUserById",
+  })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiOkResponse({ type: User })
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  async getSoftDeletedUser(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<User> {
+    const user = await this.usersService.restoreUser(id);
+    if (!user) throw new NotFoundException();
+    return user;
   }
 
   @Post("promote/:id")

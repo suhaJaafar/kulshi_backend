@@ -2,6 +2,7 @@ import {
   AfterLoad,
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   JoinTable,
   ManyToMany,
@@ -175,6 +176,9 @@ export class User {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
+
+  @DeleteDateColumn({ default: null })
+  deletedAt: Date | null;
 
   static create(
     data: Omit<User, ExcludedEntityFields | CreateOmittedParams | Relations> &

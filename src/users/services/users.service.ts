@@ -4,9 +4,10 @@ import {
   Logger,
   NotAcceptableException,
   NotFoundException,
+  UnauthorizedException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FindOneOptions, Repository } from "typeorm";
+import { FindOneOptions, IsNull, Not, Repository } from "typeorm";
 import { CreateUserDto } from "@app/dto/create-user.dto";
 import { UpdateUserDto } from "@app/dto/update-user.dto";
 import { User } from "@app/entities/user.entity";
@@ -136,10 +137,54 @@ export class UsersService {
 
   async remove(id: string): Promise<void> {
     const user = await this.findOneById(id);
-    if (!user) throw new NotFoundException();
-
+    if (!user) {
+      throw new UnauthorizedException("User unauthorized");
+    }
     await this.repo.remove(user);
     return;
+  }
+
+  async softRemove(activeUser: ActiveUserData): Promise<void> {
+    const user = await this.findOneById(activeUser.sub);
+    if (!user) throw new NotFoundException();
+    user.deletedAt = new Date();
+    await this.repo.softRemove(user);
+    return;
+  }
+
+  async hardDeleteUsers(): Promise<void> {
+    const usersToDelete = await this.repo.find({
+      where: {
+        deletedAt: Not(IsNull()),
+      },
+      withDeleted: true,
+    });
+
+    for (const user of usersToDelete) {
+      await this.repo.delete(user.id);
+    }
+  }
+
+  async getSoftDeletedUsers(): Promise<User[]> {
+    return await this.repo.find({
+      where: {
+        deletedAt: Not(IsNull()),
+      },
+      withDeleted: true,
+    });
+  }
+
+  async restoreUser(id: string): Promise<User | null> {
+    const user = await this.repo.findOne({
+      where: { id },
+      withDeleted: true,
+    });
+    if (!user) {
+      throw new NotFoundException("User not found or not soft-deleted.");
+    }
+    user.deletedAt = null;
+    await this.repo.save(user);
+    return user;
   }
 
   async updateSelfProfileImage(

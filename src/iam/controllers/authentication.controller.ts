@@ -26,7 +26,6 @@ import {
 } from "@app/constants";
 import { AuthenticationService } from "@app/services/authentication.service";
 import { RefreshTokenDto } from "@app/dto/refresh-token.dto";
-import { extractTokenFromHeader } from "@app/utils";
 import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { RefreshTokenIdsStorage } from "../storage/refresh-token-ids.storage";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
@@ -65,22 +64,7 @@ export class AuthenticationController {
     @Req() request: Request,
     @Res() response: Response,
   ): Promise<void> {
-    const cookieToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
-    const bearerToken = extractTokenFromHeader(request);
-
-    const userTicket = this.jwtService.decode(cookieToken ?? bearerToken);
-    if (userTicket !== null && typeof userTicket !== "string") {
-      await this.refreshTokenIdsStorage.invalidate(userTicket.sub);
-    } else {
-      throw new UnauthorizedException();
-    }
-
-    if (cookieToken) {
-      response.cookie(ACCESS_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
-      response.cookie(REFRESH_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
-      response.header("SameSite", "none");
-    }
-    response.end();
+    await this.authService.logout(request, response);
   }
 
   @Post("refresh")

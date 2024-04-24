@@ -31,19 +31,25 @@ import {
 } from "@app/decorators";
 import { JoinConversationDto } from "@app/dto/join-conversation.dto";
 import { ChatService } from "@app/services/chat/chat.service";
-import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ParseIntGenericPipe } from "@app/pipes";
 import {
-  FindChatConversationsQueryDto,
-  FindManyChatConversationsDto,
+  FindChatConversationsAsShopQueryDto,
+  FindChatConversationsAsUserQueryDto,
+  FindManyChatConversationsAsShopDto,
+  FindManyChatConversationsAsUserDto,
 } from "@app/dto/find-chat-conversations-query.dto";
-import { ChatConversationMinimalDto } from "@app/dto/chat-conversation.dto";
 import { ChatEventsDto } from "@app/dto/chat-events.dto";
 import {
   CreateMediaMessage,
   CreateTextMessageDto,
 } from "@app/dto/create-media.message";
 import { ChatMessageDto, ChatMessageStatus } from "@app/dto/chat-message.dto";
+import {
+  ChatConversationAsShopDto,
+  ChatConversationAsUserDto,
+  ChatConversationDto,
+} from "@app/dto/chat-conversation.dto";
+import { ChatConversationDetailedDto } from "@app/dto/chat-conversation-detailed.dto";
 
 @Controller("chat")
 @ApiTags(Tag.Chat)
@@ -69,7 +75,7 @@ export class ChatController {
   })
   @ApiBody({ type: JoinConversationDto })
   @ApiOkResponse({
-    type: ChatConversationMinimalDto,
+    type: ChatConversationDto,
     description: "The conversation entity to use to send messages",
   })
   @ApiNotAcceptableResponse()
@@ -77,7 +83,7 @@ export class ChatController {
   async startConversation(
     @Body() dto: JoinConversationDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<ChatConversationMinimalDto> {
+  ): Promise<ChatConversationDto> {
     const existingConversation =
       await this.chatService.findConversationWithShop(activeUser, dto.shopId);
     if (existingConversation) return existingConversation;
@@ -92,14 +98,14 @@ export class ChatController {
   })
   @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({
-    type: ChatConversation,
+    type: ChatConversationDetailedDto,
     description: "The conversation entity",
   })
   @ApiBadRequestGenericResponse()
   async getConversationById(
     @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<ChatConversation> {
+  ): Promise<ChatConversationDetailedDto> {
     const conversation = await this.chatService.findConversationById(
       id,
       activeUser,
@@ -114,13 +120,13 @@ export class ChatController {
     summary: "Get all conversations for the current user",
   })
   @ApiOkResponse({
-    type: FindManyChatConversationsDto,
+    type: FindManyChatConversationsAsUserDto,
     description: "All conversations for the current user",
   })
   getConversationsAsUser(
     @ActiveUser() activeUser: ActiveUserData,
-    @Query() params: FindChatConversationsQueryDto = {},
-  ): Promise<FindManyResponse<ChatConversation>> {
+    @Query() params: FindChatConversationsAsUserQueryDto = {},
+  ): Promise<FindManyResponse<ChatConversationAsUserDto>> {
     return this.chatService.findAllChatConversationsAsUser(activeUser, params);
   }
 
@@ -131,13 +137,13 @@ export class ChatController {
     summary: "Get all conversations for the current shop",
   })
   @ApiOkResponse({
-    type: FindManyChatConversationsDto,
+    type: FindManyChatConversationsAsShopDto,
     description: "All conversations for the current shop",
   })
   getConversationsAsShopOwner(
     @ActiveUser() activeUser: ActiveUserData,
-    @Query() params: FindChatConversationsQueryDto = {},
-  ): Promise<FindManyResponse<ChatConversation>> {
+    @Query() params: FindChatConversationsAsShopQueryDto = {},
+  ): Promise<FindManyResponse<ChatConversationAsShopDto>> {
     return this.chatService.findAllChatConversationsAsShop(activeUser, params);
   }
 

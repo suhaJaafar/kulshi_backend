@@ -41,12 +41,14 @@ import { AdminController } from "./admin/controllers/admin.controller";
 import { OrdersModule } from "./orders/orders.module";
 import { ViewsModule } from "./views/views.module";
 import { MessagingModule } from "./messaging/messaging.module";
+import { ScheduleModule } from "@nestjs/schedule";
 import { SupportModule } from "./support/support.module";
 import { MailerModule } from "@nestjs-modules/mailer";
 import { EventsModule } from "./events/events.module";
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     AccountsModule,
     AdminModule,
     AlgoliaModule,

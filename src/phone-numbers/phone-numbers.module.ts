@@ -1,4 +1,4 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { PhoneNumbersService } from "@app/services/phone-numbers.service";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
@@ -10,7 +10,7 @@ import { MessagingModule } from "../messaging/messaging.module";
 @Module({
   imports: [
     TypeOrmModule.forFeature([PhoneNumber]),
-    UsersModule,
+    forwardRef(() => UsersModule),
     ConfigModule,
     MessagingModule,
   ],

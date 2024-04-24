@@ -16,6 +16,7 @@ import { CloudinaryModule } from "@app/vendors/cloudinary";
 import { OrdersModule } from "src/orders/orders.module";
 import { Order } from "src/orders/entities/order.entity";
 import { OrdersService } from "src/orders/services/orders.service";
+import { ImagesModule } from "../images/images.module";
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { OrdersService } from "src/orders/services/orders.service";
     UsersModule,
     ShopsModule,
     forwardRef(() => OrdersModule),
+    ImagesModule,
   ],
   exports: [ChatService],
   providers: [

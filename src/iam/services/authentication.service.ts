@@ -13,10 +13,27 @@ import { jwtConfig as jwtConfiguration } from "@app/configs";
 import { RefreshTokenDto } from "@app/dto/refresh-token.dto";
 import { UsersService } from "@app/services/users.service";
 import { RefreshTokenIdsStorage } from "../storage/refresh-token-ids.storage";
+import {
+  ACCESS_TOKEN_COOKIE_NAME,
+  REFRESH_TOKEN_COOKIE_NAME,
+} from "@app/constants";
+import { extractTokenFromHeader } from "src/common/utils/access-token.util";
+import { CookieOptions, Request, Response } from "express";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class AuthenticationService {
+  cookieOptions: CookieOptions = {
+    httpOnly: true,
+    signed: true,
+    secure: true,
+    sameSite: false,
+  };
+  expiredCookieOptions: CookieOptions = {
+    ...this.cookieOptions,
+    maxAge: 0,
+    expires: new Date(2000, 1, 1),
+  };
   private readonly logger = new Logger(AuthenticationService.name);
 
   constructor(
@@ -83,6 +100,25 @@ export class AuthenticationService {
         }),
       );
     }
+  }
+
+  async logout(request: Request, response: Response): Promise<void> {
+    const cookieToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
+    const bearerToken = extractTokenFromHeader(request);
+
+    const userTicket = this.jwtService.decode(cookieToken ?? bearerToken);
+    if (userTicket !== null && typeof userTicket !== "string") {
+      await this.refreshTokenIdsStorage.invalidate(userTicket.sub);
+    } else {
+      throw new BadRequestException();
+    }
+
+    if (cookieToken) {
+      response.cookie(ACCESS_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
+      response.cookie(REFRESH_TOKEN_COOKIE_NAME, "", this.expiredCookieOptions);
+      response.header("SameSite", "none");
+    }
+    response.end();
   }
 
   async verifyToken(token: string): Promise<ActiveUserData> {
