@@ -8,6 +8,7 @@ import {
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
   forwardRef,
 } from "@nestjs/common";
 import { CreateOrderStatusDto } from "../dto/create-orderStatus.dto";
@@ -18,6 +19,7 @@ import { OrdersService } from "./orders.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { Order } from "../entities/order.entity";
 import { UserRole } from "@app/enums";
+import { ShopsService } from "@app/services/shops.service";
 
 @Injectable()
 export class OrderStatusService {
@@ -28,12 +30,12 @@ export class OrderStatusService {
     private readonly repo: Repository<OrderStatus>,
     @Inject(forwardRef(() => OrdersService))
     private readonly ordersService: OrdersService,
+    private readonly shopService: ShopsService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
   async create({ status }: CreateOrderStatusDto): Promise<OrderStatus> {
     const orderStatus = OrderStatus.create({ status: status });
-
     try {
       return await this.repo.save(orderStatus);
     } catch (err) {
@@ -46,29 +48,37 @@ export class OrderStatusService {
     return this.repo.findOneBy({ id });
   }
 
-  async getRequestMatchingOrder(orderId: number): Promise<Order> {
-    const order = await this.ordersService.findOneById(orderId, {
-      relations: {
-        orderStatuses: true,
-      },
-      select: {
-        orderStatuses: true,
-      },
-    });
+  // async getRequestMatchingOrder(orderId: string): Promise<Order> {
+  //   const order = await this.ordersService.findOneById(orderId, {
+  //     relations: {
+  //       orderStatuses: true,
+  //     },
+  //     select: {
+  //       orderStatuses: true,
+  //     },
+  //   });
 
-    if (!order) throw new NotFoundException("Order not found.");
+  //   if (!order) throw new NotFoundException("Order not found.");
 
-    return order;
-  }
-
-  async acceptOrder(orderId: number): Promise<OrderStatus> {
+  //   return order;
+  // }      
+  async acceptOrder(orderId: string, activeUser: ActiveUserData): Promise<OrderStatus> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
+        
           const order = await this.getRequestMatchingOrder(orderId);
-
+          const shop = await this.shopService.findOneByUserId(activeUser.sub);
+            
+            if (!shop) {
+                throw new UnauthorizedException("No shop found for this user.");
+            }
+            
+            if (order.shop.id !== shop.id) {
+                throw new UnauthorizedException("This order does not belong to your shop.");
+            }
           const latestOrderStatus =
-            order.orderStatuses[order.orderStatuses.length - 1];
+          order.orderStatuses[order.orderStatuses.length - 1];
           if (
             !latestOrderStatus ||
             latestOrderStatus.status !== OrderStatusTypes.Pending
@@ -88,12 +98,20 @@ export class OrderStatusService {
     }
   }
 
-  async startedOrder(orderId: number): Promise<OrderStatus> {
+  async startedOrder(orderId: string, activeUser: ActiveUserData): Promise<OrderStatus> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
           const order = await this.getRequestMatchingOrder(orderId);
-
+          const shop = await this.shopService.findOneByUserId(activeUser.sub);
+            
+            if (!shop) {
+                throw new UnauthorizedException("No shop found for this user.");
+            }
+            
+            if (order.shop.id !== shop.id) {
+                throw new UnauthorizedException("This order does not belong to your shop.");
+            }
           const latestOrderStatus =
             order.orderStatuses[order.orderStatuses.length - 1];
           if (
@@ -116,12 +134,20 @@ export class OrderStatusService {
     }
   }
 
-  async completedOrder(orderId: number): Promise<OrderStatus> {
+  async completedOrder(orderId: string, activeUser: ActiveUserData): Promise<OrderStatus> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
           const order = await this.getRequestMatchingOrder(orderId);
-
+          const shop = await this.shopService.findOneByUserId(activeUser.sub);
+            
+            if (!shop) {
+                throw new UnauthorizedException("No shop found for this user.");
+            }
+            
+            if (order.shop.id !== shop.id) {
+                throw new UnauthorizedException("This order does not belong to your shop.");
+            }
           const latestOrderStatus =
             order.orderStatuses[order.orderStatuses.length - 1];
           if (
@@ -145,7 +171,7 @@ export class OrderStatusService {
   }
 
   async cancelOrder(
-    orderId: number,
+    orderId: string,
     createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
     try {
@@ -184,14 +210,23 @@ export class OrderStatusService {
   }
 
   async rejectOrder(
-    orderId: number,
+    orderId: string,
     createStatusMessageDto: UpdateSatusMessageDto,
+    activeUser: ActiveUserData
   ): Promise<OrderStatus> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
           const order = await this.getRequestMatchingOrder(orderId);
-
+          const shop = await this.shopService.findOneByUserId(activeUser.sub);
+            
+            if (!shop) {
+                throw new UnauthorizedException("No shop found for this user.");
+            }
+            
+            if (order.shop.id !== shop.id) {
+                throw new UnauthorizedException("This order does not belong to your shop.");
+            }
           const latestOrderStatus =
             order.orderStatuses[order.orderStatuses.length - 1];
           if (

@@ -17,15 +17,16 @@ import { Shop } from "@app/entities/shop.entity";
 import { OrderStatus } from "./orderStatus.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ChatMessage } from "@app/entities/chat-message.entity";
+import { OrderSnapshot } from "../dto/OrderSnapshot";
 
 type Relations = keyof Pick<Order, "user" | "seed" | "shop" | "orderStatuses">;
 type PartialRelations = Partial<Pick<Order, Relations>>;
 
 @Entity()
 export class Order {
-  @PrimaryGeneratedColumn()
-  @ApiProperty()
-  id: number;
+  @PrimaryGeneratedColumn("uuid")
+  @ApiProperty({ format: "uuid" })
+  id: string; 
 
   @Column()
   @IsNumber()
@@ -33,17 +34,28 @@ export class Order {
   @ApiProperty({ example: 15000 })
   totalPrice: number;
 
+  @Column()
+  @IsNumber()
+  @IsNotEmpty()
+  @ApiProperty({ example: 15000 })
+  totalPriceTo: number;
+
   @OneToMany(() => OrderStatus, (orderStatus) => orderStatus.order)
   @ApiProperty({ type: () => [OrderStatus], default: "PENDING" })
   orderStatuses: OrderStatus[];
 
-  @Column({ default: "null" })
-  @ApiProperty({ default: "null" })
+  @Column()
+  @ApiProperty()
   @IsOptional()
-  statusMessage?: string;
+  statusMessage: string;
 
   @Column()
-  cancelationReason: string;
+  cancellationReason: string;
+
+  @Column({ nullable: true })
+  @ApiProperty({ nullable: true })
+  @IsOptional()
+  description: string;
 
   @ManyToOne(() => Shop, (shop) => shop.orders, {
     cascade: true,
@@ -59,8 +71,8 @@ export class Order {
   @ApiProperty({ type: () => User })
   user: User;
 
-  @Column({ type: "jsonb", nullable: true })
-  snapshot?: any;
+  @Column()
+  snapshot: OrderSnapshot;
 
   @OneToOne(() => Seed, (seed) => seed.order, {
     cascade: true,
@@ -75,7 +87,6 @@ export class Order {
   message?: ChatMessage;
 
   @CreateDateColumn()
-  @ApiProperty()
   createdAt: Date;
 
   @UpdateDateColumn()

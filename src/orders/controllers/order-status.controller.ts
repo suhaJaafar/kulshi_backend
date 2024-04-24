@@ -7,7 +7,7 @@ import {
   ApiInternalServerErrorGenericResponse,
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
-import { ParseIntGenericPipe } from "@app/pipes";
+import { ParseIntGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
 import { Body, Controller, Param, Patch } from "@nestjs/common";
 import {
   ApiOperation,
@@ -23,6 +23,7 @@ import { OrderStatusService } from "../services/orderStatus.service";
 @Controller("order-status")
 @ApiTags(Tag.OrderStatus)
 @Auth(AuthType.Cookie, AuthType.Bearer)
+@ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class OrderStatusController {
   constructor(private readonly orderStatusService: OrderStatusService) {}
@@ -33,13 +34,12 @@ export class OrderStatusController {
     summary: "Update Order To Accept by ID",
     operationId: "updateOrderToAccept",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   acceptOrder(
-    @Param("id", ParseIntGenericPipe) id: number,
+    @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<OrderStatus> {
     return this.orderStatusService.acceptOrder(id);
   }
@@ -50,13 +50,13 @@ export class OrderStatusController {
     summary: "Update Order To Start by ID",
     operationId: "updateOrderToStart",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   startOrder(
-    @Param("id", ParseIntGenericPipe) id: number,
+    @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<OrderStatus> {
     return this.orderStatusService.startedOrder(id);
   }
@@ -67,15 +67,16 @@ export class OrderStatusController {
     summary: "Update Order To Complete by ID",
     operationId: "updateOrderToComplete",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   completeOrder(
-    @Param("id", ParseIntGenericPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: string,
+    activeUser: ActiveUserData
   ): Promise<OrderStatus> {
-    return this.orderStatusService.completedOrder(id);
+    return this.orderStatusService.completedOrder(id, activeUser);
   }
 
   @Patch("cancel/:id")
@@ -84,14 +85,14 @@ export class OrderStatusController {
     summary: "Update Order To Cancel by ID",
     operationId: "updateOrderToCancel",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: String })
   @ApiBody({ type: UpdateSatusMessageDto })
   @ApiOkResponse({ type: OrderStatus })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   cancelOrder(
-    @Param("id", ParseIntGenericPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: string,
     @Body() createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
     return this.orderStatusService.cancelOrder(id, createStatusMessageDto);
@@ -103,14 +104,14 @@ export class OrderStatusController {
     summary: "Update Order To Reject by ID",
     operationId: "updateOrderToReject",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: String })
   @ApiBody({ type: UpdateSatusMessageDto })
   @ApiOkResponse({ type: OrderStatus })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
   rejectOrder(
-    @Param("id", ParseIntGenericPipe) id: number,
+    @Param("id", ParseIntGenericPipe) id: string,
     @Body() createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
     return this.orderStatusService.rejectOrder(id, createStatusMessageDto);

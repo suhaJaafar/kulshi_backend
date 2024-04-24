@@ -33,28 +33,27 @@ import {
 } from "@nestjs/swagger";
 import { CreateOrderDto } from "../dto/create-order.dto";
 import { Order } from "../entities/order.entity";
-import { ParseIntGenericPipe } from "@app/pipes";
+import { ParseIntGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
 import {
   FindManyOrdersDto,
   FindOrdersQueryDto,
 } from "../dto/find-orders-query.dto";
+import { OrderDto } from "../dto/order.dto";
 
 @Controller("orders")
 @ApiInternalServerErrorGenericResponse()
 @ApiTags(Tag.Orders)
 @Auth(AuthType.Cookie, AuthType.Bearer)
+@ApiUnauthorizedGenericResponse()
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  @Roles(UserRole.User)
-  @ApiOperation({ summary: "Create orders", operationId: "createOrder" })
+  @Roles(UserRole.Shop)
+  @ApiOperation({ summary: "Create Order", operationId: "createOrder" })
   @ApiBody({ type: CreateOrderDto })
-  @ApiCreatedResponse({ type: Order })
+  @ApiCreatedResponse({ type: OrderDto })
   @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedResponse()
-  @ApiNotFoundGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   async create(
     @ActiveUser() activeUser: ActiveUserData,
     @Body() createOrderDto: CreateOrderDto,
@@ -64,7 +63,6 @@ export class OrdersController {
 
   @Get()
   @Roles(UserRole.User)
-  @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiOperation({ summary: "Get all orders", operationId: "getOrders" })
   @ApiOkResponse({ type: FindManyOrdersDto })
@@ -80,12 +78,12 @@ export class OrdersController {
     summary: "Get order by ID",
     operationId: "getOrderById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: String, format: "uuid" })
   @ApiOkResponse({ type: Order })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   async getOrderById(
-    @Param("id", ParseIntGenericPipe) id: number,
+    @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<Order> {
     const order = await this.ordersService.findOneById(id);
     if (!order) throw new NotFoundException();
@@ -93,18 +91,18 @@ export class OrdersController {
   }
 
   @Delete("by-id/:id")
-  @Roles(UserRole.Admin, UserRole.Shop)
+  @Roles(UserRole.Admin)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiUnauthorizedGenericResponse()
   @ApiOperation({
     summary: "Remove Order by ID",
-    operationId: "removeOrder",
+    operationId: "removeOrderById",
   })
-  @ApiParam({ name: "id", type: Number })
+  @ApiParam({ name: "id", type: String, format: "uuid" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async delete(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
+  async delete(@Param("id", ParseUUIDGenericPipe) id: string): Promise<void> {
     await this.ordersService.remove(id);
     return;
   }

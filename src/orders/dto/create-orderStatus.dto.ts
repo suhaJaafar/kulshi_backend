@@ -1,20 +1,9 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { IsEnum, IsNotEmpty, IsNumber } from "class-validator";
-import { OrderStatusTypes } from "src/common/enums/orders.enum";
-import { Order } from "../entities/order.entity";
-
-export class CreateOrderStatusDto {
+import { ApiProperty, PickType } from "@nestjs/swagger";
+import { IsEnum, IsNotEmpty, IsUUID } from "class-validator";
+import { OrderStatus } from "../entities/orderStatus.entity";
+export class CreateOrderStatusDto extends PickType(OrderStatus, ['status', 'updatedAt']) {
+  @IsUUID("all")
+  @ApiProperty({ format: "uuid" })
   @IsNotEmpty()
-  @IsEnum(OrderStatusTypes)
-  @ApiProperty({
-    enum: OrderStatusTypes,
-    default: "PENDING",
-    description: "The name of the order status",
-  })
-  status: OrderStatusTypes;
-
-  @IsNotEmpty()
-  @IsNumber()
-  @ApiProperty()
-  orderId: number;
+  orderId: string;
 }

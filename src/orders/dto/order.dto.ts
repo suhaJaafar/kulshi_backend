@@ -8,33 +8,40 @@ import { OrderStatusDto } from "./order-status.dto";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ShopInfoDto } from "@app/dto/shop-info.dto";
 import { UserProfileDto } from "@app/dto/user-profile.dto";
+import { OrderSnapshot } from "./OrderSnapshot";
 
 export class OrderDto extends PickType(Order, [
   "id",
   "totalPrice",
+  "totalPriceTo",
   "statusMessage",
   "snapshot",
-  "cancelationReason",
+  "cancellationReason",
+  "description",
 ]) {
   @ApiProperty({ type: OrderStatus, nullable: true })
   orderStatuses?: OrderStatus[];
 
-  @ApiProperty({ type: ShopInfoDto, nullable: true })
+  @ApiProperty({ type: ShopInfoDto })
   shop?: ShopInfoDto;
 
-  @ApiProperty({ type: ChatConversation, nullable: true })
+  @ApiProperty({ type: ChatConversation })
   conversation?: ChatConversation;
 
-  @ApiProperty({ type: UserProfileDto, nullable: true })
+  @ApiProperty({ type: UserProfileDto })
   user?: UserProfileDto;
+
+  @ApiProperty({ type: OrderSnapshot })
+  snapshot: OrderSnapshot;
 
   static get Select(): FindOptionsSelect<Order> {
     return {
       id: true,
       totalPrice: true,
+      totalPriceTo: true,
       statusMessage: true,
-      snapshot: true,
-      cancelationReason: true,
+      cancellationReason: true,
+      description: true,
       shop: ShopInfoDto.Select,
     };
   }
@@ -51,11 +58,14 @@ export class OrderDto extends PickType(Order, [
     return {
       id: entity.id,
       totalPrice: entity.totalPrice,
+      totalPriceTo: entity.totalPriceTo,
       statusMessage: entity.statusMessage,
       snapshot: entity.snapshot,
-      cancelationReason: entity.cancelationReason,
+      cancellationReason: entity.cancellationReason,
+      description: entity.description,
       shop: entity.shop ? ShopInfoDto.fromEntity(entity.shop) : undefined,
       user: entity.user ? UserProfileDto.fromEntity(entity.user) : undefined,
+      // conversation: entity.user ? ChatConversationDto.fromEntity(entity.user) : undefined,
     };
   }
 }

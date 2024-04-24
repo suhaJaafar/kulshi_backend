@@ -161,7 +161,7 @@ export class EventsGateway
   @SubscribeMessage(ListenEvents.UpdateOrderStatus)
   async handleUpdateOrderStatus(
     @MessageBody()
-    data: { orderId: number; status: OrderStatusTypes; statusMessage?: string },
+    data: { orderId: string; status: OrderStatusTypes; statusMessage?: string },
     @ConnectedSocket() client: Socket,
   ): Promise<void> {
     try {

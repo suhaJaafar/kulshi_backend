@@ -7,36 +7,29 @@ import {
   IsObject,
   IsUUID,
 } from "class-validator";
+import { CreateServiceDto } from "@app/dto/create-service.dto";
+import { ServiceOrderDto } from "./service-order.dto";
+import { BundleOrderDto } from "./bundle-order.dto";
+import { isArray } from "lodash";
 
 export class CreateOrderDto extends PickType(Order, [
   "totalPrice",
-  "cancelationReason",
+  "totalPriceTo",
+  "cancellationReason",
+  "description",
 ]) {
-  @IsNotEmpty()
-  @IsUUID("all")
-  @ApiProperty({ format: "uuid" })
-  shopId: string;
-
+  @ApiProperty()
   @IsArray()
-  @IsObject({ each: true })
-  @ApiProperty({
-    type: [{ serviceId: Number, quantity: Number }],
-    isArray: true,
-    example: [{ serviceId: 1, quantity: 2 }],
-  })
-  services: { serviceId: number; quantity: number }[];
+  services: ServiceOrderDto[];
 
+  @ApiProperty()
   @IsArray()
-  @IsObject({ each: true })
-  @ApiProperty({
-    type: [{ bundleId: Number, quantity: Number }],
-    isArray: true,
-    example: [{ bundleId: 1, quantity: 1 }],
-  })
-  bundles: { bundleId: number; quantity: number }[];
+  bundles: BundleOrderDto[];
 
   @IsNotEmpty()
   @IsNumber()
   @ApiProperty()
   conversationId: number;
 }
+
+

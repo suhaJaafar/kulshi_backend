@@ -56,7 +56,6 @@ export class BundlesController {
   @ApiBody({ type: CreateBundleDto })
   @ApiCreatedResponse({ type: BundleDto })
   @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   async createBundle(
     @Body() createBundleDto: CreateBundleDto,
     @ActiveUser() user: ActiveUserData,
