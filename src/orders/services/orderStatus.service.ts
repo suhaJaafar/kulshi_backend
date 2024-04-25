@@ -51,101 +51,120 @@ export class OrderStatusService {
     }
   }
 
-  findOneById(id: number, activeUser: ActiveUserData): Promise<OrderStatus | null> {
+  findOneById(
+    id: number,
+    activeUser: ActiveUserData,
+  ): Promise<OrderStatus | null> {
     return this.repo.findOne({
-        where: [
-            { 
-                id: id,
-                order: {
-                    user: { id: activeUser.sub }
-                }
-            },
-            { 
-                id: id,
-                order: {
-                    shop: { user: { id: activeUser.sub } }
-                }
-            }
-        ],
-        relations: OrderStatusDto.Relations,
+      where: [
+        {
+          id: id,
+          order: {
+            user: { id: activeUser.sub },
+          },
+        },
+        {
+          id: id,
+          order: {
+            shop: { user: { id: activeUser.sub } },
+          },
+        },
+      ],
+      relations: OrderStatusDto.Relations,
     });
-}
-     
-  async acceptOrder(orderId: string, activeUser: ActiveUserData): Promise<OrderStatus> {
+  }
+
+  async acceptOrder(
+    orderId: string,
+    activeUser: ActiveUserData,
+  ): Promise<OrderStatus> {
     try {
-      return await this.dbTransactionService.runInTransaction(async (queryRunner) => {
-        const latestOrderStatus = await this.repo.findOne({
-          where: { order: { id: orderId } },
-          order: { createdAt: "DESC" },
-          relations: ["order"]
-        });
+      return await this.dbTransactionService.runInTransaction(
+        async (queryRunner) => {
+          const latestOrderStatus = await this.repo.findOne({
+            where: { order: { id: orderId } },
+            order: { createdAt: "DESC" },
+            relations: ["order"],
+          });
 
-        if (!latestOrderStatus) {
-          throw new NotFoundException("No order status found for this order.");
-        }
+          if (!latestOrderStatus) {
+            throw new NotFoundException(
+              "No order status found for this order.",
+            );
+          }
 
-        const order = latestOrderStatus.order;
+          const order = latestOrderStatus.order;
 
-        if (!order) {
-          throw new NotFoundException("Order not found.");
-        }
+          if (!order) {
+            throw new NotFoundException("Order not found.");
+          }
 
-        const shop = await this.shopService.findOneByUserId(activeUser.sub);
+          const shop = await this.shopService.findOneByUserId(activeUser.sub);
 
-        if (!shop) {
-          throw new UnauthorizedException("No shop found for this user.");
-        }
+          if (!shop) {
+            throw new UnauthorizedException("No shop found for this user.");
+          }
 
-        if (order.shop.id !== shop.id) {
-          throw new UnauthorizedException("This order does not belong to your shop.");
-        }
+          if (order.shop.id !== shop.id) {
+            throw new UnauthorizedException(
+              "This order does not belong to your shop.",
+            );
+          }
 
-        if (latestOrderStatus.status !== OrderStatusTypes.Pending) {
-          throw new BadRequestException("Order status is not Pending.");
-        }
+          if (latestOrderStatus.status !== OrderStatusTypes.Pending) {
+            throw new BadRequestException("Order status is not Pending.");
+          }
 
-        const newOrderStatus = this.repo.create({
-          order,
-          status: OrderStatusTypes.Accepted,
-        });
+          const newOrderStatus = this.repo.create({
+            order,
+            status: OrderStatusTypes.Accepted,
+          });
 
-        return await queryRunner.manager.save(newOrderStatus);
-      });
+          return await queryRunner.manager.save(newOrderStatus);
+        },
+      );
     } catch (err) {
       throw new InternalServerErrorException("Failed to accept order", err);
     }
   }
 
-  async startedOrder(orderId: string, activeUser: ActiveUserData): Promise<OrderStatus> {
+  async startedOrder(
+    orderId: string,
+    activeUser: ActiveUserData,
+  ): Promise<OrderStatus> {
     try {
-      return await this.dbTransactionService.runInTransaction(async (queryRunner) => {
-        const latestOrderStatus = await this.repo.findOne({
-          where: { order: { id: orderId } },
-          order: { createdAt: "DESC" },
-          relations: ["order"]
-        });
+      return await this.dbTransactionService.runInTransaction(
+        async (queryRunner) => {
+          const latestOrderStatus = await this.repo.findOne({
+            where: { order: { id: orderId } },
+            order: { createdAt: "DESC" },
+            relations: ["order"],
+          });
 
-        if (!latestOrderStatus) {
-          throw new NotFoundException("No order status found for this order.");
-        }
+          if (!latestOrderStatus) {
+            throw new NotFoundException(
+              "No order status found for this order.",
+            );
+          }
 
-        const order = latestOrderStatus.order;
+          const order = latestOrderStatus.order;
 
-        if (!order) {
-          throw new NotFoundException("Order not found.");
-        }
+          if (!order) {
+            throw new NotFoundException("Order not found.");
+          }
 
-        const shop = await this.shopService.findOneByUserId(activeUser.sub);
+          const shop = await this.shopService.findOneByUserId(activeUser.sub);
 
-        if (!shop) {
-          throw new UnauthorizedException("No shop found for this user.");
-        }
+          if (!shop) {
+            throw new UnauthorizedException("No shop found for this user.");
+          }
 
-        if (order.shop.id !== shop.id) {
-          throw new UnauthorizedException("This order does not belong to your shop.");
-        }
-          if (latestOrderStatus.status !== OrderStatusTypes.Accepted
-          ) {
+          if (order.shop.id !== shop.id) {
+            throw new UnauthorizedException(
+              "This order does not belong to your shop.",
+            );
+          }
+          if (latestOrderStatus.status !== OrderStatusTypes.Accepted) {
             throw new BadRequestException("Order status is not Accepted.");
           }
 
@@ -161,36 +180,43 @@ export class OrderStatusService {
     }
   }
 
-  async completedOrder(orderId: string, activeUser: ActiveUserData): Promise<OrderStatus> {
+  async completedOrder(
+    orderId: string,
+    activeUser: ActiveUserData,
+  ): Promise<OrderStatus> {
     try {
-      return await this.dbTransactionService.runInTransaction(async (queryRunner) => {
-        const latestOrderStatus = await this.repo.findOne({
-          where: { order: { id: orderId } },
-          order: { createdAt: "DESC" },
-          relations: ["order"]
-        });
+      return await this.dbTransactionService.runInTransaction(
+        async (queryRunner) => {
+          const latestOrderStatus = await this.repo.findOne({
+            where: { order: { id: orderId } },
+            order: { createdAt: "DESC" },
+            relations: ["order"],
+          });
 
-        if (!latestOrderStatus) {
-          throw new NotFoundException("No order status found for this order.");
-        }
+          if (!latestOrderStatus) {
+            throw new NotFoundException(
+              "No order status found for this order.",
+            );
+          }
 
-        const order = latestOrderStatus.order;
+          const order = latestOrderStatus.order;
 
-        if (!order) {
-          throw new NotFoundException("Order not found.");
-        }
+          if (!order) {
+            throw new NotFoundException("Order not found.");
+          }
 
-        const shop = await this.shopService.findOneByUserId(activeUser.sub);
+          const shop = await this.shopService.findOneByUserId(activeUser.sub);
 
-        if (!shop) {
-          throw new UnauthorizedException("No shop found for this user.");
-        }
+          if (!shop) {
+            throw new UnauthorizedException("No shop found for this user.");
+          }
 
-        if (order.shop.id !== shop.id) {
-          throw new UnauthorizedException("This order does not belong to your shop.");
-        }
-          if (latestOrderStatus.status !== OrderStatusTypes.Started
-          ) {
+          if (order.shop.id !== shop.id) {
+            throw new UnauthorizedException(
+              "This order does not belong to your shop.",
+            );
+          }
+          if (latestOrderStatus.status !== OrderStatusTypes.Started) {
             throw new BadRequestException("Order status is not Started.");
           }
 
@@ -217,27 +243,30 @@ export class OrderStatusService {
           const latestOrderStatus = await this.repo.findOne({
             where: { order: { id: orderId } },
             order: { createdAt: "DESC" },
-            relations: ["order"]
+            relations: ["order"],
           });
           const user = await this.usersService.findOneById(activeUser.sub);
 
           if (!user) {
             throw new UnauthorizedException("No user found.");
-            }
-            if (!latestOrderStatus) {
-              throw new NotFoundException("No order status found for this order.");
-            }
-            const order = latestOrderStatus.order;
+          }
+          if (!latestOrderStatus) {
+            throw new NotFoundException(
+              "No order status found for this order.",
+            );
+          }
+          const order = latestOrderStatus.order;
 
           if (order.user.id !== user.id) {
-            throw new UnauthorizedException("This order does not belong to user.");
+            throw new UnauthorizedException(
+              "This order does not belong to user.",
+            );
           }
           if (!order) {
             throw new NotFoundException("Order not found.");
           }
 
-          if (latestOrderStatus.status === OrderStatusTypes.Canceled
-          ) {
+          if (latestOrderStatus.status === OrderStatusTypes.Canceled) {
             throw new BadRequestException("Your status is already Canceled!");
           }
           if (latestOrderStatus.status !== OrderStatusTypes.Pending) {
@@ -261,27 +290,26 @@ export class OrderStatusService {
     }
   }
 
-  async cancelOrderAsAdmin(
-    orderId: string,
-  ): Promise<OrderStatus> {
+  async cancelOrderAsAdmin(orderId: string): Promise<OrderStatus> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (queryRunner) => {
           const latestOrderStatus = await this.repo.findOne({
             where: { order: { id: orderId } },
             order: { createdAt: "DESC" },
-            relations: ["order"]
+            relations: ["order"],
           });
-            if (!latestOrderStatus) {
-              throw new NotFoundException("No order status found for this order.");
-            }
-            const order = latestOrderStatus.order;
+          if (!latestOrderStatus) {
+            throw new NotFoundException(
+              "No order status found for this order.",
+            );
+          }
+          const order = latestOrderStatus.order;
           if (!order) {
             throw new NotFoundException("Order not found.");
           }
 
-          if (latestOrderStatus.status === OrderStatusTypes.Canceled
-          ) {
+          if (latestOrderStatus.status === OrderStatusTypes.Canceled) {
             throw new BadRequestException("Your status is already Canceled!");
           }
           if (latestOrderStatus.status !== OrderStatusTypes.Pending) {
@@ -307,37 +335,41 @@ export class OrderStatusService {
   async rejectOrder(
     orderId: string,
     createStatusMessageDto: UpdateSatusMessageDto,
-    activeUser: ActiveUserData
+    activeUser: ActiveUserData,
   ): Promise<OrderStatus> {
     try {
-      return await this.dbTransactionService.runInTransaction(async (queryRunner) => {
-        const latestOrderStatus = await this.repo.findOne({
-          where: { order: { id: orderId } },
-          order: { createdAt: "DESC" },
-          relations: ["order"]
-        });
+      return await this.dbTransactionService.runInTransaction(
+        async (queryRunner) => {
+          const latestOrderStatus = await this.repo.findOne({
+            where: { order: { id: orderId } },
+            order: { createdAt: "DESC" },
+            relations: ["order"],
+          });
 
-        if (!latestOrderStatus) {
-          throw new NotFoundException("No order status found for this order.");
-        }
+          if (!latestOrderStatus) {
+            throw new NotFoundException(
+              "No order status found for this order.",
+            );
+          }
 
-        const order = latestOrderStatus.order;
+          const order = latestOrderStatus.order;
 
-        if (!order) {
-          throw new NotFoundException("Order not found.");
-        }
+          if (!order) {
+            throw new NotFoundException("Order not found.");
+          }
 
-        const shop = await this.shopService.findOneByUserId(activeUser.sub);
+          const shop = await this.shopService.findOneByUserId(activeUser.sub);
 
-        if (!shop) {
-          throw new UnauthorizedException("No shop found for this user.");
-        }
+          if (!shop) {
+            throw new UnauthorizedException("No shop found for this user.");
+          }
 
-        if (order.shop.id !== shop.id) {
-          throw new UnauthorizedException("This order does not belong to your shop.");
-        }
-          if (latestOrderStatus.status !== OrderStatusTypes.Pending
-          ) {
+          if (order.shop.id !== shop.id) {
+            throw new UnauthorizedException(
+              "This order does not belong to your shop.",
+            );
+          }
+          if (latestOrderStatus.status !== OrderStatusTypes.Pending) {
             throw new BadRequestException(
               "You Cant Rejected Your Order If Its not Pending!",
             );

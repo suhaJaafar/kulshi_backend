@@ -31,5 +31,3 @@ export class CreateOrderDto extends PickType(Order, [
   @ApiProperty()
   conversationId: number;
 }
-
-

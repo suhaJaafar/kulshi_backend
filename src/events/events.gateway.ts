@@ -161,7 +161,12 @@ export class EventsGateway
   @SubscribeMessage(ListenEvents.UpdateOrderStatus)
   async handleUpdateOrderStatus(
     @MessageBody()
-    data: { orderId: string; status: OrderStatusTypes; statusMessage?: string, updatedAt: Date },
+    data: {
+      orderId: string;
+      status: OrderStatusTypes;
+      statusMessage?: string;
+      updatedAt: Date;
+    },
     @ConnectedSocket() client: Socket,
   ): Promise<void> {
     try {
@@ -186,7 +191,10 @@ export class EventsGateway
           if (!activeUser.roles.includes(UserRole.Shop)) {
             throw new Error("Unauthorized: Only shops can complete orders.");
           }
-          await this.orderStatusService.completedOrder(data.orderId, activeUser);
+          await this.orderStatusService.completedOrder(
+            data.orderId,
+            activeUser,
+          );
           break;
 
         case OrderStatusTypes.Canceled:
@@ -202,9 +210,13 @@ export class EventsGateway
           if (!activeUser.roles.includes(UserRole.Shop)) {
             throw new Error("Unauthorized: Only shops can reject orders.");
           }
-          await this.orderStatusService.rejectOrder(data.orderId, {
-            statusMessage: data.statusMessage || "",
-          },activeUser);
+          await this.orderStatusService.rejectOrder(
+            data.orderId,
+            {
+              statusMessage: data.statusMessage || "",
+            },
+            activeUser,
+          );
           break;
 
         default:

@@ -16,13 +16,20 @@ export class FindOrdersQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
   @IsIn(OrderProps)
-  @ApiProperty({ required: false, enum: OrderProps, enumName: "OrderPropsEnum",
-})
+  @ApiProperty({
+    required: false,
+    enum: OrderProps,
+    enumName: "OrderPropsEnum",
+  })
   orderBy?: keyof Order;
 
   @IsOptional()
   @IsEnum(OrderStatusTypes)
-  @ApiProperty({ required: false, enum: OrderStatusTypes, enumName: "OrderStatusTypesEnum" })
+  @ApiProperty({
+    required: false,
+    enum: OrderStatusTypes,
+    enumName: "OrderStatusTypesEnum",
+  })
   status?: OrderStatusTypes = OrderStatusTypes.Pending;
 }
 

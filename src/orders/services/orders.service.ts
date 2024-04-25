@@ -37,27 +37,28 @@ export class OrdersService {
   async create(
     activeUser: ActiveUserData,
     { conversationId, services, bundles, ...dto }: CreateOrderDto,
-
   ): Promise<Order> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (runner) => {
-        const user = await this.usersService.findOneById(activeUser.sub);
-        if (!user) throw new UnauthorizedException();
-        const shop = await this.shopService.findOneById(activeUser.sub);
-        if (!shop) {
-          throw new UnauthorizedException();
-        }
-        const orderStatus = OrderStatus.create({ status: OrderStatusTypes.Pending });
-        const conversation = await this.chatService.findConversationWithShop(
-          activeUser,
-          shop.id,
-        );
-        if (!conversation) {
-          throw new BadRequestException(
-            `The shop is not part of the conversation ${conversationId}`,
+          const user = await this.usersService.findOneById(activeUser.sub);
+          if (!user) throw new UnauthorizedException();
+          const shop = await this.shopService.findOneById(activeUser.sub);
+          if (!shop) {
+            throw new UnauthorizedException();
+          }
+          const orderStatus = OrderStatus.create({
+            status: OrderStatusTypes.Pending,
+          });
+          const conversation = await this.chatService.findConversationWithShop(
+            activeUser,
+            shop.id,
           );
-        }
+          if (!conversation) {
+            throw new BadRequestException(
+              `The shop is not part of the conversation ${conversationId}`,
+            );
+          }
           const newOrder = Order.create({
             ...dto,
             user: user,
@@ -70,11 +71,11 @@ export class OrdersService {
               services: services,
               bundles: bundles,
             },
-            statusMessage: ""
+            statusMessage: "",
           });
           return await runner.manager.save(newOrder);
-    },
-  );
+        },
+      );
     } catch (err) {
       throw new InternalServerErrorException(err);
     }
@@ -114,7 +115,7 @@ export class OrdersService {
     });
   }
 
-  async remove(id: string, activeUser: ActiveUserData,): Promise<void> {
+  async remove(id: string, activeUser: ActiveUserData): Promise<void> {
     const user = await this.usersService.findOneById(activeUser.sub);
 
     if (!user) {

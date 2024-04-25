@@ -65,7 +65,6 @@ export class OrderAsShopDto extends OrderDto {
     return {
       ...OrderDto.Select,
       user: UserProfileDto.Select,
-
     };
   }
 
@@ -82,7 +81,6 @@ export class OrderAsShopDto extends OrderDto {
     };
   }
 }
-
 
 export class OrderAsUserDto extends OrderDto {
   @ApiProperty({ type: ShopInfoDto })

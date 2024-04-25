@@ -27,7 +27,7 @@ type PartialRelations = Partial<Pick<Order, Relations>>;
 export class Order {
   @PrimaryGeneratedColumn("uuid")
   @ApiProperty({ format: "uuid" })
-  id: string; 
+  id: string;
 
   @Column()
   @IsNumber()
@@ -72,7 +72,7 @@ export class Order {
   @ApiProperty({ type: () => User })
   user: User;
 
-  @Column({ type: 'jsonb' })
+  @Column({ type: "jsonb" })
   snapshot: SnapshotInterface;
 
   @OneToOne(() => Seed, (seed) => seed.order, {

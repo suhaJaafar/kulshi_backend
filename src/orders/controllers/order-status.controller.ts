@@ -77,7 +77,7 @@ export class OrderStatusController {
   @ApiUnauthorizedGenericResponse()
   completeOrder(
     @Param("id", ParseIntGenericPipe) id: string,
-    activeUser: ActiveUserData
+    activeUser: ActiveUserData,
   ): Promise<OrderStatus> {
     return this.orderStatusService.completedOrder(id, activeUser);
   }
@@ -99,7 +99,11 @@ export class OrderStatusController {
     @Param("id", ParseIntGenericPipe) id: string,
     @Body() createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.cancelOrder(activeUser,id, createStatusMessageDto);
+    return this.orderStatusService.cancelOrder(
+      activeUser,
+      id,
+      createStatusMessageDto,
+    );
   }
 
   @Patch("cancel/admin/:id")
@@ -136,6 +140,10 @@ export class OrderStatusController {
     @Param("id", ParseIntGenericPipe) id: string,
     @Body() createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.rejectOrder(id, createStatusMessageDto, activeUser);
+    return this.orderStatusService.rejectOrder(
+      id,
+      createStatusMessageDto,
+      activeUser,
+    );
   }
 }
