@@ -9,6 +9,7 @@ import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ShopInfoDto } from "@app/dto/shop-info.dto";
 import { UserProfileDto } from "@app/dto/user-profile.dto";
 import { SnapshotInterface } from "./OrderSnapshot";
+import { ChatConversationDto } from "@app/dto/chat-conversation.dto";
 
 export class OrderDto extends PickType(Order, [
   "id",
@@ -19,14 +20,20 @@ export class OrderDto extends PickType(Order, [
   "cancellationReason",
   "description",
 ]) {
-  @ApiProperty({ type: OrderStatus, nullable: true })
-  orderStatuses?: OrderStatus[];
+  @ApiProperty({ type: OrderStatus, nullable: true, isArray: true,  })
+  orderStatuses?: OrderStatusDto[];
 
-  @ApiProperty({ type: ChatConversation })
-  conversation?: ChatConversation;
+  @ApiProperty({ type: ChatConversationDto })
+  conversation?: ChatConversationDto;
 
   @ApiProperty()
   snapshot: SnapshotInterface;
+
+  @ApiProperty({ type: UserProfileDto })
+  user: UserProfileDto;
+
+  @ApiProperty({ type: ShopInfoDto })
+  shop: ShopInfoDto;
 
   static get Select(): FindOptionsSelect<Order> {
     return {
@@ -36,12 +43,18 @@ export class OrderDto extends PickType(Order, [
       statusMessage: true,
       cancellationReason: true,
       description: true,
+      orderStatuses: OrderStatusDto.Select,
+      conversation: ChatConversationDto.Select,
+      user: UserProfileDto.Select,
+      shop: ShopInfoDto.Select,
     };
   }
 
   static get Relations(): FindOptionsRelations<Order> {
     return {
       orderStatuses: true,
+      user: true,
+      shop: true,
     };
   }
   static fromEntity(entity: Order): OrderDto {
@@ -53,6 +66,9 @@ export class OrderDto extends PickType(Order, [
       snapshot: entity.snapshot,
       cancellationReason: entity.cancellationReason,
       description: entity.description,
+      orderStatuses: entity.orderStatuses.map(OrderStatusDto.fromEntity),
+      user: UserProfileDto.fromEntity(entity.user!),
+      shop: ShopInfoDto.fromEntity(entity.shop!),
     };
   }
 }

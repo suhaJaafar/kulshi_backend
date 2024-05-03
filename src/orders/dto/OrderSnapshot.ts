@@ -1,10 +1,10 @@
-import { BundleOrderDto } from "./bundle-order.dto";
-import { ServiceOrderDto } from "./service-order.dto";
+import { Bundle } from "@app/entities/bundle.entity";
+import { Service } from "@app/entities/service.entity";
 
 export interface SnapshotInterface {
   user: string;
   shopId: string;
   shopName: string;
-  services: ServiceOrderDto[];
-  bundles: BundleOrderDto[];
+  services: Service[] | undefined;
+  bundles: Bundle[] | undefined;
 }

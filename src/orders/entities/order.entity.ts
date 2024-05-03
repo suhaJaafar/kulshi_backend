@@ -13,14 +13,14 @@ import {
 } from "typeorm";
 import { Seed } from "@app/entities/seed.entity";
 import { User } from "@app/entities/user.entity";
-import { IsNotEmpty, IsNumber, IsOptional } from "class-validator";
+import { IsNotEmpty, IsNumber, IsOptional, Min } from "class-validator";
 import { Shop } from "@app/entities/shop.entity";
 import { OrderStatus } from "./orderStatus.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { SnapshotInterface } from "../dto/OrderSnapshot";
 
-type Relations = keyof Pick<Order, "user" | "seed" | "shop" | "orderStatuses">;
+type Relations = keyof Pick<Order, "user" | "seed" | "shop" | "orderStatuses" | "conversation">;
 type PartialRelations = Partial<Pick<Order, Relations>>;
 
 @Entity()
@@ -31,13 +31,13 @@ export class Order {
 
   @Column()
   @IsNumber()
-  @IsNotEmpty()
+  @Min(1)
   @ApiProperty({ example: 15000 })
   totalPrice: number;
 
   @Column()
   @IsNumber()
-  @IsNotEmpty()
+  @Min(1)
   @ApiProperty({ example: 15000 })
   totalPriceTo: number;
 
@@ -86,6 +86,11 @@ export class Order {
     nullable: true,
   })
   message?: ChatMessage;
+
+  @OneToOne(() => ChatConversation, (conversation) => conversation.order, {
+    nullable: true,
+  })
+  conversation?: ChatConversation;
 
   @CreateDateColumn()
   createdAt: Date;

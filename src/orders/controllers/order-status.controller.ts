@@ -8,7 +8,7 @@ import {
   ActiveUser,
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
-import { ParseIntGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
+import { ParseUUIDGenericPipe } from "@app/pipes";
 import { Body, Controller, Param, Patch } from "@nestjs/common";
 import {
   ApiOperation,
@@ -30,10 +30,10 @@ export class OrderStatusController {
   constructor(private readonly orderStatusService: OrderStatusService) {}
 
   @Patch("accept/:id")
-  @Roles(UserRole.Shop)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Update Order To Accept by ID",
-    operationId: "AcceptOrder",
+    operationId: "acceptOrder",
   })
   @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
@@ -50,13 +50,12 @@ export class OrderStatusController {
   @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Start by ID",
-    operationId: "StartOrder",
+    operationId: "startOrder",
   })
   @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   startOrder(
     @Param("id", ParseUUIDGenericPipe) id: string,
     @ActiveUser() activeUser: ActiveUserData,
@@ -68,35 +67,33 @@ export class OrderStatusController {
   @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Complete by ID",
-    operationId: "CompleteOrder",
+    operationId: "completeOrder",
   })
   @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   completeOrder(
-    @Param("id", ParseIntGenericPipe) id: string,
-    activeUser: ActiveUserData,
+    @Param("id", ParseUUIDGenericPipe) id: string,
+    @ActiveUser() activeUser: ActiveUserData,
   ): Promise<OrderStatus> {
     return this.orderStatusService.completedOrder(id, activeUser);
   }
 
   @Patch("cancel/:id")
-  @Roles(UserRole.User)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update Order To Cancel by ID",
-    operationId: "CancelOrder",
+    operationId: "cancelOrder",
   })
   @ApiParam({ name: "id", type: String })
   @ApiBody({ type: UpdateSatusMessageDto })
   @ApiOkResponse({ type: OrderStatus })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   cancelOrder(
     @ActiveUser() activeUser: ActiveUserData,
-    @Param("id", ParseIntGenericPipe) id: string,
+    @Param("id", ParseUUIDGenericPipe) id: string,
     @Body() createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
     return this.orderStatusService.cancelOrder(
@@ -110,21 +107,21 @@ export class OrderStatusController {
   @Roles(UserRole.Admin)
   @ApiOperation({
     summary: "Update Order To Cancel by Admin",
-    operationId: "CancleOrderAsAdmin",
+    operationId: "cancleOrderAsAdmin",
   })
   @ApiParam({ name: "id", type: String })
   @ApiOkResponse({ type: OrderStatus })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   cancelOrderAsAdmin(
-    @Param("id", ParseIntGenericPipe) id: string,
+    @ActiveUser() activeUser: ActiveUserData,
+    @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<OrderStatus> {
-    return this.orderStatusService.cancelOrderAsAdmin(id);
+    return this.orderStatusService.cancelOrderAsAdmin(id, activeUser);
   }
 
   @Patch("reject/:id")
-  @Roles(UserRole.Shop)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Update Order To Reject by ID",
     operationId: "rejectOrder",
@@ -134,10 +131,9 @@ export class OrderStatusController {
   @ApiOkResponse({ type: OrderStatus })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  @ApiUnauthorizedGenericResponse()
   rejectOrder(
     @ActiveUser() activeUser: ActiveUserData,
-    @Param("id", ParseIntGenericPipe) id: string,
+    @Param("id", ParseUUIDGenericPipe) id: string,
     @Body() createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
     return this.orderStatusService.rejectOrder(

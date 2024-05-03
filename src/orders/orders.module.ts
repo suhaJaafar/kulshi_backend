@@ -17,10 +17,7 @@ import { ChatConversation } from "@app/entities/chat-conversation.entity";
 @Module({
   imports: [
     TypeOrmModule.forFeature([Order, OrderStatus]),
-    ServicesModule,
-    BundlesModule,
     UsersModule,
-    ShopsModule,
     forwardRef(() => EventsModule),
   ],
   controllers: [OrdersController, OrderStatusController],

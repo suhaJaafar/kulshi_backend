@@ -17,10 +17,11 @@ import { OrdersModule } from "src/orders/orders.module";
 import { Order } from "src/orders/entities/order.entity";
 import { OrdersService } from "src/orders/services/orders.service";
 import { ImagesModule } from "../images/images.module";
+import { OrderStatus } from "src/orders/entities/orderStatus.entity";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ChatConversation, ChatMessage]),
+    TypeOrmModule.forFeature([ChatConversation, ChatMessage, OrderStatus, Order]),
     JwtModule.registerAsync(jwtConfig.asProvider()),
     ConfigModule.forFeature(jwtConfig),
     CloudinaryModule,
@@ -29,7 +30,6 @@ import { ImagesModule } from "../images/images.module";
     forwardRef(() => OrdersModule),
     ImagesModule,
   ],
-  exports: [ChatService],
   providers: [
     EventsGateway,
     ChatService,
@@ -37,5 +37,6 @@ import { ImagesModule } from "../images/images.module";
     WebsocketAuthenticationGuard,
   ],
   controllers: [ChatController],
+  exports: [ChatService, EventsGateway],
 })
 export class EventsModule {}

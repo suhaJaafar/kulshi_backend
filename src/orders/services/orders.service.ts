@@ -7,7 +7,7 @@ import {
   UnauthorizedException,
   forwardRef,
 } from "@nestjs/common";
-import { FindOneOptions, Repository, SelectQueryBuilder } from "typeorm";
+import { FindOneOptions, Raw, Repository, SelectQueryBuilder } from "typeorm";
 import { Order } from "../entities/order.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateOrderDto } from "../dto/create-order.dto";
@@ -20,61 +20,103 @@ import { ChatService } from "@app/services/chat/chat.service";
 import { OrderStatus } from "../entities/orderStatus.entity";
 import { OrderStatusTypes } from "src/common/enums/orders.enum";
 import { DbTransactionService } from "@app/services/db-transaction.service";
+import { ChatMessage } from "@app/entities/chat-message.entity";
+import { User } from "@app/entities/user.entity";
+import { OrderDto } from "../dto/order.dto";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { ChatParticipantType } from "src/common/enums/chat.enum";
 
 @Injectable()
 export class OrdersService {
   constructor(
     @InjectRepository(Order)
     private readonly repo: Repository<Order>,
-    @Inject(forwardRef(() => OrderStatusService))
-    private readonly orderStatusService: OrderStatusService,
     private readonly usersService: UsersService,
-    private readonly shopService: ShopsService,
-    private readonly chatService: ChatService,
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
   async create(
     activeUser: ActiveUserData,
-    { conversationId, services, bundles, ...dto }: CreateOrderDto,
-  ): Promise<Order> {
+    { conversationId ,servicesIds, bundlesIds, ...dto }: CreateOrderDto,
+  ): Promise<[Order, ChatMessage]>  {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (runner) => {
-          const user = await this.usersService.findOneById(activeUser.sub);
-          if (!user) throw new UnauthorizedException();
-          const shop = await this.shopService.findOneById(activeUser.sub);
-          if (!shop) {
-            throw new UnauthorizedException();
-          }
-          const orderStatus = OrderStatus.create({
-            status: OrderStatusTypes.Pending,
+          const user = await runner.manager.findOne(User, {
+            where: {
+              id: activeUser.sub,
+            },
+            relations: {
+              shop: {
+                services: true,
+                bundles: true,
+                chatConversations: true,
+              },
+              chatConversations:true,
+            },
+            select: {
+              id: true,
+              chatConversations: {
+                id:true,
+              },
+              shop: {
+                id: true,
+                name: true,
+                services: {
+                  id:true,
+                  name: true,
+                  description: true,
+                  price: true,
+                  priceTo: true,
+                  updatedAt: true,
+                  unit: {
+                    id: true,
+                    name: true,
+                  }
+                },
+                bundles: {
+                  id:true,
+                  name: true,
+                  description:true,
+                  price: true,
+                  updatedAt: true,
+                  services: {
+                    id: true,
+                    name:true,
+                  }
+                }
+               }
+            }
           });
-          const conversation = await this.chatService.findConversationWithShop(
-            activeUser,
-            shop.id,
-          );
-          if (!conversation) {
-            throw new BadRequestException(
-              `The shop is not part of the conversation ${conversationId}`,
-            );
-          }
+          if (!user?.shop) throw new UnauthorizedException();
           const newOrder = Order.create({
             ...dto,
             user: user,
-            shop,
-            orderStatuses: [orderStatus],
+            shop: user.shop,
+            statusMessage: "",
             snapshot: {
               user: activeUser.sub,
-              shopId: shop.id,
-              shopName: shop.name,
-              services: services,
-              bundles: bundles,
+              shopId: user.shop.id,
+              shopName: user.shop.name,
+              services: user.shop.services,
+              bundles: user.shop.bundles,
             },
-            statusMessage: "",
           });
-          return await runner.manager.save(newOrder);
+          const savedOrder = await runner.manager.save(newOrder);
+          const orderStatus = runner.manager.create(OrderStatus, {
+            order: savedOrder,
+            status: OrderStatusTypes.Pending,
+          });
+          const savedOrderStatus = await runner.manager.save(orderStatus);
+          newOrder.orderStatuses = [savedOrderStatus];
+          
+          const message = runner.manager.create(ChatMessage, {
+            order: savedOrder,
+          });
+          const savedMessage = await runner.manager.save(message);
+          return [savedOrder, savedMessage];
         },
+        
       );
     } catch (err) {
       throw new InternalServerErrorException(err);
@@ -111,6 +153,7 @@ export class OrdersService {
       relations: {
         orderStatuses: true,
       },
+      select: OrderDto.Select,
       ...options,
     });
   }

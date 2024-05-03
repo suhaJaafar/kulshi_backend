@@ -13,8 +13,10 @@ import { NestGateway } from "@nestjs/websockets/interfaces/nest-gateway.interfac
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Logger,
   UnauthorizedException,
+  forwardRef,
 } from "@nestjs/common";
 import { WebsocketAuthenticationGuard } from "../common/guards/websocket-authentication.guard";
 import { ChatService } from "@app/services/chat/chat.service";
@@ -32,6 +34,9 @@ import { OrdersService } from "src/orders/services/orders.service";
 import { OrderStatusService } from "src/orders/services/orderStatus.service";
 import { OrderStatusTypes } from "src/common/enums/orders.enum";
 import { UserRole } from "@app/enums";
+import { OrderDto } from "src/orders/dto/order.dto";
+import { Order } from "src/orders/entities/order.entity";
+import { OrderStatusDto } from "src/orders/dto/order-status.dto";
 
 @WebSocketGateway({
   namespace: "events",
@@ -54,6 +59,11 @@ export class EventsGateway
   constructor(
     private readonly wsAuthGuard: WebsocketAuthenticationGuard,
     private readonly chatService: ChatService,
+    @Inject(forwardRef(() => OrdersService))
+
+    private readonly ordersService: OrdersService,
+
+    @Inject(forwardRef(() => OrderStatusService))
     private readonly orderStatusService: OrderStatusService,
   ) {}
 
@@ -110,6 +120,12 @@ export class EventsGateway
     return this.server.to(roomId).emit(EmitEvents.ChatMessage, newMessage);
   }
 
+  sendOrderMessage(newOrderMessage: Order, roomId: string) {
+    return this.server.to(roomId).emit(EmitEvents.CreateOrder, newOrderMessage);
+  }
+
+
+
   getChatError(error: Error): ChatMessageStatus {
     let status: number;
     switch (true) {
@@ -137,41 +153,71 @@ export class EventsGateway
     return `conversation-${conversationId}`;
   }
 
+  sendOrderStatusUpdate(orderStatus: OrderStatusDto, conversationId: number) {
+    const roomId = `conversation-${conversationId}`;
+    return this.server
+      .to(roomId)
+      .emit(EmitEvents.UpdateOrderStatus, orderStatus);
+  }
+  // sendOrderStatusMessage(newOrdeStatusMessage: OrderStatusDto, roomId: string) {
+  //   return this.server.to(roomId).emit(EmitEvents.OrderStatusUpdated, newOrdeStatusMessage);
+  // }
   @SubscribeMessage(EmitEvents.CreateOrder)
   async handleCreateOrder(
     @MessageBody() createOrderDto: CreateOrderDto,
     @ConnectedSocket() client: Socket,
   ): Promise<void> {
     try {
-      const conversationId = client.handshake.query.conversationId as string;
+      console.log("Received CreateOrder event");
       const activeUser = client.handshake.auth as ActiveUserData;
-      const message = this.chatService.createOrderMessage(
-        +conversationId,
-        createOrderDto,
+      const [order, chatMessage] = await this.ordersService.create(
         activeUser,
+        createOrderDto
       );
-      this.sendChatMessage(await message, this.getRoomId(client));
+      console.log("Order created with ID:", order.id);
+      this.sendOrderMessage(order, this.getRoomId(client));
     } catch (error) {
+      console.error("Error handling CreateOrder:", error);
       this.server
         .to(client.id)
         .emit(EmitEvents.ChatError, { status: 400, message: error.message });
     }
   }
+  
+
+  // @SubscribeMessage(EmitEvents.CreateOrder)
+  // async handleCreateOrder(
+  //   @MessageBody() createOrderDto: CreateOrderDto,
+  //   @ConnectedSocket() client: Socket,
+  // ): Promise<void> {
+  //   try {
+  //     const activeUser = client.handshake.auth as ActiveUserData;
+  //     const [order, chatMessage] = await this.chatService.createOrderMessage(
+  //       createOrderDto,
+  //       activeUser,
+  //     );
+  //     this.sendChatMessage(chatMessage, this.getRoomId(client));
+  //   } catch (error) {
+  //     this.server
+  //       .to(client.id)
+  //       .emit(EmitEvents.ChatError, { status: 400, message: error.message });
+  //   }
+  // }
 
   @SubscribeMessage(ListenEvents.UpdateOrderStatus)
   async handleUpdateOrderStatus(
     @MessageBody()
     data: {
+      id: number;
       orderId: string;
       status: OrderStatusTypes;
-      statusMessage?: string;
+      statusMessage?: string | undefined;
       updatedAt: Date;
     },
     @ConnectedSocket() client: Socket,
   ): Promise<void> {
     try {
       const activeUser = client.handshake.auth as ActiveUserData;
-
       switch (data.status) {
         case OrderStatusTypes.Accepted:
           if (!activeUser.roles.includes(UserRole.User)) {
@@ -179,7 +225,6 @@ export class EventsGateway
           }
           await this.orderStatusService.acceptOrder(data.orderId, activeUser);
           break;
-
         case OrderStatusTypes.Started:
           if (!activeUser.roles.includes(UserRole.Shop)) {
             throw new Error("Unauthorized: Only shops can start orders.");
@@ -222,11 +267,9 @@ export class EventsGateway
         default:
           throw new Error("Invalid order status.");
       }
-
-      // Emit an event back to the client indicating success
       this.server
         .to(this.getRoomId(client))
-        .emit(EmitEvents.OrderStatusUpdated, data);
+        .emit(EmitEvents.UpdateOrderStatus, data);
     } catch (error) {
       this.server.to(client.id).emit(EmitEvents.OrderStatusError, {
         message: error.message,

@@ -1,16 +1,8 @@
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Order } from "../entities/order.entity";
 import {
-  IsArray,
-  IsNotEmpty,
   IsNumber,
-  IsObject,
-  IsUUID,
 } from "class-validator";
-import { CreateServiceDto } from "@app/dto/create-service.dto";
-import { ServiceOrderDto } from "./service-order.dto";
-import { BundleOrderDto } from "./bundle-order.dto";
-import { isArray } from "lodash";
 
 export class CreateOrderDto extends PickType(Order, [
   "totalPrice",
@@ -19,14 +11,13 @@ export class CreateOrderDto extends PickType(Order, [
   "description",
 ]) {
   @ApiProperty()
-  @IsArray()
-  services: ServiceOrderDto[];
+  @IsNumber(undefined, {each:true})
+  servicesIds: number[];
 
   @ApiProperty()
-  @IsArray()
-  bundles: BundleOrderDto[];
+  @IsNumber(undefined, {each:true})
+  bundlesIds: number[];
 
-  @IsNotEmpty()
   @IsNumber()
   @ApiProperty()
   conversationId: number;

@@ -1,11 +1,13 @@
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
   InternalServerErrorException,
   Logger,
   NotAcceptableException,
   UnauthorizedException,
+  forwardRef,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
@@ -42,6 +44,7 @@ import { GetShopsDto } from "@app/dto/get-shops.dto";
 import { ChatConversationDetailedDto } from "@app/dto/chat-conversation-detailed.dto";
 import { ImagesService } from "@app/services/images.service";
 import { ImageDto } from "@app/dto/image.dto";
+import { DbTransactionService } from "@app/services/db-transaction.service";
 
 @Injectable()
 export class ChatService {
@@ -56,6 +59,8 @@ export class ChatService {
     private readonly shopsService: ShopsService,
     private readonly imagesService: ImagesService,
     private readonly cloudinaryService: CloudinaryService,
+    private readonly dbTransactionService: DbTransactionService,
+    @Inject(forwardRef(() => OrdersService))
     private readonly ordersService: OrdersService,
   ) {}
 
@@ -110,6 +115,7 @@ export class ChatService {
       ChatConversation.create({
         user,
         shop,
+        order: [],
       }),
     );
     return {
@@ -272,30 +278,12 @@ export class ChatService {
   }
 
   async createOrderMessage(
-    conversationId: number,
     dto: CreateOrderDto,
     activeUser: ActiveUserData,
-  ): Promise<ChatMessageDto> {
+  ): Promise<[Order, ChatMessageDto]> {
     const errors = await validate(dto);
     if (errors.length) throw new BadRequestException(errors);
-    const order = await this.ordersService.create(activeUser, dto);
-    try {
-      const chatMessage = await this.verifyAndMakeMessage(
-        conversationId,
-        activeUser,
-      );
-      chatMessage.order = order;
-      const {
-        conversation: _conversation,
-        user: _user,
-        shop: _shop,
-        ...newMessage
-      } = await this.messageRepo.save(chatMessage);
-      return newMessage;
-    } catch (error) {
-      this.logger.error(error);
-      throw new InternalServerErrorException("Failed to creste order");
-    }
+    return await this.ordersService.create(activeUser, dto);
   }
 
   async createMediaMessage(
@@ -384,7 +372,6 @@ export class ChatService {
         conversation,
         user,
         participantType: ChatParticipantType.User,
-        order: new Order(),
       });
     }
     // The sender is the shop owner
@@ -392,8 +379,7 @@ export class ChatService {
       return ChatMessage.create({
         conversation,
         shop,
-        participantType: ChatParticipantType.Shop,
-        order: new Order(),
+        participantType: ChatParticipantType.Shop
       });
     }
     // The sender is not in the conversation

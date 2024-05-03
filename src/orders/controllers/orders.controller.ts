@@ -29,16 +29,15 @@ import {
   ApiOperation,
   ApiParam,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
 import { CreateOrderDto } from "../dto/create-order.dto";
 import { Order } from "../entities/order.entity";
-import { ParseIntGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
+import { ParseUUIDGenericPipe } from "@app/pipes";
 import {
   FindManyOrdersDto,
   FindOrdersQueryDto,
 } from "../dto/find-orders-query.dto";
-import { OrderAsShopDto, OrderDto } from "../dto/order.dto";
+import { OrderAsShopDto } from "../dto/order.dto";
 
 @Controller("orders")
 @ApiInternalServerErrorGenericResponse()
@@ -48,18 +47,18 @@ import { OrderAsShopDto, OrderDto } from "../dto/order.dto";
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
-  @Post()
-  @Roles(UserRole.Shop)
-  @ApiOperation({ summary: "Create Order", operationId: "createOrder" })
-  @ApiBody({ type: CreateOrderDto })
-  @ApiCreatedResponse({ type: OrderAsShopDto })
-  @ApiBadRequestGenericResponse()
-  async create(
-    @ActiveUser() activeUser: ActiveUserData,
-    @Body() createOrderDto: CreateOrderDto,
-  ) {
-    return this.ordersService.create(activeUser, createOrderDto);
-  }
+  // @Post()
+  // @Roles(UserRole.Shop)
+  // @ApiOperation({ summary: "Create Order", operationId: "createOrder" })
+  // @ApiBody({ type: CreateOrderDto })
+  // @ApiCreatedResponse({ type: OrderAsShopDto })
+  // @ApiBadRequestGenericResponse()
+  // async create(
+  //   @ActiveUser() activeUser: ActiveUserData,
+  //   @Body() createOrderDto: CreateOrderDto,
+  // ) {
+  //   return this.ordersService.create(activeUser, createOrderDto);
+  // }
 
   @Get()
   @Roles(UserRole.User)
@@ -102,10 +101,7 @@ export class OrdersController {
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async delete(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-    activeUser: ActiveUserData,
-  ): Promise<void> {
+  async delete(@Param("id", ParseUUIDGenericPipe,) id: string, activeUser: ActiveUserData): Promise<void> {
     await this.ordersService.remove(id, activeUser);
     return;
   }

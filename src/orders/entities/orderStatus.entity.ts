@@ -8,15 +8,16 @@ import {
   Index,
   ManyToOne,
   PrimaryGeneratedColumn,
+  RelationId,
   Unique,
   UpdateDateColumn,
 } from "typeorm";
 import { Order } from "./order.entity";
 
-type Relations = keyof Pick<OrderStatus, "order">;
+type Relations = keyof Pick<OrderStatus, "order" | "orderId">;
 type PartialRelations = Partial<Pick<OrderStatus, Relations>>;
 
-@Unique(["status", "orderId"])
+@Unique(["status", "order"])
 @Entity()
 export class OrderStatus {
   @PrimaryGeneratedColumn()
@@ -34,6 +35,10 @@ export class OrderStatus {
     onDelete: "CASCADE",
   })
   order: Order;
+
+  @RelationId((orderStatus: OrderStatus) => orderStatus.order)
+  @ApiProperty()
+  orderId: string;
 
   @CreateDateColumn()
   @ApiProperty()
