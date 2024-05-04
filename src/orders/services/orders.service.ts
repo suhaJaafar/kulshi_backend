@@ -1,22 +1,17 @@
 import {
   BadRequestException,
-  Inject,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
   UnauthorizedException,
-  forwardRef,
 } from "@nestjs/common";
 import { FindOneOptions, Raw, Repository, SelectQueryBuilder } from "typeorm";
 import { Order } from "../entities/order.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateOrderDto } from "../dto/create-order.dto";
 import { UsersService } from "@app/services/users.service";
-import { ShopsService } from "@app/services/shops.service";
 import { FindOrdersQueryDto } from "../dto/find-orders-query.dto";
-import { OrderStatusService } from "./orderStatus.service";
 import { getPaginationResult } from "@app/utils";
-import { ChatService } from "@app/services/chat/chat.service";
 import { OrderStatus } from "../entities/orderStatus.entity";
 import { OrderStatusTypes } from "src/common/enums/orders.enum";
 import { DbTransactionService } from "@app/services/db-transaction.service";
@@ -24,7 +19,6 @@ import { ChatMessage } from "@app/entities/chat-message.entity";
 import { User } from "@app/entities/user.entity";
 import { OrderDto } from "../dto/order.dto";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
-import { ChatParticipantType } from "src/common/enums/chat.enum";
 
 @Injectable()
 export class OrdersService {
@@ -37,8 +31,8 @@ export class OrdersService {
 
   async create(
     activeUser: ActiveUserData,
-    { conversationId ,servicesIds, bundlesIds, ...dto }: CreateOrderDto,
-  ): Promise<[Order, ChatMessage]>  {
+    { conversationId, servicesIds, bundlesIds, ...dto }: CreateOrderDto,
+  ): Promise<[Order, ChatMessage]> {
     try {
       return await this.dbTransactionService.runInTransaction(
         async (runner) => {
@@ -50,45 +44,29 @@ export class OrdersService {
               shop: {
                 services: true,
                 bundles: true,
-                chatConversations: true,
               },
-              chatConversations:true,
             },
             select: {
               id: true,
-              chatConversations: {
-                id:true,
-              },
               shop: {
                 id: true,
                 name: true,
-                services: {
-                  id:true,
-                  name: true,
-                  description: true,
-                  price: true,
-                  priceTo: true,
-                  updatedAt: true,
-                  unit: {
-                    id: true,
-                    name: true,
-                  }
-                },
-                bundles: {
-                  id:true,
-                  name: true,
-                  description:true,
-                  price: true,
-                  updatedAt: true,
-                  services: {
-                    id: true,
-                    name:true,
-                  }
-                }
-               }
+                services: true,
+                bundles: true,
+              }
             }
           });
-          if (!user?.shop) throw new UnauthorizedException();
+          if (!user?.shop) throw new UnauthorizedException("User's shop details are missing.");
+  
+          const conversation = await runner.manager.findOne(ChatConversation, {
+            where: {
+              id: conversationId,
+            },
+          });
+          if (!conversation) {
+            throw new BadRequestException(`Conversation with ID ${conversationId} not found.`);
+          }
+  
           const newOrder = Order.create({
             ...dto,
             user: user,
@@ -102,6 +80,7 @@ export class OrdersService {
               bundles: user.shop.bundles,
             },
           });
+
           const savedOrder = await runner.manager.save(newOrder);
           const orderStatus = runner.manager.create(OrderStatus, {
             order: savedOrder,
@@ -109,19 +88,22 @@ export class OrdersService {
           });
           const savedOrderStatus = await runner.manager.save(orderStatus);
           newOrder.orderStatuses = [savedOrderStatus];
-          
+  
           const message = runner.manager.create(ChatMessage, {
             order: savedOrder,
+            conversation: conversation,
           });
           const savedMessage = await runner.manager.save(message);
+  
           return [savedOrder, savedMessage];
         },
-        
       );
     } catch (err) {
-      throw new InternalServerErrorException(err);
+      throw new InternalServerErrorException(err.message);
     }
   }
+  
+  
   async findAll(params: FindOrdersQueryDto): Promise<FindManyResponse<Order>> {
     const { offset = 0, limit = 10 } = params;
 

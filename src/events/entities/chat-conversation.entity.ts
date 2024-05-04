@@ -17,7 +17,7 @@ import { Shop } from "@app/entities/shop.entity";
 import { ChatParticipantType } from "../../common/enums/chat.enum";
 import { Order } from "src/orders/entities/order.entity";
 
-type Relations = keyof Pick<ChatConversation, "user" | "shop" | "messages">;
+type Relations = keyof Pick<ChatConversation, "user" | "shop" | "messages" | "order">;
 type PartialRelations = Partial<Pick<ChatConversation, Relations>>;
 
 @Entity()

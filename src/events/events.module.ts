@@ -33,7 +33,6 @@ import { OrderStatus } from "src/orders/entities/orderStatus.entity";
   providers: [
     EventsGateway,
     ChatService,
-    DbTransactionService,
     WebsocketAuthenticationGuard,
   ],
   controllers: [ChatController],

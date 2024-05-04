@@ -159,9 +159,6 @@ export class EventsGateway
       .to(roomId)
       .emit(EmitEvents.UpdateOrderStatus, orderStatus);
   }
-  // sendOrderStatusMessage(newOrdeStatusMessage: OrderStatusDto, roomId: string) {
-  //   return this.server.to(roomId).emit(EmitEvents.OrderStatusUpdated, newOrdeStatusMessage);
-  // }
   @SubscribeMessage(EmitEvents.CreateOrder)
   async handleCreateOrder(
     @MessageBody() createOrderDto: CreateOrderDto,
@@ -183,26 +180,6 @@ export class EventsGateway
         .emit(EmitEvents.ChatError, { status: 400, message: error.message });
     }
   }
-  
-
-  // @SubscribeMessage(EmitEvents.CreateOrder)
-  // async handleCreateOrder(
-  //   @MessageBody() createOrderDto: CreateOrderDto,
-  //   @ConnectedSocket() client: Socket,
-  // ): Promise<void> {
-  //   try {
-  //     const activeUser = client.handshake.auth as ActiveUserData;
-  //     const [order, chatMessage] = await this.chatService.createOrderMessage(
-  //       createOrderDto,
-  //       activeUser,
-  //     );
-  //     this.sendChatMessage(chatMessage, this.getRoomId(client));
-  //   } catch (error) {
-  //     this.server
-  //       .to(client.id)
-  //       .emit(EmitEvents.ChatError, { status: 400, message: error.message });
-  //   }
-  // }
 
   @SubscribeMessage(ListenEvents.UpdateOrderStatus)
   async handleUpdateOrderStatus(

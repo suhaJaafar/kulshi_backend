@@ -59,7 +59,6 @@ export class ChatService {
     private readonly shopsService: ShopsService,
     private readonly imagesService: ImagesService,
     private readonly cloudinaryService: CloudinaryService,
-    private readonly dbTransactionService: DbTransactionService,
     @Inject(forwardRef(() => OrdersService))
     private readonly ordersService: OrdersService,
   ) {}
@@ -115,7 +114,6 @@ export class ChatService {
       ChatConversation.create({
         user,
         shop,
-        order: [],
       }),
     );
     return {
