@@ -32,7 +32,6 @@ export class OrderStatusDto extends PickType(OrderStatus, [
       updatedAt: entity.updatedAt,
       orderId: entity.orderId,
       order: OrderDto.fromEntity(entity.order!),
-
     };
   }
 }

@@ -8,19 +8,20 @@ import {
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
-  Unique,
   UpdateDateColumn,
 } from "typeorm";
-import { Seed } from "@app/entities/seed.entity";
 import { User } from "@app/entities/user.entity";
-import { IsNotEmpty, IsNumber, IsOptional, Min } from "class-validator";
+import { IsNumber, IsOptional, Min } from "class-validator";
 import { Shop } from "@app/entities/shop.entity";
 import { OrderStatus } from "./orderStatus.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { SnapshotInterface } from "../dto/OrderSnapshot";
 
-type Relations = keyof Pick<Order, "user" | "seed" | "shop" | "orderStatuses" | "conversation">;
+type Relations = keyof Pick<
+  Order,
+  "user" | "shop" | "orderStatuses" | "conversation"
+>;
 type PartialRelations = Partial<Pick<Order, Relations>>;
 
 @Entity()
@@ -74,12 +75,6 @@ export class Order {
 
   @Column({ type: "jsonb" })
   snapshot: SnapshotInterface;
-
-  @OneToOne(() => Seed, (seed) => seed.order, {
-    cascade: true,
-    nullable: true,
-  })
-  seed?: Seed;
 
   @OneToOne(() => ChatMessage, (message) => message.order, {
     cascade: true,

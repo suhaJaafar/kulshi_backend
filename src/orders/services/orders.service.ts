@@ -53,20 +53,23 @@ export class OrdersService {
                 name: true,
                 services: true,
                 bundles: true,
-              }
-            }
+              },
+            },
           });
-          if (!user?.shop) throw new UnauthorizedException("User's shop details are missing.");
-  
+          if (!user?.shop)
+            throw new UnauthorizedException("User's shop details are missing.");
+
           const conversation = await runner.manager.findOne(ChatConversation, {
             where: {
               id: conversationId,
             },
           });
           if (!conversation) {
-            throw new BadRequestException(`Conversation with ID ${conversationId} not found.`);
+            throw new BadRequestException(
+              `Conversation with ID ${conversationId} not found.`,
+            );
           }
-  
+
           const newOrder = Order.create({
             ...dto,
             user: user,
@@ -88,13 +91,13 @@ export class OrdersService {
           });
           const savedOrderStatus = await runner.manager.save(orderStatus);
           newOrder.orderStatuses = [savedOrderStatus];
-  
+
           const message = runner.manager.create(ChatMessage, {
             order: savedOrder,
             conversation: conversation,
           });
           const savedMessage = await runner.manager.save(message);
-  
+
           return [savedOrder, savedMessage];
         },
       );
@@ -102,8 +105,7 @@ export class OrdersService {
       throw new InternalServerErrorException(err.message);
     }
   }
-  
-  
+
   async findAll(params: FindOrdersQueryDto): Promise<FindManyResponse<Order>> {
     const { offset = 0, limit = 10 } = params;
 

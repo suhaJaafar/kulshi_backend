@@ -377,7 +377,7 @@ export class ChatService {
       return ChatMessage.create({
         conversation,
         shop,
-        participantType: ChatParticipantType.Shop
+        participantType: ChatParticipantType.Shop,
       });
     }
     // The sender is not in the conversation

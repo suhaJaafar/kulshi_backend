@@ -20,7 +20,7 @@ export class OrderDto extends PickType(Order, [
   "cancellationReason",
   "description",
 ]) {
-  @ApiProperty({ type: OrderStatus, nullable: true, isArray: true,  })
+  @ApiProperty({ type: OrderStatus, nullable: true, isArray: true })
   orderStatuses?: OrderStatusDto[];
 
   @ApiProperty({ type: ChatConversationDto })

@@ -60,7 +60,6 @@ export class EventsGateway
     private readonly wsAuthGuard: WebsocketAuthenticationGuard,
     private readonly chatService: ChatService,
     @Inject(forwardRef(() => OrdersService))
-
     private readonly ordersService: OrdersService,
 
     @Inject(forwardRef(() => OrderStatusService))
@@ -124,8 +123,6 @@ export class EventsGateway
     return this.server.to(roomId).emit(EmitEvents.CreateOrder, newOrderMessage);
   }
 
-
-
   getChatError(error: Error): ChatMessageStatus {
     let status: number;
     switch (true) {
@@ -169,7 +166,7 @@ export class EventsGateway
       const activeUser = client.handshake.auth as ActiveUserData;
       const [order, chatMessage] = await this.ordersService.create(
         activeUser,
-        createOrderDto
+        createOrderDto,
       );
       console.log("Order created with ID:", order.id);
       this.sendOrderMessage(order, this.getRoomId(client));

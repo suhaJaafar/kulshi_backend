@@ -24,10 +24,19 @@ export class OrderStatus {
   @ApiProperty()
   id: number;
 
-  @Column({ type: "enum", enum: OrderStatusTypes, default: "PENDING" })
+  @Column({
+    type: "enum",
+    enum: OrderStatusTypes,
+    enumName: "OrderStatusTypes",
+    default: "PENDING",
+  })
   @IsEnum(OrderStatusTypes)
   @Index()
-  @ApiProperty({ enum: OrderStatusTypes, example: "PENDING" })
+  @ApiProperty({
+    enum: OrderStatusTypes,
+    enumName: "OrderStatusTypes",
+    example: "PENDING",
+  })
   status: OrderStatusTypes;
 
   @ManyToOne(() => Order, (order) => order.orderStatuses, {

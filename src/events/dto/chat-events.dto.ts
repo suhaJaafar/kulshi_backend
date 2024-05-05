@@ -20,7 +20,6 @@ export enum ListenEvents {
   ChatMessage = "chat_message",
   UpdateOrderStatus = "update_order_status",
   CreateOrder = "create_order",
-
 }
 
 export class ChatListenEvents implements Record<ListenEvents, any> {

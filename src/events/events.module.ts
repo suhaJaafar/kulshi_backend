@@ -21,7 +21,12 @@ import { OrderStatus } from "src/orders/entities/orderStatus.entity";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([ChatConversation, ChatMessage, OrderStatus, Order]),
+    TypeOrmModule.forFeature([
+      ChatConversation,
+      ChatMessage,
+      OrderStatus,
+      Order,
+    ]),
     JwtModule.registerAsync(jwtConfig.asProvider()),
     ConfigModule.forFeature(jwtConfig),
     CloudinaryModule,
@@ -30,11 +35,7 @@ import { OrderStatus } from "src/orders/entities/orderStatus.entity";
     forwardRef(() => OrdersModule),
     ImagesModule,
   ],
-  providers: [
-    EventsGateway,
-    ChatService,
-    WebsocketAuthenticationGuard,
-  ],
+  providers: [EventsGateway, ChatService, WebsocketAuthenticationGuard],
   controllers: [ChatController],
   exports: [ChatService, EventsGateway],
 })

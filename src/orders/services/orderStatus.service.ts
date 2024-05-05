@@ -34,7 +34,7 @@ export class OrderStatusService {
     private readonly repo: Repository<OrderStatus>,
     @Inject(forwardRef(() => EventsGateway))
     private readonly eventsGateway: EventsGateway,
-  ) { }
+  ) {}
 
   async create({ status }: CreateOrderStatusDto): Promise<OrderStatus> {
     const errors = await validate(CreateOrderStatusDto);
@@ -97,7 +97,6 @@ export class OrderStatusService {
     });
     const order = latestOrderStatus?.order;
     if (!order) throw new NotFoundException("Order not found.");
-
 
     if (!latestOrderStatus) {
       throw new NotAcceptableException("The order status not found.");
@@ -167,8 +166,6 @@ export class OrderStatusService {
     orderId: string,
     activeUser: ActiveUserData,
   ): Promise<OrderStatus> {
-
-
     const { order, latestOrderStatus } = await this.verfiyUser(
       orderId,
       activeUser,
@@ -262,7 +259,6 @@ export class OrderStatusService {
     orderId: string,
     createStatusMessageDto: UpdateSatusMessageDto,
   ): Promise<OrderStatus> {
-
     const { order, latestOrderStatus } = await this.verfiyShop(
       orderId,
       activeUser,
