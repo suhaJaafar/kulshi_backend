@@ -3,7 +3,6 @@ import {
   Column,
   CreateDateColumn,
   Entity,
-  JoinTable,
   ManyToOne,
   OneToMany,
   OneToOne,
@@ -11,12 +10,12 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { User } from "@app/entities/user.entity";
-import { IsNumber, IsOptional, Min } from "class-validator";
+import { IsNumber, IsOptional, IsString, Min } from "class-validator";
 import { Shop } from "@app/entities/shop.entity";
 import { OrderStatus } from "./orderStatus.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ChatMessage } from "@app/entities/chat-message.entity";
-import { SnapshotInterface } from "../dto/OrderSnapshot";
+import { OrderSnapshotDto } from "../dto/order-snapshot.dto";
 
 type Relations = keyof Pick<
   Order,
@@ -33,31 +32,37 @@ export class Order {
   @Column()
   @IsNumber()
   @Min(1)
-  @ApiProperty({ example: 15000 })
+  @ApiProperty({ type: "integer" })
   totalPrice: number;
 
-  @Column()
+  @Column({ nullable: true })
   @IsNumber()
   @Min(1)
-  @ApiProperty({ example: 15000 })
-  totalPriceTo: number;
+  @IsOptional()
+  @ApiProperty({ type: "integer", nullable: true })
+  totalPriceTo?: number;
 
-  @OneToMany(() => OrderStatus, (orderStatus) => orderStatus.order)
-  @ApiProperty({ type: () => [OrderStatus], default: "PENDING" })
+  @OneToMany(() => OrderStatus, (orderStatus) => orderStatus.order, {
+    cascade: true,
+  })
+  @ApiProperty({ type: OrderStatus, isArray: true })
   orderStatuses: OrderStatus[];
 
-  @Column()
-  @ApiProperty()
+  @Column({ nullable: true })
+  @IsString()
   @IsOptional()
-  statusMessage: string;
-
-  @Column()
-  cancellationReason: string;
+  @ApiProperty({ nullable: true })
+  terminationReason?: string;
 
   @Column({ nullable: true })
-  @ApiProperty({ nullable: true })
+  @IsString()
   @IsOptional()
-  description: string;
+  @ApiProperty({ nullable: true })
+  description?: string;
+
+  @Column({ type: "jsonb" })
+  @ApiProperty({ type: OrderSnapshotDto })
+  snapshot: OrderSnapshotDto;
 
   @ManyToOne(() => Shop, (shop) => shop.orders, {
     cascade: true,
@@ -65,16 +70,12 @@ export class Order {
   })
   shop: Shop;
 
-  @JoinTable()
-  @ManyToOne(() => User, {
+  @ManyToOne(() => User, (user) => user.orders, {
     cascade: true,
     onDelete: "SET NULL",
   })
   @ApiProperty({ type: () => User })
   user: User;
-
-  @Column({ type: "jsonb" })
-  snapshot: SnapshotInterface;
 
   @OneToOne(() => ChatMessage, (message) => message.order, {
     cascade: true,
@@ -82,7 +83,7 @@ export class Order {
   })
   message?: ChatMessage;
 
-  @OneToOne(() => ChatConversation, (conversation) => conversation.order, {
+  @ManyToOne(() => ChatConversation, (conversation) => conversation.orders, {
     nullable: true,
   })
   conversation?: ChatConversation;

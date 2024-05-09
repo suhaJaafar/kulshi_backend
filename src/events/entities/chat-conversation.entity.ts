@@ -5,7 +5,6 @@ import {
   Index,
   ManyToOne,
   OneToMany,
-  OneToOne,
   PrimaryGeneratedColumn,
   Unique,
   UpdateDateColumn,
@@ -19,7 +18,7 @@ import { Order } from "src/orders/entities/order.entity";
 
 type Relations = keyof Pick<
   ChatConversation,
-  "user" | "shop" | "messages" | "order"
+  "user" | "shop" | "messages" | "orders"
 >;
 type PartialRelations = Partial<Pick<ChatConversation, Relations>>;
 
@@ -50,11 +49,11 @@ export class ChatConversation {
   @ApiProperty({ type: () => [ChatMessage] })
   messages: ChatMessage[];
 
-  @OneToOne(() => Order, (order) => order.conversation, {
+  @OneToMany(() => Order, (order) => order.conversation, {
     cascade: true,
+    nullable: true,
   })
-  @ApiProperty({ type: () => [Order] })
-  order: Order[];
+  orders?: Order[];
 
   @Index()
   @Column({ type: "enum", enum: ChatParticipantType, nullable: true })

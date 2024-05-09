@@ -1,5 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import { IsEnum } from "class-validator";
+import { IsEnum, IsString, IsUUID } from "class-validator";
 import { OrderStatusTypes } from "src/common/enums/orders.enum";
 import {
   Column,
@@ -21,31 +21,32 @@ type PartialRelations = Partial<Pick<OrderStatus, Relations>>;
 @Entity()
 export class OrderStatus {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column({
     type: "enum",
     enum: OrderStatusTypes,
     enumName: "OrderStatusTypes",
-    default: "PENDING",
+    default: OrderStatusTypes.Pending,
   })
   @IsEnum(OrderStatusTypes)
   @Index()
   @ApiProperty({
     enum: OrderStatusTypes,
     enumName: "OrderStatusTypes",
-    example: "PENDING",
+    example: OrderStatusTypes.Pending,
   })
   status: OrderStatusTypes;
 
   @ManyToOne(() => Order, (order) => order.orderStatuses, {
-    cascade: true,
     onDelete: "CASCADE",
   })
   order: Order;
 
   @RelationId((orderStatus: OrderStatus) => orderStatus.order)
+  @IsString()
+  @IsUUID()
   @ApiProperty()
   orderId: string;
 
@@ -59,7 +60,9 @@ export class OrderStatus {
 
   static create(
     data: Omit<OrderStatus, ExcludedEntityFields | Relations> &
-      PartialRelations,
+      PartialRelations &
+      // Required relations
+      Pick<OrderStatus, "order">,
   ): OrderStatus {
     const entity = new OrderStatus();
     Object.assign(entity, data);

@@ -1,20 +1,18 @@
 import {
   BadRequestException,
   ForbiddenException,
-  Inject,
   Injectable,
   InternalServerErrorException,
   Logger,
   NotAcceptableException,
   UnauthorizedException,
-  forwardRef,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { Raw, Repository } from "typeorm";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { UsersService } from "@app/services/users.service";
-import { getPaginationResult } from "@app/utils";
+import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { ShopsService } from "@app/services/shops.service";
 import { ChatParticipantType } from "../../../common/enums/chat.enum";
 import {
@@ -27,9 +25,6 @@ import { ImageOwnerType } from "@app/enums";
 import { validate } from "class-validator";
 import { Errors } from "@app/constants";
 import { ChatMessageDto } from "@app/dto/chat-message.dto";
-import { Order } from "src/orders/entities/order.entity";
-import { CreateOrderDto } from "src/orders/dto/create-order.dto";
-import { OrdersService } from "src/orders/services/orders.service";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
 import {
   ChatConversationAsShopDto,
@@ -44,7 +39,14 @@ import { GetShopsDto } from "@app/dto/get-shops.dto";
 import { ChatConversationDetailedDto } from "@app/dto/chat-conversation-detailed.dto";
 import { ImagesService } from "@app/services/images.service";
 import { ImageDto } from "@app/dto/image.dto";
+import { CreateOrderDto } from "../../../orders/dto/create-order.dto";
+import { Order } from "../../../orders/entities/order.entity";
+import { User } from "@app/entities/user.entity";
+import { OrderStatus } from "../../../orders/entities/orderStatus.entity";
+import { OrderStatusTypes } from "../../../common/enums/orders.enum";
 import { DbTransactionService } from "@app/services/db-transaction.service";
+import { OrderSnapshotServiceDto } from "../../../orders/dto/order-snapshot-service.dto";
+import { OrderSnapshotBundleDto } from "../../../orders/dto/order-snapshot-bundle.dto";
 
 @Injectable()
 export class ChatService {
@@ -59,8 +61,7 @@ export class ChatService {
     private readonly shopsService: ShopsService,
     private readonly imagesService: ImagesService,
     private readonly cloudinaryService: CloudinaryService,
-    @Inject(forwardRef(() => OrdersService))
-    private readonly ordersService: OrdersService,
+    private readonly dbTransactionService: DbTransactionService,
   ) {}
 
   async findConversationById(
@@ -111,10 +112,7 @@ export class ChatService {
     }
 
     const newConversation = await this.conversationRepo.save(
-      ChatConversation.create({
-        user,
-        shop,
-      }),
+      ChatConversation.create({ user, shop }),
     );
     return {
       id: newConversation.id,
@@ -266,22 +264,8 @@ export class ChatService {
 
     chatMessage.content = dto.content;
 
-    const {
-      conversation: _conversation,
-      user: _user,
-      shop: _shop,
-      ...newMessage
-    } = await this.messageRepo.save(chatMessage);
-    return newMessage;
-  }
-
-  async createOrderMessage(
-    dto: CreateOrderDto,
-    activeUser: ActiveUserData,
-  ): Promise<[Order, ChatMessageDto]> {
-    const errors = await validate(dto);
-    if (errors.length) throw new BadRequestException(errors);
-    return await this.ordersService.create(activeUser, dto);
+    const newMessage = await this.messageRepo.save(chatMessage);
+    return ChatMessageDto.fromEntity(newMessage);
   }
 
   async createMediaMessage(
@@ -312,19 +296,107 @@ export class ChatService {
         url: uploadedImage.url,
         publicId: uploadedImage.publicId,
       });
-      const {
-        conversation: _conversation,
-        user: _user,
-        shop: _shop,
-        ...newMessage
-      } = await this.messageRepo.save(chatMessage);
-      return newMessage;
+      const newMessage = await this.messageRepo.save(chatMessage);
+      return ChatMessageDto.fromEntity(newMessage);
     } catch (error) {
       this.logger.error(error);
       if (uploadedImage) {
         await this.cloudinaryService.deleteFile(uploadedImage.publicId);
       }
       throw new InternalServerErrorException("Failed to upload images");
+    }
+  }
+
+  async createOrderMessage(
+    activeUser: ActiveUserData,
+    { conversationId, servicesIds, bundlesIds, ...dto }: CreateOrderDto,
+  ): Promise<ChatMessageDto> {
+    try {
+      return await this.dbTransactionService.runInTransaction(
+        async (runner) => {
+          // NOTE: The shop owner who is creating the order/offer
+          const user = await runner.manager.findOne(User, {
+            where: {
+              id: activeUser.sub,
+              chatConversations: { id: conversationId },
+            },
+            relations: {
+              shop: {
+                services: OrderSnapshotServiceDto.Relations,
+                bundles: true,
+              },
+              chatConversations: true,
+            },
+            select: {
+              id: true,
+              shop: {
+                id: true,
+                name: true,
+                services: OrderSnapshotServiceDto.Select,
+                bundles: OrderSnapshotBundleDto.Select,
+              },
+              chatConversations: { id: true },
+            },
+          });
+
+          if (!user?.shop) throw new UnauthorizedException();
+          const conversation = user.chatConversations?.find(
+            (c) => c.id === conversationId,
+          );
+
+          if (!conversation) {
+            throw new BadRequestException(
+              `Conversation with ID ${conversationId} not found.`,
+            );
+          }
+
+          const services = user.shop.services?.filter((s) =>
+            servicesIds.includes(s.id),
+          );
+          const bundles = user.shop.bundles?.filter((b) =>
+            bundlesIds.includes(b.id),
+          );
+
+          if (!services || services.length != servicesIds.length) {
+            throw new BadRequestException(
+              `Services with IDs ${servicesIds.join(", ")} not found.`,
+            );
+          }
+
+          const newOrder = Order.create({
+            ...dto,
+            user,
+            shop: user.shop,
+            snapshot: {
+              userId: activeUser.sub,
+              shopId: user.shop.id,
+              shopName: user.shop.name,
+              services: services.map(OrderSnapshotServiceDto.fromEntity),
+              bundles: bundles?.map(OrderSnapshotBundleDto.fromEntity),
+            },
+            orderStatuses: [],
+          });
+          newOrder.orderStatuses.push(
+            OrderStatus.create({
+              order: newOrder,
+              status: OrderStatusTypes.Pending,
+            }),
+          );
+
+          const savedOrder = await runner.manager.save(newOrder);
+
+          const message = ChatMessage.create({
+            order: savedOrder,
+            participantType: ChatParticipantType.Shop,
+            conversation,
+          });
+          const savedMessage = await runner.manager.save(message);
+          return ChatMessageDto.fromEntity(savedMessage);
+        },
+      );
+    } catch (err) {
+      conflictBoundary(err);
+      throw new InternalServerErrorException(err.message);
     }
   }
 

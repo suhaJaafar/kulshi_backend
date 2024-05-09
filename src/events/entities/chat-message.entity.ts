@@ -66,7 +66,7 @@ export class ChatMessage {
     nullable: true,
   })
   @ApiProperty({ type: () => Order, nullable: true })
-  order: Order;
+  order?: Order;
 
   @Column({ nullable: true, enum: ChatParticipantType })
   @ApiProperty({ enum: ChatParticipantType, enumName: "ChatParticipantType" })

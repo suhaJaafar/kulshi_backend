@@ -1,14 +1,14 @@
 import {
-  Controller,
-  Get,
-  Param,
-  Delete,
-  HttpCode,
-  Post,
   Body,
-  NotFoundException,
-  Query,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
   HttpStatus,
+  NotFoundException,
+  Param,
+  Patch,
+  Query,
 } from "@nestjs/common";
 import { OrdersService } from "../services/orders.service";
 import { AuthType, Tag, UserRole } from "@app/enums";
@@ -24,50 +24,41 @@ import {
 } from "@app/decorators";
 import {
   ApiBody,
-  ApiCreatedResponse,
+  ApiConflictResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { CreateOrderDto } from "../dto/create-order.dto";
-import { Order } from "../entities/order.entity";
 import { ParseUUIDGenericPipe } from "@app/pipes";
 import {
   FindManyOrdersDto,
   FindOrdersQueryDto,
 } from "../dto/find-orders-query.dto";
-import { OrderAsShopDto } from "../dto/order.dto";
+import { OrderDto } from "../dto/order.dto";
+import { OrderStatusService } from "../services/orderStatus.service";
+import { OrderStatusDto } from "../dto/order-status.dto";
+import { OrderTerminationDto } from "../dto/order-termination.dto";
 
 @Controller("orders")
-@ApiInternalServerErrorGenericResponse()
 @ApiTags(Tag.Orders)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiUnauthorizedGenericResponse()
+@ApiInternalServerErrorGenericResponse()
 export class OrdersController {
-  constructor(private readonly ordersService: OrdersService) {}
-
-  // @Post()
-  // @Roles(UserRole.Shop)
-  // @ApiOperation({ summary: "Create Order", operationId: "createOrder" })
-  // @ApiBody({ type: CreateOrderDto })
-  // @ApiCreatedResponse({ type: OrderAsShopDto })
-  // @ApiBadRequestGenericResponse()
-  // async create(
-  //   @ActiveUser() activeUser: ActiveUserData,
-  //   @Body() createOrderDto: CreateOrderDto,
-  // ) {
-  //   return this.ordersService.create(activeUser, createOrderDto);
-  // }
+  constructor(
+    private readonly ordersService: OrdersService,
+    private readonly orderStatusService: OrderStatusService,
+  ) {}
 
   @Get()
   @Roles(UserRole.User)
-  @ApiBadRequestGenericResponse()
   @ApiOperation({ summary: "Get all orders", operationId: "getOrders" })
+  @ApiBadRequestGenericResponse()
   @ApiOkResponse({ type: FindManyOrdersDto })
   async getOrders(
     @Query() params: FindOrdersQueryDto = {},
-  ): Promise<FindManyResponse<Order>> {
+  ): Promise<FindManyResponse<OrderDto>> {
     return this.ordersService.findAll(params);
   }
 
@@ -78,12 +69,12 @@ export class OrdersController {
     operationId: "getOrderById",
   })
   @ApiParam({ name: "id", type: String, format: "uuid" })
-  @ApiOkResponse({ type: Order })
+  @ApiOkResponse({ type: OrderDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   async getOrderById(
     @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<Order> {
+  ): Promise<OrderDto> {
     const order = await this.ordersService.findOneById(id);
     if (!order) throw new NotFoundException();
     return order;
@@ -101,11 +92,125 @@ export class OrdersController {
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async delete(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-    activeUser: ActiveUserData,
-  ): Promise<void> {
-    await this.ordersService.remove(id, activeUser);
+  async delete(@Param("id", ParseUUIDGenericPipe) id: string): Promise<void> {
+    await this.ordersService.removeAsAdmin(id);
     return;
+  }
+
+  @Patch(":id/accept")
+  @Roles(UserRole.User)
+  @ApiOperation({
+    summary: "Accept an order by ID",
+    operationId: "acceptOrder",
+  })
+  @ApiParam({ name: "id", type: String })
+  @ApiOkResponse({ type: OrderStatusDto })
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiConflictResponse()
+  acceptOrder(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<OrderStatusDto> {
+    return this.orderStatusService.acceptOrder(id, activeUser);
+  }
+
+  @Patch(":id/start")
+  @Roles(UserRole.Shop)
+  @ApiOperation({
+    summary: "Start an order by ID",
+    operationId: "startOrder",
+  })
+  @ApiParam({ name: "id", type: String })
+  @ApiOkResponse({ type: OrderStatusDto })
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiConflictResponse()
+  startOrder(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<OrderStatusDto> {
+    return this.orderStatusService.startOrder(id, activeUser);
+  }
+
+  @Patch(":id/complete")
+  @Roles(UserRole.Shop)
+  @ApiOperation({
+    summary: "Complete an order by ID",
+    operationId: "completeOrder",
+  })
+  @ApiParam({ name: "id", type: String })
+  @ApiOkResponse({ type: OrderStatusDto })
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiConflictResponse()
+  completeOrder(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<OrderStatusDto> {
+    return this.orderStatusService.completedOrder(id, activeUser);
+  }
+
+  @Patch(":id/cancel")
+  @Roles(UserRole.Shop)
+  @ApiOperation({
+    summary: "Cancel Order by ID",
+    operationId: "cancelOrder",
+  })
+  @ApiParam({ name: "id", type: String })
+  @ApiBody({ type: OrderTerminationDto })
+  @ApiOkResponse({ type: OrderStatusDto })
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiConflictResponse()
+  cancelOrder(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+    @Body() dto: OrderTerminationDto,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<OrderStatusDto> {
+    return this.orderStatusService.cancelOrder(activeUser, {
+      orderId: id,
+      terminationReason: dto.terminationReason,
+    });
+  }
+
+  @Patch(":id/cancel-as-admin")
+  @Roles(UserRole.Admin)
+  @ApiOperation({
+    summary: "Update Order To Cancel by Admin",
+    operationId: "cancleOrderAsAdmin",
+  })
+  @ApiParam({ name: "id", type: String })
+  @ApiOkResponse({ type: OrderStatusDto })
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiConflictResponse()
+  cancelOrderAsAdmin(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+  ): Promise<OrderStatusDto> {
+    return this.orderStatusService.cancelOrderAsAdmin(id);
+  }
+
+  @Patch(":id/reject")
+  @Roles(UserRole.User)
+  @ApiOperation({
+    summary: "Update Order To Reject by ID",
+    operationId: "rejectOrder",
+  })
+  @ApiParam({ name: "id", type: String })
+  @ApiBody({ type: OrderTerminationDto })
+  @ApiOkResponse({ type: OrderStatusDto })
+  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
+  @ApiConflictResponse()
+  rejectOrder(
+    @Param("id", ParseUUIDGenericPipe) id: string,
+    @Body() dto: OrderTerminationDto,
+    @ActiveUser() activeUser: ActiveUserData,
+  ): Promise<OrderStatusDto> {
+    return this.orderStatusService.rejectOrder(activeUser, {
+      orderId: id,
+      terminationReason: dto.terminationReason,
+    });
   }
 }
