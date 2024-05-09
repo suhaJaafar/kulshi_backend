@@ -107,7 +107,7 @@ export class ServicesService {
   ): Promise<FindManyResponse<ServiceDto>> {
     const { offset = 0, limit = 10 } = params;
 
-    const [data, total] = await getPaginationResult<ServiceDto>({
+    const [data, total] = await getPaginationResult<Service>({
       repo: this.repo,
       params,
       select: ServiceDto.Select,
@@ -136,7 +136,7 @@ export class ServicesService {
 
   async findOneById(
     id: number,
-    options: FindOneOptions<ServiceDto> = {},
+    options: FindOneOptions<Service> = {},
   ): Promise<ServiceDto | null> {
     const service = await this.repo.findOne({
       ...options,

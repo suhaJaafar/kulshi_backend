@@ -1,6 +1,5 @@
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Order } from "../entities/order.entity";
-import { OrderStatus } from "../entities/orderStatus.entity";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 import { OrderStatusDto } from "./order-status.dto";
 import { ShopInfoDto } from "@app/dto/shop-info.dto";
@@ -15,7 +14,7 @@ export class OrderDto extends PickType(Order, [
   "terminationReason",
   "description",
 ]) {
-  @ApiProperty({ type: OrderStatus, nullable: true, isArray: true })
+  @ApiProperty({ type: () => [OrderStatusDto], nullable: true })
   orderStatuses?: OrderStatusDto[];
 
   @ApiProperty({ type: ChatConversationDto })
