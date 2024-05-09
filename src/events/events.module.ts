@@ -1,4 +1,4 @@
-import { Module, forwardRef } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 import { EventsGateway } from "./events.gateway";
 import { ChatService } from "./services/chat/chat.service";
 import { TypeOrmModule } from "@nestjs/typeorm";
@@ -15,7 +15,6 @@ import { ConfigModule } from "@nestjs/config";
 import { CloudinaryModule } from "@app/vendors/cloudinary";
 import { OrdersModule } from "src/orders/orders.module";
 import { Order } from "src/orders/entities/order.entity";
-import { OrdersService } from "src/orders/services/orders.service";
 import { ImagesModule } from "../images/images.module";
 import { OrderStatus } from "src/orders/entities/orderStatus.entity";
 
@@ -35,7 +34,12 @@ import { OrderStatus } from "src/orders/entities/orderStatus.entity";
     forwardRef(() => OrdersModule),
     ImagesModule,
   ],
-  providers: [EventsGateway, ChatService, WebsocketAuthenticationGuard],
+  providers: [
+    EventsGateway,
+    ChatService,
+    WebsocketAuthenticationGuard,
+    DbTransactionService,
+  ],
   controllers: [ChatController],
   exports: [ChatService, EventsGateway],
 })
