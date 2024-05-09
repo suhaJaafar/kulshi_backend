@@ -15,7 +15,6 @@ export class UserInfoDto extends PickType(User, [
     return {
       givenName: true,
       familyName: true,
-      displayName: true,
       image: ImageDto.Select,
     };
   }

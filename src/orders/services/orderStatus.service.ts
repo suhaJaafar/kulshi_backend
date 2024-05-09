@@ -256,7 +256,7 @@ export class OrderStatusService {
     orderId: string,
     activeUser: ActiveUserData,
   ): Promise<OrderStatus> {
-    const latestOrderStatus = await this.repo.findOneOrFail({
+    const latestOrderStatus = await this.repo.findOne({
       order: { createdAt: "DESC" },
       where: {
         order: {
@@ -272,6 +272,7 @@ export class OrderStatusService {
       },
       select: {
         ...OrderStatusDto.Select,
+        createdAt: true,
         order: {
           id: true,
           conversation: { id: true },
@@ -279,6 +280,7 @@ export class OrderStatusService {
         },
       },
     });
+    if (!latestOrderStatus) throw new NotFoundException();
 
     return latestOrderStatus;
   }
@@ -287,7 +289,7 @@ export class OrderStatusService {
     orderId: string,
     activeUser: ActiveUserData,
   ): Promise<OrderStatus> {
-    const latestOrderStatus = await this.repo.findOneOrFail({
+    const latestOrderStatus = await this.repo.findOne({
       order: { createdAt: "DESC" },
       where: {
         order: {
@@ -307,6 +309,7 @@ export class OrderStatusService {
       },
       select: {
         ...OrderStatusDto.Select,
+        createdAt: true,
         order: {
           id: true,
           conversation: { id: true },
@@ -317,7 +320,7 @@ export class OrderStatusService {
         },
       },
     });
-
+    if (!latestOrderStatus) throw new NotFoundException();
     const order = latestOrderStatus.order;
 
     if (!order) {
