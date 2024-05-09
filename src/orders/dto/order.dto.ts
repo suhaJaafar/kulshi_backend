@@ -33,6 +33,7 @@ export class OrderDto extends PickType(Order, [
       totalPriceTo: true,
       terminationReason: true,
       description: true,
+      snapshot: true as any,
       orderStatuses: OrderStatusDto.Select,
       conversation: ChatConversationDto.Select,
       user: UserInfoDto.Select,

@@ -20,14 +20,14 @@ export class ShopInfoDto extends PickType(Shop, [
       name: true,
       bio: true,
       description: true,
+      // TODO: Add when pagination.util is fixed
+      // categories: CategoryDto.Select,
     };
   }
 
   static get Relations(): FindOptionsRelations<Shop> {
     return {
-      categories: {
-        image: true,
-      },
+      categories: CategoryDto.Relations,
     };
   }
 

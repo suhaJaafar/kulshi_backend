@@ -179,7 +179,7 @@ export class OrderStatusService {
     }
   }
 
-  async cancelOrderAsAdmin(orderId: string): Promise<OrderStatus> {
+  async cancelOrderAsAdmin(orderId: string): Promise<OrderStatusDto> {
     const latestOrderStatus = await this.repo.findOne({
       where: {
         order: { id: orderId },
@@ -212,7 +212,8 @@ export class OrderStatusService {
       });
 
       await this.repo.manager.save(order);
-      return await this.repo.save(newOrderStatus);
+      const savedOrderStatus = await this.repo.save(newOrderStatus);
+      return OrderStatusDto.fromEntity(savedOrderStatus);
     } catch (err) {
       throw new InternalServerErrorException("Failed to cancel order", err);
     }
@@ -221,7 +222,7 @@ export class OrderStatusService {
   async rejectOrder(
     activeUser: ActiveUserData,
     dto: UpdateOrderStatusDetailsDto,
-  ): Promise<OrderStatus> {
+  ): Promise<OrderStatusDto> {
     const latestOrderStatus = await this.verifyUserAndGetOrderStatus(
       dto.orderId,
       activeUser,
@@ -246,7 +247,7 @@ export class OrderStatusService {
           order.conversation.id,
         );
       }
-      return savedOrderStatus;
+      return OrderStatusDto.fromEntity(savedOrderStatus);
     } catch (err) {
       throw new InternalServerErrorException("Failed to reject order", err);
     }

@@ -12,9 +12,10 @@ export class OrderSnapshotDto {
   @ApiProperty()
   shopName: string;
 
-  @ApiProperty({ type: () => [OrderSnapshotServiceDto] })
+  // FIXME: Using OrderSnapshotServiceDto as a type creates a runtime issue
+  @ApiProperty({ type: Object, isArray: true })
   services: OrderSnapshotServiceDto[];
 
-  @ApiProperty({ type: () => [OrderSnapshotBundleDto], nullable: true })
+  @ApiProperty({ type: OrderSnapshotBundleDto, isArray: true, nullable: true })
   bundles?: OrderSnapshotBundleDto[];
 }

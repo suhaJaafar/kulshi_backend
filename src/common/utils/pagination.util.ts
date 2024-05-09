@@ -25,6 +25,7 @@ interface Options<T extends ObjectLiteral> {
   withDeleted?: boolean;
 }
 
+// FIXME: The function is producing conflicting relations when the relation is mentioned more than once. (i.e. user.image, shop.image)
 export function getPaginationResult<T extends ObjectLiteral = any>({
   repo,
   select,
