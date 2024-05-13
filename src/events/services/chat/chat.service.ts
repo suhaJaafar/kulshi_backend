@@ -261,6 +261,15 @@ export class ChatService {
       conversationId,
       activeUser,
     );
+    const content = dto.content?.trim() ?? "";
+    if (!content) {
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "content",
+          message: Errors.BadRequest,
+        }),
+      );
+    }
 
     chatMessage.content = dto.content;
 
