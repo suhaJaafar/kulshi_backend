@@ -14,6 +14,7 @@ export class OrderSnapshotDto {
 
   // FIXME: Using OrderSnapshotServiceDto as a type creates a runtime issue
   @ApiProperty({ type: Object, isArray: true })
+  // @ApiProperty({ type: OrderSnapshotServiceDto, isArray: true, nullable: true })
   services: OrderSnapshotServiceDto[];
 
   @ApiProperty({ type: OrderSnapshotBundleDto, isArray: true, nullable: true })

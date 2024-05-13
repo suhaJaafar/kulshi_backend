@@ -309,7 +309,8 @@ export class ChatService {
 
   async createOrderMessage(
     activeUser: ActiveUserData,
-    { conversationId, servicesIds, bundlesIds, ...dto }: CreateOrderDto,
+    { servicesIds, bundlesIds, ...dto }: CreateOrderDto,
+    conversationId: number,
   ): Promise<ChatMessageDto> {
     try {
       return await this.dbTransactionService.runInTransaction(
@@ -323,7 +324,7 @@ export class ChatService {
             relations: {
               shop: {
                 services: OrderSnapshotServiceDto.Relations,
-                bundles: true,
+                bundles: OrderSnapshotBundleDto.Relations,
               },
               chatConversations: true,
             },
@@ -349,7 +350,6 @@ export class ChatService {
               `Conversation with ID ${conversationId} not found.`,
             );
           }
-
           const services = user.shop.services?.filter((s) =>
             servicesIds.includes(s.id),
           );
