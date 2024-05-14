@@ -1,6 +1,9 @@
-import { Repository } from "typeorm";
-import { OrderStatus } from "../entities/orderStatus.entity";
-import { InjectRepository } from "@nestjs/typeorm";
+import {
+  UpdateOrderStatusDetailsDto,
+  UpdateOrderStatusDto,
+} from "@app/dto/update-order-status-details.dto";
+import { DbTransactionService } from "@app/services/db-transaction.service";
+import { conflictBoundary } from "@app/utils";
 import {
   BadRequestException,
   forwardRef,
@@ -11,13 +14,13 @@ import {
   NotAcceptableException,
   NotFoundException,
 } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
 import { OrderStatusTypes } from "src/common/enums/orders.enum";
-import { OrderStatusDto } from "../dto/order-status.dto";
 import { EventsGateway } from "src/events/events.gateway";
-import { UpdateOrderStatusDetailsDto } from "@app/dto/update-order-status-details.dto";
-import { DbTransactionService } from "@app/services/db-transaction.service";
-import { conflictBoundary } from "@app/utils";
+import { Repository } from "typeorm";
+import { OrderStatusDto } from "../dto/order-status.dto";
 import { Order } from "../entities/order.entity";
+import { OrderStatus } from "../entities/orderStatus.entity";
 
 @Injectable()
 export class OrderStatusService {
@@ -105,6 +108,7 @@ export class OrderStatusService {
       orderId,
       activeUser,
     );
+
     const order = latestOrderStatus.order;
     if (latestOrderStatus.status !== OrderStatusTypes.Started) {
       throw new BadRequestException("Order status is not Started.");
@@ -327,13 +331,33 @@ export class OrderStatusService {
     if (!order) {
       throw new BadRequestException(`Order with ID (${orderId}) not found.`);
     }
-    if (!order.user.shop) {
+    if (!order.user?.shop) {
       throw new BadRequestException("No shop found for this user.");
     }
-    if (order.shop.id !== order.user.shop.id) {
+    if (order.shop?.id !== order.user.shop?.id) {
       throw new BadRequestException("This order does not belong to your shop.");
     }
 
     return latestOrderStatus;
+  }
+
+  async updateStatus(
+    data: UpdateOrderStatusDto,
+    activeUser: ActiveUserData,
+  ): Promise<OrderStatusDto> {
+    switch (data.status) {
+      case OrderStatusTypes.Accepted:
+        return this.acceptOrder(data.orderId, activeUser);
+      case OrderStatusTypes.Started:
+        return this.startOrder(data.orderId, activeUser);
+      case OrderStatusTypes.Completed:
+        return this.completedOrder(data.orderId, activeUser);
+      case OrderStatusTypes.Canceled:
+        return this.cancelOrder(activeUser, data);
+      case OrderStatusTypes.Rejected:
+        return this.rejectOrder(activeUser, data);
+      default:
+        throw new BadRequestException("Invalid order status.");
+    }
   }
 }

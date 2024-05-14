@@ -33,8 +33,6 @@ import { Errors } from "@app/constants";
 import { CreateOrderDto } from "src/orders/dto/create-order.dto";
 import { OrdersService } from "src/orders/services/orders.service";
 import { OrderStatusService } from "src/orders/services/orderStatus.service";
-import { OrderStatusTypes } from "src/common/enums/orders.enum";
-import { UserRole } from "@app/enums";
 import { OrderStatusDto } from "src/orders/dto/order-status.dto";
 import { ChatErrorDto } from "@app/dto/chat-error.dto";
 import { UpdateOrderStatusDto } from "@app/dto/update-order-status-details.dto";
@@ -174,55 +172,22 @@ export class EventsGateway
     }
   }
 
-  @SubscribeMessage(ListenEvents.UpdateOrderStatus)
+  @SubscribeMessage(EmitEvents.UpdateOrderStatus)
   async handleUpdateOrderStatus(
     @MessageBody() data: UpdateOrderStatusDto,
     @ConnectedSocket() client: Socket,
   ): Promise<void> {
     try {
       const activeUser = client.handshake.auth as ActiveUserData;
-      switch (data.status) {
-        case OrderStatusTypes.Accepted:
-          if (!activeUser.roles.includes(UserRole.User)) {
-            throw new NotAcceptableException("Only users can accept orders.");
-          }
-          await this.orderStatusService.acceptOrder(data.orderId, activeUser);
-          break;
-        case OrderStatusTypes.Started:
-          if (!activeUser.roles.includes(UserRole.Shop)) {
-            throw new NotAcceptableException("Only shops can start orders.");
-          }
-          await this.orderStatusService.startOrder(data.orderId, activeUser);
-          break;
-
-        case OrderStatusTypes.Completed:
-          if (!activeUser.roles.includes(UserRole.Shop)) {
-            throw new NotAcceptableException("Only shops can complete orders.");
-          }
-          await this.orderStatusService.completedOrder(
-            data.orderId,
-            activeUser,
-          );
-          break;
-
-        case OrderStatusTypes.Canceled:
-          if (!activeUser.roles.includes(UserRole.Shop)) {
-            throw new NotAcceptableException("Only shops can cancel orders.");
-          }
-          await this.orderStatusService.cancelOrder(activeUser, data);
-          break;
-
-        case OrderStatusTypes.Rejected:
-          if (!activeUser.roles.includes(UserRole.Shop)) {
-            throw new NotAcceptableException("Only shops can reject orders.");
-          }
-          await this.orderStatusService.rejectOrder(activeUser, data);
-          break;
-
-        default:
-          throw new Error("Invalid order status.");
-      }
+      const orderStatus = await this.orderStatusService.updateStatus(
+        data,
+        activeUser,
+      );
+      this.server
+        .to(this.getRoomId(client))
+        .emit(ListenEvents.UpdateOrderStatus, orderStatus);
     } catch (error) {
+      this.logger.error(error);
       this.server
         .to(client.id)
         .emit(ListenEvents.ChatError, this.makeChatErrorFromError(error));
