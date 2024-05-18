@@ -1,7 +1,8 @@
-import { IsEnum, IsIn, IsOptional, IsString } from "class-validator";
-import { ApiProperty } from "@nestjs/swagger";
-import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { findManyDto } from "@app/dto/find-many.dto";
+import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
+import { ApiProperty } from "@nestjs/swagger";
+import { Transform } from "class-transformer";
+import { IsEnum, IsIn, IsOptional, IsString } from "class-validator";
 import { OrderStatusTypes } from "src/common/enums/orders.enum";
 import { OrderDto } from "./order.dto";
 
@@ -19,13 +20,15 @@ export class FindOrdersQueryDto extends PaginationQueryDto {
   orderBy?: keyof OrderDto;
 
   @IsOptional()
-  @IsEnum(OrderStatusTypes)
+  @IsEnum(OrderStatusTypes, { each: true })
   @ApiProperty({
     required: false,
     enum: OrderStatusTypes,
     enumName: "OrderStatusTypesEnum",
+    isArray: true,
   })
-  status?: OrderStatusTypes = OrderStatusTypes.Pending;
+  @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
+  status?: OrderStatusTypes[] = [OrderStatusTypes.Pending];
 }
 
 export class FindManyOrdersDto extends findManyDto<OrderDto>(OrderDto) {}

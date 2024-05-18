@@ -1,4 +1,16 @@
 import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { AuthType, Tag, UserRole } from "@app/enums";
+import { ParseUUIDGenericPipe } from "@app/pipes";
+import {
   Body,
   Controller,
   Delete,
@@ -10,18 +22,6 @@ import {
   Patch,
   Query,
 } from "@nestjs/common";
-import { OrdersService } from "../services/orders.service";
-import { AuthType, Tag, UserRole } from "@app/enums";
-import {
-  ActiveUser,
-  ApiBadRequestGenericResponse,
-  ApiInternalServerErrorGenericResponse,
-  ApiNoContentGenericResponse,
-  ApiNotFoundGenericResponse,
-  ApiUnauthorizedGenericResponse,
-  Auth,
-  Roles,
-} from "@app/decorators";
 import {
   ApiBody,
   ApiConflictResponse,
@@ -30,15 +30,15 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { ParseUUIDGenericPipe } from "@app/pipes";
 import {
   FindManyOrdersDto,
   FindOrdersQueryDto,
 } from "../dto/find-orders-query.dto";
-import { OrderDto } from "../dto/order.dto";
-import { OrderStatusService } from "../services/orderStatus.service";
 import { OrderStatusDto } from "../dto/order-status.dto";
 import { OrderTerminationDto } from "../dto/order-termination.dto";
+import { OrderDto } from "../dto/order.dto";
+import { OrderStatusService } from "../services/orderStatus.service";
+import { OrdersService } from "../services/orders.service";
 
 @Controller("orders")
 @ApiTags(Tag.Orders)
@@ -78,6 +78,22 @@ export class OrdersController {
     const order = await this.ordersService.findOneById(id);
     if (!order) throw new NotFoundException();
     return order;
+  }
+
+  @Get("history")
+  @Roles(UserRole.User)
+  @ApiOperation({
+    summary: "Get all orders by user ID",
+    operationId: "getOrdersByUserId",
+  })
+  @ApiBadRequestGenericResponse()
+  @ApiNotFoundGenericResponse()
+  @ApiOkResponse({ type: FindManyOrdersDto })
+  async getOrdersByUserId(
+    @ActiveUser() user: ActiveUserData,
+    @Query() params: FindOrdersQueryDto = {},
+  ): Promise<FindManyResponse<OrderDto>> {
+    return this.ordersService.findHistoryOrdersAs(user, params);
   }
 
   @Delete("by-id/:id")
