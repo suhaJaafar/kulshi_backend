@@ -6,7 +6,10 @@ import { AuthType, Tag } from "@app/enums";
 import { FindManyShopsDto } from "@app/dto/find-shops-query.dto";
 import { FindManyServicesDto } from "@app/dto/find-services-query.dto";
 import { FindManyBundlesDto } from "@app/dto/find-bundles-query.dto";
-import { SearchQueryDto, SearchQueryLocationDto } from "@app/dto/search-query.dto";
+import {
+  SearchQueryDto,
+  SearchQueryLocationDto,
+} from "@app/dto/search-query.dto";
 import { FindManyFaqsDto } from "@app/dto/find-faqs-query.dto";
 
 @Controller("search")

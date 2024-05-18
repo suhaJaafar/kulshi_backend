@@ -25,7 +25,7 @@ export function intOutOfRangeBoundary(error: any) {
 
 function extractPropertyFromDBError(error: QueryFailedError): string {
   const query = error.query;
-  const errorMessage = error.driverError.where as string;
+  const errorMessage = error.driverError.message;
   // Get the number of parameter (e.g. $2)
   const paramNumber = errorMessage.match(/\$\d+/)?.[0];
   // Find the parameter name by the number (e.g. `"price" = $1`)

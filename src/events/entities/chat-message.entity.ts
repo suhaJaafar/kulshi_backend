@@ -14,8 +14,12 @@ import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { User } from "@app/entities/user.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { ChatParticipantType } from "../../common/enums/chat.enum";
+import { Order } from "src/orders/entities/order.entity";
 
-type Relations = keyof Pick<ChatMessage, "image" | "conversation" | "user">;
+type Relations = keyof Pick<
+  ChatMessage,
+  "image" | "conversation" | "user" | "order"
+>;
 type PartialRelations = Partial<Pick<ChatMessage, Relations>>;
 
 @Entity()
@@ -56,6 +60,13 @@ export class ChatMessage {
     orphanedRowAction: "delete",
   })
   conversation: ChatConversation;
+
+  @JoinColumn()
+  @OneToOne(() => Order, (order) => order.message, {
+    nullable: true,
+  })
+  @ApiProperty({ type: () => Order, nullable: true })
+  order?: Order;
 
   @Column({ nullable: true, enum: ChatParticipantType })
   @ApiProperty({ enum: ChatParticipantType, enumName: "ChatParticipantType" })

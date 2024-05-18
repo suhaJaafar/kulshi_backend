@@ -14,8 +14,12 @@ import { ChatMessage } from "@app/entities/chat-message.entity";
 import { ApiProperty } from "@nestjs/swagger";
 import { Shop } from "@app/entities/shop.entity";
 import { ChatParticipantType } from "../../common/enums/chat.enum";
+import { Order } from "src/orders/entities/order.entity";
 
-type Relations = keyof Pick<ChatConversation, "user" | "shop" | "messages">;
+type Relations = keyof Pick<
+  ChatConversation,
+  "user" | "shop" | "messages" | "orders"
+>;
 type PartialRelations = Partial<Pick<ChatConversation, Relations>>;
 
 @Entity()
@@ -44,6 +48,12 @@ export class ChatConversation {
   })
   @ApiProperty({ type: () => [ChatMessage] })
   messages: ChatMessage[];
+
+  @OneToMany(() => Order, (order) => order.conversation, {
+    cascade: true,
+    nullable: true,
+  })
+  orders?: Order[];
 
   @Index()
   @Column({ type: "enum", enum: ChatParticipantType, nullable: true })

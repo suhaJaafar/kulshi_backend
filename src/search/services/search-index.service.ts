@@ -39,7 +39,7 @@ export class SearchIndexService {
 
   async indexAllShops(): Promise<void> {
     const allShops = await this.shopsService.find();
-    const objectsToSave: ShopIndex[] = allShops.map(ShopIndex.fromEntity); 
+    const objectsToSave: ShopIndex[] = allShops.map(ShopIndex.fromEntity);
 
     await this.shopsIndex.clearObjects();
     await this.shopsIndex.saveObjects(objectsToSave);

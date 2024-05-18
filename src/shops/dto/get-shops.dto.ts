@@ -6,7 +6,6 @@ import { IsIn, IsNumber, IsOptional, IsString } from "class-validator";
 import { Transform } from "class-transformer";
 import { parseStringIntArray } from "@app/utils";
 import { FindOptionsSelect, SelectQueryBuilder } from "typeorm";
-
 export class GetShopsDto extends PickType(Shop, [
   "id",
   "name",

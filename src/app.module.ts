@@ -38,6 +38,7 @@ import { UnitsModule } from "./units/units.module";
 import { UsersModule } from "./users/users.module";
 import { SearchController } from "./search/controllers/search.controller";
 import { AdminController } from "./admin/controllers/admin.controller";
+import { OrdersModule } from "./orders/orders.module";
 import { ViewsModule } from "./views/views.module";
 import { MessagingModule } from "./messaging/messaging.module";
 import { ScheduleModule } from "@nestjs/schedule";
@@ -85,6 +86,7 @@ import { EventsModule } from "./events/events.module";
     }),
     UnitsModule,
     UsersModule,
+    OrdersModule,
     AdminModule,
     ViewsModule,
     MessagingModule,

@@ -28,6 +28,7 @@ import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { ShopRequest } from "@app/entities/shop-request.entity";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
+import { Order } from "src/orders/entities/order.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 
@@ -152,6 +153,10 @@ export class User {
   @ManyToMany(() => Shop, { nullable: true })
   favoriteShops?: Shop[];
 
+  @OneToMany(() => Order, (order) => order.user, {
+    nullable: true,
+  })
+  orders?: Order[];
   @OneToMany(() => ChatConversation, (conversation) => conversation.user, {
     nullable: true,
     cascade: true,
