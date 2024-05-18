@@ -26,8 +26,7 @@
     "migration:generate": "pnpm run orm migration:generate",
     "migration:run": "pnpm run orm migration:run",
     "migration:revert": "pnpm run orm migration:revert",
-    "migration:show": "pnpm run orm migration:show",
-    "migration:drop": "pnpm run orm schema:drop"
+    "migration:show": "pnpm run orm migration:show"
   },
   "dependencies": {
     "@faker-js/faker": "^8.0.2",
