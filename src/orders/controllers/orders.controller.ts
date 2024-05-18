@@ -53,13 +53,17 @@ export class OrdersController {
 
   @Get()
   @Roles(UserRole.User)
-  @ApiOperation({ summary: "Get all orders", operationId: "getOrders" })
+  @ApiOperation({
+    summary: "Get all orders",
+    operationId: "getOrders",
+  })
   @ApiBadRequestGenericResponse()
   @ApiOkResponse({ type: FindManyOrdersDto })
-  async getOrders(
+  async getOrdersByUserId(
+    @ActiveUser() user: ActiveUserData,
     @Query() params: FindOrdersQueryDto = {},
   ): Promise<FindManyResponse<OrderDto>> {
-    return this.ordersService.findAll(params);
+    return this.ordersService.findOrderHistory(user, params);
   }
 
   @Get("by-id/:id")
@@ -78,22 +82,6 @@ export class OrdersController {
     const order = await this.ordersService.findOneById(id);
     if (!order) throw new NotFoundException();
     return order;
-  }
-
-  @Get("history")
-  @Roles(UserRole.User)
-  @ApiOperation({
-    summary: "Get all orders by user ID",
-    operationId: "getOrdersByUserId",
-  })
-  @ApiBadRequestGenericResponse()
-  @ApiNotFoundGenericResponse()
-  @ApiOkResponse({ type: FindManyOrdersDto })
-  async getOrdersByUserId(
-    @ActiveUser() user: ActiveUserData,
-    @Query() params: FindOrdersQueryDto = {},
-  ): Promise<FindManyResponse<OrderDto>> {
-    return this.ordersService.findHistoryOrdersAs(user, params);
   }
 
   @Delete("by-id/:id")

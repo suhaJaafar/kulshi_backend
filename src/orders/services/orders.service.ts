@@ -21,9 +21,9 @@ export class OrdersService {
     const customQuery = (query: SelectQueryBuilder<Order>) => {
       query.leftJoinAndSelect("query.orderStatuses", "orderStatus");
 
-      if (params.status) {
+      if (params.statuses) {
         query.andWhere("orderStatus.status = :status", {
-          status: params.status,
+          status: params.statuses,
         });
       }
     };
@@ -52,7 +52,7 @@ export class OrdersService {
     return order ? OrderDto.fromEntity(order) : null;
   }
 
-  async findHistoryOrdersAs(
+  async findOrderHistory(
     user: ActiveUserData,
     params: FindOrdersQueryDto,
   ): Promise<FindManyResponse<OrderDto>> {
@@ -63,9 +63,9 @@ export class OrdersService {
 
       query.andWhere("query.userId = :userId", { userId: user.sub });
 
-      if (params.status && params.status.length > 0) {
-        query.andWhere("orderStatus.status IN (:...status)", {
-          status: params.status,
+      if ((params.statuses?.length ?? 0) > 0) {
+        query.andWhere("orderStatus.status IN (:...statuses)", {
+          statuses: params.statuses,
         });
       }
     };

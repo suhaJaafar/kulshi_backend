@@ -28,7 +28,7 @@ export class FindOrdersQueryDto extends PaginationQueryDto {
     isArray: true,
   })
   @Transform(({ value }) => (Array.isArray(value) ? value : [value]))
-  status?: OrderStatusTypes[] = [OrderStatusTypes.Pending];
+  statuses?: OrderStatusTypes[] = [OrderStatusTypes.Pending];
 }
 
 export class FindManyOrdersDto extends findManyDto<OrderDto>(OrderDto) {}
