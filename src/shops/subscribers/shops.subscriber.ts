@@ -11,8 +11,6 @@ import { SearchIndexService } from "@app/services/search-index.service";
 import { UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { Logger } from "@nestjs/common";
-import { Service } from "@app/entities/service.entity";
-import { Bundle } from "@app/entities/bundle.entity";
 import { ServicesService } from "@app/services/services.service";
 import { BundlesService } from "@app/services/bundles.service";
 import { ShopsService } from "@app/services/shops.service";

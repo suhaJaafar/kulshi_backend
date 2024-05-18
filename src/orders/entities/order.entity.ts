@@ -1,4 +1,9 @@
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { ChatMessage } from "@app/entities/chat-message.entity";
+import { Shop } from "@app/entities/shop.entity";
+import { User } from "@app/entities/user.entity";
 import { ApiProperty } from "@nestjs/swagger";
+import { IsNumber, IsOptional, IsString, Min } from "class-validator";
 import {
   Column,
   CreateDateColumn,
@@ -9,13 +14,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { User } from "@app/entities/user.entity";
-import { IsNumber, IsOptional, IsString, Min } from "class-validator";
-import { Shop } from "@app/entities/shop.entity";
-import { OrderStatus } from "./orderStatus.entity";
-import { ChatConversation } from "@app/entities/chat-conversation.entity";
-import { ChatMessage } from "@app/entities/chat-message.entity";
 import { OrderSnapshotDto } from "../dto/order-snapshot.dto";
+import { OrderStatus } from "./orderStatus.entity";
 
 type Relations = keyof Pick<
   Order,
