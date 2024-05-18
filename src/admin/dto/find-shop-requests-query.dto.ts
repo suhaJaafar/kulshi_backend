@@ -9,8 +9,6 @@ import { parseStringBoolean } from "@app/utils";
 const OrderProps: Array<keyof ShopRequest> = [
   "id",
   "name",
-  "lng",
-  "lat",
   "country",
   "state",
   "countryCode",

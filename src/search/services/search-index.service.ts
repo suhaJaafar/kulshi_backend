@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { SearchIndex } from "algoliasearch";
 import { Bundle } from "@app/entities/bundle.entity";
 import { Service } from "@app/entities/service.entity";
@@ -9,9 +9,16 @@ import { ServicesService } from "@app/services/services.service";
 import { BundlesService } from "@app/services/bundles.service";
 import { FaqService } from "@app/services/faq.service";
 import { Faq } from "@app/entities/faq.entity";
+import {
+  BundleIndex,
+  ServiceIndex,
+  ShopIndex,
+} from "@app/dto/search-index.dto";
+import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 
 @Injectable()
 export class SearchIndexService {
+  private readonly logger = new Logger(SearchIndexService.name);
   private shopsIndex: SearchIndex;
   private servicesIndex: SearchIndex;
   private bundlesIndex: SearchIndex;
@@ -32,15 +39,7 @@ export class SearchIndexService {
 
   async indexAllShops(): Promise<void> {
     const allShops = await this.shopsService.find();
-    const objectsToSave: Shop[] = allShops.map((shop) =>
-      Object.assign(new Shop(), {
-        objectID: shop.id,
-        name: shop.name,
-        description: shop.description,
-        bio: shop.bio,
-        active: shop.active,
-      }),
-    );
+    const objectsToSave: ShopIndex[] = allShops.map(ShopIndex.fromEntity);
 
     await this.shopsIndex.clearObjects();
     await this.shopsIndex.saveObjects(objectsToSave);
@@ -48,14 +47,8 @@ export class SearchIndexService {
 
   async insertOrUpdateShopIndex(shop: Shop): Promise<void> {
     if (!shop) return;
-    const objectToSave: any = {
-      objectID: shop.id,
-      name: shop.name,
-      description: shop.description,
-      bio: shop.bio,
-      active: shop.active,
-    };
-    await this.shopsIndex.saveObject(objectToSave);
+    const indexObject = ShopIndex.fromEntity(shop);
+    await this.shopsIndex.saveObject(indexObject);
   }
 
   async removeShopIndex(shop: Shop): Promise<void> {
@@ -66,30 +59,58 @@ export class SearchIndexService {
   //service search methods
 
   async indexAllServices(): Promise<void> {
-    const allServices = await this.servicesService.find();
-    const objectsToSave: Service[] = allServices.map((service) =>
-      Object.assign(new Service(), {
-        objectID: service.id.toString(),
-        name: service.name,
-        description: service.description,
-        summary: service.summary,
-        active: service.active,
-      }),
-    );
+    const allServices = await this.servicesService.find({
+      loadEagerRelations: false,
+      relations: {
+        shop: {
+          location: {
+            point: true,
+          },
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        summary: true,
+        active: true,
+        shop: {
+          location: {
+            point: true as any,
+          },
+        },
+      },
+    });
+    const objectsToSave = allServices
+      .map((service) => {
+        return ServiceIndex.fromEntity(service, service.shop.location);
+      })
+      .filter(Boolean) as IServiceIndex[];
 
     await this.servicesIndex.clearObjects();
-    await this.servicesIndex.saveObjects(objectsToSave);
+    if (objectsToSave.length) {
+      await this.servicesIndex.saveObjects(objectsToSave);
+    }
   }
 
-  async insertOrUpdateServiceIndex(service: Service): Promise<void> {
-    const objectToSave: any = {
-      objectID: service.id.toString(),
-      name: service.name,
-      description: service.description,
-      summary: service.summary,
-      active: service.active,
-    };
+  async insertOrUpdateServiceIndex(
+    service: Service,
+    location?: KulGeolocation,
+  ): Promise<void> {
+    const objectToSave = ServiceIndex.fromEntity(service, location);
     await this.servicesIndex.saveObject(objectToSave);
+  }
+
+  async insertOrUpdateServices(
+    services: Service[],
+    location?: KulGeolocation,
+  ): Promise<void> {
+    const objectsToSave = services.map((service) => {
+      return ServiceIndex.fromEntity(service, location);
+    });
+    if (objectsToSave.length) {
+      await this.servicesIndex.saveObjects(objectsToSave);
+    }
   }
 
   async removeServiceIndex(service: Service): Promise<void> {
@@ -103,30 +124,57 @@ export class SearchIndexService {
   }
 
   async indexAllBundles(): Promise<void> {
-    const allBundles = await this.bundlesService.find();
-    const objectsToSave: Bundle[] = allBundles.map((bundle) =>
-      Object.assign(new Bundle(), {
-        objectID: bundle.id.toString(),
-        name: bundle.name,
-        description: bundle.description,
-        price: bundle.price,
-        active: bundle.active,
-      }),
-    );
+    const allBundles = await this.bundlesService.find({
+      loadEagerRelations: false,
+      relations: {
+        shop: {
+          location: {
+            point: true,
+          },
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        price: true,
+        active: true,
+        shop: {
+          location: {
+            point: true as any,
+          },
+        },
+      },
+    });
+    const objectsToSave = allBundles
+      .map((bundle) => {
+        return BundleIndex.fromEntity(bundle, bundle.shop.location);
+      })
+      .filter(Boolean) as IBundleIndex[];
 
     await this.bundlesIndex.clearObjects();
-    await this.bundlesIndex.saveObjects(objectsToSave);
+    if (objectsToSave.length) {
+      await this.bundlesIndex.saveObjects(objectsToSave);
+    }
   }
 
-  async insertOrUpdateBundleIndex(bundle: Bundle): Promise<void> {
-    const objectToSave: any = {
-      objectID: bundle.id.toString(),
-      name: bundle.name,
-      description: bundle.description,
-      price: bundle.price,
-      active: bundle.active,
-    };
+  async insertOrUpdateBundleIndex(
+    bundle: Bundle,
+    location?: KulGeolocation,
+  ): Promise<void> {
+    const objectToSave = BundleIndex.fromEntity(bundle, location);
     await this.bundlesIndex.saveObject(objectToSave);
+  }
+  async insertOrUpdateBundles(
+    bundles: Bundle[],
+    location?: KulGeolocation,
+  ): Promise<void> {
+    const objectsToSave = bundles.map((bundle) => {
+      return BundleIndex.fromEntity(bundle, location);
+    });
+    if (objectsToSave.length) {
+      await this.bundlesIndex.saveObjects(objectsToSave);
+    }
   }
 
   async removeBundleIndex(bundle: Bundle): Promise<void> {

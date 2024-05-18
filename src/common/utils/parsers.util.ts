@@ -2,15 +2,16 @@ interface TransformParams {
   value: any;
 }
 
-export function parseStringInt({
-  value,
-}: TransformParams): undefined | null | number {
+export function parseStringInt({ value }: TransformParams): any {
+  if (value === undefined || value === null) return null;
   let parsedValue: number | undefined | null;
   try {
     parsedValue = JSON.parse(value) as number;
   } catch (err) {}
-  if (parsedValue === undefined) return undefined;
+  if (typeof value === "string" && value.length !== String(parsedValue).length)
+    return value;
   if (parsedValue === null) return null;
+  if (parsedValue === undefined) return undefined;
   if (isNaN(parsedValue)) return value;
   return parsedValue;
 }
@@ -59,4 +60,15 @@ export function parseSimpleArray({ value }: TransformParams) {
   if (typeof value === "string") return value.split(",");
   else if (Array.isArray(value)) return value;
   else return [];
+}
+
+export function parseStringJson({ value }: TransformParams) {
+  if (typeof value === "string") {
+    try {
+      return JSON.parse(value);
+    } catch (e) {
+      return {};
+    }
+  } else if (typeof value === "object") return value;
+  else return {};
 }

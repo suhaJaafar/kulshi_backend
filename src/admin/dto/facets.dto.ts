@@ -1,12 +1,12 @@
 import { ApiProperty } from "@nestjs/swagger";
 
 export class FacetsDto {
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   users: number;
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   shops: number;
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   shopRequests: number;
 }

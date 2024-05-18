@@ -12,7 +12,7 @@ import {
 @Controller("admin/search/index")
 @ApiTags(Tag.Admin)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class SearchIndexController {

@@ -4,10 +4,11 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 import { User } from "@app/entities/user.entity";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { AuthenticationService } from "@app/services/authentication.service";
-import { UserRole } from "@app/enums";
+import { UserGender, UserRole } from "@app/enums";
 import { restrictUserAccessToRoles } from "@app/utils";
 import { PhoneNumbersService } from "@app/services/phone-numbers.service";
 import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class PhoneAuthenticationService {
@@ -31,6 +32,7 @@ export class PhoneAuthenticationService {
       async (runner): Promise<User> => {
         const user = User.create({
           givenName: "",
+          gender: UserGender.None,
           phoneNumber: PhoneNumber.create({
             countryCode: +phoneDto.countryCode,
             phoneNumber: phoneDto.phoneNumber,
@@ -55,7 +57,12 @@ export class PhoneAuthenticationService {
       ["user"],
     );
     if (!phoneNumber?.user) {
-      throw new BadRequestException("Account not found");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "phoneNumber",
+          message: `Account not found`,
+        }),
+      );
     }
     restrictUserAccessToRoles(phoneNumber.user, restrictToRoles);
     return this.authService.generateTokens(phoneNumber.user);

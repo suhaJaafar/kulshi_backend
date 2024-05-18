@@ -6,7 +6,7 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 import { User } from "@app/entities/user.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
-import { Gender, ImageOwnerType, UserRole, Weekday } from "@app/enums";
+import { ImageOwnerType, UserGender, UserRole, Weekday } from "@app/enums";
 import { Shop } from "@app/entities/shop.entity";
 import { UnitsService } from "@app/services/units.service";
 import { KulUnit } from "@app/entities/unit.entity";
@@ -40,7 +40,9 @@ export class SeederService {
       const users: User[] = [];
       for (let i = 0; i < count; i++) {
         const gender =
-          faker.person.gender() === "male" ? Gender.MALE : Gender.FEMALE;
+          faker.person.gender() === "male"
+            ? UserGender.Male
+            : UserGender.Female;
         const picture = faker.image.urlLoremFlickr({ category: "people" });
         const email = faker.internet.email();
         const user = User.create({
@@ -55,7 +57,7 @@ export class SeederService {
           }),
           image: KulImage.create({
             url: picture,
-            ownerType: ImageOwnerType.USER,
+            ownerType: ImageOwnerType.User,
           }),
           gender,
           phoneNumber: PhoneNumber.create({
@@ -70,9 +72,14 @@ export class SeederService {
             postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
-            lng: +faker.location.longitude(),
-            lat: +faker.location.latitude(),
             seed: Seed.create(),
+            point: {
+              type: "Point",
+              coordinates: [
+                faker.location.latitude(),
+                faker.location.longitude(),
+              ],
+            },
           }),
           favoriteShops: [],
         });
@@ -80,7 +87,7 @@ export class SeederService {
           if (user.roles) {
             user.roles = Array.from(new Set([...user.roles, ...roles]));
           } else {
-            user.roles = Array.from(new Set([UserRole.USER, ...roles]));
+            user.roles = Array.from(new Set([UserRole.User, ...roles]));
           }
         }
 
@@ -104,7 +111,7 @@ export class SeederService {
   }
 
   async seedShops(count: number): Promise<Shop[]> {
-    const users = await this.seedUsers(count, [UserRole.SHOP]);
+    const users = await this.seedUsers(count, [UserRole.Shop]);
 
     // Get categories or seed if none was found
     let categories = await this.categoryService
@@ -137,7 +144,7 @@ export class SeederService {
         const shopCategories: Category[] = categories.slice(
           randomIndex,
           randomIndex + 2,
-        );
+        ) as Category[];
 
         const shop = Shop.create({
           name: faker.company.name(),
@@ -147,13 +154,13 @@ export class SeederService {
           active: faker.datatype.boolean(),
           approvedAt: faker.datatype.boolean() ? faker.date.past() : undefined,
           openingHours: [
-            Weekday.MONDAY,
-            Weekday.TUESDAY,
-            Weekday.WEDNESDAY,
-            Weekday.THURSDAY,
-            Weekday.FRIDAY,
-            Weekday.SATURDAY,
-            Weekday.SUNDAY,
+            Weekday.Monday,
+            Weekday.Tuesday,
+            Weekday.Wednesday,
+            Weekday.Thursday,
+            Weekday.Friday,
+            Weekday.Saturday,
+            Weekday.Sunday,
           ].map((day) =>
             OpeningHour.create({
               day,
@@ -177,9 +184,14 @@ export class SeederService {
             postCode: faker.location.zipCode(),
             street: faker.location.street(),
             houseNumber: faker.number.int({ min: 1, max: 100 }),
-            lng: +faker.location.longitude(),
-            lat: +faker.location.latitude(),
             seed: Seed.create(),
+            point: {
+              type: "Point",
+              coordinates: [
+                faker.location.latitude(),
+                faker.location.longitude(),
+              ],
+            },
           }),
           categories: shopCategories,
           seed: Seed.create(),
@@ -200,7 +212,7 @@ export class SeederService {
                 height: 200,
                 category: "business",
               }),
-              ownerType: ImageOwnerType.SHOP,
+              ownerType: ImageOwnerType.Shop,
               seed: Seed.create(),
             }),
           );
@@ -298,7 +310,7 @@ export class SeederService {
       // Find all pre-seeded images
       const preSeededImages = await imagesRepo.find({
         where: {
-          ownerType: ImageOwnerType.CATEGORY,
+          ownerType: ImageOwnerType.Category,
           url: In(images.map((i) => i.secure_url)),
         },
       });
@@ -311,7 +323,7 @@ export class SeederService {
         return acc.concat(
           KulImage.create({
             url: image.secure_url,
-            ownerType: ImageOwnerType.CATEGORY,
+            ownerType: ImageOwnerType.Category,
             alt: imageName,
             keywords: imageName.split(" "),
           }),
@@ -326,7 +338,7 @@ export class SeederService {
   async seedCategories(count: number): Promise<Category[]> {
     await this.seedCategoryImages();
     const images = await this.imagesService.findAll({
-      ownerType: ImageOwnerType.CATEGORY,
+      ownerType: ImageOwnerType.Category,
       limit: count,
     });
     const categories: Category[] = Array(count)

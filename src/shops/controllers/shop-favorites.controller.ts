@@ -11,6 +11,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -29,13 +30,13 @@ import {
   Roles,
 } from "@app/decorators";
 import { ShopFavoriteDto } from "@app/dto/create-shop.dto";
-import { Shop } from "@app/entities/shop.entity";
 import { ParseUUIDGenericPipe } from "@app/pipes";
+import { GetShopsDto } from "@app/dto/get-shops.dto";
 
 @Controller("shops/favorites")
 @ApiTags(Tag.Favorites)
 @Auth(AuthType.Cookie, AuthType.Bearer)
-@Roles(UserRole.USER)
+@Roles(UserRole.User)
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class ShopFavoritesController {
@@ -49,6 +50,7 @@ export class ShopFavoritesController {
   })
   @ApiCreatedResponse()
   @ApiNotFoundGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async addFavoriteShop(
     @Body() shopFavoriteDto: ShopFavoriteDto,
@@ -58,22 +60,22 @@ export class ShopFavoritesController {
   }
 
   @Get()
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiBadRequestGenericResponse()
   @ApiOperation({
     summary: "Get favorite shops",
     operationId: "getFavoriteShops",
   })
-  @ApiOkResponse({ type: [Shop] })
+  @ApiOkResponse({ type: GetShopsDto, isArray: true })
   async getFavoriteShops(
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<Shop[]> {
+  ): Promise<GetShopsDto[]> {
     return this.shopsService.getFavoriteShops(activeUser);
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiNotFoundGenericResponse()
   @ApiOperation({

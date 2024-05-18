@@ -1,5 +1,6 @@
-import { BadRequestException, ConflictException, Logger } from "@nestjs/common";
+import { ConflictException, Logger } from "@nestjs/common";
 import { QueryFailedError } from "typeorm";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 const logger = new Logger("Conflict Boundary");
 
@@ -15,20 +16,16 @@ export function intOutOfRangeBoundary(error: any) {
   const pgIntOutOfRangeCode = "22003";
   if (error?.code === pgIntOutOfRangeCode) {
     logger.error(error);
-    throw new BadRequestException([
-      {
-        property: extractPropertyFromDBError(error),
-        propertyPlace: "BODY",
-        message: error.message,
-        constraint: "Max",
-      },
-    ]);
+    throw GenericValidationError.errorFrom({
+      property: extractPropertyFromDBError(error),
+      message: error.message,
+    });
   }
 }
 
 function extractPropertyFromDBError(error: QueryFailedError): string {
   const query = error.query;
-  const errorMessage = error.driverError.where as string;
+  const errorMessage = error.driverError.message;
   // Get the number of parameter (e.g. $2)
   const paramNumber = errorMessage.match(/\$\d+/)?.[0];
   // Find the parameter name by the number (e.g. `"price" = $1`)

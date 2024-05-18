@@ -1,7 +1,7 @@
 import { ApiProperty } from "@nestjs/swagger";
 
 export class InternalErrorDto {
-  @ApiProperty({ default: "Internal server error" })
+  @ApiProperty()
   message: string;
 
   @ApiProperty({
@@ -10,6 +10,6 @@ export class InternalErrorDto {
   })
   error?: string;
 
-  @ApiProperty({ default: 500 })
+  @ApiProperty({ default: 500, type: "integer" })
   statusCode: number;
 }

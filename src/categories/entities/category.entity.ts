@@ -1,5 +1,11 @@
+import { Faq } from "@app/entities/faq.entity";
+import { KulImage } from "@app/entities/kul-image.entity";
+import { Seed } from "@app/entities/seed.entity";
+import { Service } from "@app/entities/service.entity";
+import { PlatformView } from "@app/entities/view.entity";
+import { ApiProperty } from "@nestjs/swagger";
+import { IsEnum, IsNotEmpty, IsString } from "class-validator";
 import {
-  AfterLoad,
   Column,
   CreateDateColumn,
   Entity,
@@ -9,14 +15,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import { IsEnum, IsNotEmpty, IsString } from "class-validator";
-import { ApiProperty } from "@nestjs/swagger";
-import { KulImage } from "@app/entities/kul-image.entity";
-import { Service } from "@app/entities/service.entity";
-import { Seed } from "@app/entities/seed.entity";
-import { PlatformView } from "@app/entities/view.entity";
 import { CategoryUses } from "../category.enum";
-import { Faq } from "@app/entities/faq.entity";
 
 type Relations = keyof Pick<Category, "image" | "services" | "seed">;
 type PartialRelations = Partial<Pick<Category, Relations>>;
@@ -24,7 +23,7 @@ type PartialRelations = Partial<Pick<Category, Relations>>;
 @Entity()
 export class Category {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()
@@ -54,10 +53,7 @@ export class Category {
   @Column({ type: "int", default: 0 })
   viewCount: number;
 
-  @ManyToOne(() => KulImage, (image) => image.categories, {
-    cascade: true,
-    eager: true,
-  })
+  @ManyToOne(() => KulImage, (image) => image.categories, { cascade: true })
   @ApiProperty({ type: () => KulImage })
   image: KulImage;
 
@@ -89,11 +85,6 @@ export class Category {
   @UpdateDateColumn()
   @ApiProperty()
   updatedAt: Date;
-
-  @AfterLoad()
-  setDefaultValues() {
-    if (!this.keywords) this.keywords = [];
-  }
 
   static create(
     data: Omit<Category, ExcludedEntityFields | Relations> & PartialRelations,

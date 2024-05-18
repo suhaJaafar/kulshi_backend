@@ -9,6 +9,6 @@ export class IdentityService {
   async isUserAdmin(activeUser: ActiveUserData) {
     const user = await this.usersService.findOneById(activeUser.sub);
     if (!user) return false;
-    return user.roles.includes(UserRole.ADMIN);
+    return user.roles.includes(UserRole.Admin);
   }
 }

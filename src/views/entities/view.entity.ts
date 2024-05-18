@@ -20,7 +20,7 @@ type PartialRelations = Partial<Pick<PlatformView, Relations>>;
 @Entity({ name: "view" })
 export class PlatformView {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @ManyToOne(() => Shop, (shop) => shop.view, {

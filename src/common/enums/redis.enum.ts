@@ -1,4 +1,5 @@
 export enum RedisDB {
-  REFRESH_TOKEN = 0,
-  PHONE_VERIFICATION = 1,
+  RefreshToken = 0,
+  PhoneVerification = 1,
+  ChatClients = 2,
 }

@@ -25,6 +25,7 @@ import { cityCoordinates } from "../constants";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { ResendShopRequestNotificationDto } from "@app/dto/resend-shop-request-notification.dto";
 import { ShopRequestsNotificationService } from "@app/services/shop-requests-notification.service";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class ShopRequestsService {
@@ -45,7 +46,7 @@ export class ShopRequestsService {
     const user = await this.usersService.findOneById(activeUser.sub);
     if (!user) throw new UnauthorizedException();
 
-    if (user.roles.includes(UserRole.SHOP)) {
+    if (user.roles.includes(UserRole.Shop)) {
       throw new ConflictException("User already has a shop");
     }
 
@@ -58,7 +59,12 @@ export class ShopRequestsService {
     const cityCoordinatesForSelectedCity = cityCoordinates.get(state);
 
     if (!cityCoordinatesForSelectedCity) {
-      throw new BadRequestException("Invalid city");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "state",
+          message: "Invalid city",
+        }),
+      );
     }
 
     try {
@@ -68,8 +74,13 @@ export class ShopRequestsService {
             ...dto,
             country: "Iraq",
             state,
-            lat: cityCoordinatesForSelectedCity.lat,
-            lng: cityCoordinatesForSelectedCity.lng,
+            point: {
+              type: "Point",
+              coordinates: [
+                cityCoordinatesForSelectedCity.lng,
+                cityCoordinatesForSelectedCity.lat,
+              ],
+            },
           });
 
           newShopRequest.user = user;
@@ -96,7 +107,12 @@ export class ShopRequestsService {
     if (state) {
       cityCoordinatesForSelectedCity = cityCoordinates.get(state);
       if (!cityCoordinatesForSelectedCity) {
-        throw new BadRequestException("Invalid city");
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "state",
+            message: "Invalid city",
+          }),
+        );
       }
     }
 
@@ -109,8 +125,13 @@ export class ShopRequestsService {
           );
           if (state && cityCoordinatesForSelectedCity) {
             updatedShopRequest.state = state;
-            updatedShopRequest.lat = cityCoordinatesForSelectedCity.lat;
-            updatedShopRequest.lng = cityCoordinatesForSelectedCity.lng;
+            updatedShopRequest.point = {
+              type: "Point",
+              coordinates: [
+                cityCoordinatesForSelectedCity.lng,
+                cityCoordinatesForSelectedCity.lat,
+              ],
+            };
           }
 
           return await queryRunner.manager.save(updatedShopRequest);
@@ -127,7 +148,6 @@ export class ShopRequestsService {
     updateShopRequestDto: UpdateShopRequestDto,
   ): Promise<ShopRequest> {
     const shopRequest = await this.findSelf(activeUser, {
-      loadEagerRelations: false,
       select: { id: true },
     });
 
@@ -158,7 +178,7 @@ export class ShopRequestsService {
     return await this.dbTransactionService.runInTransaction(
       async (queryRunner: QueryRunner) => {
         switch (decision) {
-          case ShopRequestStatus.APPROVED:
+          case ShopRequestStatus.Approved:
             // Create a new shop for the user
             user.shop = Shop.create({
               name: shopRequest.name,
@@ -167,9 +187,8 @@ export class ShopRequestsService {
               user,
               location: KulGeolocation.create({
                 state: shopRequest.state,
-                lat: shopRequest.lat,
-                lng: shopRequest.lng,
                 country: shopRequest.country,
+                point: shopRequest.point,
               }),
               email: shopRequest.email,
               active: false,
@@ -177,6 +196,7 @@ export class ShopRequestsService {
               requestedAt: shopRequest.createdAt,
               viewCount: 0,
             });
+
             if (shopRequest.phoneNumber && shopRequest.countryCode) {
               user.shop.phoneNumbers = [
                 PhoneNumber.create({
@@ -186,11 +206,10 @@ export class ShopRequestsService {
               ];
             }
             // Add shop role to the user
-            user.roles.push(UserRole.SHOP);
-            // Save the changes
+            user.roles.push(UserRole.Shop);
             await queryRunner.manager.save(User, user);
             // Update the status to approved
-            shopRequest.status = ShopRequestStatus.APPROVED;
+            shopRequest.status = ShopRequestStatus.Approved;
             await queryRunner.manager.save(ShopRequest, shopRequest);
             // Soft delete the request apply for future reference
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
@@ -208,9 +227,10 @@ export class ShopRequestsService {
             }
 
             return;
-          case ShopRequestStatus.REJECTED:
+
+          case ShopRequestStatus.Rejected:
             // Update the status to rejected
-            shopRequest.status = ShopRequestStatus.REJECTED;
+            shopRequest.status = ShopRequestStatus.Rejected;
             await queryRunner.manager.save(ShopRequest, shopRequest);
             await queryRunner.manager.softRemove(ShopRequest, shopRequest);
 
@@ -228,7 +248,12 @@ export class ShopRequestsService {
 
             return;
           default:
-            throw new BadRequestException("Invalid decision");
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "decision",
+                message: "Invalid decision",
+              }),
+            );
         }
       },
     );
@@ -294,29 +319,40 @@ export class ShopRequestsService {
       where: { id: shopRequestId },
       withDeleted: true,
     });
-    if (!shopRequest) throw new BadRequestException("Invalid shop request");
+    if (!shopRequest)
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "shopRequestId",
+          message: "Invalid shop request",
+        }),
+      );
 
     switch (`${shopRequest.status}:${channel}`) {
-      case `${ShopRequestStatus.APPROVED}:${NotificationChannel.Email}`:
+      case `${ShopRequestStatus.Approved}:${NotificationChannel.Email}`:
         await this.notificationService.sendApprovalEmailNotification(
           shopRequest,
         );
         return;
-      case `${ShopRequestStatus.APPROVED}:${NotificationChannel.SMS}`:
+      case `${ShopRequestStatus.Approved}:${NotificationChannel.SMS}`:
         await this.notificationService.sendApprovalSMSNotification(shopRequest);
         return;
-      case `${ShopRequestStatus.REJECTED}:${NotificationChannel.Email}`:
+      case `${ShopRequestStatus.Rejected}:${NotificationChannel.Email}`:
         await this.notificationService.sendRejectionEmailNotification(
           shopRequest,
         );
         return;
-      case `${ShopRequestStatus.REJECTED}:${NotificationChannel.SMS}`:
+      case `${ShopRequestStatus.Rejected}:${NotificationChannel.SMS}`:
         await this.notificationService.sendRejectionSMSNotification(
           shopRequest,
         );
         return;
       default:
-        throw new BadRequestException("Invalid request");
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "channel",
+            message: "Invalid channel",
+          }),
+        );
     }
   }
 

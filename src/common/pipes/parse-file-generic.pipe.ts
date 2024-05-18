@@ -4,31 +4,26 @@ import {
   ParseFilePipeBuilder,
 } from "@nestjs/common";
 import { supportedImageTypesRegex } from "@app/constants";
-import { makeGenericError } from "@app/utils";
-import { ValidationConstraint, ValidationPropertyPlace } from "@app/enums";
+import { ValidationConstraint } from "@app/enums";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 export class ParseFileGenericPipe extends ParseFilePipe {
   constructor(options?: Omit<ParseFileOptions, "validators">) {
     super();
     return new ParseFilePipeBuilder()
       .addFileTypeValidator({ fileType: supportedImageTypesRegex })
-      .addMaxSizeValidator({ maxSize: 2 * 1024 * 1024 }) // 2MB
-      .build(options);
+      .addMaxSizeValidator({ maxSize: 5 * 1024 * 1024 }) // 5MB
+      .build({
+        ...options,
+        exceptionFactory: this.exceptionFactory,
+      }) as any;
   }
 
-  transform(value: any): Promise<any> {
-    this.exceptionFactory = (message) =>
-      makeGenericError(
-        [
-          {
-            property: "file",
-            constraints: {
-              [ValidationConstraint.IsFile]: message,
-            },
-          },
-        ],
-        ValidationPropertyPlace.Body,
-      );
-    return super.transform(value);
-  }
+  exceptionFactory = (message: string) => {
+    return GenericValidationError.errorFrom({
+      property: "file",
+      message,
+      constraint: ValidationConstraint.IsFile,
+    }) as any;
+  };
 }

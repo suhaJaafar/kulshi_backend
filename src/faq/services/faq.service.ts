@@ -1,4 +1,4 @@
-import { FindManyOptions, Repository } from "typeorm";
+import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import {
   BadRequestException,
@@ -13,6 +13,9 @@ import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { Faq } from "@app/entities/faq.entity";
 import { FindFaqsQueryDto } from "@app/dto/find-faqs-query.dto";
 import { CategoriesService } from "@app/services/categories.service";
+import { FaqDto } from "@app/dto/faq.dto";
+import { Category } from "@app/entities/category.entity";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class FaqService {
@@ -20,33 +23,40 @@ export class FaqService {
 
   constructor(
     @InjectRepository(Faq)
-    private readonly faqRepository: Repository<Faq>,
+    private readonly repo: Repository<Faq>,
     private readonly categoriesService: CategoriesService,
   ) {}
 
-  async create(createFaqDto: CreateFaqDto): Promise<Faq> {
+  async create(createFaqDto: CreateFaqDto): Promise<FaqDto> {
     const { categoryId, ...faqData } = createFaqDto;
 
     const category = await this.categoriesService.findOneById(categoryId);
     if (!category) {
       throw new BadRequestException(
-        `No category found matching the ID: ${categoryId}`,
+        GenericValidationError.errorFrom({
+          property: "categoryId",
+          message: `No category found matching the ID: ${categoryId}`,
+        }),
       );
     }
 
-    const faq = this.faqRepository.create({
+    const faq = this.repo.create({
       ...faqData,
       category,
     });
 
-    return await this.faqRepository.save(faq);
+    const saved = await this.repo.save(faq);
+    return FaqDto.fromEntity(saved);
   }
 
-  async findAll(params: FindFaqsQueryDto = {}): Promise<FindManyResponse<Faq>> {
+  async findAll(
+    params: FindFaqsQueryDto = {},
+  ): Promise<FindManyResponse<FaqDto>> {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<Faq>({
-      repo: this.faqRepository,
+      repo: this.repo,
+      select: FaqDto.Select,
       params,
       queryFields: ["id", "question", "answer"],
       filters: {
@@ -61,38 +71,57 @@ export class FaqService {
       },
     });
 
-    return { data, total, offset, limit };
+    return { data: data.map(FaqDto.fromEntity), total, offset, limit };
+  }
+
+  findOneById(
+    id: number,
+    options?: FindOneOptions<Faq>,
+  ): Promise<FaqDto | null> {
+    return this.repo.findOne({
+      select: FaqDto.Select,
+      relations: FaqDto.Relations,
+      ...options,
+      where: { ...options?.where, id },
+    });
   }
 
   find(options?: FindManyOptions<Faq>): Promise<Faq[]> {
-    return this.faqRepository.find(options);
+    return this.repo.find(options);
   }
 
-  findOneById(id: number): Promise<Faq | null> {
-    return this.faqRepository.findOneBy({ id });
-  }
-
-  async updateById(id: number, updateFaqDto: UpdateFaqDto): Promise<Faq> {
-    const faq = await this.findOneById(id);
+  async updateById(id: number, dto: UpdateFaqDto): Promise<FaqDto> {
+    const faq = await this.findOneById(id, { select: { id: true } });
     if (!faq) throw new NotFoundException();
 
-    const { categoryId, ...restUpdateData } = updateFaqDto;
+    const { categoryId, ...restUpdateData } = dto;
 
+    const changes: Partial<Faq> = { ...restUpdateData };
     if (categoryId !== undefined) {
-      const category = await this.categoriesService.findOneById(categoryId);
+      const category = await this.categoriesService.findOneById(categoryId, {
+        select: { id: true },
+      });
 
       if (!category) {
         throw new BadRequestException(
-          `No category found matching the ID: ${categoryId}`,
+          GenericValidationError.errorFrom({
+            property: "categoryId",
+            message: `No category found matching the ID: ${categoryId}`,
+          }),
         );
       }
-      faq.category = category;
+      changes.category = category as Category;
     }
 
-    const updatedFaq = this.faqRepository.merge(faq, restUpdateData);
-
     try {
-      return await this.faqRepository.save(updatedFaq);
+      await this.repo.save({ id, ...changes });
+      return await this.repo
+        .findOne({
+          where: { id },
+          select: FaqDto.Select,
+          relations: FaqDto.Relations,
+        })
+        .then(FaqDto.fromEntity);
     } catch (err) {
       conflictBoundary(err);
       throw new InternalServerErrorException(err);
@@ -100,10 +129,10 @@ export class FaqService {
   }
 
   async deleteFaq(id: number): Promise<void> {
-    const faq = await this.findOneById(id);
+    const faq = await this.findOneById(id, { select: { id: true } });
     if (!faq) throw new NotFoundException();
 
-    await this.faqRepository.remove(faq);
+    await this.repo.remove(faq as Faq);
     return;
   }
 }

@@ -21,7 +21,7 @@ export type ArchiveRequiredFields = keyof Pick<
 @Unique(["slug", "lang"])
 export class Archive {
   @PrimaryGeneratedColumn()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   id: number;
 
   @Column()

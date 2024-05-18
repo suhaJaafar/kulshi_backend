@@ -2,14 +2,15 @@ import {
   Body,
   Controller,
   Delete,
+  Get,
   HttpCode,
   HttpStatus,
   Patch,
-  Post,
 } from "@nestjs/common";
 import {
   ApiBody,
-  ApiCreatedResponse,
+  ApiForbiddenResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiTags,
@@ -25,8 +26,7 @@ import {
   Auth,
   Roles,
 } from "@app/decorators";
-import { CreateGeolocationDto } from "@app/dto/create-geolocation.dto";
-import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
+import { GeolocationDto } from "@app/dto/geolocation.dto";
 import { UpdateGeolocationDto } from "@app/dto/update-geolocation.dto";
 
 @Controller("geolocation")
@@ -37,78 +37,64 @@ import { UpdateGeolocationDto } from "@app/dto/update-geolocation.dto";
 export class GeolocationController {
   constructor(private readonly geolocationService: GeolocationService) {}
 
-  @Post("shop")
-  @Roles(UserRole.SHOP)
+  @Get("own/shop")
+  @Roles(UserRole.Shop)
   @ApiOperation({
-    summary: "Create shop Geolocation",
-    operationId: "createShopLocation",
+    summary: "Get shop Geolocation of current user",
+    operationId: "getOwnShopLocation",
   })
-  @ApiBody({ type: CreateGeolocationDto })
-  @ApiCreatedResponse({ type: KulGeolocation })
+  @ApiOkResponse({ type: GeolocationDto })
   @ApiBadRequestGenericResponse()
-  async createShopLocation(
-    @Body() dto: CreateGeolocationDto,
+  async getOwnShopLocation(
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<KulGeolocation> {
-    return this.geolocationService.createShopLocation(activeUser, dto);
+  ): Promise<GeolocationDto> {
+    return this.geolocationService.getOwnShopLocation(activeUser);
   }
 
   @Patch("shop")
-  @Roles(UserRole.SHOP)
+  @HttpCode(HttpStatus.OK)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Update shop Geolocation",
     operationId: "updateShopLocation",
   })
   @ApiBody({ type: UpdateGeolocationDto })
-  @ApiOkResponse({ type: KulGeolocation })
+  @ApiOkResponse({ type: GeolocationDto })
   @ApiBadRequestGenericResponse()
+  @ApiForbiddenResponse()
   async updateShopLocation(
     @Body() dto: UpdateGeolocationDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<KulGeolocation> {
+  ): Promise<GeolocationDto> {
     return this.geolocationService.updateShopLocation(activeUser, dto);
-  }
-
-  @Post("user")
-  @Roles(UserRole.USER)
-  @ApiOperation({
-    summary: "Create user Geolocation",
-    operationId: "createUserLocation",
-  })
-  @ApiBody({ type: CreateGeolocationDto })
-  @ApiCreatedResponse({ type: KulGeolocation })
-  @ApiBadRequestGenericResponse()
-  async createUserLocation(
-    @Body() dto: CreateGeolocationDto,
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<KulGeolocation> {
-    return this.geolocationService.createUserLocation(activeUser, dto);
   }
 
   @Patch("user")
   @HttpCode(HttpStatus.OK)
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Update user Geolocation",
     operationId: "updateUserLocation",
   })
   @ApiBody({ type: UpdateGeolocationDto })
-  @ApiOkResponse({ type: KulGeolocation })
+  @ApiOkResponse({ type: GeolocationDto })
   @ApiBadRequestGenericResponse()
+  @ApiForbiddenResponse()
   async updateUserLocation(
     @Body() dto: UpdateGeolocationDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<KulGeolocation> {
+  ): Promise<GeolocationDto> {
     return this.geolocationService.updateUserLocation(activeUser, dto);
   }
 
   @Delete("shop")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.SHOP)
+  @Roles(UserRole.Shop)
   @ApiOperation({
     summary: "Delete shop Geolocation of current user",
     operationId: "deleteShopGeolocation",
   })
+  @ApiNotAcceptableResponse()
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   async deleteShopGeolocation(
@@ -120,12 +106,13 @@ export class GeolocationController {
 
   @Delete("user")
   @HttpCode(HttpStatus.NO_CONTENT)
-  @Roles(UserRole.USER)
+  @Roles(UserRole.User)
   @ApiOperation({
     summary: "Delete user Geolocation of current user",
     operationId: "deleteUserGeolocation",
   })
   @ApiNoContentGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async deleteUserGeolocation(
     @ActiveUser() activeUser: ActiveUserData,

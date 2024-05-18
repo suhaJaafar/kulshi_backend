@@ -5,6 +5,6 @@ import { IsNotEmpty, IsNumber } from "class-validator";
 export class CreateFaqDto extends PickType(Faq, ["question", "answer"]) {
   @IsNumber()
   @IsNotEmpty()
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   categoryId: number;
 }

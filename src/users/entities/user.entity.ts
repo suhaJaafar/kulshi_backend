@@ -1,11 +1,12 @@
 import {
-  BeforeInsert,
-  BeforeUpdate,
+  AfterLoad,
   Column,
   CreateDateColumn,
+  DeleteDateColumn,
   Entity,
   JoinTable,
   ManyToMany,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -18,7 +19,7 @@ import {
   IsOptional,
   IsString,
 } from "class-validator";
-import { Gender, UserRole } from "@app/enums";
+import { UserGender, UserRole } from "@app/enums";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { Shop } from "@app/entities/shop.entity";
@@ -27,6 +28,9 @@ import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { ShopRequest } from "@app/entities/shop-request.entity";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
+import { Order } from "src/orders/entities/order.entity";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { ChatMessage } from "@app/entities/chat-message.entity";
 
 type Relations = keyof Pick<
   User,
@@ -37,6 +41,8 @@ type Relations = keyof Pick<
   | "location"
   | "image"
   | "favoriteShops"
+  | "chatConversations"
+  | "chatMessages"
 >;
 type PartialRelations = Partial<Pick<User, Relations>>;
 type CreateOmittedParams = keyof Pick<
@@ -63,15 +69,18 @@ export class User {
   @ApiProperty({ example: "Doe", nullable: true })
   familyName?: string;
 
-  @Column()
   @ApiProperty({ example: "John Doe" })
   displayName: string;
 
-  @Column({ nullable: true, type: "enum", enum: Gender })
+  @Column({
+    type: "enum",
+    enum: UserGender,
+    default: UserGender.None,
+  })
   @IsOptional()
-  @IsEnum(Gender)
-  @ApiProperty({ enum: Gender, nullable: true })
-  gender?: Gender;
+  @IsEnum(UserGender)
+  @ApiProperty({ enum: UserGender, enumName: "UserGender" })
+  gender: UserGender;
 
   @Column({ nullable: true })
   @IsOptional()
@@ -83,9 +92,9 @@ export class User {
     type: "enum",
     enum: UserRole,
     array: true,
-    default: [UserRole.USER],
+    default: [UserRole.User],
   })
-  @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.USER] })
+  @ApiProperty({ enum: UserRole, isArray: true, default: [UserRole.User] })
   roles: UserRole[];
 
   @OneToOne(() => GoogleAccount, (googleAccount) => googleAccount.user, {
@@ -103,7 +112,6 @@ export class User {
   @OneToOne(() => KulImage, (image) => image.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => KulImage, nullable: true })
   image?: KulImage;
@@ -111,7 +119,6 @@ export class User {
   @OneToOne(() => Shop, (shop) => shop.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => Shop, nullable: true })
   shop?: Shop;
@@ -119,7 +126,6 @@ export class User {
   @OneToOne(() => PhoneNumber, (phoneNumber) => phoneNumber.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => PhoneNumber, nullable: true })
   phoneNumber?: PhoneNumber;
@@ -139,7 +145,6 @@ export class User {
   @OneToOne(() => KulGeolocation, (location) => location.user, {
     cascade: true,
     nullable: true,
-    eager: true,
   })
   @ApiProperty({ type: () => KulGeolocation, nullable: true })
   location?: KulGeolocation;
@@ -147,6 +152,22 @@ export class User {
   @JoinTable({ name: "favorite_shops" })
   @ManyToMany(() => Shop, { nullable: true })
   favoriteShops?: Shop[];
+
+  @OneToMany(() => Order, (order) => order.user, {
+    nullable: true,
+  })
+  orders?: Order[];
+  @OneToMany(() => ChatConversation, (conversation) => conversation.user, {
+    nullable: true,
+    cascade: true,
+  })
+  chatConversations?: ChatConversation[];
+
+  @OneToMany(() => ChatMessage, (message) => message.user, {
+    nullable: true,
+    cascade: true,
+  })
+  chatMessages?: ChatMessage[];
 
   @CreateDateColumn()
   @ApiProperty()
@@ -156,13 +177,8 @@ export class User {
   @ApiProperty()
   updatedAt: Date;
 
-  @BeforeInsert()
-  @BeforeUpdate()
-  prepare() {
-    this.displayName = this.familyName
-      ? `${this.givenName} ${this.familyName}`
-      : this.givenName;
-  }
+  @DeleteDateColumn({ default: null })
+  deletedAt: Date | null;
 
   static create(
     data: Omit<User, ExcludedEntityFields | CreateOmittedParams | Relations> &
@@ -171,5 +187,12 @@ export class User {
     const user = new User();
     Object.assign(user, data);
     return user;
+  }
+
+  @AfterLoad()
+  prepare() {
+    this.displayName = this.familyName
+      ? `${this.givenName} ${this.familyName}`
+      : this.givenName;
   }
 }

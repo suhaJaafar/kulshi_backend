@@ -3,7 +3,7 @@ version: '3'
 services:
   # Postgres DB
   db:
-    image: ${POSTGRES_IMAGE:-postgres}
+    image: ${POSTGRES_IMAGE:-postgis/postgis}
     restart: always
     ports:
       - '${DATABASE_PORT:-5432}:5432'

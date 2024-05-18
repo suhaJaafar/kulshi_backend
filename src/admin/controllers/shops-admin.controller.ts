@@ -12,6 +12,7 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
+  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -33,9 +34,10 @@ import {
   Roles,
 } from "@app/decorators";
 import { ParseUUIDGenericPipe } from "@app/pipes";
+import { ShopInfoDto } from "@app/dto/shop-info.dto";
 
 @Controller("admin/shops")
-@Roles(UserRole.ADMIN)
+@Roles(UserRole.Admin)
 @Auth(AuthType.Cookie, AuthType.Bearer)
 @ApiTags(Tag.Admin)
 @ApiUnauthorizedGenericResponse()
@@ -48,6 +50,7 @@ export class ShopsAdminController {
   @ApiBody({ type: CreateShopDto })
   @ApiCreatedResponse({ type: Shop })
   @ApiBadRequestGenericResponse()
+  @ApiNotAcceptableResponse()
   @UseInterceptors(FilesInterceptor("imageFiles"))
   async createShop(@Body() createShopDto: CreateShopDto) {
     return await this.shopsService.create(createShopDto);
@@ -57,13 +60,14 @@ export class ShopsAdminController {
   @ApiOperation({ summary: "Update shop by Id", operationId: "updateShopById" })
   @ApiParam({ name: "id", type: String })
   @ApiBody({ type: UpdateShopDto })
-  @ApiOkResponse({ type: Shop })
+  @ApiOkResponse({ type: ShopInfoDto })
   @ApiNotFoundGenericResponse()
+  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async updateById(
     @Param("id") id: string,
     @Body() dto: UpdateShopDto,
-  ): Promise<Shop> {
+  ): Promise<ShopInfoDto> {
     return this.shopsService.update(id, dto);
   }
 
