@@ -1,4 +1,33 @@
 import {
+  ActiveUser,
+  ApiBadRequestGenericResponse,
+  ApiFiles,
+  ApiInternalServerErrorGenericResponse,
+  ApiNoContentGenericResponse,
+  ApiNotFoundGenericResponse,
+  ApiUnauthorizedGenericResponse,
+  Auth,
+  Roles,
+} from "@app/decorators";
+import { AddShopImagesDto } from "@app/dto/add-shop-images.dto";
+import { AddShopPhoneNumberDto } from "@app/dto/add-shop-phone-number.dto";
+import {
+  FindManyShopsDto,
+  FindNearShopsQueryDto,
+  FindShopsQueryDto,
+} from "@app/dto/find-shops-query.dto";
+import { GetShopsDto, GetShopsQueryDto } from "@app/dto/get-shops.dto";
+import { RemoveShopPhoneNumberDto } from "@app/dto/remove-shop-phone-number.dto";
+import { ShopDetailedDto } from "@app/dto/shop-detailed.dto";
+import { ShopInfoDto } from "@app/dto/shop-info.dto";
+import { UpdateShopDto } from "@app/dto/update-shop.dto";
+import { Shop } from "@app/entities/shop.entity";
+import { AuthType, Tag, UserRole } from "@app/enums";
+import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
+import { CategoriesService } from "@app/services/categories.service";
+import { ShopsService } from "@app/services/shops.service";
+import { ViewsService } from "@app/services/views.service";
+import {
   Body,
   Controller,
   Delete,
@@ -13,6 +42,7 @@ import {
   UploadedFiles,
   UseInterceptors,
 } from "@nestjs/common";
+import { FilesInterceptor } from "@nestjs/platform-express";
 import {
   ApiBody,
   ApiCreatedResponse,
@@ -23,36 +53,6 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import { FilesInterceptor } from "@nestjs/platform-express";
-import { ShopsService } from "@app/services/shops.service";
-import { AuthType, Tag, UserRole } from "@app/enums";
-import { Shop } from "@app/entities/shop.entity";
-import { UpdateShopDto } from "@app/dto/update-shop.dto";
-import {
-  ActiveUser,
-  ApiBadRequestGenericResponse,
-  ApiFiles,
-  ApiInternalServerErrorGenericResponse,
-  ApiNoContentGenericResponse,
-  ApiNotFoundGenericResponse,
-  ApiUnauthorizedGenericResponse,
-  Auth,
-  Roles,
-} from "@app/decorators";
-import { AddShopImagesDto } from "@app/dto/add-shop-images.dto";
-import {
-  FindManyShopsDto,
-  FindNearShopsQueryDto,
-  FindShopsQueryDto,
-} from "@app/dto/find-shops-query.dto";
-import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
-import { ViewsService } from "@app/services/views.service";
-import { CategoriesService } from "@app/services/categories.service";
-import { AddShopPhoneNumberDto } from "@app/dto/add-shop-phone-number.dto";
-import { RemoveShopPhoneNumberDto } from "@app/dto/remove-shop-phone-number.dto";
-import { GetShopsDto, GetShopsQueryDto } from "@app/dto/get-shops.dto";
-import { ShopInfoDto } from "@app/dto/shop-info.dto";
-import { ShopDetailedDto } from "@app/dto/shop-detailed.dto";
 
 @Controller("shops")
 @ApiTags(Tag.Shops)

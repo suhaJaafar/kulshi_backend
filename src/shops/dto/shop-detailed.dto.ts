@@ -1,11 +1,11 @@
-import { ApiProperty, PickType } from "@nestjs/swagger";
-import { Shop } from "@app/entities/shop.entity";
-import { ImageDto } from "@app/dto/image.dto";
-import { ServiceDto } from "@app/dto/service.dto";
 import { BundleDto } from "@app/dto/bundle.dto";
-import { OpeningHourDto } from "@app/dto/opening-hour.dto";
-import { GeolocationDto } from "@app/dto/geolocation.dto";
 import { CategoryDto } from "@app/dto/category.dto";
+import { GeolocationDto } from "@app/dto/geolocation.dto";
+import { ImageDto } from "@app/dto/image.dto";
+import { OpeningHourDto } from "@app/dto/opening-hour.dto";
+import { ServiceDto } from "@app/dto/service.dto";
+import { Shop } from "@app/entities/shop.entity";
+import { ApiProperty, PickType } from "@nestjs/swagger";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
 export class ShopDetailedDto extends PickType(Shop, [

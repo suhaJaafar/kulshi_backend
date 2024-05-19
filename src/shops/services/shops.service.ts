@@ -20,6 +20,7 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 import { ImagesService } from "@app/services/images.service";
 import { PhoneNumbersService } from "@app/services/phone-numbers.service";
 import { UsersService } from "@app/services/users.service";
+import { ViewsService } from "@app/services/views.service";
 import { conflictBoundary, getPaginationResult } from "@app/utils";
 import { CloudinaryService } from "@app/vendors/cloudinary";
 import {
@@ -44,6 +45,7 @@ export class ShopsService {
     private readonly repo: Repository<Shop>,
     private readonly imagesService: ImagesService,
     private readonly usersService: UsersService,
+    private readonly viewsService: ViewsService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly cloudinaryService: CloudinaryService,
     private readonly categoriesService: CategoriesService,
@@ -130,6 +132,41 @@ export class ShopsService {
     return this.repo.find(options);
   }
 
+  // async findAll(
+  //   params: GetShopsQueryDto = {},
+  //   withInactive?: boolean,
+  // ): Promise<FindManyResponse<GetShopsDto>> {
+  //   const { offset = 0, limit = 10, sortByViews } = params;
+
+  //   const [data, total] = await getPaginationResult<Shop>({
+  //     repo: this.repo,
+  //     select: GetShopsDto.Select,
+  //     params,
+  //     queryFields: ["id", "name", "bio", "viewCount"],
+  //     customQuery: (query) => {
+  //       if (params.categoriesIds?.length) {
+  //         query
+  //           .innerJoinAndSelect("query.categories", "category")
+  //           .andWhere("category.id IN (:...categoryIds)", {
+  //             categoryIds: params.categoriesIds,
+  //           })
+  //           .distinct(true);
+  //       }
+
+  //       if (sortByViews) {
+  //         query.addOrderBy("query.viewCount", "DESC");
+  //       }
+  //     },
+  //     filters: {
+  //       active: withInactive ? undefined : true,
+  //     },
+  //   });
+
+  //   const dataToReturn: GetShopsDto[] = data.map(GetShopsDto.fromEntity);
+
+  //   return { data: dataToReturn, total, offset, limit };
+  // }
+
   async findAll(
     params: GetShopsQueryDto = {},
     withInactive?: boolean,
@@ -150,17 +187,24 @@ export class ShopsService {
             })
             .distinct(true);
         }
-
-        if (sortByViews) {
-          query.addOrderBy("query.viewCount", "DESC");
-        }
       },
       filters: {
         active: withInactive ? undefined : true,
       },
     });
 
-    const dataToReturn: GetShopsDto[] = data.map(GetShopsDto.fromEntity);
+    const shopsWithViews = await Promise.all(
+      data.map(async (shop) => {
+        const viewData = await this.viewsService.getShopViews(shop.id);
+        return { ...GetShopsDto.fromEntity(shop), totalViews: viewData.total };
+      }),
+    );
+
+    if (sortByViews) {
+      shopsWithViews.sort((a, b) => b.totalViews - a.totalViews);
+    }
+
+    const dataToReturn: GetShopsDto[] = shopsWithViews;
 
     return { data: dataToReturn, total, offset, limit };
   }
@@ -519,6 +563,7 @@ export class ShopsService {
       user.favoriteShops?.map((shop) => ({
         id: shop.id,
         name: shop.name,
+        viewCount: shop.viewCount,
         bio: shop.bio,
         active: shop.active,
         cover: shop.images

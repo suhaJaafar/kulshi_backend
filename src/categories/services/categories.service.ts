@@ -6,6 +6,7 @@ import { GenericValidationError } from "@app/dto/validation-error.dto";
 import { Category } from "@app/entities/category.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { Shop } from "@app/entities/shop.entity";
+import { ViewsService } from "@app/services/views.service";
 import { conflictBoundary, getPaginationResult } from "@app/utils";
 import {
   BadRequestException,
@@ -26,6 +27,7 @@ export class CategoriesService {
     private imageRepo: Repository<KulImage>,
     @InjectRepository(Shop)
     private shopRepo: Repository<Shop>,
+    private readonly viewsService: ViewsService,
   ) {}
 
   /** Find all categories */
@@ -39,19 +41,29 @@ export class CategoriesService {
       select: CategoryDto.Select,
       params,
       queryFields: ["name", "description", "keywords"],
-      customQuery: (query) => {
-        if (sortByViews) {
-          query.addOrderBy("query.viewCount", "DESC");
-        }
-      },
       filters: {
         usedFor: params.usedFor,
       },
     });
+    const categoriesWithViews = await Promise.all(
+      data.map(async (category) => {
+        const viewData = await this.viewsService.getCategoryViews(category.id);
+        return {
+          ...CategoryDto.fromEntity(category),
+          totalViews: viewData.total,
+        };
+      }),
+    );
+
+    if (sortByViews) {
+      categoriesWithViews.sort((a, b) => b.totalViews - a.totalViews);
+    }
+
     const response: FindManyResponse<CategoryDto> = {
-      data: data.map((c) => CategoryDto.fromEntity(c)),
+      data: categoriesWithViews,
       total,
       offset,
+      limit,
     };
     if (limit) response.limit = limit;
     return response;
