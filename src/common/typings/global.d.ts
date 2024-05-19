@@ -1,7 +1,3 @@
-declare module "marked-mangle" {
-  export function mangle(): import("marked").MarkedOptions;
-}
-
 declare type ExcludedEntityFields<T = never> =
   | "id"
   | "createdAt"
