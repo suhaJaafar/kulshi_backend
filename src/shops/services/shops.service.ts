@@ -132,41 +132,6 @@ export class ShopsService {
     return this.repo.find(options);
   }
 
-  // async findAll(
-  //   params: GetShopsQueryDto = {},
-  //   withInactive?: boolean,
-  // ): Promise<FindManyResponse<GetShopsDto>> {
-  //   const { offset = 0, limit = 10, sortByViews } = params;
-
-  //   const [data, total] = await getPaginationResult<Shop>({
-  //     repo: this.repo,
-  //     select: GetShopsDto.Select,
-  //     params,
-  //     queryFields: ["id", "name", "bio", "viewCount"],
-  //     customQuery: (query) => {
-  //       if (params.categoriesIds?.length) {
-  //         query
-  //           .innerJoinAndSelect("query.categories", "category")
-  //           .andWhere("category.id IN (:...categoryIds)", {
-  //             categoryIds: params.categoriesIds,
-  //           })
-  //           .distinct(true);
-  //       }
-
-  //       if (sortByViews) {
-  //         query.addOrderBy("query.viewCount", "DESC");
-  //       }
-  //     },
-  //     filters: {
-  //       active: withInactive ? undefined : true,
-  //     },
-  //   });
-
-  //   const dataToReturn: GetShopsDto[] = data.map(GetShopsDto.fromEntity);
-
-  //   return { data: dataToReturn, total, offset, limit };
-  // }
-
   async findAll(
     params: GetShopsQueryDto = {},
     withInactive?: boolean,

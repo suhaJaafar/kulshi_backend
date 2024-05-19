@@ -17,7 +17,6 @@ export class GetShopsDto extends PickType(Shop, [
   "name",
   "bio",
   "active",
-  "viewCount",
 ]) {
   @ApiProperty({ type: ImageDto, nullable: true })
   cover?: ImageDto;
@@ -31,7 +30,6 @@ export class GetShopsDto extends PickType(Shop, [
       name: true,
       bio: true,
       active: true,
-      viewCount: true,
       // Selected to be used in the queryCover method
       coverId: true,
     };
@@ -53,7 +51,6 @@ export class GetShopsDto extends PickType(Shop, [
       name: entity.name,
       bio: entity.bio,
       active: entity.active,
-      viewCount: entity.viewCount || 0,
       cover: entity.images?.[0],
     };
   }

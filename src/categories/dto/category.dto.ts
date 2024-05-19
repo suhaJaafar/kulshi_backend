@@ -1,6 +1,6 @@
-import { ApiProperty, PickType } from "@nestjs/swagger";
-import { Category } from "@app/entities/category.entity";
 import { ImageDto } from "@app/dto/image.dto";
+import { Category } from "@app/entities/category.entity";
+import { ApiProperty, PickType } from "@nestjs/swagger";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
 export class CategoryDto extends PickType(Category, [
