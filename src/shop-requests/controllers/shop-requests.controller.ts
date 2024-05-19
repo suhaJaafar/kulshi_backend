@@ -19,6 +19,7 @@ import {
 import {
   ActiveUser,
   ApiBadRequestGenericResponse,
+  ApiConflictGenericResponse,
   ApiInternalServerErrorGenericResponse,
   ApiNoContentGenericResponse,
   ApiNotFoundGenericResponse,
@@ -29,8 +30,8 @@ import {
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { ShopRequestsService } from "@app/services/shop-requests.service";
 import { CreateShopRequestDto } from "@app/dto/create-shop-request.dto";
-import { ShopRequest } from "@app/entities/shop-request.entity";
 import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
+import { ShopRequestDto } from "@app/dto/shop-request.dto";
 
 @Controller("shop-requests")
 @ApiTags(Tag.ShopRequests)
@@ -47,12 +48,13 @@ export class ShopRequestsController {
     operationId: "createShopRequest",
   })
   @ApiBody({ type: CreateShopRequestDto })
-  @ApiCreatedResponse({ type: ShopRequest })
+  @ApiCreatedResponse({ type: ShopRequestDto })
+  @ApiConflictGenericResponse()
   @ApiBadRequestGenericResponse()
   async create(
     @Body() createShopRequestDto: CreateShopRequestDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<ShopRequest> {
+  ): Promise<ShopRequestDto> {
     return this.requestShopService.create(createShopRequestDto, activeUser);
   }
 
@@ -62,12 +64,12 @@ export class ShopRequestsController {
     operationId: "updateShopRequest",
   })
   @ApiBody({ type: UpdateShopRequestDto })
-  @ApiOkResponse({ type: ShopRequest })
+  @ApiOkResponse({ type: ShopRequestDto })
   @ApiBadRequestGenericResponse()
   async update(
     @Body() updateShopRequestDto: UpdateShopRequestDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<ShopRequest> {
+  ): Promise<ShopRequestDto> {
     return this.requestShopService.updateOwnShopRequest(
       activeUser,
       updateShopRequestDto,
@@ -79,14 +81,17 @@ export class ShopRequestsController {
     summary: "Get own shop request",
     operationId: "getOwnShopRequest",
   })
-  @ApiOkResponse({ type: ShopRequest })
+  @ApiOkResponse({ type: ShopRequestDto })
   @ApiBadRequestGenericResponse()
   async getOwnShopRequest(
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<ShopRequest> {
-    const shopRequest = await this.requestShopService.findSelf(activeUser);
+  ): Promise<ShopRequestDto> {
+    const shopRequest = await this.requestShopService.findOwnRequest(
+      activeUser,
+      { select: ShopRequestDto.Select },
+    );
     if (!shopRequest) throw new NotFoundException();
-    return shopRequest;
+    return ShopRequestDto.fromEntity(shopRequest);
   }
 
   @Delete()

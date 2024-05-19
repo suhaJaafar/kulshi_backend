@@ -5,6 +5,7 @@ import { findManyDto } from "@app/dto/find-many.dto";
 import { ShopRequest } from "@app/entities/shop-request.entity";
 import { Transform } from "class-transformer";
 import { parseStringBoolean } from "@app/utils";
+import { ShopRequestDto } from "@app/dto/shop-request.dto";
 
 const OrderProps: Array<keyof ShopRequest> = [
   "id",
@@ -36,6 +37,6 @@ export class FindShopRequestsQueryDto extends PaginationQueryDto {
   includedResolved?: boolean;
 }
 
-export class FindManyShopRequestsDto extends findManyDto<ShopRequest>(
-  ShopRequest,
+export class FindManyShopRequestsDto extends findManyDto<ShopRequestDto>(
+  ShopRequestDto,
 ) {}

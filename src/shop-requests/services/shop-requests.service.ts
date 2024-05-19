@@ -26,6 +26,7 @@ import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { ResendShopRequestNotificationDto } from "@app/dto/resend-shop-request-notification.dto";
 import { ShopRequestsNotificationService } from "@app/services/shop-requests-notification.service";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
+import { ShopRequestDto } from "@app/dto/shop-request.dto";
 
 @Injectable()
 export class ShopRequestsService {
@@ -33,7 +34,7 @@ export class ShopRequestsService {
 
   constructor(
     @InjectRepository(ShopRequest)
-    private readonly shopRequestRepo: Repository<ShopRequest>,
+    private readonly repo: Repository<ShopRequest>,
     private readonly usersService: UsersService,
     private readonly dbTransactionService: DbTransactionService,
     private readonly notificationService: ShopRequestsNotificationService,
@@ -42,17 +43,18 @@ export class ShopRequestsService {
   async create(
     { state, ...dto }: CreateShopRequestDto,
     activeUser: ActiveUserData,
-  ) {
-    const user = await this.usersService.findOneById(activeUser.sub);
+  ): Promise<ShopRequestDto> {
+    const user = await this.usersService.findOneById(activeUser.sub, {
+      select: { id: true, roles: true, shopRequest: { id: true } },
+      relations: { shopRequest: true },
+    });
     if (!user) throw new UnauthorizedException();
 
     if (user.roles.includes(UserRole.Shop)) {
       throw new ConflictException("User already has a shop");
     }
 
-    const previousRequest = await this.findOneByUserId(user.id);
-
-    if (previousRequest) {
+    if (user.shopRequest) {
       throw new ConflictException("User already has a pending request");
     }
 
@@ -67,45 +69,34 @@ export class ShopRequestsService {
       );
     }
 
-    try {
-      return await this.dbTransactionService.runInTransaction(
-        async (queryRunner) => {
-          const newShopRequest = ShopRequest.create({
-            ...dto,
-            country: "Iraq",
-            state,
-            point: {
-              type: "Point",
-              coordinates: [
-                cityCoordinatesForSelectedCity.lng,
-                cityCoordinatesForSelectedCity.lat,
-              ],
-            },
-          });
+    const newShopRequest = ShopRequest.create({
+      ...dto,
+      country: "Iraq",
+      state,
+      user,
+      point: {
+        type: "Point",
+        coordinates: [
+          cityCoordinatesForSelectedCity.lng,
+          cityCoordinatesForSelectedCity.lat,
+        ],
+      },
+    });
 
-          newShopRequest.user = user;
-          return await queryRunner.manager.save(newShopRequest);
-        },
-      );
-    } catch (err) {
-      this.logger.error(err);
-      throw new InternalServerErrorException("Failed to create shop request");
-    }
+    return await this.repo.save(newShopRequest).then(ShopRequestDto.fromEntity);
   }
 
-  async update(
-    id: number,
-    { state, ...dto }: UpdateShopRequestDto,
-  ): Promise<ShopRequest> {
-    const shopRequest = await this.findOneById(id);
+  async update(id: number, dto: UpdateShopRequestDto): Promise<ShopRequestDto> {
+    const shopRequest = await this.repo.findOneBy({ id });
 
     if (!shopRequest) {
       throw new NotFoundException("Shop request not found");
     }
+    const dtoToUpdate = dto as Partial<ShopRequest>;
 
     let cityCoordinatesForSelectedCity: LatLng | undefined;
-    if (state) {
-      cityCoordinatesForSelectedCity = cityCoordinates.get(state);
+    if (dto.state) {
+      cityCoordinatesForSelectedCity = cityCoordinates.get(dto.state);
       if (!cityCoordinatesForSelectedCity) {
         throw new BadRequestException(
           GenericValidationError.errorFrom({
@@ -114,40 +105,27 @@ export class ShopRequestsService {
           }),
         );
       }
+      dtoToUpdate.point = {
+        type: "Point",
+        coordinates: [
+          cityCoordinatesForSelectedCity.lng,
+          cityCoordinatesForSelectedCity.lat,
+        ],
+      };
     }
 
-    try {
-      return await this.dbTransactionService.runInTransaction(
-        async (queryRunner) => {
-          const updatedShopRequest = this.shopRequestRepo.merge(
-            shopRequest,
-            dto,
-          );
-          if (state && cityCoordinatesForSelectedCity) {
-            updatedShopRequest.state = state;
-            updatedShopRequest.point = {
-              type: "Point",
-              coordinates: [
-                cityCoordinatesForSelectedCity.lng,
-                cityCoordinatesForSelectedCity.lat,
-              ],
-            };
-          }
-
-          return await queryRunner.manager.save(updatedShopRequest);
-        },
-      );
-    } catch (err) {
-      this.logger.error(err);
+    const updateResult = await this.repo.update(shopRequest.id, dtoToUpdate);
+    if (updateResult.affected === 0) {
       throw new InternalServerErrorException("Failed to update shop request");
     }
+    return (await this.findOneById(shopRequest.id))!;
   }
 
   async updateOwnShopRequest(
     activeUser: ActiveUserData,
     updateShopRequestDto: UpdateShopRequestDto,
-  ): Promise<ShopRequest> {
-    const shopRequest = await this.findSelf(activeUser, {
+  ): Promise<ShopRequestDto> {
+    const shopRequest = await this.findOwnRequest(activeUser, {
       select: { id: true },
     });
 
@@ -162,7 +140,8 @@ export class ShopRequestsService {
     id: number,
     { decision }: ReviewShopRequestDto,
   ): Promise<void> {
-    const shopRequest = await this.findOneById(id, {
+    const shopRequest = await this.repo.findOne({
+      where: { id },
       relations: { user: true },
     });
 
@@ -258,18 +237,15 @@ export class ShopRequestsService {
     );
   }
 
-  async count(): Promise<number> {
-    return this.shopRequestRepo.count();
-  }
-
   async findAll(
     params: FindShopRequestsQueryDto,
-  ): Promise<FindManyResponse<ShopRequest>> {
+  ): Promise<FindManyResponse<ShopRequestDto>> {
     const { offset = 0, limit = 10, includedResolved } = params;
 
     const [data, total] = await getPaginationResult<ShopRequest>({
-      repo: this.shopRequestRepo,
+      repo: this.repo,
       params,
+      select: ShopRequestDto.Select,
       queryFields: ["name", "bio", "description"],
       filters: {
         country: params.country,
@@ -277,36 +253,28 @@ export class ShopRequestsService {
       withDeleted: includedResolved,
     });
 
-    return { data, total, offset, limit };
+    return { data: data.map(ShopRequestDto.fromEntity), total, offset, limit };
   }
 
   findOneById(
     id: number,
     options: FindOneOptions<ShopRequest> = {},
-  ): Promise<ShopRequest | null> {
-    return this.shopRequestRepo.findOne({
-      ...options,
-      where: { ...options?.where, id },
-    });
+  ): Promise<ShopRequestDto | null> {
+    return this.repo
+      .findOne({
+        ...options,
+        where: { ...options?.where, id },
+      })
+      .then(ShopRequestDto.fromEntity);
   }
 
-  findSelf(
+  findOwnRequest(
     activeUser: ActiveUserData,
     options: FindOneOptions<ShopRequest> = {},
   ): Promise<ShopRequest | null> {
-    return this.shopRequestRepo.findOne({
+    return this.repo.findOne({
       ...options,
       where: { ...options?.where, user: { id: activeUser.sub } },
-    });
-  }
-
-  findOneByUserId(
-    userId: string,
-    options: FindOneOptions<ShopRequest> = {},
-  ): Promise<ShopRequest | null> {
-    return this.shopRequestRepo.findOne({
-      ...options,
-      where: { ...options?.where, user: { id: userId } },
     });
   }
 
@@ -314,7 +282,7 @@ export class ShopRequestsService {
     shopRequestId,
     channel,
   }: ResendShopRequestNotificationDto): Promise<void> {
-    const shopRequest = await this.shopRequestRepo.findOne({
+    const shopRequest = await this.repo.findOne({
       where: { id: shopRequestId },
       withDeleted: true,
     });
@@ -356,22 +324,22 @@ export class ShopRequestsService {
   }
 
   async delete(id: number): Promise<void> {
-    const shopRequest = await this.findOneById(id);
+    const shopRequest = await this.repo.findOneBy({ id });
 
     if (!shopRequest) {
       throw new NotFoundException("Shop request not found");
     }
 
-    await this.shopRequestRepo.remove(shopRequest);
+    await this.repo.remove(shopRequest);
   }
 
   async deleteOwnShopRequest(activeUser: ActiveUserData): Promise<void> {
-    const shopRequest = await this.findSelf(activeUser);
+    const shopRequest = await this.findOwnRequest(activeUser);
 
     if (!shopRequest) {
       throw new NotFoundException("Shop request not found");
     }
 
-    await this.shopRequestRepo.remove(shopRequest);
+    await this.repo.remove(shopRequest);
   }
 }
