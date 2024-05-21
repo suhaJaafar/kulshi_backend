@@ -31,7 +31,6 @@ import { RemoveShopPhoneNumberDto } from "@app/dto/remove-shop-phone-number.dto"
 import { PhoneNumbersService } from "@app/services/phone-numbers.service";
 import { GetShopsDto, GetShopsQueryDto } from "@app/dto/get-shops.dto";
 import { ShopInfoDto } from "@app/dto/shop-info.dto";
-import { ImageDto } from "@app/dto/image.dto";
 import { ShopDetailedDto } from "@app/dto/shop-detailed.dto";
 import { Category } from "@app/entities/category.entity";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
@@ -480,9 +479,7 @@ export class ShopsService {
         (s) => s.id === shop.id,
       );
 
-      if (isShopAlreadyAdded) {
-        throw new NotAcceptableException("Shop is already added to favorites");
-      }
+      if (isShopAlreadyAdded) throw new ConflictException();
 
       user.favoriteShops.push(shop);
 
@@ -491,44 +488,7 @@ export class ShopsService {
   }
 
   async getFavoriteShops(activeUser: ActiveUserData): Promise<GetShopsDto[]> {
-    const user = await this.usersService.findOneById(activeUser.sub, {
-      relations: {
-        favoriteShops: {
-          images: true,
-        },
-      },
-      select: {
-        favoriteShops: {
-          id: true,
-          name: true,
-          bio: true,
-          active: true,
-          coverId: true,
-        },
-      },
-      where: {
-        favoriteShops: { active: true },
-      },
-    });
-    if (!user) throw new UnauthorizedException("User not found");
-
-    return (
-      user.favoriteShops?.map((shop) => ({
-        id: shop.id,
-        name: shop.name,
-        bio: shop.bio,
-        active: shop.active,
-        cover: shop.images
-          ?.map(
-            (image): ImageDto => ({
-              id: image.id,
-              url: image.url,
-              alt: image.alt,
-            }),
-          )
-          .find((image) => image.id === shop.coverId),
-      })) ?? []
-    );
+    return this.usersService.findUserFavoriteShops(activeUser);
   }
 
   async checkShopIsFavorite(

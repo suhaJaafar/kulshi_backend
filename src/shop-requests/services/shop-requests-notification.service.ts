@@ -4,6 +4,7 @@ import { MailerService } from "@nestjs-modules/mailer";
 import { ShopRequest } from "@app/entities/shop-request.entity";
 import { texts } from "../constants";
 import { MessagingService } from "@app/services/messaging.service";
+import { ConfigService } from "@nestjs/config";
 
 @Injectable()
 export class ShopRequestsNotificationService {
@@ -11,9 +12,13 @@ export class ShopRequestsNotificationService {
   constructor(
     private readonly mailerService: MailerService,
     private readonly messagingService: MessagingService,
+    private readonly config: ConfigService,
   ) {}
 
   async sendApprovalEmailNotification(shopRequest: ShopRequest): Promise<void> {
+    const nodeEnv = this.config.get("NODE_ENV");
+    const isDev = nodeEnv === "development";
+    if (isDev) return;
     const title =
       shopRequest.language === SupportedLanguages.English
         ? texts.rejected.emailTitle.english
@@ -40,6 +45,9 @@ export class ShopRequestsNotificationService {
   }
 
   async sendApprovalSMSNotification(shopRequest: ShopRequest): Promise<void> {
+    const nodeEnv = this.config.get("NODE_ENV");
+    const isDev = nodeEnv === "development";
+    if (isDev) return;
     try {
       const message =
         shopRequest.language === SupportedLanguages.English
@@ -65,6 +73,9 @@ export class ShopRequestsNotificationService {
   async sendRejectionEmailNotification(
     shopRequest: ShopRequest,
   ): Promise<void> {
+    const nodeEnv = this.config.get("NODE_ENV");
+    const isDev = nodeEnv === "development";
+    if (isDev) return;
     try {
       const title =
         shopRequest.language === SupportedLanguages.English
@@ -91,6 +102,9 @@ export class ShopRequestsNotificationService {
   }
 
   async sendRejectionSMSNotification(shopRequest: ShopRequest): Promise<void> {
+    const nodeEnv = this.config.get("NODE_ENV");
+    const isDev = nodeEnv === "development";
+    if (isDev) return;
     try {
       const message =
         shopRequest.language === SupportedLanguages.English
