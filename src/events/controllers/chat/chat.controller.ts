@@ -50,6 +50,9 @@ import {
   ChatConversationDto,
 } from "@app/dto/chat-conversation.dto";
 import { ChatConversationDetailedDto } from "@app/dto/chat-conversation-detailed.dto";
+import { CreateOrderDto } from "../../../orders/dto/create-order.dto";
+import { OrderSnapshotServiceDto } from "../../../orders/dto/order-snapshot-service.dto";
+import { UpdateOrderStatusDto } from "@app/dto/update-order-status-details.dto";
 
 @Controller("chat")
 @ApiTags(Tag.Chat)
@@ -63,6 +66,9 @@ import { ChatConversationDetailedDto } from "@app/dto/chat-conversation-detailed
   CreateTextMessageDto,
   CreateMediaMessage,
   ChatMessageStatus,
+  CreateOrderDto,
+  OrderSnapshotServiceDto,
+  UpdateOrderStatusDto,
 )
 export class ChatController {
   constructor(private readonly chatService: ChatService) {}

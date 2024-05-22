@@ -5,7 +5,6 @@ import { IsNumber } from "class-validator";
 export class CreateOrderDto extends PickType(Order, [
   "totalPrice",
   "totalPriceTo",
-  "terminationReason",
   "description",
 ]) {
   @ApiProperty({ type: "integer", isArray: true })
@@ -15,8 +14,4 @@ export class CreateOrderDto extends PickType(Order, [
   @ApiProperty({ type: "integer", isArray: true })
   @IsNumber(undefined, { each: true })
   bundlesIds: number[];
-
-  @IsNumber()
-  @ApiProperty({ type: "integer" })
-  conversationId: number;
 }

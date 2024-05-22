@@ -52,7 +52,7 @@ export class EventsGateway
     OnGatewayConnection,
     OnGatewayDisconnect
 {
-  @WebSocketServer() server: Server<ChatEmitEvents, ChatListenEvents>;
+  @WebSocketServer() server: Server<ChatListenEvents, ChatEmitEvents>;
   private readonly logger = new Logger(EventsGateway.name);
 
   constructor(
@@ -69,7 +69,7 @@ export class EventsGateway
     server.use(this.wsAuthGuard.middleware.bind(this.wsAuthGuard));
   }
 
-  @SubscribeMessage(EmitEvents.ChatMessage)
+  @SubscribeMessage(ListenEvents.ChatMessage)
   async handleMessage(
     @ConnectedSocket()
     client: Socket,
@@ -115,7 +115,7 @@ export class EventsGateway
   }
 
   sendChatMessage(newMessage: ChatMessageDto, roomId: string) {
-    return this.server.to(roomId).emit(ListenEvents.ChatMessage, newMessage);
+    return this.server.to(roomId).emit(EmitEvents.ChatMessage, newMessage);
   }
 
   getChatError(error: Error): ChatMessageStatus {
@@ -144,10 +144,10 @@ export class EventsGateway
     const roomId = `conversation-${conversationId}`;
     return this.server
       .to(roomId)
-      .emit(ListenEvents.UpdateOrderStatus, orderStatus);
+      .emit(EmitEvents.UpdateOrderStatus, orderStatus);
   }
 
-  @SubscribeMessage(EmitEvents.CreateOrder)
+  @SubscribeMessage(ListenEvents.CreateOrder)
   async handleCreateOrder(
     @MessageBody() createOrderDto: CreateOrderDto,
     @ConnectedSocket() client: Socket,
@@ -168,11 +168,11 @@ export class EventsGateway
       this.logger.error("Error handling CreateOrder:", error);
       this.server
         .to(client.id)
-        .emit(ListenEvents.ChatError, { status: 400, message: error.message });
+        .emit(EmitEvents.ChatError, { status: 400, message: error.message });
     }
   }
 
-  @SubscribeMessage(EmitEvents.UpdateOrderStatus)
+  @SubscribeMessage(ListenEvents.UpdateOrderStatus)
   async handleUpdateOrderStatus(
     @MessageBody() data: UpdateOrderStatusDto,
     @ConnectedSocket() client: Socket,
@@ -185,12 +185,12 @@ export class EventsGateway
       );
       this.server
         .to(this.getRoomId(client))
-        .emit(ListenEvents.UpdateOrderStatus, orderStatus);
+        .emit(EmitEvents.UpdateOrderStatus, orderStatus);
     } catch (error) {
       this.logger.error(error);
       this.server
         .to(client.id)
-        .emit(ListenEvents.ChatError, this.makeChatErrorFromError(error));
+        .emit(EmitEvents.ChatError, this.makeChatErrorFromError(error));
     }
   }
 

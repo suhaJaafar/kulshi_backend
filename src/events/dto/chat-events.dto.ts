@@ -6,7 +6,7 @@ import { OrderStatusDto } from "src/orders/dto/order-status.dto";
 import { CreateOrderStatusDto } from "../../orders/dto/create-orderStatus.dto";
 import { ChatErrorDto } from "@app/dto/chat-error.dto";
 
-export enum EmitEvents {
+export enum ListenEvents {
   // Custom events
   ChatMessage = "chat_message",
   CreateOrder = "create_order",
@@ -17,7 +17,7 @@ export enum EmitEvents {
   SocketDisconnect = "disconnect",
 }
 
-export class ChatEmitEvents implements Record<EmitEvents, any> {
+export class ChatListenEvents implements Record<ListenEvents, any> {
   // Custom events
   chat_message: (payload: CreateTextMessageDto | Buffer) => void;
   create_order: (payload: CreateOrderDto | Buffer) => void;
@@ -28,13 +28,13 @@ export class ChatEmitEvents implements Record<EmitEvents, any> {
   disconnect: () => void;
 }
 
-export enum ListenEvents {
+export enum EmitEvents {
   ChatMessage = "chat_message",
   ChatError = "chat_error",
   UpdateOrderStatus = "update_order_status",
 }
 
-export class ChatListenEvents implements Record<ListenEvents, any> {
+export class ChatEmitEvents implements Record<EmitEvents, any> {
   chat_message: (payload: ChatMessageDto) => void;
   chat_error: (payload: ChatErrorDto) => void;
   update_order_status: (payload: OrderStatusDto | Buffer) => void;
