@@ -20,10 +20,12 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 import { PhoneDto } from "@app/dto/phone.dto";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { UserProfileDto } from "@app/dto/user-profile.dto";
+import { GetShopsDto } from "@app/dto/get-shops.dto";
 
 @Injectable()
 export class UsersService {
   private readonly logger = new Logger(UsersService.name);
+
   constructor(
     @InjectRepository(User) private readonly repo: Repository<User>,
     private readonly cloudinaryService: CloudinaryService,
@@ -61,6 +63,33 @@ export class UsersService {
       ...options,
       where: { ...options?.where, id },
     });
+  }
+
+  async findUserFavoriteShops(
+    activeUser: ActiveUserData,
+  ): Promise<GetShopsDto[]> {
+    const user = await this.repo
+      .createQueryBuilder("user")
+      .select("user.id")
+      .where("user.id = :id", { id: activeUser.sub })
+      .leftJoin("user.favoriteShops", "favoriteShops")
+      .addSelect([
+        "favoriteShops.id",
+        "favoriteShops.name",
+        "favoriteShops.bio",
+        "favoriteShops.active",
+      ])
+      .leftJoin(
+        "favoriteShops.images",
+        "cover",
+        "cover.id = favoriteShops.coverId",
+      )
+      .addSelect(["cover.id", "cover.url", "cover.alt"])
+      .getOne();
+
+    if (!user) throw new UnauthorizedException();
+
+    return user.favoriteShops?.map(GetShopsDto.fromEntity) ?? [];
   }
 
   findOneByEmail(

@@ -40,6 +40,7 @@ import {
 } from "@app/decorators";
 import { ParseIntGenericPipe } from "@app/pipes";
 import { ResendShopRequestNotificationDto } from "@app/dto/resend-shop-request-notification.dto";
+import { ShopRequestDto } from "@app/dto/shop-request.dto";
 
 @Controller("admin/shop-requests")
 @Auth(AuthType.Cookie, AuthType.Bearer)
@@ -84,13 +85,13 @@ export class ShopRequestsAdminController {
     summary: "Update shop request as admin",
     operationId: "updateShopRequestAsAdmin",
   })
-  @ApiOkResponse({ type: ShopRequest })
+  @ApiOkResponse({ type: ShopRequestDto })
   @ApiParam({ name: "id", type: "integer" })
   @ApiBody({ type: UpdateShopRequestDto })
   async updateShopRequestAsAdmin(
     @Param("id", ParseIntGenericPipe) id: number,
     @Body() dto: UpdateShopRequestDto,
-  ): Promise<ShopRequest> {
+  ): Promise<ShopRequestDto> {
     return this.shopRequestsService.update(id, dto);
   }
 
@@ -111,7 +112,7 @@ export class ShopRequestsAdminController {
     summary: "Get shop request by ID",
     operationId: "getShopRequestById",
   })
-  @ApiOkResponse({ type: ShopRequest })
+  @ApiOkResponse({ type: ShopRequestDto })
   @ApiParam({ name: "id", type: "integer" })
   @ApiQuery({ name: "includeResolved", type: Boolean, required: false })
   @ApiBadRequestGenericResponse()
@@ -119,7 +120,7 @@ export class ShopRequestsAdminController {
     @Param("id", ParseIntGenericPipe) id: number,
     @Query("includeResolved", new ParseBoolPipe({ optional: true }))
     includeResolved?: boolean,
-  ): Promise<ShopRequest> {
+  ): Promise<ShopRequestDto> {
     const shopRequest = await this.shopRequestsService.findOneById(id, {
       withDeleted: includeResolved,
     });

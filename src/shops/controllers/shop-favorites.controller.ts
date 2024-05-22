@@ -11,7 +11,6 @@ import {
 import {
   ApiBody,
   ApiCreatedResponse,
-  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -22,6 +21,7 @@ import { ShopsService } from "@app/services/shops.service";
 import {
   ActiveUser,
   ApiBadRequestGenericResponse,
+  ApiConflictGenericResponse,
   ApiInternalServerErrorGenericResponse,
   ApiNoContentGenericResponse,
   ApiNotFoundGenericResponse,
@@ -50,7 +50,7 @@ export class ShopFavoritesController {
   })
   @ApiCreatedResponse()
   @ApiNotFoundGenericResponse()
-  @ApiNotAcceptableResponse()
+  @ApiConflictGenericResponse()
   @ApiBadRequestGenericResponse()
   async addFavoriteShop(
     @Body() shopFavoriteDto: ShopFavoriteDto,
@@ -60,9 +60,6 @@ export class ShopFavoritesController {
   }
 
   @Get()
-  @Roles(UserRole.User)
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiBadRequestGenericResponse()
   @ApiOperation({
     summary: "Get favorite shops",
     operationId: "getFavoriteShops",
@@ -75,9 +72,6 @@ export class ShopFavoritesController {
   }
 
   @Get("by-id/:id")
-  @Roles(UserRole.User)
-  @Auth(AuthType.Cookie, AuthType.Bearer)
-  @ApiNotFoundGenericResponse()
   @ApiOperation({
     summary: "Check if shop is added to favorites",
     operationId: "isShopAddedToFavorites",

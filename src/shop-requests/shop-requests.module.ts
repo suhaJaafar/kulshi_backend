@@ -7,12 +7,14 @@ import { MessagingModule } from "../messaging/messaging.module";
 import { UsersModule } from "../users/users.module";
 import { ShopRequestsController } from "./controllers/shop-requests.controller";
 import { ShopRequestsNotificationService } from "./services/shop-requests-notification.service";
+import { ConfigModule } from "@nestjs/config";
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([ShopRequest]),
     UsersModule,
     MessagingModule,
+    ConfigModule,
   ],
   controllers: [ShopRequestsController],
   providers: [

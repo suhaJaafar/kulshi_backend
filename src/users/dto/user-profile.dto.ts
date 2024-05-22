@@ -13,7 +13,7 @@ export class UserProfileDto extends PickType(User, [
   "gender",
   "email",
 ]) {
-  @ApiProperty()
+  @ApiProperty({ nullable: true })
   shopId?: string;
 
   @ApiProperty({ type: GeolocationDto, nullable: true })

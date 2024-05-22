@@ -12,6 +12,7 @@ import {
   IsString,
 } from "class-validator";
 import { FindOptionsSelect, SelectQueryBuilder } from "typeorm";
+
 export class GetShopsDto extends PickType(Shop, [
   "id",
   "name",
@@ -51,7 +52,7 @@ export class GetShopsDto extends PickType(Shop, [
       name: entity.name,
       bio: entity.bio,
       active: entity.active,
-      cover: entity.images?.[0],
+      cover: entity.images?.[0] && ImageDto.fromEntity(entity.images[0]),
     };
   }
 }
