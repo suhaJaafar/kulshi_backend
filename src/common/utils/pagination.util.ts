@@ -82,7 +82,11 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
   query.take(params.limit ?? 10);
 
   if (params.orderBy && params.order) {
-    query.orderBy(`${query.alias}.${params.orderBy}`, params.order);
+    if (params.orderBy === "popularity") {
+      query.orderBy(`${query.alias}.viewCount`, params.order);
+    } else {
+      query.orderBy(`${query.alias}.${params.orderBy}`, params.order);
+    }
   }
 
   if (withDeleted) {

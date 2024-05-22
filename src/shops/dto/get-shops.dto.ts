@@ -4,13 +4,7 @@ import { Shop } from "@app/entities/shop.entity";
 import { parseStringIntArray } from "@app/utils";
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
-import {
-  IsBoolean,
-  IsIn,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from "class-validator";
+import { IsIn, IsNumber, IsOptional, IsString } from "class-validator";
 import { FindOptionsSelect, SelectQueryBuilder } from "typeorm";
 
 export class GetShopsDto extends PickType(Shop, [
@@ -21,9 +15,6 @@ export class GetShopsDto extends PickType(Shop, [
 ]) {
   @ApiProperty({ type: ImageDto, nullable: true })
   cover?: ImageDto;
-
-  @ApiProperty({ nullable: true })
-  sortByViews?: string;
 
   static get Select(): FindOptionsSelect<Shop> {
     return {
@@ -57,28 +48,23 @@ export class GetShopsDto extends PickType(Shop, [
   }
 }
 
-const OrderProps: Array<keyof GetShopsDto> = ["id", "name", "bio"];
+const OrderProps: Array<keyof GetShopsDto | "popularity"> = [
+  "id",
+  "name",
+  "bio",
+  "popularity",
+];
 
 export class GetShopsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString()
   @IsIn(OrderProps)
   @ApiProperty({ required: false, enum: OrderProps })
-  orderBy?: keyof Shop;
+  orderBy?: keyof Shop | "popularity";
 
   @Transform(parseStringIntArray)
   @IsOptional()
   @IsNumber({}, { each: true })
   @ApiProperty({ required: false, isArray: true, type: "integer" })
   categoriesIds?: number[];
-
-  @IsOptional()
-  @Transform(({ value }) => value === "true")
-  @IsBoolean()
-  @ApiProperty({
-    required: false,
-    type: Boolean,
-    description: "Sort shops by view count",
-  })
-  sortByViews?: boolean;
 }

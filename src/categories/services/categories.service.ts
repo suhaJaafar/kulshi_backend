@@ -16,7 +16,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FindOneOptions, In, Repository } from "typeorm";
+import { FindOneOptions, FindOptionsSelect, In, Repository } from "typeorm";
 
 @Injectable()
 export class CategoriesService {
@@ -34,33 +34,24 @@ export class CategoriesService {
   async findAll(
     params: FindCategoriesQueryDto = {},
   ): Promise<FindManyResponse<CategoryDto>> {
-    const { offset = 0, limit = 10, sortByViews } = params;
+    const { offset = 0, limit = 10 } = params;
 
+    const select: FindOptionsSelect<Category> = CategoryDto.Select;
+    if (params.orderBy === "popularity") {
+      select.viewCount = true;
+    }
     const [data, total] = await getPaginationResult<Category>({
       repo: this.repo,
-      select: CategoryDto.Select,
+      select,
       params,
       queryFields: ["name", "description", "keywords"],
       filters: {
         usedFor: params.usedFor,
       },
     });
-    const categoriesWithViews = await Promise.all(
-      data.map(async (category) => {
-        const viewData = await this.viewsService.getCategoryViews(category.id);
-        return {
-          ...CategoryDto.fromEntity(category),
-          totalViews: viewData.total,
-        };
-      }),
-    );
-
-    if (sortByViews) {
-      categoriesWithViews.sort((a, b) => b.totalViews - a.totalViews);
-    }
 
     const response: FindManyResponse<CategoryDto> = {
-      data: categoriesWithViews,
+      data: data.map(CategoryDto.fromEntity),
       total,
       offset,
       limit,

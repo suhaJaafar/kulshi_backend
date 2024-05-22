@@ -9,7 +9,12 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
+import {
+  FindManyOptions,
+  FindOneOptions,
+  FindOptionsSelect,
+  Repository,
+} from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateShopDto } from "@app/dto/create-shop.dto";
 import { Shop } from "@app/entities/shop.entity";
@@ -135,42 +140,40 @@ export class ShopsService {
     params: GetShopsQueryDto = {},
     withInactive?: boolean,
   ): Promise<FindManyResponse<GetShopsDto>> {
-    const { offset = 0, limit = 10, sortByViews } = params;
+    const { offset = 0, limit = 10 } = params;
 
+    const select: FindOptionsSelect<Shop> = GetShopsDto.Select;
+    if (params.orderBy === "popularity") {
+      select.viewCount = true;
+    }
     const [data, total] = await getPaginationResult<Shop>({
       repo: this.repo,
-      select: GetShopsDto.Select,
+      select,
       params,
       queryFields: ["id", "name", "bio"],
       customQuery: (query) => {
         if (params.categoriesIds?.length) {
           query
-            .innerJoinAndSelect("query.categories", "category")
+            .innerJoin("query.categories", "category")
             .andWhere("category.id IN (:...categoryIds)", {
               categoryIds: params.categoriesIds,
             })
             .distinct(true);
         }
+
+        GetShopsDto.queryCover(query);
       },
       filters: {
         active: withInactive ? undefined : true,
       },
     });
 
-    const shopsWithViews = await Promise.all(
-      data.map(async (shop) => {
-        const viewData = await this.viewsService.getShopViews(shop.id);
-        return { ...GetShopsDto.fromEntity(shop), totalViews: viewData.total };
-      }),
-    );
-
-    if (sortByViews) {
-      shopsWithViews.sort((a, b) => b.totalViews - a.totalViews);
-    }
-
-    const dataToReturn: GetShopsDto[] = shopsWithViews;
-
-    return { data: dataToReturn, total, offset, limit };
+    return {
+      data: data.map(GetShopsDto.fromEntity),
+      total,
+      offset,
+      limit,
+    };
   }
 
   async findOneById(
