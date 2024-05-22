@@ -23,7 +23,7 @@ export class PlatformView {
   @ApiProperty({ type: "integer" })
   id: number;
 
-  @ManyToOne(() => Shop, (shop) => shop.view, {
+  @ManyToOne(() => Shop, (shop) => shop.views, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
   })
@@ -44,7 +44,7 @@ export class PlatformView {
   @Index("idx_bundle_views", ["bundleId"])
   bundle: Bundle;
 
-  @ManyToOne(() => Category, (category) => category.view, {
+  @ManyToOne(() => Category, (category) => category.views, {
     onDelete: "CASCADE",
     orphanedRowAction: "delete",
   })

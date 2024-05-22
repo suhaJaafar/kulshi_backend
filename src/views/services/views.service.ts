@@ -1,7 +1,7 @@
 import { GetTotalViewsDto } from "@app/dto/get-total-views.dto";
 import { Injectable, InternalServerErrorException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { MoreThanOrEqual, Repository } from "typeorm";
+import { FindOptionsWhere, MoreThanOrEqual, Repository } from "typeorm";
 import { PlatformView } from "../entities/view.entity";
 
 @Injectable()
@@ -11,33 +11,14 @@ export class ViewsService {
     private readonly repo: Repository<PlatformView>,
   ) {}
 
-  // async getShopViews(id: string, since: Date): Promise<GetTotalViewsDto> {
-  //   const total = await this.repo.count({
-  //     where: {
-  //       shop: { id },
-  //       createdAt: MoreThanOrEqual(since),
-  //     },
-  //   });
-
-  //   return { total };
-  // }
-
   async getShopViews(id: string, since?: Date): Promise<GetTotalViewsDto> {
-    const whereClause: {
-      shop: { id: string };
-      createdAt?: any;
-    } = {
+    const where: FindOptionsWhere<PlatformView> = {
       shop: { id },
     };
-
     if (since) {
-      whereClause.createdAt = MoreThanOrEqual(since);
+      where.createdAt = MoreThanOrEqual(since);
     }
-
-    const total = await this.repo.count({
-      where: whereClause,
-    });
-
+    const total = await this.repo.count({ where });
     return { total };
   }
 
@@ -64,21 +45,13 @@ export class ViewsService {
   }
 
   async getCategoryViews(id: number, since?: Date): Promise<GetTotalViewsDto> {
-    const whereClause: {
-      category: { id: number };
-      createdAt?: any;
-    } = {
+    const where: FindOptionsWhere<PlatformView> = {
       category: { id },
     };
-
     if (since) {
-      whereClause.createdAt = MoreThanOrEqual(since);
+      where.createdAt = MoreThanOrEqual(since);
     }
-
-    const total = await this.repo.count({
-      where: whereClause,
-    });
-
+    const total = await this.repo.count({ where });
     return { total };
   }
 

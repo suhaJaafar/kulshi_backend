@@ -70,7 +70,7 @@ export class Category {
     cascade: true,
     nullable: true,
   })
-  view?: PlatformView[];
+  views?: PlatformView[];
 
   @OneToMany(() => Service, (service) => service.shop, {
     nullable: true,

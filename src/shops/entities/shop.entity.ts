@@ -173,7 +173,7 @@ export class Shop {
     cascade: true,
     nullable: true,
   })
-  view?: PlatformView[];
+  views?: PlatformView[];
 
   @Column({ nullable: true })
   @ApiProperty({ nullable: true })

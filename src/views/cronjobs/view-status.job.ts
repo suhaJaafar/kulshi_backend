@@ -15,38 +15,39 @@ export class ViewStatusJob {
     private readonly categoryRepository: Repository<Category>,
   ) {}
 
-  // run the cron job every 6 hours
-  @Cron("0 */6 * * *")
+  // NOTE: Run the cron job once every day at 00:00
+  @Cron("0 0 * * *")
   async updateShopViewCounts(): Promise<void> {
-    this.logger.log("Running updateShopViewCounts");
+    this.logger.log("Updating shop view counts");
     try {
-      const shops = await this.shopRepository.find();
-
-      for (const shop of shops) {
-        const viewCount = await this.shopRepository.count({
-          where: { id: shop.id },
-        });
-        shop.viewCount = viewCount;
-        await this.shopRepository.save(shop);
-      }
+      await this.shopRepository.query(`
+          UPDATE shop
+          SET "viewCount" = (
+              SELECT COUNT(*)
+              FROM view
+              WHERE view."shopId" = shop.id
+          );
+        `);
+      this.logger.log("Shop view counts updated!");
     } catch (error) {
       this.logger.error("Error in updateShopViewCounts:", error);
     }
   }
 
-  @Cron("0 */6 * * *")
+  // NOTE: Run the cron job once every day at 00:00
+  @Cron("0 0 * * *")
   async updateCategoryViewCounts(): Promise<void> {
-    this.logger.log("Running updateCategoryViewCounts");
+    this.logger.log("Updating category view counts");
     try {
-      const categories = await this.categoryRepository.find();
-
-      for (const categore of categories) {
-        const viewCount = await this.categoryRepository.count({
-          where: { id: categore.id },
-        });
-        categore.viewCount = viewCount;
-        await this.categoryRepository.save(categore);
-      }
+      await this.categoryRepository.query(`
+          UPDATE category
+          SET "viewCount" = (
+              SELECT COUNT(*)
+              FROM view
+              WHERE view."categoryId" = category.id
+          );
+        `);
+      this.logger.log("Category view counts updated!");
     } catch (error) {
       this.logger.error("Error in updateCategoryViewCounts:", error);
     }
