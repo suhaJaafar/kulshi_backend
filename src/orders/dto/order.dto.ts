@@ -9,7 +9,6 @@ import { UserInfoDto } from "@app/dto/user-info.dto";
 export class OrderDto extends PickType(Order, [
   "id",
   "totalPrice",
-  "totalPriceTo",
   "snapshot",
   "terminationReason",
   "description",
@@ -30,7 +29,6 @@ export class OrderDto extends PickType(Order, [
     return {
       id: true,
       totalPrice: true,
-      totalPriceTo: true,
       terminationReason: true,
       description: true,
       snapshot: true as any,
@@ -54,7 +52,6 @@ export class OrderDto extends PickType(Order, [
     return {
       id: entity.id,
       totalPrice: entity.totalPrice,
-      totalPriceTo: entity.totalPriceTo,
       snapshot: entity.snapshot,
       terminationReason: entity.terminationReason,
       description: entity.description,

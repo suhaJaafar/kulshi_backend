@@ -4,7 +4,6 @@ import { IsNumber } from "class-validator";
 
 export class CreateOrderDto extends PickType(Order, [
   "totalPrice",
-  "totalPriceTo",
   "description",
 ]) {
   @ApiProperty({ type: "integer", isArray: true })

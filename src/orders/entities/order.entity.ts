@@ -35,13 +35,6 @@ export class Order {
   @ApiProperty({ type: "integer" })
   totalPrice: number;
 
-  @Column({ nullable: true })
-  @IsNumber()
-  @Min(1)
-  @IsOptional()
-  @ApiProperty({ type: "integer", nullable: true })
-  totalPriceTo?: number;
-
   @OneToMany(() => OrderStatus, (orderStatus) => orderStatus.order, {
     cascade: true,
   })
