@@ -16,7 +16,7 @@ export class OrderDto extends PickType(Order, [
   @ApiProperty({ type: () => [OrderStatusDto], nullable: true })
   orderStatuses?: OrderStatusDto[];
 
-  @ApiProperty()
+  @ApiProperty({ type: "integer" })
   conversationId: number;
 
   @ApiProperty({ type: UserInfoDto })
