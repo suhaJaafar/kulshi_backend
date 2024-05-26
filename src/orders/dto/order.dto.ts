@@ -2,9 +2,9 @@ import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Order } from "../entities/order.entity";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 import { OrderStatusDto } from "./order-status.dto";
-import { ShopInfoDto } from "@app/dto/shop-info.dto";
 import { ChatConversationDto } from "@app/dto/chat-conversation.dto";
 import { UserInfoDto } from "@app/dto/user-info.dto";
+import { GetShopsDto } from "@app/dto/get-shops.dto";
 
 export class OrderDto extends PickType(Order, [
   "id",
@@ -22,8 +22,8 @@ export class OrderDto extends PickType(Order, [
   @ApiProperty({ type: UserInfoDto })
   user: UserInfoDto;
 
-  @ApiProperty({ type: ShopInfoDto })
-  shop: ShopInfoDto;
+  @ApiProperty({ type: GetShopsDto })
+  shop: GetShopsDto;
 
   static get Select(): FindOptionsSelect<Order> {
     return {
@@ -35,7 +35,7 @@ export class OrderDto extends PickType(Order, [
       orderStatuses: OrderStatusDto.Select,
       conversation: ChatConversationDto.Select,
       user: UserInfoDto.Select,
-      shop: ShopInfoDto.Select,
+      shop: GetShopsDto.Select,
     };
   }
 
@@ -44,7 +44,7 @@ export class OrderDto extends PickType(Order, [
       orderStatuses: true,
       conversation: ChatConversationDto.Relations,
       user: UserInfoDto.Relations,
-      shop: ShopInfoDto.Relations,
+      shop: { images: true },
     };
   }
 
@@ -55,9 +55,9 @@ export class OrderDto extends PickType(Order, [
       snapshot: entity.snapshot,
       terminationReason: entity.terminationReason,
       description: entity.description,
-      orderStatuses: entity.orderStatuses.map(OrderStatusDto.fromEntity),
+      orderStatuses: entity.orderStatuses?.map(OrderStatusDto.fromEntity) ?? [],
       user: UserInfoDto.fromEntity(entity.user),
-      shop: ShopInfoDto.fromEntity(entity.shop),
+      shop: GetShopsDto.fromEntity(entity.shop),
     };
   }
 }

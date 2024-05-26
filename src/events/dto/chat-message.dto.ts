@@ -30,7 +30,7 @@ export class ChatMessageDto extends PickType(ChatMessage, [
   static get Relations(): FindOptionsRelations<ChatMessage> {
     return {
       image: true,
-      order: true,
+      order: OrderDto.Relations,
     };
   }
 

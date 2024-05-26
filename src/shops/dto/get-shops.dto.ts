@@ -38,12 +38,13 @@ export class GetShopsDto extends PickType(Shop, [
   }
 
   static fromEntity(entity: Shop): GetShopsDto {
+    const coverImage = entity.images?.find((i) => i.id === entity.coverId);
     return {
       id: entity.id,
       name: entity.name,
       bio: entity.bio,
       active: entity.active,
-      cover: entity.images?.[0] && ImageDto.fromEntity(entity.images[0]),
+      cover: coverImage && ImageDto.fromEntity(coverImage),
     };
   }
 }
