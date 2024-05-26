@@ -59,11 +59,26 @@ export class OrdersController {
   })
   @ApiBadRequestGenericResponse()
   @ApiOkResponse({ type: FindManyOrdersDto })
-  async getOrdersByUserId(
+  async getOrders(
     @ActiveUser() user: ActiveUserData,
     @Query() params: FindOrdersQueryDto = {},
   ): Promise<FindManyResponse<OrderDto>> {
     return this.ordersService.findOrderHistory(user, params);
+  }
+
+  @Get("shop-orders")
+  @Roles(UserRole.Shop)
+  @ApiOperation({
+    summary: "Get all shop orders",
+    operationId: "getShopOrders",
+  })
+  @ApiBadRequestGenericResponse()
+  @ApiOkResponse({ type: FindManyOrdersDto })
+  async getShopOrders(
+    @ActiveUser() user: ActiveUserData,
+    @Query() params: FindOrdersQueryDto = {},
+  ): Promise<FindManyResponse<OrderDto>> {
+    return this.ordersService.findOrderHistory(user, params, true);
   }
 
   @Get("by-id/:id")

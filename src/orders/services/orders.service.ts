@@ -55,13 +55,18 @@ export class OrdersService {
   async findOrderHistory(
     user: ActiveUserData,
     params: FindOrdersQueryDto,
+    asShop = false,
   ): Promise<FindManyResponse<OrderDto>> {
     const { offset = 0, limit = 10 } = params;
 
     const customQuery = (query: SelectQueryBuilder<Order>) => {
       query.leftJoinAndSelect("query.orderStatuses", "orderStatus");
 
-      query.andWhere("query.userId = :userId", { userId: user.sub });
+      if (asShop) {
+        query.andWhere("query.shopId = :shopId", { shopId: user.sub });
+      } else {
+        query.andWhere("query.userId = :userId", { userId: user.sub });
+      }
 
       if ((params.statuses?.length ?? 0) > 0) {
         query.andWhere("orderStatus.status IN (:...statuses)", {

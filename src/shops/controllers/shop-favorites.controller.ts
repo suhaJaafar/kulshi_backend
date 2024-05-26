@@ -1,5 +1,4 @@
 import {
-  Body,
   Controller,
   Delete,
   Get,
@@ -9,7 +8,6 @@ import {
   Post,
 } from "@nestjs/common";
 import {
-  ApiBody,
   ApiCreatedResponse,
   ApiOkResponse,
   ApiOperation,
@@ -24,14 +22,13 @@ import {
   ApiConflictGenericResponse,
   ApiInternalServerErrorGenericResponse,
   ApiNoContentGenericResponse,
-  ApiNotFoundGenericResponse,
   ApiUnauthorizedGenericResponse,
   Auth,
   Roles,
 } from "@app/decorators";
-import { ShopFavoriteDto } from "@app/dto/create-shop.dto";
 import { ParseUUIDGenericPipe } from "@app/pipes";
 import { GetShopsDto } from "@app/dto/get-shops.dto";
+import { ShopFavoriteStatusDto } from "@app/dto/shop-favorite-status.dto";
 
 @Controller("shops/favorites")
 @ApiTags(Tag.Favorites)
@@ -42,21 +39,20 @@ import { GetShopsDto } from "@app/dto/get-shops.dto";
 export class ShopFavoritesController {
   constructor(private readonly shopsService: ShopsService) {}
 
-  @Post()
-  @ApiBody({ type: ShopFavoriteDto })
+  @Post(":id")
   @ApiOperation({
     summary: "Add shop to favorites",
     operationId: "addShopToFavorites",
   })
+  @ApiParam({ name: "id", format: "uuid" })
   @ApiCreatedResponse()
-  @ApiNotFoundGenericResponse()
   @ApiConflictGenericResponse()
   @ApiBadRequestGenericResponse()
   async addFavoriteShop(
-    @Body() shopFavoriteDto: ShopFavoriteDto,
+    @Param(ParseUUIDGenericPipe) id: string,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
-    await this.shopsService.addFavoriteShop(activeUser, shopFavoriteDto.shopId);
+    await this.shopsService.addFavoriteShop(activeUser, id);
   }
 
   @Get()
@@ -71,36 +67,39 @@ export class ShopFavoritesController {
     return this.shopsService.getFavoriteShops(activeUser);
   }
 
-  @Get("by-id/:id")
+  @Get(":id")
   @ApiOperation({
     summary: "Check if shop is added to favorites",
     operationId: "isShopAddedToFavorites",
   })
-  @ApiParam({ name: "id", type: String, format: "uuid" })
-  @ApiOkResponse({ type: Boolean })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiOkResponse({ type: ShopFavoriteStatusDto })
+  @ApiBadRequestGenericResponse()
   async isShopAddedToFavorites(
     @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<boolean> {
-    return this.shopsService.checkShopIsFavorite(activeUser, id);
+  ): Promise<ShopFavoriteStatusDto> {
+    const isFavorite = await this.shopsService.checkShopIsFavorite(
+      activeUser,
+      id,
+    );
+    return { isFavorite };
   }
 
-  @Delete()
+  @Delete(":id")
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({
     summary: "Remove shop from favorites",
     operationId: "removeShopFromFavorites",
   })
+  @ApiParam({ name: "id", format: "uuid" })
   @ApiNoContentGenericResponse()
-  @ApiNotFoundGenericResponse()
+  @ApiBadRequestGenericResponse()
   async removeFavoriteShop(
-    @Body() shopFavoriteDto: ShopFavoriteDto,
+    @Param(ParseUUIDGenericPipe) id: string,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
-    await this.shopsService.removeFavoriteShop(
-      activeUser,
-      shopFavoriteDto.shopId,
-    );
+    await this.shopsService.removeFavoriteShop(activeUser, id);
     return;
   }
 }

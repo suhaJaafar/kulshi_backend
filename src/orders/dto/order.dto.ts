@@ -2,7 +2,6 @@ import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Order } from "../entities/order.entity";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 import { OrderStatusDto } from "./order-status.dto";
-import { ChatConversationDto } from "@app/dto/chat-conversation.dto";
 import { UserInfoDto } from "@app/dto/user-info.dto";
 import { GetShopsDto } from "@app/dto/get-shops.dto";
 
@@ -12,12 +11,13 @@ export class OrderDto extends PickType(Order, [
   "snapshot",
   "terminationReason",
   "description",
+  "createdAt",
 ]) {
   @ApiProperty({ type: () => [OrderStatusDto], nullable: true })
   orderStatuses?: OrderStatusDto[];
 
-  @ApiProperty({ type: ChatConversationDto })
-  conversation?: ChatConversationDto;
+  @ApiProperty()
+  conversationId: number;
 
   @ApiProperty({ type: UserInfoDto })
   user: UserInfoDto;
@@ -31,9 +31,10 @@ export class OrderDto extends PickType(Order, [
       totalPrice: true,
       terminationReason: true,
       description: true,
+      createdAt: true,
       snapshot: true as any,
       orderStatuses: OrderStatusDto.Select,
-      conversation: ChatConversationDto.Select,
+      conversation: { id: true },
       user: UserInfoDto.Select,
       shop: GetShopsDto.Select,
     };
@@ -42,7 +43,7 @@ export class OrderDto extends PickType(Order, [
   static get Relations(): FindOptionsRelations<Order> {
     return {
       orderStatuses: true,
-      conversation: ChatConversationDto.Relations,
+      conversation: true,
       user: UserInfoDto.Relations,
       shop: { images: true },
     };
@@ -55,9 +56,11 @@ export class OrderDto extends PickType(Order, [
       snapshot: entity.snapshot,
       terminationReason: entity.terminationReason,
       description: entity.description,
+      conversationId: entity.conversation!.id,
       orderStatuses: entity.orderStatuses?.map(OrderStatusDto.fromEntity) ?? [],
       user: UserInfoDto.fromEntity(entity.user),
       shop: GetShopsDto.fromEntity(entity.shop),
+      createdAt: entity.createdAt,
     };
   }
 }

@@ -377,8 +377,6 @@ export class ChatService {
             user,
             shop: user.shop,
             snapshot: {
-              userId: activeUser.sub,
-              shopId: user.shop.id,
               shopName: user.shop.name,
               services: services.map(OrderSnapshotServiceDto.fromEntity),
               bundles: bundles?.map(OrderSnapshotBundleDto.fromEntity),

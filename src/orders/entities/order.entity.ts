@@ -32,7 +32,7 @@ export class Order {
   @Column()
   @IsNumber()
   @Min(1)
-  @ApiProperty({ type: "integer" })
+  @ApiProperty()
   totalPrice: number;
 
   @OneToMany(() => OrderStatus, (orderStatus) => orderStatus.order, {
@@ -82,6 +82,7 @@ export class Order {
   conversation?: ChatConversation;
 
   @CreateDateColumn()
+  @ApiProperty()
   createdAt: Date;
 
   @UpdateDateColumn()
