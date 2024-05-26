@@ -5,12 +5,15 @@ import { FindOneOptions, Repository, SelectQueryBuilder } from "typeorm";
 import { FindOrdersQueryDto } from "../dto/find-orders-query.dto";
 import { OrderDto } from "../dto/order.dto";
 import { Order } from "../entities/order.entity";
+import { Shop } from "@app/entities/shop.entity";
 
 @Injectable()
 export class OrdersService {
   constructor(
     @InjectRepository(Order)
     private readonly repo: Repository<Order>,
+    @InjectRepository(Shop)
+    private readonly shopRepo: Repository<Shop>,
   ) {}
 
   async findAll(
@@ -58,12 +61,24 @@ export class OrdersService {
     asShop = false,
   ): Promise<FindManyResponse<OrderDto>> {
     const { offset = 0, limit = 10 } = params;
+    let shopId: string | undefined = undefined;
+    if (asShop) {
+      shopId = await this.shopRepo
+        .findOne({
+          where: { user: { id: user.sub } },
+          select: { user: { id: true } },
+          relations: { user: true },
+        })
+        .then((s) => s?.id);
+    }
+
+    if (asShop && !shopId) return { data: [], total: 0, offset, limit };
 
     const customQuery = (query: SelectQueryBuilder<Order>) => {
       query.leftJoinAndSelect("query.orderStatuses", "orderStatus");
 
       if (asShop) {
-        query.andWhere("query.shopId = :shopId", { shopId: user.sub });
+        query.andWhere("query.shopId = :shopId", { shopId });
       } else {
         query.andWhere("query.userId = :userId", { userId: user.sub });
       }
