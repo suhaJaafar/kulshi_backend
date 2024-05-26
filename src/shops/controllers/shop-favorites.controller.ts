@@ -44,7 +44,7 @@ export class ShopFavoritesController {
     summary: "Add shop to favorites",
     operationId: "addShopToFavorites",
   })
-  @ApiParam({ name: "id", format: "uuid" })
+  @ApiParam({ name: "id", type: String, format: "uuid" })
   @ApiCreatedResponse()
   @ApiConflictGenericResponse()
   @ApiBadRequestGenericResponse()
@@ -72,7 +72,7 @@ export class ShopFavoritesController {
     summary: "Check if shop is added to favorites",
     operationId: "isShopAddedToFavorites",
   })
-  @ApiParam({ name: "id", format: "uuid" })
+  @ApiParam({ name: "id", type: String, format: "uuid" })
   @ApiOkResponse({ type: ShopFavoriteStatusDto })
   @ApiBadRequestGenericResponse()
   async isShopAddedToFavorites(
@@ -92,7 +92,7 @@ export class ShopFavoritesController {
     summary: "Remove shop from favorites",
     operationId: "removeShopFromFavorites",
   })
-  @ApiParam({ name: "id", format: "uuid" })
+  @ApiParam({ name: "id", type: String, format: "uuid" })
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   async removeFavoriteShop(
