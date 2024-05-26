@@ -21,6 +21,7 @@ import { Repository } from "typeorm";
 import { OrderStatusDto } from "../dto/order-status.dto";
 import { Order } from "../entities/order.entity";
 import { OrderStatus } from "../entities/orderStatus.entity";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class OrderStatusService {
@@ -325,17 +326,22 @@ export class OrderStatusService {
         },
       },
     });
-    if (!latestOrderStatus) throw new NotFoundException();
+    if (!latestOrderStatus)
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "orderId",
+          message: "Invalid order ID",
+        }),
+      );
     const order = latestOrderStatus.order;
 
     if (!order) {
-      throw new BadRequestException(`Order with ID (${orderId}) not found.`);
+      this.logger.error(`Order with ID (${orderId}) not found.`);
+      throw new InternalServerErrorException();
     }
     if (!order.user?.shop) {
-      throw new BadRequestException("No shop found for this user.");
-    }
-    if (order.shop?.id !== order.user.shop?.id) {
-      throw new BadRequestException("This order does not belong to your shop.");
+      this.logger.error("No shop found for this user.");
+      throw new InternalServerErrorException();
     }
 
     return latestOrderStatus;
