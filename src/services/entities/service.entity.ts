@@ -16,9 +16,10 @@ import {
   IsBoolean,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsPositive,
   IsString,
-  ValidateIf,
+  Min,
 } from "class-validator";
 import { KulUnit } from "@app/entities/unit.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
@@ -66,9 +67,10 @@ export class Service {
   @ApiProperty({ format: "double" })
   price: number;
 
-  @ValidateIf((_, value) => value !== null)
   @Column({ nullable: true })
   @IsNumber()
+  @Min(0)
+  @IsOptional()
   @ApiProperty({ nullable: true, required: false, format: "double" })
   priceTo?: number;
 
