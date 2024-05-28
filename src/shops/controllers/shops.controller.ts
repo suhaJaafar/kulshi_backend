@@ -141,8 +141,7 @@ export class ShopsController {
   }
 
   @Get("/nearby")
-  @Roles(UserRole.User)
-  @Auth(AuthType.Cookie, AuthType.Bearer)
+  @Auth(AuthType.None)
   @ApiOperation({
     summary: "Get all near shops",
     operationId: "getNearbyShops",

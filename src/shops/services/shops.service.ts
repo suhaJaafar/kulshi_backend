@@ -109,22 +109,16 @@ export class ShopsService {
   }
 
   async findNearbyShops(params: FindNearShopsQueryDto): Promise<Shop[]> {
-    const { lat, lng, maxDistance } = params;
-
-    const defaultMaxDistance = 10000;
-
-    const finalLat = lat;
-    const finalLng = lng;
-    const finalMaxDistance = maxDistance || defaultMaxDistance;
+    const { lat, lng, maxDistance = 40000 } = params;
 
     const nearbyShops = await this.repo
       .createQueryBuilder("shop")
       .innerJoin("shop.location", "geolocation")
       .where(
-        `ST_DWithin(geolocation.coordinates, ST_GeogFromText(:point), :distance)`,
+        `ST_DWithin(geolocation.point, ST_GeogFromText(:point), :distance)`,
         {
-          point: `POINT(${finalLng} ${finalLat})`,
-          distance: finalMaxDistance,
+          point: `POINT(${lat} ${lng})`,
+          distance: maxDistance,
         },
       )
       .getMany();
