@@ -302,9 +302,7 @@ export class OrderStatusService {
         order: {
           id: orderId,
           shop: {
-            user: {
-              id: activeUser.sub,
-            },
+            user: { id: activeUser.sub },
           },
         },
       },
@@ -335,16 +333,6 @@ export class OrderStatusService {
           message: "Invalid order ID",
         }),
       );
-    const order = latestOrderStatus.order;
-
-    if (!order) {
-      this.logger.error(`Order with ID (${orderId}) not found.`);
-      throw new InternalServerErrorException();
-    }
-    if (!order.user?.shop) {
-      this.logger.error("No shop found for this user.");
-      throw new InternalServerErrorException();
-    }
 
     return latestOrderStatus;
   }
