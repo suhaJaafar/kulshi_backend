@@ -154,10 +154,8 @@ export class EventsGateway
   ): Promise<void> {
     try {
       const activeUser = client.handshake.auth as ActiveUserData;
-      // const conversationId = client.handshake.query.conversationId;
       const conversationIdStr = client.handshake.query.conversationId as string;
       const conversationId = parseInt(conversationIdStr, 10);
-      console.log("typeof conversationId", typeof conversationId);
       const chatMessage = await this.chatService.createOrderMessage(
         activeUser,
         createOrderDto,

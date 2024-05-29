@@ -47,6 +47,7 @@ import { OrderStatusTypes } from "../../../common/enums/orders.enum";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { OrderSnapshotServiceDto } from "../../../orders/dto/order-snapshot-service.dto";
 import { OrderSnapshotBundleDto } from "../../../orders/dto/order-snapshot-bundle.dto";
+import { Shop } from "@app/entities/shop.entity";
 
 @Injectable()
 export class ChatService {
@@ -325,59 +326,88 @@ export class ChatService {
       return await this.dbTransactionService.runInTransaction(
         async (runner) => {
           // NOTE: The shop owner who is creating the order/offer
-          const user = await runner.manager.findOne(User, {
+          const conversation = await runner.manager.findOne(ChatConversation, {
             where: {
-              id: activeUser.sub,
-              chatConversations: { id: conversationId },
-            },
-            relations: {
-              shop: {
-                services: OrderSnapshotServiceDto.Relations,
-                bundles: OrderSnapshotBundleDto.Relations,
-              },
-              chatConversations: true,
+              id: conversationId,
+              shop: { user: { id: activeUser.sub } },
             },
             select: {
-              id: true,
+              user: { id: true },
               shop: {
                 id: true,
                 name: true,
                 services: OrderSnapshotServiceDto.Select,
                 bundles: OrderSnapshotBundleDto.Select,
               },
-              chatConversations: { id: true },
+            },
+            relations: {
+              user: true,
+              shop: {
+                services: OrderSnapshotServiceDto.Relations,
+                bundles: OrderSnapshotBundleDto.Relations,
+              },
             },
           });
 
-          if (!user?.shop) throw new UnauthorizedException();
-          const conversation = user.chatConversations?.find(
-            (c) => c.id === conversationId,
-          );
-
           if (!conversation) {
             throw new BadRequestException(
-              `Conversation with ID ${conversationId} not found.`,
+              new GenericValidationError({
+                property: "conversationId",
+                message: "Conversation not found",
+              }),
             );
           }
-          const services = user.shop.services?.filter((s) =>
+
+          const shop = conversation.shop;
+          const client = conversation.user;
+
+          if (!shop || !client) {
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "conversationId",
+                message: "Invalid conversation",
+              }),
+            );
+          }
+          if (!shop.services?.length) {
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "servicesIds",
+                message: "Shop has no services",
+              }),
+            );
+          }
+
+          const services = shop.services.filter((s) =>
             servicesIds.includes(s.id),
           );
-          const bundles = user.shop.bundles?.filter((b) =>
-            bundlesIds.includes(b.id),
+          const bundles = shop.bundles?.filter((b) =>
+            bundlesIds?.includes(b.id),
           );
 
-          if (!services || services.length != servicesIds.length) {
+          if (servicesIds.length !== services.length) {
             throw new BadRequestException(
-              `Services with IDs ${servicesIds.join(", ")} not found.`,
+              GenericValidationError.errorFrom({
+                property: "servicesIds",
+                message: "Invalid service IDs",
+              }),
+            );
+          }
+          if (bundlesIds && bundlesIds.length !== bundles?.length) {
+            throw new BadRequestException(
+              GenericValidationError.errorFrom({
+                property: "bundlesIds",
+                message: "Invalid bundle IDs",
+              }),
             );
           }
 
           const newOrder = Order.create({
             ...dto,
-            user,
-            shop: user.shop,
+            user: { id: client.id } as User,
+            shop: { id: shop.id } as Shop,
             snapshot: {
-              shopName: user.shop.name,
+              shopName: shop.name,
               services: services.map(OrderSnapshotServiceDto.fromEntity),
               bundles: bundles?.map(OrderSnapshotBundleDto.fromEntity),
             },
@@ -395,10 +425,15 @@ export class ChatService {
           const message = ChatMessage.create({
             order: savedOrder,
             participantType: ChatParticipantType.Shop,
-            conversation,
+            conversation: { id: conversationId } as ChatConversation,
           });
           const savedMessage = await runner.manager.save(message);
-          return ChatMessageDto.fromEntity(savedMessage);
+          const newMessage = await runner.manager.findOneOrFail(ChatMessage, {
+            where: { id: savedMessage.id },
+            relations: ChatMessageDto.Relations,
+            select: ChatMessageDto.Select,
+          });
+          return ChatMessageDto.fromEntity(newMessage);
         },
       );
     } catch (err) {

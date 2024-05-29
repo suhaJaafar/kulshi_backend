@@ -1,6 +1,6 @@
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Order } from "../entities/order.entity";
-import { IsNumber } from "class-validator";
+import { IsNumber, IsOptional } from "class-validator";
 
 export class CreateOrderDto extends PickType(Order, [
   "totalPrice",
@@ -10,7 +10,13 @@ export class CreateOrderDto extends PickType(Order, [
   @IsNumber(undefined, { each: true })
   servicesIds: number[];
 
-  @ApiProperty({ type: "integer", isArray: true })
+  @ApiProperty({
+    type: "integer",
+    isArray: true,
+    nullable: true,
+    required: false,
+  })
   @IsNumber(undefined, { each: true })
-  bundlesIds: number[];
+  @IsOptional()
+  bundlesIds?: number[];
 }
