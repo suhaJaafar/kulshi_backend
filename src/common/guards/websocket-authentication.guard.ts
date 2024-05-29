@@ -39,6 +39,7 @@ export class WebsocketAuthenticationGuard {
       if (this.canActivate(socket)) {
         // TODO: Move it to a namespace
         const conversationId = socket.handshake.query.conversationId;
+        const userId = socket.handshake.auth.sub;
 
         // Missing conversationId
         if (
@@ -83,8 +84,7 @@ export class WebsocketAuthenticationGuard {
 
         // User is not a participant of the conversation
         if (
-          conversation.user.id !== socket.handshake.auth.sub &&
-          conversation.shop.user.id !== socket.handshake.auth.sub
+          ![conversation.user.id, conversation.shop.user.id].includes(userId)
         ) {
           throw new UnauthorizedException();
         }

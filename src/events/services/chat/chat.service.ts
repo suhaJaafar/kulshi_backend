@@ -12,7 +12,7 @@ import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { Raw, Repository } from "typeorm";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { UsersService } from "@app/services/users.service";
-import { conflictBoundary, getPaginationResult } from "@app/utils";
+import { getPaginationResult } from "@app/utils";
 import { ShopsService } from "@app/services/shops.service";
 import { ChatParticipantType } from "../../../common/enums/chat.enum";
 import {
@@ -251,7 +251,9 @@ export class ChatService {
     dto: CreateTextMessageDto,
     activeUser: ActiveUserData,
   ): Promise<ChatMessageDto> {
-    const errors = await validate(dto);
+    const dtoToValidate = new CreateTextMessageDto();
+    Object.assign(dtoToValidate, dto);
+    const errors = await validate(dtoToValidate);
     if (errors.length) {
       throw new BadRequestException(
         GenericValidationError.errorFrom(errors as any),
@@ -283,11 +285,6 @@ export class ChatService {
     dto: CreateMediaMessage,
     activeUser: ActiveUserData,
   ): Promise<ChatMessageDto> {
-    const errors = await validate(dto);
-    if (errors.length)
-      throw new BadRequestException(
-        GenericValidationError.errorFrom(errors as any),
-      );
     // TODO: Implement file validation
     // const filePipe = new ParseFileGenericPipe();
     // await filePipe.transform(dto.file);
@@ -319,127 +316,127 @@ export class ChatService {
 
   async createOrderMessage(
     activeUser: ActiveUserData,
-    { servicesIds, bundlesIds, ...dto }: CreateOrderDto,
+    createOrderDto: CreateOrderDto,
     conversationId: number,
   ): Promise<ChatMessageDto> {
-    try {
-      return await this.dbTransactionService.runInTransaction(
-        async (runner) => {
-          // NOTE: The shop owner who is creating the order/offer
-          const conversation = await runner.manager.findOne(ChatConversation, {
-            where: {
-              id: conversationId,
-              shop: { user: { id: activeUser.sub } },
-            },
-            select: {
-              user: { id: true },
-              shop: {
-                id: true,
-                name: true,
-                services: OrderSnapshotServiceDto.Select,
-                bundles: OrderSnapshotBundleDto.Select,
-              },
-            },
-            relations: {
-              user: true,
-              shop: {
-                services: OrderSnapshotServiceDto.Relations,
-                bundles: OrderSnapshotBundleDto.Relations,
-              },
-            },
-          });
-
-          if (!conversation) {
-            throw new BadRequestException(
-              new GenericValidationError({
-                property: "conversationId",
-                message: "Conversation not found",
-              }),
-            );
-          }
-
-          const shop = conversation.shop;
-          const client = conversation.user;
-
-          if (!shop || !client) {
-            throw new BadRequestException(
-              GenericValidationError.errorFrom({
-                property: "conversationId",
-                message: "Invalid conversation",
-              }),
-            );
-          }
-          if (!shop.services?.length) {
-            throw new BadRequestException(
-              GenericValidationError.errorFrom({
-                property: "servicesIds",
-                message: "Shop has no services",
-              }),
-            );
-          }
-
-          const services = shop.services.filter((s) =>
-            servicesIds.includes(s.id),
-          );
-          const bundles = shop.bundles?.filter((b) =>
-            bundlesIds?.includes(b.id),
-          );
-
-          if (servicesIds.length !== services.length) {
-            throw new BadRequestException(
-              GenericValidationError.errorFrom({
-                property: "servicesIds",
-                message: "Invalid service IDs",
-              }),
-            );
-          }
-          if (bundlesIds && bundlesIds.length !== bundles?.length) {
-            throw new BadRequestException(
-              GenericValidationError.errorFrom({
-                property: "bundlesIds",
-                message: "Invalid bundle IDs",
-              }),
-            );
-          }
-
-          const newOrder = Order.create({
-            ...dto,
-            user: { id: client.id } as User,
-            shop: { id: shop.id } as Shop,
-            snapshot: {
-              shopName: shop.name,
-              services: services.map(OrderSnapshotServiceDto.fromEntity),
-              bundles: bundles?.map(OrderSnapshotBundleDto.fromEntity),
-            },
-            orderStatuses: [],
-          });
-          newOrder.orderStatuses.push(
-            OrderStatus.create({
-              order: newOrder,
-              status: OrderStatusTypes.Pending,
-            }),
-          );
-
-          const savedOrder = await runner.manager.save(newOrder);
-
-          const message = ChatMessage.create({
-            order: savedOrder,
-            participantType: ChatParticipantType.Shop,
-            conversation: { id: conversationId } as ChatConversation,
-          });
-          const savedMessage = await runner.manager.save(message);
-          const newMessage = await runner.manager.findOneOrFail(ChatMessage, {
-            where: { id: savedMessage.id },
-            relations: ChatMessageDto.Relations,
-            select: ChatMessageDto.Select,
-          });
-          return ChatMessageDto.fromEntity(newMessage);
-        },
+    const dtoToValidate = new CreateOrderDto();
+    Object.assign(dtoToValidate, createOrderDto);
+    const errors = await validate(dtoToValidate);
+    if (errors.length) {
+      throw new BadRequestException(
+        GenericValidationError.errorFrom(errors as any),
       );
-    } catch (err) {
-      conflictBoundary(err);
-      throw new InternalServerErrorException(err.message);
     }
+    const { servicesIds, bundlesIds, ...dto } = createOrderDto;
+
+    return await this.dbTransactionService.runInTransaction(async (runner) => {
+      // NOTE: The shop owner who is creating the order/offer
+      const conversation = await runner.manager.findOne(ChatConversation, {
+        where: {
+          id: conversationId,
+          shop: { user: { id: activeUser.sub } },
+        },
+        select: {
+          user: { id: true },
+          shop: {
+            id: true,
+            name: true,
+            services: OrderSnapshotServiceDto.Select,
+            bundles: OrderSnapshotBundleDto.Select,
+          },
+        },
+        relations: {
+          user: true,
+          shop: {
+            services: OrderSnapshotServiceDto.Relations,
+            bundles: OrderSnapshotBundleDto.Relations,
+          },
+        },
+      });
+
+      if (!conversation) {
+        throw new BadRequestException(
+          new GenericValidationError({
+            property: "conversationId",
+            message: "You are not allowed to create an order",
+          }),
+        );
+      }
+
+      const shop = conversation.shop;
+      const client = conversation.user;
+
+      if (!shop || !client) {
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "conversationId",
+            message: "Invalid conversation",
+          }),
+        );
+      }
+      if (!shop.services?.length) {
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "servicesIds",
+            message: "Shop has no services",
+          }),
+        );
+      }
+
+      const services = shop.services.filter((s) => servicesIds.includes(s.id));
+      const bundles = shop.bundles?.filter((b) => bundlesIds?.includes(b.id));
+
+      if (servicesIds.length !== services.length) {
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "servicesIds",
+            message: "Invalid service IDs",
+          }),
+        );
+      }
+      if (bundlesIds && bundlesIds.length !== bundles?.length) {
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "bundlesIds",
+            message: "Invalid bundle IDs",
+          }),
+        );
+      }
+
+      const newOrder = Order.create({
+        ...dto,
+        user: { id: client.id } as User,
+        shop: { id: shop.id } as Shop,
+        snapshot: {
+          shopName: shop.name,
+          services: services.map(OrderSnapshotServiceDto.fromEntity),
+          bundles: bundles?.map(OrderSnapshotBundleDto.fromEntity),
+        },
+        orderStatuses: [],
+        conversation: { id: conversationId } as ChatConversation,
+      });
+      newOrder.orderStatuses.push(
+        OrderStatus.create({
+          order: newOrder,
+          status: OrderStatusTypes.Pending,
+        }),
+      );
+
+      const savedOrder = await runner.manager.save(newOrder);
+
+      const message = ChatMessage.create({
+        order: savedOrder,
+        participantType: ChatParticipantType.Shop,
+        conversation: { id: conversationId } as ChatConversation,
+      });
+      const savedMessage = await runner.manager.save(message);
+      const newMessage = await runner.manager.findOneOrFail(ChatMessage, {
+        where: { id: savedMessage.id },
+        relations: ChatMessageDto.Relations,
+        select: ChatMessageDto.Select,
+      });
+      return ChatMessageDto.fromEntity(newMessage);
+    });
   }
 
   private async verifyAndMakeMessage(

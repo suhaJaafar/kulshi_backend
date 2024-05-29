@@ -163,10 +163,14 @@ export class EventsGateway
       );
       this.sendChatMessage(chatMessage, this.getRoomId(client));
     } catch (error) {
-      this.logger.error("Error handling CreateOrder:", error);
-      this.server
-        .to(client.id)
-        .emit(EmitEvents.ChatError, { status: 400, message: error.message });
+      const status = error.status ?? error.response?.statusCode ?? 500;
+      if (status) {
+        this.logger.error(`Error handling CreateOrder: ${error}`);
+      }
+      this.server.to(client.id).emit(EmitEvents.ChatError, {
+        status: status,
+        message: error.response ?? error.message,
+      });
     }
   }
 

@@ -121,9 +121,10 @@ export class ShopsController {
   }
 
   @Get("own")
-  @Auth(AuthType.None)
+  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @Roles(UserRole.Shop)
   @ApiOperation({
-    summary: "Get shop by ID",
+    summary: "Get own shop",
     operationId: "getOwnShop",
   })
   @ApiOkResponse({ type: ShopDetailedDto })
