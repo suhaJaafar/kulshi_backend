@@ -47,7 +47,7 @@ export class OrderStatus {
   @RelationId((orderStatus: OrderStatus) => orderStatus.order)
   @IsString()
   @IsUUID()
-  @ApiProperty()
+  @ApiProperty({ type: String, format: "uuid" })
   orderId: string;
 
   @CreateDateColumn()

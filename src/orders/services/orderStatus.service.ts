@@ -274,6 +274,7 @@ export class OrderStatusService {
         order: {
           user: true,
           conversation: true,
+          orderStatuses: OrderStatusDto.Relations,
         },
       },
       select: {
@@ -311,6 +312,7 @@ export class OrderStatusService {
         order: {
           conversation: true,
           shop: { user: true },
+          orderStatuses: OrderStatusDto.Relations,
         },
       },
       select: {

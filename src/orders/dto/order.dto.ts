@@ -42,7 +42,7 @@ export class OrderDto extends PickType(Order, [
 
   static get Relations(): FindOptionsRelations<Order> {
     return {
-      orderStatuses: true,
+      orderStatuses: OrderStatusDto.Relations,
       conversation: true,
       user: UserInfoDto.Relations,
       shop: { images: true },
