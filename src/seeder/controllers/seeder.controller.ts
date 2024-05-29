@@ -6,8 +6,14 @@ import {
   HttpStatus,
   Param,
   Post,
+  Query,
 } from "@nestjs/common";
-import { ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
+import {
+  ApiOkResponse,
+  ApiOperation,
+  ApiQuery,
+  ApiTags,
+} from "@nestjs/swagger";
 import { User } from "@app/entities/user.entity";
 import { SeederService } from "@app/services/seeder.service";
 import { Shop } from "@app/entities/shop.entity";
@@ -21,7 +27,8 @@ import {
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { GetSeedDto } from "@app/dto/get-seed.dto";
-import { ParseIntGenericPipe } from "@app/pipes";
+import { ParseEnumGenericPipe, ParseIntGenericPipe } from "@app/pipes";
+import { PushChatMessageType } from "../constants";
 
 @Controller("seeder")
 @Roles(UserRole.Admin)
@@ -111,5 +118,26 @@ export class SeederController {
   async deleteSeededCategories(): Promise<void> {
     await this.seederService.deleteSeededCategories();
     return;
+  }
+
+  @Post("chat")
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: "Push a recent chat message",
+    operationId: "pushChatMessage",
+  })
+  @ApiQuery({ name: "conversationId", type: Number })
+  @ApiQuery({
+    name: "type",
+    enum: PushChatMessageType,
+    enumName: "PushChatMessageType",
+  })
+  async pushChat(
+    @Query("conversationId", ParseIntGenericPipe)
+    conversationId: number,
+    @Query("type", new ParseEnumGenericPipe(PushChatMessageType))
+    type: PushChatMessageType,
+  ): Promise<void> {
+    await this.seederService.pushChat(conversationId, type);
   }
 }

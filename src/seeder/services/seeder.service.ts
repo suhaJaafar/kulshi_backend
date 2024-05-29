@@ -1,7 +1,11 @@
-import { Injectable, InternalServerErrorException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+} from "@nestjs/common";
 import { fakerAR as faker } from "@faker-js/faker";
 import { v2 as cloudinary } from "cloudinary";
-import { In, Repository } from "typeorm";
+import { FindOptionsWhere, In, IsNull, Not, Repository } from "typeorm";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { User } from "@app/entities/user.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
@@ -21,18 +25,25 @@ import { OpeningHour } from "@app/entities/opening-hour.entity";
 import { Service } from "@app/entities/service.entity";
 import { Bundle } from "@app/entities/bundle.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
-import { unitsNames } from "../constants";
+import { PushChatMessageType, unitsNames } from "../constants";
 import { ArabicLorem } from "../utils/arabic-lorem-generator";
 import { CategoryUses } from "src/categories/category.enum";
+import { EventsGateway } from "../../events/events.gateway";
+import { ChatMessage } from "@app/entities/chat-message.entity";
+import { ChatMessageDto } from "@app/dto/chat-message.dto";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class SeederService {
   constructor(
     @InjectRepository(Seed) private readonly seedRepository: Repository<Seed>,
+    @InjectRepository(ChatMessage)
+    private readonly chatMessageRepository: Repository<ChatMessage>,
     private readonly dbTransactionService: DbTransactionService,
     private readonly unitsService: UnitsService,
     private readonly imagesService: ImagesService,
     private readonly categoryService: CategoriesService,
+    private readonly eventsGateway: EventsGateway,
   ) {}
 
   async seedUsers(count: number, roles: UserRole[] = []): Promise<User[]> {
@@ -373,6 +384,70 @@ export class SeederService {
       await runner.manager.remove(categories);
       return;
     });
+  }
+
+  async pushChat(
+    conversationId: number,
+    type: PushChatMessageType,
+  ): Promise<void> {
+    const where: FindOptionsWhere<ChatMessage> = {
+      conversation: { id: conversationId },
+    };
+
+    // Create where conditions based on message type
+    switch (type) {
+      case PushChatMessageType.Message:
+        where.content = Not(IsNull());
+        break;
+      case PushChatMessageType.Image:
+        where.image = Not(IsNull());
+        break;
+      case PushChatMessageType.Order:
+      case PushChatMessageType.OrderStatus:
+        where.order = Not(IsNull());
+        break;
+    }
+
+    // Get the message
+    const message = await this.chatMessageRepository
+      .findOne({
+        where,
+        order: { createdAt: "DESC" },
+        select: ChatMessageDto.Select,
+        relations: ChatMessageDto.Relations,
+      })
+      .then((res) => res && ChatMessageDto.fromEntity(res));
+
+    // Verify message
+    if (!message) {
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "conversationId",
+          message:
+            "No messages found for this conversation matching the requirements",
+        }),
+      );
+    }
+
+    if (type === PushChatMessageType.OrderStatus) {
+      const lastOrderStatus = message.order?.orderStatuses?.slice(-1)[0];
+      if (!lastOrderStatus) {
+        throw new BadRequestException(
+          GenericValidationError.errorFrom({
+            property: "conversationId",
+            message: "No order statuses found for this conversation",
+          }),
+        );
+      }
+      // Send order status update
+      this.eventsGateway.sendOrderStatusUpdate(lastOrderStatus, conversationId);
+    } else {
+      // Send message
+      this.eventsGateway.sendChatMessageByConversationId(
+        message,
+        conversationId,
+      );
+    }
   }
 
   getSeeds(): Promise<GetSeedDto[]> {

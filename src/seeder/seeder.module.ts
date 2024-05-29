@@ -8,6 +8,8 @@ import { UnitsModule } from "../units/units.module";
 import { ImagesModule } from "../images/images.module";
 import { CategoriesModule } from "../categories/categories.module";
 import { SeederController } from "./controllers/seeder.controller";
+import { EventsModule } from "../events/events.module";
+import { ChatMessage } from "@app/entities/chat-message.entity";
 
 @Module({
   imports: [
@@ -15,7 +17,8 @@ import { SeederController } from "./controllers/seeder.controller";
     UnitsModule,
     ImagesModule,
     CategoriesModule,
-    TypeOrmModule.forFeature([Seed]),
+    EventsModule,
+    TypeOrmModule.forFeature([Seed, ChatMessage]),
   ],
   providers: [SeederService, DbTransactionService],
   controllers: [SeederController],

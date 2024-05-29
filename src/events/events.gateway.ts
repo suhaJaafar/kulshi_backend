@@ -118,6 +118,15 @@ export class EventsGateway
     return this.server.to(roomId).emit(EmitEvents.ChatMessage, newMessage);
   }
 
+  sendChatMessageByConversationId(
+    newMessage: ChatMessageDto,
+    conversationId: number,
+  ) {
+    return this.server
+      .to(`conversation-${conversationId}`)
+      .emit(EmitEvents.ChatMessage, newMessage);
+  }
+
   getChatError(error: Error): ChatMessageStatus {
     let status: number;
     switch (true) {
