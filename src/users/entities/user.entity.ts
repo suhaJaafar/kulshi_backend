@@ -31,6 +31,7 @@ import { FacebookAccount } from "@app/entities/facebook-account.entity";
 import { Order } from "src/orders/entities/order.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ChatMessage } from "@app/entities/chat-message.entity";
+import { AppleAccount } from "@app/entities/apple-account.entity";
 
 type Relations = keyof Pick<
   User,
@@ -108,6 +109,12 @@ export class User {
     nullable: true,
   })
   facebookAccount?: FacebookAccount;
+
+  @OneToOne(() => AppleAccount, (appleAccount) => appleAccount.user, {
+    cascade: true,
+    nullable: true,
+  })
+  appleAccount?: AppleAccount;
 
   @OneToOne(() => KulImage, (image) => image.user, {
     cascade: true,

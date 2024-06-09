@@ -1,4 +1,4 @@
-import { Module, forwardRef } from "@nestjs/common";
+import { forwardRef, Module } from "@nestjs/common";
 import { JwtModule } from "@nestjs/jwt";
 import { ConfigModule } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
@@ -31,6 +31,9 @@ import { AuthenticationController } from "./controllers/authentication.controlle
 import { FacebookAuthenticationController } from "./controllers/facebook-authentication.controller";
 import { AccountsController } from "../accounts/controllers/accounts.controller";
 import { MessagingModule } from "../messaging/messaging.module";
+import { AppleAccountsModule } from "../accounts/apple-accounts.module";
+import { AppleAuthenticationController } from "./controllers/apple-authentication.controller";
+import { AppleAuthenticationService } from "@app/services/apple-authentication.service";
 
 @Module({
   imports: [
@@ -41,6 +44,7 @@ import { MessagingModule } from "../messaging/messaging.module";
     PhoneNumbersModule,
     FacebookModule,
     FacebookAccountsModule,
+    AppleAccountsModule,
     RedisModule,
     GoogleModule,
     MessagingModule,
@@ -59,6 +63,7 @@ import { MessagingModule } from "../messaging/messaging.module";
     DbTransactionService,
     PhoneAuthenticationService,
     FacebookAuthenticationService,
+    AppleAuthenticationService,
   ],
   controllers: [
     GoogleAuthenticationController,
@@ -66,6 +71,7 @@ import { MessagingModule } from "../messaging/messaging.module";
     PhoneAuthenticationController,
     FacebookAuthenticationController,
     AccountsController,
+    AppleAuthenticationController,
   ],
   exports: [IdentityService, AuthenticationService],
 })
