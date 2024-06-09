@@ -43,6 +43,7 @@ export class AccountsController {
       relations: {
         facebookAccount: true,
         googleAccount: true,
+        appleAccount: true,
       },
     });
     if (!user) throw new UnauthorizedException();
@@ -50,6 +51,7 @@ export class AccountsController {
     return {
       googleAccount: user.googleAccount,
       facebookAccount: user.facebookAccount,
+      appleAccount: user.appleAccount,
     };
   }
 
@@ -77,6 +79,7 @@ export class AccountsController {
       relations: {
         facebookAccount: true,
         googleAccount: true,
+        appleAccount: true,
       },
     });
     if (!user) throw new UnauthorizedException();
@@ -84,6 +87,7 @@ export class AccountsController {
     return {
       googleAccount: user.googleAccount,
       facebookAccount: user.facebookAccount,
+      appleAccount: user.appleAccount,
     };
   }
 }
