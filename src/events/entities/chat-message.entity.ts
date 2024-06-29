@@ -14,7 +14,7 @@ import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { User } from "@app/entities/user.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { ChatParticipantType } from "../../common/enums/chat.enum";
-import { Order } from "src/orders/entities/order.entity";
+import { Order } from "@app/entities/order.entity";
 
 type Relations = keyof Pick<
   ChatMessage,

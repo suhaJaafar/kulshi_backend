@@ -1,9 +1,9 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { CreateTextMessageDto } from "@app/dto/create-media.message";
 import { ChatMessageDto } from "@app/dto/chat-message.dto";
-import { CreateOrderDto } from "src/orders/dto/create-order.dto";
-import { OrderStatusDto } from "src/orders/dto/order-status.dto";
-import { CreateOrderStatusDto } from "../../orders/dto/create-orderStatus.dto";
+import { CreateOrderDto } from "@app/dto/create-order.dto";
+import { OrderStatusDto } from "@app/dto/order-status.dto";
+import { CreateOrderStatusDto } from "@app/dto/create-orderStatus.dto";
 import { ChatErrorDto } from "@app/dto/chat-error.dto";
 
 export enum ListenEvents {

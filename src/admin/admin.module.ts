@@ -10,7 +10,7 @@ import { SearchModule } from "../search/search.module";
 import { SearchIndexController } from "./controllers/search-index.controller";
 import { ShopsAdminController } from "./controllers/shops-admin.controller";
 import { ShopsModule } from "../shops/shops.module";
-import { BannersAdminController } from "./controllers/banners-admin/banners-admin.controller";
+import { BannersAdminController } from "./controllers/banners-admin.controller";
 import { BannersModule } from "../banners/banners.module";
 
 @Module({

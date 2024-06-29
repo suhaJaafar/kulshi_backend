@@ -28,7 +28,7 @@ import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { ShopRequest } from "@app/entities/shop-request.entity";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
-import { Order } from "src/orders/entities/order.entity";
+import { Order } from "@app/entities/order.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { AppleAccount } from "@app/entities/apple-account.entity";

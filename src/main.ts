@@ -32,10 +32,8 @@ async function bootstrap() {
     httpsOptions:
       isDevelopment || isStaging
         ? {
-            cert: fs.readFileSync("../kulshi-web/certificates/localhost.pem"),
-            key: fs.readFileSync(
-              "../kulshi-web/certificates/localhost-key.pem",
-            ),
+            cert: fs.readFileSync("../web/certificates/localhost.pem"),
+            key: fs.readFileSync("../web/certificates/localhost-key.pem"),
           }
         : undefined,
   });

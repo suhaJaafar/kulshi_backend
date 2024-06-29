@@ -30,10 +30,10 @@ import {
 import { CreateTextMessageDto } from "@app/dto/create-media.message";
 import { ChatMessageDto, ChatMessageStatus } from "@app/dto/chat-message.dto";
 import { Errors } from "@app/constants";
-import { CreateOrderDto } from "src/orders/dto/create-order.dto";
-import { OrdersService } from "src/orders/services/orders.service";
-import { OrderStatusService } from "src/orders/services/orderStatus.service";
-import { OrderStatusDto } from "src/orders/dto/order-status.dto";
+import { CreateOrderDto } from "@app/dto/create-order.dto";
+import { OrdersService } from "@app/services/orders.service";
+import { OrderStatusService } from "@app/services/orderStatus.service";
+import { OrderStatusDto } from "@app/dto/order-status.dto";
 import { ChatErrorDto } from "@app/dto/chat-error.dto";
 import { UpdateOrderStatusDto } from "@app/dto/update-order-status-details.dto";
 

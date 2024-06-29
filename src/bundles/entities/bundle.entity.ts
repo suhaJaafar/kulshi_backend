@@ -17,7 +17,7 @@ import {
 import { Service } from "@app/entities/service.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { Seed } from "@app/entities/seed.entity";
-import { PlatformView } from "src/views/entities/view.entity";
+import { PlatformView } from "@app/entities/view.entity";
 
 type Relations = keyof Pick<Bundle, "seed" | "services" | "shop" | "shopId">;
 type PartialRelations = Partial<Pick<Bundle, Relations>>;
