@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-pnpm format:check && printf "\n✅  Code formatting completed with no issues"
-pnpm lint:check && printf "\n✅  Linter completed with no issues"
+pnpm format:check && printf "✅  Code formatting completed with no issues\n"
+pnpm lint:check && printf "✅  Linter completed with no issues\n"

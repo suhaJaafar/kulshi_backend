@@ -1,1 +1,1 @@
-exec < /dev/tty && pnpx cz --hook || true
+exec < /dev/tty && git cz --hook || true
