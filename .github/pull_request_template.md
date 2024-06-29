@@ -1,10 +1,3 @@
----
-name: Enhancement
-description: A new feature or an improvement to an existing feature
-title: "[Feat]:"
-labels: enhancement
----
-
 ## Linked issue
 
 A link to the issue that this PR addresses. If it closes the issue, use one of
