@@ -230,7 +230,7 @@ export class UsersService {
     if (!user) throw new NotFoundException();
 
     let uploadedImage: CloudinaryResponse;
-    return await this.dbTransactionService
+    await this.dbTransactionService
       .runInTransaction(async (runner) => {
         if (user.image) {
           await runner.manager.remove(KulImage, user.image);
@@ -238,6 +238,7 @@ export class UsersService {
         uploadedImage = await this.cloudinaryService.uploadFile(file, {
           width: 300,
           height: 300,
+          crop: "thumb",
         });
         user.image = KulImage.create({
           ownerType: ImageOwnerType.User,
@@ -245,12 +246,6 @@ export class UsersService {
           publicId: uploadedImage.public_id,
         });
         await runner.manager.save(User, user);
-        const savedUser = await this.repo.findOneOrFail({
-          where: { id: user.id },
-          relations: UserProfileDto.Relations,
-          select: UserProfileDto.Select,
-        });
-        return UserProfileDto.fromEntity(savedUser);
       })
       .catch(async (err) => {
         this.logger.error(err);
@@ -261,6 +256,13 @@ export class UsersService {
         }
         throw new InternalServerErrorException("Error updating user's image");
       });
+
+    const savedUser = await this.repo.findOneOrFail({
+      where: { id: user.id },
+      relations: UserProfileDto.Relations,
+      select: UserProfileDto.Select,
+    });
+    return UserProfileDto.fromEntity(savedUser);
   }
 
   async updateOwnPhone(activeUser: ActiveUserData, dto: PhoneDto) {

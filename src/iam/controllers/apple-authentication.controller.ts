@@ -139,7 +139,6 @@ export class AppleAuthenticationController {
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
     await this.appleAuthService.linkAppleToUser(tokenDto.token, activeUser);
-
     return;
   }
 
@@ -156,7 +155,6 @@ export class AppleAuthenticationController {
   @ApiConflictGenericResponse()
   async unlinkApple(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.appleAuthService.unlinkAppleFromUser(activeUser);
-
     return;
   }
 }

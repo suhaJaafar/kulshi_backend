@@ -8,6 +8,7 @@ import {
   Post,
   Req,
   Res,
+  UnauthorizedException,
 } from "@nestjs/common";
 import { CookieOptions, Request, Response } from "express";
 import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
@@ -102,6 +103,9 @@ export class AuthenticationController {
     try {
       tokens = await this.authService.refreshToken({ refreshToken });
     } catch (e) {
+      if (e instanceof UnauthorizedException) {
+        throw e;
+      }
       throw new BadRequestException(
         GenericValidationError.errorFrom({
           property: "refreshToken",

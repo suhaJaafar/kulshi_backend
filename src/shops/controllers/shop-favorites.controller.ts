@@ -49,7 +49,7 @@ export class ShopFavoritesController {
   @ApiConflictGenericResponse()
   @ApiBadRequestGenericResponse()
   async addFavoriteShop(
-    @Param(ParseUUIDGenericPipe) id: string,
+    @Param("id", ParseUUIDGenericPipe) id: string,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
     await this.shopsService.addFavoriteShop(activeUser, id);
@@ -96,7 +96,7 @@ export class ShopFavoritesController {
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   async removeFavoriteShop(
-    @Param(ParseUUIDGenericPipe) id: string,
+    @Param("id", ParseUUIDGenericPipe) id: string,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<void> {
     await this.shopsService.removeFavoriteShop(activeUser, id);

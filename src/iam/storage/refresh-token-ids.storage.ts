@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { RedisService } from "@app/vendors/redis";
 
 @Injectable()
@@ -25,7 +25,7 @@ export class RefreshTokenIdsStorage {
       this.getKey(userId),
     );
     if (storedId !== tokenId) {
-      throw new Error("Invalid refresh token");
+      throw new UnauthorizedException("Invalid refresh token");
     }
     return storedId === tokenId;
   }

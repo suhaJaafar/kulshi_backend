@@ -19,7 +19,6 @@ import {
 } from "@app/constants";
 import { extractTokenFromHeader } from "src/common/utils/access-token.util";
 import { CookieOptions, Request, Response } from "express";
-import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class AuthenticationService {
@@ -66,40 +65,30 @@ export class AuthenticationService {
   }
 
   async refreshToken(refreshTokenDto: RefreshTokenDto) {
-    try {
-      const { sub } = await this.jwtService.verifyAsync(
-        refreshTokenDto.refreshToken,
-        {
-          secret: this.jwtConfig.secret,
-          audience: this.jwtConfig.audience,
-          issuer: this.jwtConfig.issuer,
-        },
-      );
+    const { sub } = await this.jwtService.verifyAsync(
+      refreshTokenDto.refreshToken,
+      {
+        secret: this.jwtConfig.secret,
+        audience: this.jwtConfig.audience,
+        issuer: this.jwtConfig.issuer,
+      },
+    );
 
-      const user = await this.usersService.findOneById(sub);
-      if (!user) throw new UnauthorizedException();
+    const user = await this.usersService.findOneById(sub);
+    if (!user) throw new UnauthorizedException();
 
-      const isValid = await this.refreshTokenIdsStorage.validate(
-        user.id,
-        refreshTokenDto.refreshToken,
-      );
+    const isValid = await this.refreshTokenIdsStorage.validate(
+      user.id,
+      refreshTokenDto.refreshToken,
+    );
 
-      if (isValid) {
-        await this.refreshTokenIdsStorage.invalidate(user.id);
-      } else {
-        throw new Error("Refresh token is invalid");
-      }
-
-      return this.generateTokens(user);
-    } catch (err) {
-      this.logger.error(err);
-      throw new BadRequestException(
-        GenericValidationError.errorFrom({
-          property: "refreshToken",
-          message: (err as Error).message,
-        }),
-      );
+    if (isValid) {
+      await this.refreshTokenIdsStorage.invalidate(user.id);
+    } else {
+      throw new Error("Refresh token is invalid");
     }
+
+    return this.generateTokens(user);
   }
 
   async logout(request: Request, response: Response): Promise<void> {
