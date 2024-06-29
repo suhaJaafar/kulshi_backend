@@ -1,5 +1,5 @@
 name: Task
-title: Task title
+title: "[Backend]: "
 description: A task contributing to a user story or a feature
 labels:
   - enhancement
