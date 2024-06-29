@@ -1,0 +1,20 @@
+name: Task
+title: ""
+description: A task contributing to a user story or a feature
+labels:
+  - enhancement
+projects:
+  - sudogists/1
+body:
+  - type: textarea
+    attributes:
+      label: Linked issue
+      description: A hash link to the issue this task is contributing into (i.e. sudogists/kulshi#1)
+  - type: textarea
+    attributes:
+      label: Description
+      description: A clear and concise description of what the task is achieving
+  - type: textarea
+    attributes:
+      label: Definition of done
+      description: The requirements of the task to be considered as done

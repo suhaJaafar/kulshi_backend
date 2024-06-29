@@ -1,0 +1,35 @@
+name: Enhancement
+description: A new feature or an improvement to an existing feature
+title: "[Feat]:"
+labels:
+  - enhancement
+body:
+  - type: textarea
+    validations:
+      required: true
+    attributes:
+      label: Linked issue
+      description: |
+        A link to the issue that this PR addresses. If it closes the issue, use one of
+        [Github's issue linking syntaxes](https://docs.github.com/en/issues/tracking-your-work-with-issues/linking-a-pull-request-to-an-issue#linking-a-pull-request-to-an-issue-using-a-keyword)
+  - type: textarea
+    validations:
+      required: true
+    attributes:
+      label: Description
+      description: A clear and concise description of the changes that this pull request making
+  - type: checkboxes
+    attributes:
+      label: Quality checklist
+      description: To keep a good standard for code and enhancements, please fill in this checklist
+      options:
+        - label: This feature is backward-compatible (If not, please add explanation in "Additional context" field)
+        - label: A DB migration file is created
+        - label: Unit-tests are added
+        - label: Environment variables are added to external services (e.g. DigitalOcean)
+        - label: Documentation is updated
+        - label: Swagger annotations have been updated
+  - type: textarea
+    attributes:
+      label: Additional context (optional)
+      description: Add any other context about the feature here
