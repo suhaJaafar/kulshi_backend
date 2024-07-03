@@ -72,7 +72,6 @@ async function bootstrap() {
     new ValidationPipe({
       whitelist: true,
       transform: true,
-      forbidNonWhitelisted: true,
       exceptionFactory: (errors) => {
         const enhancedErrors: GenericValidationError[] = errors.map((err) => {
           return {
