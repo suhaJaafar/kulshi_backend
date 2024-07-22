@@ -15,3 +15,9 @@ declare interface FindManyResponse<T> {
   limit?: number;
   query?: string;
 }
+
+declare interface GenericError {
+  message: string | Array<object>;
+  error?: string;
+  statusCode: number;
+}

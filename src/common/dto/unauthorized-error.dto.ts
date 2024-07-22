@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 
-export class UnauthorizedErrorDto {
+export class UnauthorizedErrorDto implements GenericError {
   @ApiProperty({ default: "Unauthorized" })
   message: string;
 

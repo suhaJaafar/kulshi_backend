@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { FindOptionsRelations, Repository } from "typeorm";
 import { CreatePhoneNumberDto } from "@app/dto/create-phone-number.dto";
 import { UpdatePhoneNumberDto } from "@app/dto/update-phone-number.dto";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
@@ -59,7 +59,7 @@ export class PhoneNumbersService {
 
   findOneByPhoneNumber(
     phoneDto: PhoneDto,
-    relations?: string[],
+    relations?: FindOptionsRelations<PhoneNumber>,
   ): Promise<PhoneNumber | null> {
     return this.repo.findOne({
       where: {

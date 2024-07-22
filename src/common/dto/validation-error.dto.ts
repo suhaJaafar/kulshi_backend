@@ -74,7 +74,7 @@ export class GenericValidationError {
   }
 }
 
-export class ValidationErrorDto {
+export class ValidationErrorDto implements GenericError {
   @ApiProperty({
     type: [GenericValidationError],
     description: "An array of validation errors",
