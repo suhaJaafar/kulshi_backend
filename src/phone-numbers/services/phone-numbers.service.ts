@@ -97,16 +97,21 @@ export class PhoneNumbersService {
     activeUser: ActiveUserData,
     dto: VerifyOtpDto,
   ) {
-    const res = await this.messagingService.verifyOtp(dto);
-    if (res?.status !== "approved") throw new Error();
+    try {
+      const res = await this.messagingService.verifyOtp(dto);
+      if (res?.status !== "approved") throw new Error();
 
-    const phoneNumber = PhoneNumber.create({
-      countryCode: dto.countryCode,
-      phoneNumber: dto.phoneNumber,
-      phoneVerified: new Date(),
-    });
+      const phoneNumber = PhoneNumber.create({
+        countryCode: dto.countryCode,
+        phoneNumber: dto.phoneNumber,
+        phoneVerified: new Date(),
+      });
 
-    return this.usersService.updateOwnPhone(activeUser, phoneNumber);
+      return this.usersService.updateOwnPhone(activeUser, phoneNumber);
+    } catch (e) {
+      this.logger.error(e);
+      throw e;
+    }
   }
 
   async updateById(

@@ -211,7 +211,6 @@ export class ShopsController {
     @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<ShopDetailedDto> {
     const shop = await this.shopsService.getShopDetails(id);
-    if (!shop) throw new NotFoundException();
     await this.viewsService.recordViewOf([shop], "shop");
     return shop;
   }

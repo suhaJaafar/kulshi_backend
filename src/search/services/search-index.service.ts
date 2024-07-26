@@ -25,7 +25,7 @@ export class SearchIndexService {
   private faqsIndex: SearchIndex;
 
   constructor(
-    private readonly algoliaService: AlgoliaService,
+    algoliaService: AlgoliaService,
     private readonly shopsService: ShopsService,
     private readonly servicesService: ServicesService,
     private readonly bundlesService: BundlesService,
@@ -38,7 +38,9 @@ export class SearchIndexService {
   }
 
   async indexAllShops(): Promise<void> {
-    const allShops = await this.shopsService.find();
+    const allShops = await this.shopsService.find({
+      where: { active: true },
+    });
     const objectsToSave: ShopIndex[] = allShops.map(ShopIndex.fromEntity);
 
     await this.shopsIndex.clearObjects();
@@ -63,9 +65,7 @@ export class SearchIndexService {
       loadEagerRelations: false,
       relations: {
         shop: {
-          location: {
-            point: true,
-          },
+          location: true,
         },
       },
       select: {
@@ -75,16 +75,22 @@ export class SearchIndexService {
         summary: true,
         active: true,
         shop: {
+          id: true,
+          active: true,
           location: {
             point: true as any,
           },
         },
       },
+      where: {
+        active: true,
+        shop: {
+          active: true,
+        },
+      },
     });
     const objectsToSave = allServices
-      .map((service) => {
-        return ServiceIndex.fromEntity(service, service.shop.location);
-      })
+      .map((service) => ServiceIndex.fromEntity(service, service.shop.location))
       .filter(Boolean) as IServiceIndex[];
 
     await this.servicesIndex.clearObjects();
@@ -128,9 +134,7 @@ export class SearchIndexService {
       loadEagerRelations: false,
       relations: {
         shop: {
-          location: {
-            point: true,
-          },
+          location: true,
         },
       },
       select: {
@@ -140,9 +144,16 @@ export class SearchIndexService {
         price: true,
         active: true,
         shop: {
+          id: true,
           location: {
             point: true as any,
           },
+        },
+      },
+      where: {
+        active: true,
+        shop: {
+          active: true,
         },
       },
     });

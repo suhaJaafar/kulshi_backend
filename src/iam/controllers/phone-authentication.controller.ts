@@ -186,7 +186,7 @@ export class PhoneAuthenticationController {
     try {
       result = await this.messagingService.verifyOtp(verifyOtpDto);
     } catch (error) {
-      this.logger.error(`Failed to verify OTP: ${error}`);
+      this.logger.error(error);
       throw new BadRequestException(
         GenericValidationError.errorFrom({
           property: "otp",
@@ -211,7 +211,7 @@ export class PhoneAuthenticationController {
       throw new BadRequestException(
         GenericValidationError.errorFrom({
           property: "otp",
-          message: "Session expired, please try again",
+          message: "No purpose defined",
         }),
       );
     }
