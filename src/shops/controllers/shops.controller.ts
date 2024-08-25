@@ -47,7 +47,6 @@ import {
   ApiBody,
   ApiCreatedResponse,
   ApiForbiddenResponse,
-  ApiNotAcceptableResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
@@ -243,7 +242,6 @@ export class ShopsController {
   @ApiOkResponse({ type: ShopInfoDto })
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()
-  @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
   async update(
     @Body() dto: UpdateShopDto,

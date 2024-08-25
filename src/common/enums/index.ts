@@ -4,7 +4,6 @@ export * from "./common.enum";
 export * from "./faq.enum";
 export * from "./images.enum";
 export * from "./phone.enum";
-export * from "./redis.enum";
 export * from "./review.enum";
 export * from "./users.enum";
 export * from "./validation-types.enum";
