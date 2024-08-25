@@ -1,4 +1,4 @@
-FROM node:20-alpine as base
+FROM node:20-alpine AS base
 
 ARG PLATFORM_ADMIN_PANEL
 ARG PLATFORM_BACKEND
@@ -9,9 +9,11 @@ ENV PLATFORM_BACKEND=$PLATFORM_BACKEND
 ENV PLATFORM_FRONTEND=$PLATFORM_FRONTEND
 
 
-FROM base as builder
+FROM base AS builder
 
 ENV NODE_ENV=build
+# Disable husky
+ENV HUSKY=0
 
 COPY . /app
 WORKDIR /app
@@ -25,7 +27,7 @@ RUN pnpm run build
 RUN pnpm prune --prod
 RUN touch .env
 
-FROM base as production
+FROM base AS production
 
 ENV NODE_ENV=production
 
@@ -38,4 +40,4 @@ COPY --from=builder /app/.env /app/.env
 
 EXPOSE 8080
 
-CMD npx typeorm -d dist/db/data-source.js migration:run;node dist/src/main.js --max-old-space-size=500
+CMD ["npx", "typeorm", "-d", "dist/db/data-source.js", "migration:run", "&&", "node", "dist/src/main.js", "--max-old-space-size=500"]
