@@ -1,11 +1,13 @@
 ## Linked issue
 
+<!--
 A link to the issue that this PR addresses. If it closes the issue, use one of
 [Github's issue linking syntaxes](https://docs.github.com/en/issues/tracking-your-work-with-issues/linking-a-pull-request-to-an-issue#linking-a-pull-request-to-an-issue-using-a-keyword)
+-->
 
 ## Description
 
-A clear and concise description of the changes that this pull request making
+<!-- A clear and concise description of the changes that this pull request making -->
 
 ## Quality checklist
 
@@ -20,4 +22,4 @@ A clear and concise description of the changes that this pull request making
 
 ## Additional context (optional)
 
-Add any other context about the feature here. Remove this section if not needed.
+<!-- Add any other context about the feature here. Remove this section if not needed. -->

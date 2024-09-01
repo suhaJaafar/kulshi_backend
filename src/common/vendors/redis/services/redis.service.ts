@@ -20,9 +20,9 @@ export class RedisService
 
   onApplicationBootstrap(): any {
     this.redisClient = new Redis({
-      host: this.configService.get("REDIS_HOST") ?? "",
-      password: this.configService.get("REDIS_PASSWORD") ?? "",
-      port: +this.configService.get("REDIS_PORT") ?? 0,
+      host: this.configService.getOrThrow("REDIS_HOST") ?? "",
+      password: this.configService.getOrThrow("REDIS_PASSWORD") ?? "",
+      port: +this.configService.getOrThrow("REDIS_PORT") ?? 0,
     }).on("error", (e) => this.logger.error(e));
   }
 

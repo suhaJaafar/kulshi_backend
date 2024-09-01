@@ -16,7 +16,7 @@ export class ShopRequestsNotificationService {
   ) {}
 
   async sendApprovalEmailNotification(shopRequest: ShopRequest): Promise<void> {
-    const nodeEnv = this.config.get("NODE_ENV");
+    const nodeEnv = this.config.getOrThrow("NODE_ENV");
     const isDev = nodeEnv === "development";
     if (isDev) return;
     const title =
@@ -45,7 +45,7 @@ export class ShopRequestsNotificationService {
   }
 
   async sendApprovalSMSNotification(shopRequest: ShopRequest): Promise<void> {
-    const nodeEnv = this.config.get("NODE_ENV");
+    const nodeEnv = this.config.getOrThrow("NODE_ENV");
     const isDev = nodeEnv === "development";
     if (isDev) return;
     try {
@@ -73,7 +73,7 @@ export class ShopRequestsNotificationService {
   async sendRejectionEmailNotification(
     shopRequest: ShopRequest,
   ): Promise<void> {
-    const nodeEnv = this.config.get("NODE_ENV");
+    const nodeEnv = this.config.getOrThrow("NODE_ENV");
     const isDev = nodeEnv === "development";
     if (isDev) return;
     try {
@@ -102,7 +102,7 @@ export class ShopRequestsNotificationService {
   }
 
   async sendRejectionSMSNotification(shopRequest: ShopRequest): Promise<void> {
-    const nodeEnv = this.config.get("NODE_ENV");
+    const nodeEnv = this.config.getOrThrow("NODE_ENV");
     const isDev = nodeEnv === "development";
     if (isDev) return;
     try {
