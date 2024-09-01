@@ -4,6 +4,7 @@ import { GeolocationDto } from "@app/dto/geolocation.dto";
 import { PhoneNumberDto } from "@app/dto/phone-number.dto";
 import { ImageDto } from "@app/dto/image.dto";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
+import { FcmTokenDto } from "@app/dto/fcm-token-dto";
 
 export class UserProfileDto extends PickType(User, [
   "id",
@@ -25,6 +26,9 @@ export class UserProfileDto extends PickType(User, [
   @ApiProperty({ type: ImageDto, nullable: true })
   image?: ImageDto;
 
+  @ApiProperty({ type: FcmTokenDto, nullable: true, isArray: true })
+  fcmTokens?: FcmTokenDto[];
+
   static get Select(): FindOptionsSelect<User> {
     return {
       id: true,
@@ -37,6 +41,7 @@ export class UserProfileDto extends PickType(User, [
       phoneNumber: PhoneNumberDto.Select,
       image: ImageDto.Select,
       shop: { id: true },
+      fcmTokens: FcmTokenDto.Select,
     };
   }
 
@@ -46,6 +51,7 @@ export class UserProfileDto extends PickType(User, [
       phoneNumber: true,
       image: true,
       shop: true,
+      fcmTokens: true,
     };
   }
 
@@ -62,6 +68,7 @@ export class UserProfileDto extends PickType(User, [
       phoneNumber:
         entity.phoneNumber && PhoneNumberDto.fromEntity(entity.phoneNumber),
       image: entity.image && ImageDto.fromEntity(entity.image),
+      fcmTokens: entity.fcmTokens?.map(FcmTokenDto.fromEntity) ?? [],
     };
   }
 }

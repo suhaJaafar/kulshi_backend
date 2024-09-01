@@ -55,4 +55,8 @@ export class AppController {
       lang,
     };
   }
+
+  @Get("test")
+  @Render("test")
+  async test() {}
 }

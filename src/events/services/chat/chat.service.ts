@@ -48,6 +48,7 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 import { OrderSnapshotServiceDto } from "../../../orders/dto/order-snapshot-service.dto";
 import { OrderSnapshotBundleDto } from "../../../orders/dto/order-snapshot-bundle.dto";
 import { Shop } from "@app/entities/shop.entity";
+import { NotificationsService } from "../../../notifications/notifications.service";
 
 @Injectable()
 export class ChatService {
@@ -63,6 +64,7 @@ export class ChatService {
     private readonly imagesService: ImagesService,
     private readonly cloudinaryService: CloudinaryService,
     private readonly dbTransactionService: DbTransactionService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   async findConversationById(
@@ -277,6 +279,7 @@ export class ChatService {
     chatMessage.content = dto.content;
 
     const newMessage = await this.messageRepo.save(chatMessage);
+    await this.notificationsService.sendNotification(newMessage, activeUser);
     return ChatMessageDto.fromEntity(newMessage);
   }
 

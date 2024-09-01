@@ -45,6 +45,7 @@ import { SupportModule } from "./support/support.module";
 import { UnitsModule } from "./units/units.module";
 import { UsersModule } from "./users/users.module";
 import { ViewsModule } from "./views/views.module";
+import { NotificationsModule } from "./notifications/notifications.module";
 
 @Module({
   imports: [
@@ -93,6 +94,7 @@ import { ViewsModule } from "./views/views.module";
     MessagingModule,
     SupportModule,
     EventsModule,
+    NotificationsModule,
   ],
   controllers: [AdminController, AppController, SearchController],
   providers: [AdminService, DbTransactionService],

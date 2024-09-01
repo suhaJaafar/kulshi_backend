@@ -6,4 +6,5 @@ export class CreateUserDto extends PickType(User, [
   "familyName",
   "gender",
   "email",
+  "fcmTokens",
 ]) {}
