@@ -21,10 +21,9 @@ export class GoogleService {
   }
 
   private initGoogle(frontendUrl?: string) {
-    const clientId = this.configService.get<string>("GOOGLE_CLIENT_ID");
-    const clientSecret = this.configService.get<string>("GOOGLE_CLIENT_SECRET");
-    const platformFrontend =
-      this.configService.get<string>("PLATFORM_FRONTEND");
+    const clientId = this.configService.getOrThrow("GOOGLE_CLIENT_ID");
+    const clientSecret = this.configService.getOrThrow("GOOGLE_CLIENT_SECRET");
+    const platformFrontend = this.configService.getOrThrow("PLATFORM_FRONTEND");
     return new OAuth2Client(
       clientId,
       clientSecret,

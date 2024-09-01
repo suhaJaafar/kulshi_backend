@@ -7,6 +7,7 @@ on:
 
 jobs:
   deploy:
+    environment: production
     runs-on: ubuntu-latest
 
     steps:
@@ -27,3 +28,9 @@ jobs:
         run: |
           IMAGE_NAME=ghcr.io/sudogists/kulshi-backend
           docker buildx build --platform linux/amd64 -t ${IMAGE_NAME}:latest -t ${IMAGE_NAME}:1.1.${{ github.run_number }} --push .
+
+      - name: Deploy image in DigitalOcean
+        uses: digitalocean/app_action/deploy@v2
+        with:
+          app_name: kulshi-backend
+          token: ${{ secrets.DIGITAL_OCEAN_TOKEN }}

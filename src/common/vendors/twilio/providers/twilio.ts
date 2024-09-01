@@ -39,8 +39,8 @@ export const TwilioNotifyProvider: Provider = {
   provide: TWILIO_NOTIFY_PROVIDER,
   useFactory: (configService: ConfigService) => {
     return new Twilio(
-      configService.get("TWILIO_ACCOUNT_SID"),
-      configService.get("TWILIO_AUTH_TOKEN"),
+      configService.getOrThrow("TWILIO_ACCOUNT_SID"),
+      configService.getOrThrow("TWILIO_AUTH_TOKEN"),
     );
   },
   inject: [ConfigService],

@@ -7,9 +7,9 @@ export const Google: Provider = {
   provide: GOOGLE_PROVIDER,
   inject: [ConfigService],
   useFactory: (configService: ConfigService) => {
-    const clientId = configService.get<string>("GOOGLE_CLIENT_ID");
-    const clientSecret = configService.get<string>("GOOGLE_CLIENT_SECRET");
-    const redirectUri = configService.get<string>("PLATFORM_FRONTEND");
+    const clientId = configService.getOrThrow("GOOGLE_CLIENT_ID");
+    const clientSecret = configService.getOrThrow("GOOGLE_CLIENT_SECRET");
+    const redirectUri = configService.getOrThrow("PLATFORM_FRONTEND");
     return new OAuth2Client(clientId, clientSecret, redirectUri);
   },
 };
