@@ -56,8 +56,8 @@ import { UpdateOrderStatusDto } from "@app/dto/update-order-status-details.dto";
 
 @Controller("chat")
 @ApiTags(Tag.Chat)
-// @Roles(UserRole.User)
-// @Auth(AuthType.Bearer, AuthType.Cookie)
+@Roles(UserRole.User)
+@Auth(AuthType.Bearer, AuthType.Cookie)
 @Auth(AuthType.None)
 @ApiInternalServerErrorGenericResponse()
 @ApiUnauthorizedGenericResponse()

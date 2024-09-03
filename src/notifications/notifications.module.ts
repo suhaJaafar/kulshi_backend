@@ -7,12 +7,7 @@ import { User } from "@app/entities/user.entity";
 import { Notification } from "./entities/notification.entity";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Notification, User]),
-    UsersModule,
-
-    // forwardRef(() => OrdersModule),
-  ],
+  imports: [TypeOrmModule.forFeature([Notification, User]), UsersModule],
   controllers: [NotificationsController],
   providers: [NotificationsService],
   exports: [NotificationsService],
