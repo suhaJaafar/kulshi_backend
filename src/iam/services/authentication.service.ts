@@ -12,13 +12,13 @@ import { User } from "@app/entities/user.entity";
 import { jwtConfig as jwtConfiguration } from "@app/configs";
 import { RefreshTokenDto } from "@app/dto/refresh-token.dto";
 import { UsersService } from "@app/services/users.service";
-import { RefreshTokenIdsStorage } from "../storage/refresh-token-ids.storage";
 import {
   ACCESS_TOKEN_COOKIE_NAME,
   REFRESH_TOKEN_COOKIE_NAME,
 } from "@app/constants";
 import { extractTokenFromHeader } from "src/common/utils/access-token.util";
 import { CookieOptions, Request, Response } from "express";
+import { RedisService } from "@app/vendors/redis";
 
 @Injectable()
 export class AuthenticationService {
@@ -40,7 +40,7 @@ export class AuthenticationService {
     private readonly jwtConfig: ConfigType<typeof jwtConfiguration>,
     private readonly jwtService: JwtService,
     private readonly usersService: UsersService,
-    private readonly refreshTokenIdsStorage: RefreshTokenIdsStorage,
+    private readonly redisService: RedisService,
   ) {}
 
   async generateTokens(user: User) {
@@ -60,7 +60,7 @@ export class AuthenticationService {
         },
       ),
     ]);
-    await this.refreshTokenIdsStorage.insert(user.id, refreshToken);
+    await this.redisService.set(user.id, refreshToken, "RefreshToken");
     return { accessToken, refreshToken };
   }
 
@@ -77,16 +77,15 @@ export class AuthenticationService {
     const user = await this.usersService.findOneById(sub);
     if (!user) throw new UnauthorizedException();
 
-    const isValid = await this.refreshTokenIdsStorage.validate(
+    const storedRefreshToken = await this.redisService.get(
       user.id,
-      refreshTokenDto.refreshToken,
+      "RefreshToken",
     );
-
-    if (isValid) {
-      await this.refreshTokenIdsStorage.invalidate(user.id);
-    } else {
-      throw new Error("Refresh token is invalid");
+    if (storedRefreshToken !== refreshTokenDto.refreshToken) {
+      throw new UnauthorizedException("Invalid refresh token");
     }
+
+    await this.redisService.delete(user.id, "RefreshToken");
 
     return this.generateTokens(user);
   }
@@ -97,7 +96,7 @@ export class AuthenticationService {
 
     const userTicket = this.jwtService.decode(cookieToken ?? bearerToken);
     if (userTicket !== null && typeof userTicket !== "string") {
-      await this.refreshTokenIdsStorage.invalidate(userTicket.sub);
+      await this.redisService.delete(userTicket.sub, "RefreshToken");
     } else {
       throw new BadRequestException();
     }

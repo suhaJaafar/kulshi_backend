@@ -19,8 +19,8 @@ export function mailConfigFactory(config: ConfigService): MailerOptions {
       port: 587,
       secure: false,
       auth: {
-        user: config.get("MAIL_USER"),
-        pass: config.get("MAIL_PASSWORD"),
+        user: config.getOrThrow("MAIL_USER"),
+        pass: config.getOrThrow("MAIL_PASSWORD"),
       },
     },
     defaults: {

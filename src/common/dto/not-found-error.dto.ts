@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 
-export class NotFoundErrorDto {
+export class NotFoundErrorDto implements GenericError {
   @ApiProperty({ default: "Not Found" })
   message: string;
 

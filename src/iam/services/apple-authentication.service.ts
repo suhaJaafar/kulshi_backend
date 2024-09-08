@@ -166,7 +166,7 @@ export class AppleAuthenticationService implements OnModuleInit {
 
   private async verifyAuthorizationToken(idToken: string) {
     try {
-      const clientId = this.configService.getOrThrow<string>("APPLE_CLIENT_ID");
+      const clientId = this.configService.getOrThrow("APPLE_CLIENT_ID");
       return await verifyAppleToken({ idToken, clientId });
     } catch (error) {
       this.logger.error(error);

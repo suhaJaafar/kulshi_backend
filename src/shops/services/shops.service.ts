@@ -243,9 +243,13 @@ export class ShopsService {
 
       // Check if services now have a category that is not in the shop's categories
       if (shop.services?.length) {
-        if (!shop.categories?.length) {
-          throw new NotAcceptableException(
-            "Shop has services, therefore, it must have at least one category",
+        if (!changes.categories.length) {
+          throw new BadRequestException(
+            GenericValidationError.errorFrom({
+              property: "categoriesIds",
+              message:
+                "Shop has services, therefore, it must have at least one category",
+            }),
           );
         }
         changes.services = shop.services.map((service) => {

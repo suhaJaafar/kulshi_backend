@@ -54,7 +54,12 @@ export class SupportRequestDto {
 
   @IsEnum(PhoneChannel)
   @IsOptional()
-  @ApiProperty({ enum: PhoneChannel, default: PhoneChannel.Sms })
+  @ApiProperty({
+    enum: PhoneChannel,
+    default: PhoneChannel.Sms,
+    nullable: true,
+    required: false,
+  })
   @ValidateIf((o: SupportRequestDto) => !o.email || !!o.channel)
   @Transform((v) => v.value.trim() ?? null)
   channel?: PhoneChannel;

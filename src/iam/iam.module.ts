@@ -24,7 +24,6 @@ import { UsersModule } from "../users/users.module";
 import { PhoneNumbersModule } from "../phone-numbers/phone-numbers.module";
 import { GoogleAccountsModule } from "../accounts/google-accounts.module";
 import { FacebookAccountsModule } from "../accounts/facebook-accounts.module";
-import { RefreshTokenIdsStorage } from "./storage/refresh-token-ids.storage";
 import { GoogleAuthenticationController } from "./controllers/google-authentication.controller";
 import { PhoneAuthenticationController } from "./controllers/phone-authentication.controller";
 import { AuthenticationController } from "./controllers/authentication.controller";
@@ -57,7 +56,6 @@ import { AppleAuthenticationService } from "@app/services/apple-authentication.s
     { provide: APP_GUARD, useClass: RolesGuard },
     GoogleAuthenticationService,
     IdentityService,
-    RefreshTokenIdsStorage,
     AccessTokenGuard,
     CookieAuthGuard,
     DbTransactionService,

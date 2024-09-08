@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 
-export class ConflictErrorDto {
+export class ConflictErrorDto implements GenericError {
   @ApiProperty({ default: "Conflict" })
   message: string;
 

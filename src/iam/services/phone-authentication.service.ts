@@ -54,7 +54,7 @@ export class PhoneAuthenticationService {
   ): Promise<AuthTokensDto> {
     const phoneNumber = await this.phoneNumbersService.findOneByPhoneNumber(
       phoneDto,
-      ["user"],
+      { user: true },
     );
     if (!phoneNumber?.user) {
       throw new BadRequestException(

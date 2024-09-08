@@ -12,7 +12,6 @@ import {
 } from "@nestjs/common";
 import { CookieOptions, Request, Response } from "express";
 import { ApiBody, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { JwtService } from "@nestjs/jwt";
 import {
   ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
@@ -27,7 +26,6 @@ import {
 import { AuthenticationService } from "@app/services/authentication.service";
 import { RefreshTokenDto } from "@app/dto/refresh-token.dto";
 import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
-import { RefreshTokenIdsStorage } from "../storage/refresh-token-ids.storage";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Controller("authentication")
@@ -36,23 +34,7 @@ import { GenericValidationError } from "@app/dto/validation-error.dto";
 export class AuthenticationController {
   logger = new Logger(AuthenticationController.name);
 
-  cookieOptions: CookieOptions = {
-    httpOnly: true,
-    signed: true,
-    secure: true,
-    sameSite: false,
-  };
-  expiredCookieOptions: CookieOptions = {
-    ...this.cookieOptions,
-    maxAge: 0,
-    expires: new Date(2000, 1, 1),
-  };
-
-  constructor(
-    private readonly refreshTokenIdsStorage: RefreshTokenIdsStorage,
-    private readonly authService: AuthenticationService,
-    private readonly jwtService: JwtService,
-  ) {}
+  constructor(private readonly authService: AuthenticationService) {}
 
   @Post("logout")
   @HttpCode(HttpStatus.OK)

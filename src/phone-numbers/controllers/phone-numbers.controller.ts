@@ -56,7 +56,7 @@ export class PhoneNumbersController {
   @HttpCode(HttpStatus.ACCEPTED)
   @Roles(UserRole.User)
   @ApiOperation({
-    summary: "Create phone number",
+    summary: "Update user's phone number",
     operationId: "updateOwnPhone",
   })
   @ApiBody({ type: PhoneDto })

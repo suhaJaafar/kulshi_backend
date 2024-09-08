@@ -41,9 +41,9 @@ export class ChatEmitEvents implements Record<EmitEvents, any> {
 }
 
 export class ChatEventsDto {
-  @ApiProperty({ enum: ListenEvents, enumName: "ChatEmitEvents" })
+  @ApiProperty({ enum: ListenEvents, enumName: "ChatListenEvents" })
   listenEvent: ListenEvents;
 
-  @ApiProperty({ enum: EmitEvents, enumName: "ChatListenEvents" })
+  @ApiProperty({ enum: EmitEvents, enumName: "ChatEmitEvents" })
   emitEvent: EmitEvents;
 }

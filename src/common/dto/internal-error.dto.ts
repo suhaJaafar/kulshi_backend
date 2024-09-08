@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 
-export class InternalErrorDto {
+export class InternalErrorDto implements GenericError {
   @ApiProperty()
   message: string;
 

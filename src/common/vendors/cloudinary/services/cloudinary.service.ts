@@ -27,9 +27,7 @@ export class CloudinaryService {
            *  @see https://cloudinary.com/documentation/moderate_assets#multiple_moderations
            */
           // moderation: "webpurify|perception_point",
-          folder:
-            this.configService.get<string>("CLOUDINARY_CLOUD_FOLDER") ??
-            "kulshi",
+          folder: this.configService.getOrThrow("CLOUDINARY_CLOUD_FOLDER"),
           resource_type: "image",
         },
         (error, result) => {
