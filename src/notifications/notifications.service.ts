@@ -1,147 +1,99 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { firebaseAdmin } from "../firebase.config";
-import { UserDto } from "@app/dto/user.dto";
 import { ChatMessage } from "@app/entities/chat-message.entity";
-import { UsersService } from "@app/services/users.service";
-import { Notification } from "./entities/notification.entity";
+import { UserDevice } from "./entities/user-device.entity";
 import { IsNull, Not, Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "@app/entities/user.entity";
-// import { CloudinaryService } from "@app/vendors/cloudinary";
-// import { DbTransactionService } from "@app/services/db-transaction.service";
+import { ChatParticipantType } from "../common/enums/chat.enum";
+import {
+  BroadcastNotificationDto,
+  SaveUserDeviceDto,
+  SendNotificationDto,
+} from "./dto/user-device.dto";
+import { UserDeviceDetailsDto } from "./dto/user-device-details.dto";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class NotificationsService {
   private readonly logger = new Logger(NotificationsService.name);
 
   constructor(
-    @InjectRepository(Notification)
-    private readonly notificationRepo: Repository<Notification>,
+    @InjectRepository(UserDevice)
+    private readonly userDeviceRepo: Repository<UserDevice>,
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
-    private readonly usersService: UsersService,
-    // private readonly cloudinaryService: CloudinaryService,
-    // private readonly dbTransactionService: DbTransactionService,
   ) {}
 
-  async updateFcmToken(
+  async save(
+    saveUserDeviceDto: SaveUserDeviceDto,
     activeUser: ActiveUserData,
-    token: string | string[],
-  ): Promise<UserDto | any> {
-    const tokensArray = Array.isArray(token) ? token : [token];
-    const user = await this.usersService.findSelf(activeUser);
+  ): Promise<UserDeviceDetailsDto> {
+    const { ...userDeviceData } = saveUserDeviceDto;
+
+    const user = await this.userRepo.findOne({
+      where: { id: activeUser.sub },
+    });
+
     if (!user) {
-      throw new Error("User not found");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "userId",
+          message: `No user found matching the ID: ${user}`,
+        }),
+      );
     }
-    const userToken = await this.usersService.findOneById(activeUser.sub, {
-      relations: ["fcmTokens"],
-      select: {
-        id: true,
-        fcmTokens: {
-          id: true,
-          token: true,
-        },
-      },
+
+    const userDevice = this.userDeviceRepo.create({
+      ...userDeviceData,
+      user,
     });
 
-    user.fcmTokens = userToken?.fcmTokens || [];
-
-    const existingTokenStrings =
-      user?.fcmTokens?.map((fcmToken) => fcmToken.token) || [];
-    const newTokens = tokensArray.filter(
-      (token) => !existingTokenStrings.includes(token),
-    );
-    const newFcmTokenEntities = newTokens.map((token) =>
-      Notification.create({ token }),
-    );
-    const updatedTokens = [...(user?.fcmTokens || []), ...newFcmTokenEntities];
-    await this.usersService.update(activeUser.sub, {
-      fcmTokens: updatedTokens,
-    });
-
-    return user;
+    const saved = await this.userDeviceRepo.save(userDevice);
+    return UserDeviceDetailsDto.fromEntity(saved);
   }
 
-  findAll() {
-    return `This action returns all notifications`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} notification`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} notification`;
-  }
-
-  async sendTestNotification(registrationToken: string) {
-    const message = {
-      notification: {
-        title: "Test Notification",
-        body: "This is a test notification sent from NestJS",
-      },
-      token: registrationToken,
-    };
-
+  public async sendNotification(message: ChatMessage): Promise<void> {
     try {
-      const response = await firebaseAdmin.messaging().send(message);
-      console.log("Successfully sent message:", response);
-    } catch (error) {
-      console.error("Error sending message:", error);
-    }
-  }
+      let receiverId: string | undefined;
 
-  public async sendNotification(
-    message: ChatMessage,
-    activeUser: ActiveUserData,
-  ): Promise<void> {
-    try {
-      const activeReceiver = await this.usersService.findSelf(activeUser);
-
-      if (!activeReceiver) {
-        throw new Error("User not found");
+      if (message.participantType === ChatParticipantType.User) {
+        receiverId = message.conversation.shop?.user?.id;
+      } else if (message.participantType === ChatParticipantType.Shop) {
+        receiverId = message.conversation.user?.id;
       }
 
-      const receiverToken = await this.usersService.findOneById(
-        activeUser.sub,
-        {
-          relations: ["fcmTokens"],
-          select: {
-            id: true,
-            fcmTokens: {
-              id: true,
-              token: true,
-            },
-          },
-        },
-      );
-
-      if (
-        !receiverToken ||
-        !receiverToken.fcmTokens ||
-        receiverToken.fcmTokens.length === 0
-      ) {
+      if (!receiverId) {
+        this.logger.error("Receiver not found for the conversation");
         return;
       }
 
-      // Extract the actual token strings from the FcmToken entities
-      const tokens = receiverToken.fcmTokens.map(
-        (tokenEntity) => tokenEntity.token,
-      );
+      const userDevices = await this.userDeviceRepo.find({
+        where: { user: { id: receiverId } },
+        select: { token: true },
+      });
 
-      const payload = {
+      if (userDevices.length === 0) {
+        this.logger.warn("No FCM tokens found for the receiver");
+        return;
+      }
+
+      const tokens = userDevices.map((device) => device.token);
+
+      // Create an instance of SendNotificationDto
+      const notificationDto = new SendNotificationDto();
+      notificationDto.title = `New message from ${message.user?.givenName}`;
+      notificationDto.body = message.content ?? "You have a new message";
+
+      const messagePayload = {
         notification: {
-          title: `New message from ${message.user?.givenName}`,
-          body: message.content ?? "",
+          title: notificationDto.title,
+          body: notificationDto.body,
         },
         data: {
           conversationId: message.conversation.id.toString(),
           senderId: message.user?.id?.toString() ?? "",
         },
-      };
-
-      const messagePayload = {
-        ...payload,
         tokens,
       };
 
@@ -149,6 +101,7 @@ export class NotificationsService {
         .messaging()
         .sendEachForMulticast(messagePayload);
 
+      // Handle failures
       if (response.failureCount > 0) {
         response.responses.forEach((resp) => {
           if (!resp.success) {
@@ -170,7 +123,7 @@ export class NotificationsService {
       where: {
         fcmTokens: { token: Not(IsNull()) },
       },
-      relations: ["fcmTokens"],
+      relations: { fcmTokens: true },
       select: {
         id: true,
         fcmTokens: {
@@ -181,7 +134,9 @@ export class NotificationsService {
     });
   }
 
-  async sendBroadcastNotification(title: string, body: string): Promise<void> {
+  async sendBroadcastNotification(
+    broadcastNotificationDto: BroadcastNotificationDto,
+  ): Promise<void> {
     try {
       const users = await this.findAllUsersWithFcmTokens();
 
@@ -201,12 +156,8 @@ export class NotificationsService {
         return;
       }
 
-      // Build the notification payload
       const payload = {
-        notification: {
-          title,
-          body,
-        },
+        notification: broadcastNotificationDto,
       };
 
       const messagePayload = {
@@ -228,8 +179,6 @@ export class NotificationsService {
             );
           }
         });
-      } else {
-        this.logger.log("Broadcast notification sent successfully.");
       }
     } catch (error) {
       this.logger.error("Error sending broadcast notification", error);

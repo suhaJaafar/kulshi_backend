@@ -4,10 +4,10 @@ import { NotificationsController } from "./notifications.controller";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { UsersModule } from "../users/users.module";
 import { User } from "@app/entities/user.entity";
-import { Notification } from "./entities/notification.entity";
+import { UserDevice } from "./entities/user-device.entity";
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Notification, User]), UsersModule],
+  imports: [TypeOrmModule.forFeature([UserDevice, User]), UsersModule],
   controllers: [NotificationsController],
   providers: [NotificationsService],
   exports: [NotificationsService],

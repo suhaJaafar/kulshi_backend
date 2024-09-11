@@ -17,10 +17,9 @@ import { UsersModule } from "../users/users.module";
 import { ChatController } from "./controllers/chat/chat.controller";
 import { EventsGateway } from "./events.gateway";
 import { ChatService } from "./services/chat/chat.service";
-import { Notification } from "../notifications/entities/notification.entity";
+import { UserDevice } from "../notifications/entities/user-device.entity";
 import { NotificationsModule } from "../notifications/notifications.module";
 
-//test resolve conflict error.
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -28,7 +27,7 @@ import { NotificationsModule } from "../notifications/notifications.module";
       ChatMessage,
       OrderStatus,
       Order,
-      Notification,
+      UserDevice,
     ]),
     JwtModule.registerAsync(jwtConfig.asProvider()),
     ConfigModule.forFeature(jwtConfig),

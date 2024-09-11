@@ -32,7 +32,7 @@ import { Order } from "@app/entities/order.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { AppleAccount } from "@app/entities/apple-account.entity";
-import { Notification } from "../../notifications/entities/notification.entity";
+import { UserDevice } from "../../notifications/entities/user-device.entity";
 
 type Relations = keyof Pick<
   User,
@@ -177,11 +177,11 @@ export class User {
   })
   chatMessages?: ChatMessage[];
 
-  @OneToMany(() => Notification, (notification) => notification.user, {
+  @OneToMany(() => UserDevice, (userDevice) => userDevice.user, {
     nullable: true,
     cascade: true,
   })
-  fcmTokens?: Notification[];
+  fcmTokens?: UserDevice[];
 
   @CreateDateColumn()
   @ApiProperty()
