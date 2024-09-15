@@ -44,14 +44,13 @@ export class Order {
   @Column({ nullable: true })
   @IsString()
   @IsOptional()
-  @ApiProperty({ nullable: true })
+  @ApiProperty({ nullable: true, required: false })
   terminationReason?: string;
 
-  @Column({ nullable: true })
+  @Column()
   @IsString()
-  @IsOptional()
-  @ApiProperty({ nullable: true })
-  description?: string;
+  @ApiProperty()
+  description: string;
 
   @Column({ type: "jsonb" })
   @ApiProperty({ type: OrderSnapshotDto })

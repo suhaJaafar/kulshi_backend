@@ -7,6 +7,7 @@ import {
   HttpStatus,
   NotFoundException,
   Param,
+  ParseBoolPipe,
   Patch,
   Post,
   Query,
@@ -19,6 +20,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 import { ServicesService } from "@app/services/services.service";
@@ -105,12 +107,15 @@ export class ServicesController {
     summary: "Get own shop services",
     operationId: "getOwnShopServices",
   })
+  @ApiQuery({ name: "withInactive", type: Boolean, required: false })
   @ApiOkResponse({ type: ServiceDto, isArray: true })
   @ApiUnauthorizedGenericResponse()
   getOwnShopServices(
     @ActiveUser() user: ActiveUserData,
+    @Query("withInactive", new ParseBoolPipe({ optional: true }))
+    withInactive = true,
   ): Promise<ServiceDto[]> {
-    return this.servicesService.findOwnShopServices(user);
+    return this.servicesService.findOwnShopServices(user, withInactive);
   }
 
   @Patch("by-id/:id")

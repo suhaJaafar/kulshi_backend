@@ -13,3 +13,4 @@ export * from "./api-unauthorized-generic.decorator";
 export * from "./auth.decorator";
 export * from "./roles.decorator";
 export * from "./api-private.decorator";
+export * from "./is-greater-than.decorator";

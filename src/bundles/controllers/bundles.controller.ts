@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Param,
+  ParseBoolPipe,
   Patch,
   Post,
   Query,
@@ -17,6 +18,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
 import { BundlesService } from "@app/services/bundles.service";
@@ -95,21 +97,6 @@ export class BundlesController {
     return this.bundlesService.findAll(params);
   }
 
-  @Get("owned")
-  @Roles(UserRole.Shop)
-  @ApiOperation({
-    summary: "Get all owned bundles",
-    operationId: "getOwnedBundles",
-  })
-  @ApiOkResponse({ type: BundleDto, isArray: true })
-  @ApiNotAcceptableResponse()
-  @ApiUnauthorizedGenericResponse()
-  async getOwnedBundles(
-    @ActiveUser() user: ActiveUserData,
-  ): Promise<BundleDto[]> {
-    return this.bundlesService.findOwnedBundles(user);
-  }
-
   @Get("by-id/:id")
   @Auth(AuthType.None)
   @ApiOperation({
@@ -129,16 +116,21 @@ export class BundlesController {
   }
 
   @Get("owned")
-  @Auth(AuthType.Cookie, AuthType.Bearer)
   @Roles(UserRole.Shop)
+  @Auth(AuthType.Cookie, AuthType.Bearer)
   @ApiOperation({
     summary: "Get own shop bundles",
     operationId: "getOwnShopBundles",
   })
+  @ApiQuery({ name: "withInactive", type: Boolean, required: false })
   @ApiOkResponse({ type: BundleDto, isArray: true })
   @ApiUnauthorizedGenericResponse()
-  getOwnShopServices(@ActiveUser() user: ActiveUserData): Promise<BundleDto[]> {
-    return this.bundlesService.findOwnShopBundles(user);
+  getOwnShopServices(
+    @ActiveUser() user: ActiveUserData,
+    @Query("withInactive", new ParseBoolPipe({ optional: true }))
+    withInactive = true,
+  ): Promise<BundleDto[]> {
+    return this.bundlesService.findOwnShopBundles(user, withInactive);
   }
 
   @Delete("by-id/:id")

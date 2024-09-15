@@ -202,20 +202,6 @@ export class BundlesService {
     return { data: bundlesToReturn, total, offset, limit };
   }
 
-  async findOwnedBundles(activeUser: ActiveUserData): Promise<BundleDto[]> {
-    const shop = await this.shopsService.findOneByUserId(activeUser.sub, {
-      select: { bundles: BundleDto.Select },
-      relations: { bundles: BundleDto.Relations },
-    });
-    if (!shop) {
-      throw new NotAcceptableException(
-        "Could not find a shop linked to the authorized user",
-      );
-    }
-
-    return shop.bundles?.map(BundleDto.fromEntity) ?? [];
-  }
-
   async findOneById(id: number): Promise<BundleDto> {
     const bundle = await this.repo.findOne({
       where: { id },
@@ -230,9 +216,13 @@ export class BundlesService {
     return BundleDto.fromEntity(bundle);
   }
 
-  async findOwnShopBundles(activeUser: ActiveUserData): Promise<BundleDto[]> {
-    const services = await this.repo.find({
+  async findOwnShopBundles(
+    activeUser: ActiveUserData,
+    withInactive: boolean,
+  ): Promise<BundleDto[]> {
+    const bundles = await this.repo.find({
       where: {
+        active: withInactive ? undefined : true,
         shop: {
           user: { id: activeUser.sub },
         },
@@ -241,7 +231,7 @@ export class BundlesService {
       relations: BundleDto.Relations,
     });
 
-    return services.map(BundleDto.fromEntity);
+    return bundles.map(BundleDto.fromEntity);
   }
 
   async deleteById(id: number): Promise<void> {

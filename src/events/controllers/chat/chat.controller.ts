@@ -50,8 +50,8 @@ import {
   ChatConversationDto,
 } from "@app/dto/chat-conversation.dto";
 import { ChatConversationDetailedDto } from "@app/dto/chat-conversation-detailed.dto";
-import { CreateOrderDto } from "../../../orders/dto/create-order.dto";
-import { OrderSnapshotServiceDto } from "../../../orders/dto/order-snapshot-service.dto";
+import { CreateOrderDto } from "@app/dto/create-order.dto";
+import { OrderSnapshotServiceDto } from "@app/dto/order-snapshot-service.dto";
 import { UpdateOrderStatusDto } from "@app/dto/update-order-status-details.dto";
 
 @Controller("chat")

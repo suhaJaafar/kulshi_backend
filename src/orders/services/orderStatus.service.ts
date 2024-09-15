@@ -258,6 +258,26 @@ export class OrderStatusService {
     }
   }
 
+  async updateStatus(
+    data: UpdateOrderStatusDto,
+    activeUser: ActiveUserData,
+  ): Promise<OrderStatusDto> {
+    switch (data.status) {
+      case OrderStatusTypes.Accepted:
+        return this.acceptOrder(data.orderId, activeUser);
+      case OrderStatusTypes.Started:
+        return this.startOrder(data.orderId, activeUser);
+      case OrderStatusTypes.Completed:
+        return this.completedOrder(data.orderId, activeUser);
+      case OrderStatusTypes.Canceled:
+        return this.cancelOrder(activeUser, data);
+      case OrderStatusTypes.Rejected:
+        return this.rejectOrder(activeUser, data);
+      default:
+        throw new BadRequestException("Invalid order status.");
+    }
+  }
+
   private async verifyUserAndGetOrderStatus(
     orderId: string,
     activeUser: ActiveUserData,
@@ -335,25 +355,5 @@ export class OrderStatusService {
       );
 
     return latestOrderStatus;
-  }
-
-  async updateStatus(
-    data: UpdateOrderStatusDto,
-    activeUser: ActiveUserData,
-  ): Promise<OrderStatusDto> {
-    switch (data.status) {
-      case OrderStatusTypes.Accepted:
-        return this.acceptOrder(data.orderId, activeUser);
-      case OrderStatusTypes.Started:
-        return this.startOrder(data.orderId, activeUser);
-      case OrderStatusTypes.Completed:
-        return this.completedOrder(data.orderId, activeUser);
-      case OrderStatusTypes.Canceled:
-        return this.cancelOrder(activeUser, data);
-      case OrderStatusTypes.Rejected:
-        return this.rejectOrder(activeUser, data);
-      default:
-        throw new BadRequestException("Invalid order status.");
-    }
   }
 }
