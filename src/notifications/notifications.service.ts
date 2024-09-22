@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, Logger } from "@nestjs/common";
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  UnauthorizedException,
+} from "@nestjs/common";
 import { firebaseAdmin } from "../firebase.config";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { UserDevice } from "./entities/user-device.entity";
@@ -8,11 +13,10 @@ import { User } from "@app/entities/user.entity";
 import { ChatParticipantType } from "../common/enums/chat.enum";
 import {
   BroadcastNotificationDto,
-  SaveUserDeviceDto,
-  SendNotificationDto,
+  CreateUserDeviceDto,
 } from "./dto/user-device.dto";
-import { UserDeviceDetailsDto } from "./dto/user-device-details.dto";
-import { GenericValidationError } from "@app/dto/validation-error.dto";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { conflictBoundary } from "@app/utils";
 
 @Injectable()
 export class NotificationsService {
@@ -23,44 +27,60 @@ export class NotificationsService {
     private readonly userDeviceRepo: Repository<UserDevice>,
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
+    @InjectRepository(ChatConversation)
+    private readonly conversationRepo: Repository<ChatConversation>,
   ) {}
 
-  async save(
-    saveUserDeviceDto: SaveUserDeviceDto,
+  async registerDevice(
+    createUserDeviceDto: CreateUserDeviceDto,
     activeUser: ActiveUserData,
-  ): Promise<UserDeviceDetailsDto> {
-    const { ...userDeviceData } = saveUserDeviceDto;
+  ): Promise<UserDevice> {
+    const { ...userDeviceData } = createUserDeviceDto;
 
     const user = await this.userRepo.findOne({
       where: { id: activeUser.sub },
     });
 
     if (!user) {
-      throw new BadRequestException(
-        GenericValidationError.errorFrom({
-          property: "userId",
-          message: `No user found matching the ID: ${user}`,
-        }),
-      );
+      throw new UnauthorizedException();
     }
 
-    const userDevice = this.userDeviceRepo.create({
+    const userDevice = UserDevice.create({
       ...userDeviceData,
       user,
     });
 
-    const saved = await this.userDeviceRepo.save(userDevice);
-    return UserDeviceDetailsDto.fromEntity(saved);
+    try {
+      return await this.userDeviceRepo.save(userDevice);
+    } catch (e) {
+      conflictBoundary(e);
+      throw new InternalServerErrorException();
+    }
   }
 
-  public async sendNotification(message: ChatMessage): Promise<void> {
+  public async sendNotification(
+    message: ChatMessage,
+    conversationId: number,
+  ): Promise<void> {
     try {
       let receiverId: string | undefined;
+      const conversation = await this.conversationRepo.findOne({
+        where: { id: conversationId },
+        relations: {
+          user: { shop: true },
+          shop: { user: true },
+        },
+        select: {
+          id: true,
+          shop: { id: true, user: { id: true } },
+          user: { id: true },
+        },
+      });
 
       if (message.participantType === ChatParticipantType.User) {
-        receiverId = message.conversation.shop?.user?.id;
+        receiverId = conversation?.shop?.user?.id;
       } else if (message.participantType === ChatParticipantType.Shop) {
-        receiverId = message.conversation.user?.id;
+        receiverId = conversation?.user?.id;
       }
 
       if (!receiverId) {
@@ -80,26 +100,17 @@ export class NotificationsService {
 
       const tokens = userDevices.map((device) => device.token);
 
-      // Create an instance of SendNotificationDto
-      const notificationDto = new SendNotificationDto();
-      notificationDto.title = `New message from ${message.user?.givenName}`;
-      notificationDto.body = message.content ?? "You have a new message";
-
-      const messagePayload = {
+      const response = await firebaseAdmin.messaging().sendEachForMulticast({
         notification: {
-          title: notificationDto.title,
-          body: notificationDto.body,
+          title: `رسالة جديدة من  ${message.user?.givenName}`,
+          body: message.content ?? "لديك رسالة جديدة",
         },
         data: {
           conversationId: message.conversation.id.toString(),
           senderId: message.user?.id?.toString() ?? "",
         },
         tokens,
-      };
-
-      const response = await firebaseAdmin
-        .messaging()
-        .sendEachForMulticast(messagePayload);
+      });
 
       // Handle failures
       if (response.failureCount > 0) {
@@ -121,12 +132,12 @@ export class NotificationsService {
   async findAllUsersWithFcmTokens(): Promise<User[]> {
     return this.userRepo.find({
       where: {
-        fcmTokens: { token: Not(IsNull()) },
+        userDevices: { token: Not(IsNull()) },
       },
-      relations: { fcmTokens: true },
+      relations: { userDevices: true },
       select: {
         id: true,
-        fcmTokens: {
+        userDevices: {
           id: true,
           token: true,
         },
@@ -146,29 +157,20 @@ export class NotificationsService {
       }
 
       const tokens = users.flatMap((user) =>
-        (user.fcmTokens ?? [])
+        (user.userDevices ?? [])
           .map((tokenEntity) => tokenEntity.token)
-          .filter((token) => token !== undefined),
+          .filter(Boolean),
       );
 
       if (tokens.length === 0) {
         this.logger.log("No valid FCM tokens found.");
         return;
       }
-
-      const payload = {
-        notification: broadcastNotificationDto,
-      };
-
-      const messagePayload = {
-        ...payload,
-        tokens,
-      };
-
       // Send the notification
-      const response = await firebaseAdmin
-        .messaging()
-        .sendEachForMulticast(messagePayload);
+      const response = await firebaseAdmin.messaging().sendEachForMulticast({
+        notification: broadcastNotificationDto,
+        tokens,
+      });
 
       // Handle failures
       if (response.failureCount > 0) {

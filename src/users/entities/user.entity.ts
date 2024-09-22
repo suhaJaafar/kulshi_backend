@@ -181,7 +181,7 @@ export class User {
     nullable: true,
     cascade: true,
   })
-  fcmTokens?: UserDevice[];
+  userDevices?: UserDevice[];
 
   @CreateDateColumn()
   @ApiProperty()

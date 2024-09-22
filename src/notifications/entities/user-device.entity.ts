@@ -26,7 +26,7 @@ export class UserDevice {
   @IsOptional()
   token: string;
 
-  @ManyToOne(() => User, (user) => user.fcmTokens, {
+  @ManyToOne(() => User, (user) => user.userDevices, {
     nullable: true,
     onDelete: "SET NULL",
   })
@@ -35,6 +35,7 @@ export class UserDevice {
   @Column({
     type: "enum",
     enum: DeviceTypes,
+    enumName: "DeviceTypes",
   })
   @IsEnum(DeviceTypes)
   @ApiProperty({ enum: DeviceTypes, enumName: "DeviceTypes" })
@@ -43,7 +44,7 @@ export class UserDevice {
   @Column()
   @ApiProperty()
   @IsNotEmpty()
-  deviceModule: string;
+  deviceModel: string;
 
   @Column()
   @IsOptional()

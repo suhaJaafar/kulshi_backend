@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post } from "@nestjs/common";
+import { Body, Controller, Post } from "@nestjs/common";
 import { NotificationsService } from "./notifications.service";
 import {
   ApiBody,
@@ -9,6 +9,7 @@ import {
 import {
   ActiveUser,
   ApiBadRequestGenericResponse,
+  ApiConflictGenericResponse,
   ApiInternalServerErrorGenericResponse,
   ApiUnauthorizedGenericResponse,
   Auth,
@@ -17,43 +18,43 @@ import {
 import { AuthType, Tag, UserRole } from "@app/enums";
 import {
   BroadcastNotificationDto,
-  SaveUserDeviceDto,
+  CreateUserDeviceDto,
 } from "./dto/user-device.dto";
-import { UserDeviceDetailsDto } from "./dto/user-device-details.dto";
+import { UserDevice } from "./entities/user-device.entity";
 
 @Controller("notifications")
 @ApiTags(Tag.Notifications)
+@Auth(AuthType.Bearer, AuthType.Cookie)
 @ApiInternalServerErrorGenericResponse()
 export class NotificationsController {
   constructor(private readonly notificationsService: NotificationsService) {}
 
-  @Post("save-device-tokens")
-  @Auth(AuthType.Bearer, AuthType.Cookie)
-  @ApiUnauthorizedGenericResponse()
-  @Roles(UserRole.Admin)
+  @Post("user-devices")
+  @Roles(UserRole.User)
   @ApiOperation({
-    summary: "Create device tokens",
-    operationId: "createDeviceTokens",
+    summary: "Register user device",
+    operationId: "registerUserDevice",
   })
-  @ApiBody({ type: SaveUserDeviceDto })
-  @ApiCreatedResponse({ type: UserDeviceDetailsDto })
+  @ApiBody({ type: CreateUserDeviceDto })
+  @ApiCreatedResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  async saveDeviceToken(
-    @Body() dto: SaveUserDeviceDto,
+  @ApiConflictGenericResponse()
+  async registerUserDevice(
+    @Body() dto: CreateUserDeviceDto,
     @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<UserDeviceDetailsDto> {
-    return await this.notificationsService.save(dto, activeUser);
+  ): Promise<UserDevice> {
+    return await this.notificationsService.registerDevice(dto, activeUser);
   }
 
-  @Get("get-broadcast-notification")
-  @Auth(AuthType.None)
+  @Post("broadcast")
+  @Roles(UserRole.Admin)
   @ApiOperation({
-    summary: "Get broadcast notification",
-    operationId: "getBroadcasts",
+    summary: "Broadcast notification",
+    operationId: "broadcast",
   })
   @ApiUnauthorizedGenericResponse()
-  async sendBroadcastNotification(@Body() dto: BroadcastNotificationDto) {
+  async broadcast(@Body() dto: BroadcastNotificationDto) {
     await this.notificationsService.sendBroadcastNotification(dto);
   }
 }

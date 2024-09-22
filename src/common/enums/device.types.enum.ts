@@ -1,5 +1,5 @@
 export enum DeviceTypes {
-  Android = "ANDROID",
-  Iphone = "IPHONE",
-  Web = "WEB",
+  Android = "Android",
+  iPhone = "iPhone",
+  Web = "Web",
 }
