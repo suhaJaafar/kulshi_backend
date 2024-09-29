@@ -50,7 +50,7 @@ export class BannersService {
 
     newBanner.cover = KulImage.create({
       ownerType: ImageOwnerType.Banner,
-      url: uploadedImage.url,
+      url: uploadedImage.secure_url,
       publicId: uploadedImage.publicId,
     });
 
@@ -126,7 +126,7 @@ export class BannersService {
       }
       banner.cover = KulImage.create({
         ownerType: ImageOwnerType.Banner,
-        url: uploadedImage.url,
+        url: uploadedImage.secure_url,
         publicId: uploadedImage.publicId,
       });
     }

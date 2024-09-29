@@ -275,7 +275,7 @@ export class ServicesService {
         }
         if (service.cover) oldCover = service.cover;
         const cover = KulImage.create({
-          url: uploadedImage.url,
+          url: uploadedImage.secure_url,
           ownerType: ImageOwnerType.Service,
           publicId: uploadedImage.public_id,
         });

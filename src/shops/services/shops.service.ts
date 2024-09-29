@@ -359,7 +359,7 @@ export class ShopsService {
       newImages.push(
         KulImage.create({
           publicId: image.public_id,
-          url: image.url,
+          url: image.secure_url,
           ownerType: ImageOwnerType.Shop,
         }),
       );
