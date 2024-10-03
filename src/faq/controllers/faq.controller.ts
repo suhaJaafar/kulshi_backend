@@ -23,7 +23,10 @@ import { FaqService } from "@app/services/faq.service";
 import { CreateFaqDto } from "@app/dto/create-faq.dto";
 import { UpdateFaqDto } from "@app/dto/update-faq.dto";
 import { AuthType, Tag, UserRole } from "@app/enums";
-import { FindFaqsQueryDto } from "@app/dto/find-faqs-query.dto";
+import {
+  FindFaqsQueryDto,
+  FindManyFaqsDto,
+} from "@app/dto/find-faqs-query.dto";
 import {
   ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
@@ -57,6 +60,7 @@ export class FaqController {
   @Get()
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get faqs", operationId: "getFaqs" })
+  @ApiOkResponse({ type: FindManyFaqsDto })
   @ApiUnauthorizedGenericResponse()
   async findAll(
     @Query() params: FindFaqsQueryDto = {},
