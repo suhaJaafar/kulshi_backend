@@ -17,8 +17,9 @@ import { UsersModule } from "../users/users.module";
 import { ChatController } from "./controllers/chat/chat.controller";
 import { EventsGateway } from "./events.gateway";
 import { ChatService } from "./services/chat/chat.service";
+import { UserDevice } from "../notifications/entities/user-device.entity";
+import { NotificationsModule } from "../notifications/notifications.module";
 
-//test reaolve conflict error.
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -26,6 +27,7 @@ import { ChatService } from "./services/chat/chat.service";
       ChatMessage,
       OrderStatus,
       Order,
+      UserDevice,
     ]),
     JwtModule.registerAsync(jwtConfig.asProvider()),
     ConfigModule.forFeature(jwtConfig),
@@ -34,6 +36,7 @@ import { ChatService } from "./services/chat/chat.service";
     ShopsModule,
     forwardRef(() => OrdersModule),
     ImagesModule,
+    forwardRef(() => NotificationsModule),
   ],
   providers: [
     EventsGateway,

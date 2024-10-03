@@ -21,7 +21,7 @@ export class RedisIoAdapter extends IoAdapter {
     const host: string = this.configService.getOrThrow("REDIS_HOST") ?? "";
     const password: string =
       this.configService.getOrThrow("REDIS_PASSWORD") ?? "";
-    const port: number = +this.configService.getOrThrow("REDIS_PORT") ?? 0;
+    const port: number = +this.configService.getOrThrow("REDIS_PORT") || 0;
 
     const pubClient = new Redis({
       host,

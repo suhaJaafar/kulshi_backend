@@ -32,6 +32,7 @@ import { Order } from "@app/entities/order.entity";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { AppleAccount } from "@app/entities/apple-account.entity";
+import { UserDevice } from "../../notifications/entities/user-device.entity";
 
 type Relations = keyof Pick<
   User,
@@ -175,6 +176,12 @@ export class User {
     cascade: true,
   })
   chatMessages?: ChatMessage[];
+
+  @OneToMany(() => UserDevice, (userDevice) => userDevice.user, {
+    nullable: true,
+    cascade: true,
+  })
+  userDevices?: UserDevice[];
 
   @CreateDateColumn()
   @ApiProperty()

@@ -1,0 +1,189 @@
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  UnauthorizedException,
+} from "@nestjs/common";
+import { firebaseAdmin } from "../firebase.config";
+import { ChatMessage } from "@app/entities/chat-message.entity";
+import { UserDevice } from "./entities/user-device.entity";
+import { IsNull, Not, Repository } from "typeorm";
+import { InjectRepository } from "@nestjs/typeorm";
+import { User } from "@app/entities/user.entity";
+import { ChatParticipantType } from "../common/enums/chat.enum";
+import {
+  BroadcastNotificationDto,
+  CreateUserDeviceDto,
+} from "./dto/user-device.dto";
+import { ChatConversation } from "@app/entities/chat-conversation.entity";
+import { conflictBoundary } from "@app/utils";
+
+@Injectable()
+export class NotificationsService {
+  private readonly logger = new Logger(NotificationsService.name);
+
+  constructor(
+    @InjectRepository(UserDevice)
+    private readonly userDeviceRepo: Repository<UserDevice>,
+    @InjectRepository(User)
+    private readonly userRepo: Repository<User>,
+    @InjectRepository(ChatConversation)
+    private readonly conversationRepo: Repository<ChatConversation>,
+  ) {}
+
+  async registerDevice(
+    createUserDeviceDto: CreateUserDeviceDto,
+    activeUser: ActiveUserData,
+  ): Promise<UserDevice> {
+    const { ...userDeviceData } = createUserDeviceDto;
+
+    const user = await this.userRepo.findOne({
+      where: { id: activeUser.sub },
+    });
+
+    if (!user) {
+      throw new UnauthorizedException();
+    }
+
+    const userDevice = UserDevice.create({
+      ...userDeviceData,
+      user,
+    });
+
+    try {
+      return await this.userDeviceRepo.save(userDevice);
+    } catch (e) {
+      conflictBoundary(e);
+      throw new InternalServerErrorException();
+    }
+  }
+
+  public async sendNotification(
+    message: ChatMessage,
+    conversationId: number,
+  ): Promise<void> {
+    try {
+      let receiverId: string | undefined;
+      const conversation = await this.conversationRepo.findOne({
+        where: { id: conversationId },
+        relations: {
+          user: { shop: true },
+          shop: { user: true },
+        },
+        select: {
+          id: true,
+          shop: { id: true, user: { id: true } },
+          user: { id: true },
+        },
+      });
+
+      if (message.participantType === ChatParticipantType.User) {
+        receiverId = conversation?.shop?.user?.id;
+      } else if (message.participantType === ChatParticipantType.Shop) {
+        receiverId = conversation?.user?.id;
+      }
+
+      if (!receiverId) {
+        this.logger.error("Receiver not found for the conversation");
+        return;
+      }
+
+      const userDevices = await this.userDeviceRepo.find({
+        where: { user: { id: receiverId } },
+        select: { token: true },
+      });
+
+      if (userDevices.length === 0) {
+        this.logger.warn("No FCM tokens found for the receiver");
+        return;
+      }
+
+      const tokens = userDevices.map((device) => device.token);
+
+      const response = await firebaseAdmin.messaging().sendEachForMulticast({
+        notification: {
+          title: `رسالة جديدة من  ${message.user?.givenName}`,
+          body: message.content ?? "لديك رسالة جديدة",
+        },
+        data: {
+          conversationId: message.conversation.id.toString(),
+          senderId: message.user?.id?.toString() ?? "",
+        },
+        tokens,
+      });
+
+      // Handle failures
+      if (response.failureCount > 0) {
+        response.responses.forEach((resp) => {
+          if (!resp.success) {
+            this.logger.error(
+              `Failed to send notification to token: ${resp.error}`,
+            );
+          }
+        });
+      } else {
+        this.logger.log("Notification sent successfully");
+      }
+    } catch (error) {
+      this.logger.error("Error sending notification", error);
+    }
+  }
+
+  async findAllUsersWithFcmTokens(): Promise<User[]> {
+    return this.userRepo.find({
+      where: {
+        userDevices: { token: Not(IsNull()) },
+      },
+      relations: { userDevices: true },
+      select: {
+        id: true,
+        userDevices: {
+          id: true,
+          token: true,
+        },
+      },
+    });
+  }
+
+  async sendBroadcastNotification(
+    broadcastNotificationDto: BroadcastNotificationDto,
+  ): Promise<void> {
+    try {
+      const users = await this.findAllUsersWithFcmTokens();
+
+      if (!users.length) {
+        this.logger.log("No users with FCM tokens found.");
+        return;
+      }
+
+      const tokens = users.flatMap((user) =>
+        (user.userDevices ?? [])
+          .map((tokenEntity) => tokenEntity.token)
+          .filter(Boolean),
+      );
+
+      if (tokens.length === 0) {
+        this.logger.log("No valid FCM tokens found.");
+        return;
+      }
+      // Send the notification
+      const response = await firebaseAdmin.messaging().sendEachForMulticast({
+        notification: broadcastNotificationDto,
+        tokens,
+      });
+
+      // Handle failures
+      if (response.failureCount > 0) {
+        response.responses.forEach((resp, idx) => {
+          if (!resp.success) {
+            this.logger.error(
+              `Failed to send notification to token: ${tokens[idx]}, error: ${resp.error}`,
+            );
+          }
+        });
+      }
+    } catch (error) {
+      this.logger.error("Error sending broadcast notification", error);
+    }
+  }
+}
