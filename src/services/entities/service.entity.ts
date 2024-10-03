@@ -27,6 +27,7 @@ import { Shop } from "@app/entities/shop.entity";
 import { Category } from "@app/entities/category.entity";
 import { Seed } from "@app/entities/seed.entity";
 import { PlatformView } from "@app/entities/view.entity";
+import { IsGreaterThan } from "@app/decorators";
 
 type Relations = keyof Pick<
   Service,
@@ -70,6 +71,7 @@ export class Service {
   @Column({ nullable: true })
   @IsNumber()
   @Min(0)
+  @IsGreaterThan("price")
   @IsOptional()
   @ApiProperty({ nullable: true, required: false, format: "double" })
   priceTo?: number;

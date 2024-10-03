@@ -120,9 +120,13 @@ export class ServicesService {
     return { data: data.map(ServiceDto.fromEntity), total, offset, limit };
   }
 
-  async findOwnShopServices(activeUser: ActiveUserData): Promise<ServiceDto[]> {
+  async findOwnShopServices(
+    activeUser: ActiveUserData,
+    withInactive: boolean,
+  ): Promise<ServiceDto[]> {
     const services = await this.repo.find({
       where: {
+        active: withInactive ? undefined : true,
         shop: {
           user: { id: activeUser.sub },
         },
@@ -271,7 +275,7 @@ export class ServicesService {
         }
         if (service.cover) oldCover = service.cover;
         const cover = KulImage.create({
-          url: uploadedImage.url,
+          url: uploadedImage.secure_url,
           ownerType: ImageOwnerType.Service,
           publicId: uploadedImage.public_id,
         });

@@ -80,9 +80,10 @@ export class ImagesService {
 
   async create(createImageDto: CreateImageDto): Promise<KulImage> {
     const { file, ...rest } = createImageDto;
-    const { public_id, url } = await this.cloudinaryService.uploadFile(file);
+    const { public_id, secure_url } =
+      await this.cloudinaryService.uploadFile(file);
     const image = this.repo.create({
-      url,
+      url: secure_url,
       publicId: public_id,
       ...rest,
     });
@@ -97,7 +98,7 @@ export class ImagesService {
         const uploadedImage = await this.cloudinaryService.uploadFile(file);
         images.push(
           KulImage.create({
-            url: uploadedImage.url,
+            url: uploadedImage.secure_url,
             publicId: uploadedImage.public_id,
             ...rest,
           }),

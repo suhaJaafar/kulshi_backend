@@ -242,7 +242,7 @@ export class UsersService {
         });
         user.image = KulImage.create({
           ownerType: ImageOwnerType.User,
-          url: uploadedImage.url,
+          url: uploadedImage.secure_url,
           publicId: uploadedImage.public_id,
         });
         await runner.manager.save(User, user);

@@ -306,7 +306,7 @@ export class ChatService {
       uploadedImage = await this.cloudinaryService.uploadFile(dto.file!);
       chatMessage.image = KulImage.create({
         ownerType: ImageOwnerType.Chat,
-        url: uploadedImage.url,
+        url: uploadedImage.secure_url,
         publicId: uploadedImage.publicId,
       });
       const newMessage = await this.messageRepo.save(chatMessage);
