@@ -22,7 +22,7 @@ export class RedisService
     this.redisClient = new Redis({
       host: this.configService.getOrThrow("REDIS_HOST") ?? "",
       password: this.configService.getOrThrow("REDIS_PASSWORD") ?? "",
-      port: +this.configService.getOrThrow("REDIS_PORT") ?? 0,
+      port: +this.configService.getOrThrow("REDIS_PORT") || 0,
     }).on("error", (e) => this.logger.error(e));
   }
 
