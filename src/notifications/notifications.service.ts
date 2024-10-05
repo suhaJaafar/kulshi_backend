@@ -4,7 +4,7 @@ import {
   Logger,
   UnauthorizedException,
 } from "@nestjs/common";
-import { firebaseAdmin } from "../firebase.config";
+import { FirebaseService } from "@app/vendors/firebase";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { UserDevice } from "./entities/user-device.entity";
 import { IsNull, Not, Repository } from "typeorm";
@@ -29,6 +29,7 @@ export class NotificationsService {
     private readonly userRepo: Repository<User>,
     @InjectRepository(ChatConversation)
     private readonly conversationRepo: Repository<ChatConversation>,
+    private readonly firebaseService: FirebaseService,
   ) {}
 
   async registerDevice(
@@ -100,7 +101,7 @@ export class NotificationsService {
 
       const tokens = userDevices.map((device) => device.token);
 
-      const response = await firebaseAdmin.messaging().sendEachForMulticast({
+      const response = await this.firebaseService.sendNotification({
         notification: {
           title: `رسالة جديدة من  ${message.user?.givenName}`,
           body: message.content ?? "لديك رسالة جديدة",
@@ -167,7 +168,7 @@ export class NotificationsService {
         return;
       }
       // Send the notification
-      const response = await firebaseAdmin.messaging().sendEachForMulticast({
+      const response = await this.firebaseService.sendNotification({
         notification: broadcastNotificationDto,
         tokens,
       });
