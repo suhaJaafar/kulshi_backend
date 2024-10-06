@@ -74,6 +74,11 @@ export class ChatService {
     const conversation = await this.conversationRepo.findOne({
       select: ChatConversationDetailedDto.Select,
       relations: ChatConversationDetailedDto.Relations,
+      order: {
+        messages: {
+          createdAt: "ASC",
+        },
+      },
       where: [
         { id, user: { id: activeUser.sub } },
         { id, shop: { user: { id: activeUser.sub } } },
