@@ -32,33 +32,40 @@ export class SupportRequestDto {
   @ApiProperty()
   message: string;
 
-  @IsEmail()
   @IsOptional()
+  @IsEmail()
   @ApiProperty({ nullable: true, required: false })
   @ValidateIf((o: SupportRequestDto) => !o.phoneNumber || !!o.email)
   @Transform((v) => v.value.trim() ?? null)
   email?: string;
 
+  @IsOptional()
   @IsInt()
   @IsPositive()
-  @ApiProperty({ example: 964, type: "integer" })
+  @ApiProperty({
+    example: 964,
+    type: "integer",
+    required: false,
+    nullable: true,
+  })
   @ValidateIf((o: SupportRequestDto) => !o.email || !!o.countryCode)
-  countryCode: number;
+  countryCode?: number;
 
+  @IsOptional()
   @IsNumberString()
   @MinLength(4)
-  @ApiProperty({ example: "7701123456" })
+  @ApiProperty({ example: "7701123456", required: false, nullable: true })
   @ValidateIf((o: SupportRequestDto) => !o.email || !!o.phoneNumber)
   @Transform((v) => v.value.trim() ?? null)
-  phoneNumber: string;
+  phoneNumber?: string;
 
-  @IsEnum(PhoneChannel)
   @IsOptional()
+  @IsEnum(PhoneChannel)
   @ApiProperty({
     enum: PhoneChannel,
     default: PhoneChannel.Sms,
-    nullable: true,
     required: false,
+    nullable: true,
   })
   @ValidateIf((o: SupportRequestDto) => !o.email || !!o.channel)
   @Transform((v) => v.value.trim() ?? null)
