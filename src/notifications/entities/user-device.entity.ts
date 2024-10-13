@@ -8,8 +8,8 @@ import {
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
 import { User } from "@app/entities/user.entity";
-import { DeviceTypes } from "../../common/enums/device.types.enum";
-import { IsEnum, IsNotEmpty, IsOptional } from "class-validator";
+import { DeviceTypes } from "@app/enums";
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
 
 type Relations = keyof Pick<UserDevice, "user">;
 type PartialRelations = Partial<Pick<UserDevice, Relations>>;
@@ -22,8 +22,9 @@ export class UserDevice {
   id: number;
 
   @Column()
+  @IsNotEmpty()
+  @IsString()
   @ApiProperty()
-  @IsOptional()
   token: string;
 
   @ManyToOne(() => User, (user) => user.userDevices, {
@@ -38,17 +39,27 @@ export class UserDevice {
     enumName: "DeviceTypes",
   })
   @IsEnum(DeviceTypes)
-  @ApiProperty({ enum: DeviceTypes, enumName: "DeviceTypes" })
+  @ApiProperty({
+    enum: DeviceTypes,
+    enumName: "DeviceTypes",
+    example: DeviceTypes.Android,
+  })
   deviceType: DeviceTypes;
 
   @Column()
-  @ApiProperty()
-  @IsNotEmpty()
-  deviceModel: string;
+  @IsOptional()
+  @ApiProperty({
+    required: false,
+    nullable: true,
+    example: "Samsung Galaxy S10",
+  })
+  deviceModel?: string;
 
   @Column()
   @IsOptional()
-  @ApiProperty()
+  @IsString()
+  @IsNotEmpty()
+  @ApiProperty({ required: false, nullable: true, example: "15.0.0" })
   version?: string;
 
   @CreateDateColumn()

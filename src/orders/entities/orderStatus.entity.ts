@@ -1,6 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsEnum, IsString, IsUUID } from "class-validator";
-import { OrderStatusTypes } from "src/common/enums/orders.enum";
+import { OrderStatusTypes } from "@app/enums";
 import {
   Column,
   CreateDateColumn,

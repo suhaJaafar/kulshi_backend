@@ -15,7 +15,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { OrderStatusTypes } from "src/common/enums/orders.enum";
+import { OrderStatusTypes } from "@app/enums";
 import { EventsGateway } from "src/events/events.gateway";
 import { Repository } from "typeorm";
 import { OrderStatusDto } from "../dto/order-status.dto";

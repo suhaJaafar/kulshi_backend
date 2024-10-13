@@ -13,7 +13,7 @@ import { User } from "@app/entities/user.entity";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { ApiProperty } from "@nestjs/swagger";
 import { Shop } from "@app/entities/shop.entity";
-import { ChatParticipantType } from "../../common/enums/chat.enum";
+import { ChatParticipantType } from "@app/enums";
 import { Order } from "@app/entities/order.entity";
 
 type Relations = keyof Pick<

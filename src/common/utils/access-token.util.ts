@@ -14,7 +14,9 @@ export function extractTokenFromCookie(request: Request): string | undefined {
   const accessToken = request.signedCookies[ACCESS_TOKEN_COOKIE_NAME];
   try {
     return accessToken;
-  } catch (e) {}
+  } catch (_) {
+    // Do nothing
+  }
   return undefined;
 }
 

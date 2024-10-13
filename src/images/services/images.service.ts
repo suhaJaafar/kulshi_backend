@@ -104,7 +104,7 @@ export class ImagesService {
           }),
         );
       }
-    } catch (err) {
+    } catch (_) {
       if (images.length) {
         const publicIds = images.map((image) => image.publicId!);
         await this.removeUploadedFiles(publicIds);

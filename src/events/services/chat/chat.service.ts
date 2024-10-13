@@ -14,14 +14,17 @@ import { ChatMessage } from "@app/entities/chat-message.entity";
 import { UsersService } from "@app/services/users.service";
 import { getPaginationResult } from "@app/utils";
 import { ShopsService } from "@app/services/shops.service";
-import { ChatParticipantType } from "../../../common/enums/chat.enum";
+import {
+  ChatParticipantType,
+  ImageOwnerType,
+  OrderStatusTypes,
+} from "@app/enums";
 import {
   CreateMediaMessage,
   CreateTextMessageDto,
 } from "@app/dto/create-media.message";
 import { CloudinaryService } from "@app/vendors/cloudinary";
 import { KulImage } from "@app/entities/kul-image.entity";
-import { ImageOwnerType } from "@app/enums";
 import { validate } from "class-validator";
 import { Errors } from "@app/constants";
 import { ChatMessageDto } from "@app/dto/chat-message.dto";
@@ -39,16 +42,15 @@ import { GetShopsDto } from "@app/dto/get-shops.dto";
 import { ChatConversationDetailedDto } from "@app/dto/chat-conversation-detailed.dto";
 import { ImagesService } from "@app/services/images.service";
 import { ImageDto } from "@app/dto/image.dto";
-import { CreateOrderDto } from "../../../orders/dto/create-order.dto";
-import { Order } from "../../../orders/entities/order.entity";
+import { CreateOrderDto } from "@app/dto/create-order.dto";
+import { Order } from "@app/entities/order.entity";
 import { User } from "@app/entities/user.entity";
-import { OrderStatus } from "../../../orders/entities/orderStatus.entity";
-import { OrderStatusTypes } from "../../../common/enums/orders.enum";
+import { OrderStatus } from "@app/entities/orderStatus.entity";
 import { DbTransactionService } from "@app/services/db-transaction.service";
-import { OrderSnapshotServiceDto } from "../../../orders/dto/order-snapshot-service.dto";
-import { OrderSnapshotBundleDto } from "../../../orders/dto/order-snapshot-bundle.dto";
+import { OrderSnapshotServiceDto } from "@app/dto/order-snapshot-service.dto";
+import { OrderSnapshotBundleDto } from "@app/dto/order-snapshot-bundle.dto";
 import { Shop } from "@app/entities/shop.entity";
-import { NotificationsService } from "../../../notifications/notifications.service";
+import { NotificationsService } from "@app/services/notifications.service";
 
 @Injectable()
 export class ChatService {

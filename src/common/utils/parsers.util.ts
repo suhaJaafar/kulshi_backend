@@ -7,7 +7,9 @@ export function parseStringInt({ value }: TransformParams): any {
   let parsedValue: number | undefined | null;
   try {
     parsedValue = JSON.parse(value) as number;
-  } catch (err) {}
+  } catch (_) {
+    // Do nothing
+  }
   if (typeof value === "string" && value.length !== String(parsedValue).length)
     return value;
   if (parsedValue === null) return null;
@@ -66,8 +68,10 @@ export function parseStringJson({ value }: TransformParams) {
   if (typeof value === "string") {
     try {
       return JSON.parse(value);
-    } catch (e) {
-      return {};
+    } catch (_) {
+      return {
+        // Do nothing
+      };
     }
   } else if (typeof value === "object") return value;
   else return {};

@@ -6,17 +6,15 @@ import {
 } from "@nestjs/common";
 import { FirebaseService } from "@app/vendors/firebase";
 import { ChatMessage } from "@app/entities/chat-message.entity";
-import { UserDevice } from "./entities/user-device.entity";
+import { UserDevice } from "@app/entities/user-device.entity";
 import { IsNull, Not, Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import { User } from "@app/entities/user.entity";
-import { ChatParticipantType } from "../common/enums/chat.enum";
-import {
-  BroadcastNotificationDto,
-  CreateUserDeviceDto,
-} from "./dto/user-device.dto";
+import { ChatParticipantType } from "@app/enums";
+import { CreateUserDeviceDto } from "@app/dto/create-user-device.dto";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { conflictBoundary } from "@app/utils";
+import { BroadcastNotificationDto } from "@app/dto/broadcast-notification.dto";
 
 @Injectable()
 export class NotificationsService {
@@ -33,26 +31,37 @@ export class NotificationsService {
   ) {}
 
   async registerDevice(
-    createUserDeviceDto: CreateUserDeviceDto,
+    dto: CreateUserDeviceDto,
     activeUser: ActiveUserData,
-  ): Promise<UserDevice> {
-    const { ...userDeviceData } = createUserDeviceDto;
+  ): Promise<void> {
+    const user = await this.userRepo.findOne({ where: { id: activeUser.sub } });
+    if (!user) throw new UnauthorizedException();
 
-    const user = await this.userRepo.findOne({
-      where: { id: activeUser.sub },
+    const existingDevice = await this.userDeviceRepo.findOne({
+      where: { token: dto.token },
+      relations: { user: true },
+      select: { id: true, token: true, user: { id: true } },
     });
-
-    if (!user) {
-      throw new UnauthorizedException();
-    }
-
-    const userDevice = UserDevice.create({
-      ...userDeviceData,
-      user,
-    });
+    // If the device is already registered to a user, return
+    if (existingDevice?.user) return;
 
     try {
-      return await this.userDeviceRepo.save(userDevice);
+      await this.userDeviceRepo.save(UserDevice.create({ ...dto, user }));
+    } catch (e) {
+      conflictBoundary(e);
+      throw new InternalServerErrorException();
+    }
+  }
+
+  async registerDeviceForGuest(dto: CreateUserDeviceDto): Promise<void> {
+    const existingDevice = await this.userDeviceRepo.findOne({
+      where: { token: dto.token },
+      select: { token: true },
+    });
+    if (existingDevice) return;
+
+    try {
+      await this.userDeviceRepo.save(UserDevice.create(dto));
     } catch (e) {
       conflictBoundary(e);
       throw new InternalServerErrorException();

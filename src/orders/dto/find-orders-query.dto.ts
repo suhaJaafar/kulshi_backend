@@ -3,7 +3,7 @@ import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { ApiProperty } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
 import { IsEnum, IsIn, IsOptional, IsString } from "class-validator";
-import { OrderStatusTypes } from "src/common/enums/orders.enum";
+import { OrderStatusTypes } from "@app/enums";
 import { OrderDto } from "./order.dto";
 
 const OrderProps: Array<keyof OrderDto> = ["id", "totalPrice"];

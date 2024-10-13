@@ -28,7 +28,7 @@ export class CookieAuthGuard implements CanActivate {
         accessToken,
         this.jwtConfiguration,
       );
-    } catch (err) {
+    } catch (_) {
       throw new UnauthorizedException();
     }
     return true;
