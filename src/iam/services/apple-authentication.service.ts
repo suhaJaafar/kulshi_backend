@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
@@ -7,7 +8,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { AuthenticationService } from "@app/services/authentication.service";
-import { UserGender, UserRole } from "@app/enums";
+import { UserGender, UserRole, ValidationConstraint } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { AppleAccount } from "@app/entities/apple-account.entity";
 import { AppleAccountsService } from "@app/services/apple-accounts.service";
@@ -16,6 +17,7 @@ import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { UsersService } from "@app/services/users.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import verifyAppleToken from "verify-apple-id-token";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class AppleAuthenticationService implements OnModuleInit {
@@ -101,7 +103,14 @@ export class AppleAuthenticationService implements OnModuleInit {
       ["user"],
     );
 
-    if (!account?.user) throw new UnauthorizedException();
+    if (!account?.user)
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "token",
+          message: "Account does not exist",
+          constraint: ValidationConstraint.Exists,
+        }),
+      );
     restrictUserAccessToRoles(account.user, restrictToRoles);
 
     return this.authService.generateTokens(account.user);

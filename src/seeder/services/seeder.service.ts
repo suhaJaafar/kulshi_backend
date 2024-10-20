@@ -10,7 +10,13 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 import { User } from "@app/entities/user.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
-import { ImageOwnerType, UserGender, UserRole, Weekday } from "@app/enums";
+import {
+  ImageOwnerType,
+  UserGender,
+  UserRole,
+  ValidationConstraint,
+  Weekday,
+} from "@app/enums";
 import { Shop } from "@app/entities/shop.entity";
 import { UnitsService } from "@app/services/units.service";
 import { KulUnit } from "@app/entities/unit.entity";
@@ -425,6 +431,7 @@ export class SeederService {
           property: "conversationId",
           message:
             "No messages found for this conversation matching the requirements",
+          constraint: ValidationConstraint.IsValid,
         }),
       );
     }
@@ -436,6 +443,7 @@ export class SeederService {
           GenericValidationError.errorFrom({
             property: "conversationId",
             message: "No order statuses found for this conversation",
+            constraint: ValidationConstraint.IsValid,
           }),
         );
       }

@@ -15,12 +15,13 @@ import * as session from "express-session";
 import * as fs from "fs";
 import * as basicAuth from "express-basic-auth";
 import * as hbs from "handlebars";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-import * as configureMemoryStore from "memorystore";
 import { RedisIoAdapter } from "@app/adapters";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
 import { ValidationConstraint, ValidationPropertyPlace } from "@app/enums";
+import { AppLogger } from "./common/utils/logger";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+import * as configureMemoryStore from "memorystore";
 
 const MemoryStore = configureMemoryStore(session);
 
@@ -29,6 +30,7 @@ const isStaging = process.env.NODE_ENV === "staging";
 
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    logger: AppLogger,
     httpsOptions:
       isDevelopment || isStaging
         ? {
@@ -43,7 +45,6 @@ async function bootstrap() {
     origin: true,
     credentials: true,
   });
-
   app.useStaticAssets(join(__dirname, "..", "public"));
   app.setBaseViewsDir(join(__dirname, "..", "views"));
   app.setViewEngine("hbs");
@@ -73,16 +74,18 @@ async function bootstrap() {
       whitelist: true,
       transform: true,
       exceptionFactory: (errors) => {
-        const enhancedErrors: GenericValidationError[] = errors.map((err) => {
-          return {
-            property: err.property,
-            propertyPlace: ValidationPropertyPlace.Body,
-            message: Object.values(err.constraints ?? {})[0],
-            constraint: Object.keys(
-              err.constraints ?? {},
-            )[0] as ValidationConstraint,
-          };
-        });
+        const enhancedErrors: GenericValidationError<any>[] = errors.map(
+          (err) => {
+            return {
+              property: err.property,
+              propertyPlace: ValidationPropertyPlace.Body,
+              message: Object.values(err.constraints ?? {})[0],
+              constraint: Object.keys(
+                err.constraints ?? {},
+              )[0] as ValidationConstraint,
+            };
+          },
+        );
         return new BadRequestException(enhancedErrors, "VALIDATION_ERROR");
       },
     }),

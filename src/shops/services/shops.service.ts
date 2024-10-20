@@ -18,7 +18,12 @@ import {
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateShopDto } from "@app/dto/create-shop.dto";
 import { Shop } from "@app/entities/shop.entity";
-import { ImageOwnerType, UserRole } from "@app/enums";
+import {
+  ImageOwnerType,
+  UserRole,
+  ValidationConstraint,
+  ValidationPropertyPlace,
+} from "@app/enums";
 import { UsersService } from "@app/services/users.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { CloudinaryService } from "@app/vendors/cloudinary";
@@ -70,9 +75,10 @@ export class ShopsService {
 
     if (!categoriesIds.length) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<CreateShopDto>({
           property: "categoriesIds",
           message: "Categories are required",
+          constraint: ValidationConstraint.IsNotEmpty,
         }),
       );
     }
@@ -81,9 +87,10 @@ export class ShopsService {
 
     if (categories.length !== categoriesIds.length) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<CreateShopDto>({
           property: "categoriesIds",
           message: "Some categories were not found",
+          constraint: ValidationConstraint.IsValid,
         }),
       );
     }
@@ -111,7 +118,7 @@ export class ShopsService {
   async findNearbyShops(params: FindNearShopsQueryDto): Promise<Shop[]> {
     const { lat, lng, maxDistance = 40000 } = params;
 
-    const nearbyShops = await this.repo
+    return await this.repo
       .createQueryBuilder("shop")
       .innerJoin("shop.location", "geolocation")
       .where(
@@ -122,8 +129,6 @@ export class ShopsService {
         },
       )
       .getMany();
-
-    return nearbyShops;
   }
 
   async find(options?: FindManyOptions<Shop>) {
@@ -220,9 +225,10 @@ export class ShopsService {
       const cover = await this.imagesService.findOneByShopId(coverId, shop.id);
       if (!cover)
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<UpdateShopDto>({
             property: "coverId",
             message: "Cover image not found",
+            constraint: ValidationConstraint.Exists,
           }),
         );
       changes.coverId = cover.id;
@@ -233,9 +239,10 @@ export class ShopsService {
         await this.categoriesService.findAllByIds(categoriesIds);
       if (categories.length !== categoriesIds.length) {
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<UpdateShopDto>({
             property: "categoriesIds",
             message: "Some categories were not found",
+            constraint: ValidationConstraint.IsValid,
           }),
         );
       }
@@ -245,10 +252,11 @@ export class ShopsService {
       if (shop.services?.length) {
         if (!changes.categories.length) {
           throw new BadRequestException(
-            GenericValidationError.errorFrom({
+            GenericValidationError.errorFrom<UpdateShopDto>({
               property: "categoriesIds",
               message:
                 "Shop has services, therefore, it must have at least one category",
+              constraint: ValidationConstraint.IsNotEmpty,
             }),
           );
         }
@@ -412,12 +420,16 @@ export class ShopsService {
     });
     if (!shop) throw new ForbiddenException();
 
+    const noPhoneError: GenericValidationError<RemoveShopPhoneNumberDto> = {
+      property: "id",
+      message: "No phone number found associated with the shop",
+      propertyPlace: ValidationPropertyPlace.Params,
+      constraint: ValidationConstraint.IsValid,
+    };
+
     if (!shop.phoneNumbers?.length) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
-          property: "phoneNumber",
-          message: "Phone number not found",
-        }),
+        GenericValidationError.errorFrom(noPhoneError),
       );
     }
 
@@ -427,10 +439,7 @@ export class ShopsService {
 
     if (!phoneNumberToRemove) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
-          property: "phoneNumber",
-          message: "Phone number not found",
-        }),
+        GenericValidationError.errorFrom(noPhoneError),
       );
     }
 
@@ -476,6 +485,8 @@ export class ShopsService {
           GenericValidationError.errorFrom({
             property: "shopId",
             message: "Shop not found",
+            propertyPlace: ValidationPropertyPlace.Params,
+            constraint: ValidationConstraint.IsValid,
           }),
         );
       }

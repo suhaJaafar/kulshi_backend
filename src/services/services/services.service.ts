@@ -26,7 +26,7 @@ import {
 } from "@app/utils";
 import { Category } from "@app/entities/category.entity";
 import { ServiceDto } from "@app/dto/service.dto";
-import { ImageOwnerType } from "@app/enums";
+import { ImageOwnerType, ValidationConstraint } from "@app/enums";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
@@ -52,9 +52,10 @@ export class ServicesService {
           });
           if (!unit)
             throw new BadRequestException(
-              GenericValidationError.errorFrom({
+              GenericValidationError.errorFrom<CreateServiceDto>({
                 property: "unitId",
                 message: "Unit not found",
+                constraint: ValidationConstraint.Exists,
               }),
             );
 
@@ -63,9 +64,10 @@ export class ServicesService {
           });
           if (!category)
             throw new BadRequestException(
-              GenericValidationError.errorFrom({
+              GenericValidationError.errorFrom<CreateServiceDto>({
                 property: "categoryId",
                 message: "Category not found",
+                constraint: ValidationConstraint.Exists,
               }),
             );
 
@@ -192,9 +194,10 @@ export class ServicesService {
           const unit = await runner.manager.findOneBy(KulUnit, { id: unitId });
           if (!unit)
             throw new BadRequestException(
-              GenericValidationError.errorFrom({
+              GenericValidationError.errorFrom<UpdateServiceDto>({
                 property: "unitId",
                 message: "Unit not found",
+                constraint: ValidationConstraint.Exists,
               }),
             );
 
@@ -207,9 +210,10 @@ export class ServicesService {
           );
           if (!category) {
             throw new BadRequestException(
-              GenericValidationError.errorFrom({
+              GenericValidationError.errorFrom<UpdateServiceDto>({
                 property: "categoryId",
                 message: "Category not found",
+                constraint: ValidationConstraint.Exists,
               }),
             );
           }
@@ -220,9 +224,6 @@ export class ServicesService {
         if (typeof changes.priceTo === "number" && changes.priceTo < 0) {
           changes.priceTo = null as any;
         }
-
-        this.logger.debug(`DTO: ${JSON.stringify(dto)}`);
-        this.logger.debug(`Changes: ${JSON.stringify(changes)}`);
 
         await runner.manager.save(Service, { id, ...changes });
         const newService = await runner.manager.findOneOrFail(Service, {

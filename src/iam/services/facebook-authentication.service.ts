@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -8,7 +9,12 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { AuthenticationService } from "@app/services/authentication.service";
-import { ImageOwnerType, UserGender, UserRole } from "@app/enums";
+import {
+  ImageOwnerType,
+  UserGender,
+  UserRole,
+  ValidationConstraint,
+} from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
@@ -18,6 +24,7 @@ import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { UsersService } from "@app/services/users.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { FacebookService } from "@app/vendors/facebook";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class FacebookAuthenticationService implements OnModuleInit {
@@ -120,7 +127,14 @@ export class FacebookAuthenticationService implements OnModuleInit {
       ["user"],
     );
 
-    if (!account?.user) throw new UnauthorizedException();
+    if (!account?.user)
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "token",
+          message: "Account does not exist",
+          constraint: ValidationConstraint.Exists,
+        }),
+      );
     restrictUserAccessToRoles(account.user, restrictToRoles);
 
     return this.authService.generateTokens(account.user);

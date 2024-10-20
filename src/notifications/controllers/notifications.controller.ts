@@ -18,6 +18,7 @@ import {
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { CreateUserDeviceDto } from "@app/dto/create-user-device.dto";
 import { BroadcastNotificationDto } from "@app/dto/broadcast-notification.dto";
+import { SendTestNotificationDto } from "@app/dto/send-test-notification.dto";
 
 @Controller("notifications")
 @ApiTags(Tag.Notifications)
@@ -67,5 +68,17 @@ export class NotificationsController {
   @ApiUnauthorizedGenericResponse()
   async broadcast(@Body() dto: BroadcastNotificationDto) {
     await this.notificationsService.sendBroadcastNotification(dto);
+  }
+
+  @Post("send-test-notification")
+  @Roles(UserRole.Admin)
+  @Auth(AuthType.Bearer, AuthType.Cookie)
+  @ApiOperation({
+    summary: "Send test notification",
+    operationId: "sendTestNotification",
+  })
+  @ApiUnauthorizedGenericResponse()
+  async sendTestNotification(@Body() dto: SendTestNotificationDto) {
+    await this.notificationsService.sendTestNotification(dto);
   }
 }

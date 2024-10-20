@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
@@ -11,7 +12,12 @@ import { ConfigService } from "@nestjs/config";
 import { TokenPayload } from "google-auth-library";
 import { isJWT } from "class-validator";
 import { AuthenticationService } from "@app/services/authentication.service";
-import { ImageOwnerType, UserGender, UserRole } from "@app/enums";
+import {
+  ImageOwnerType,
+  UserGender,
+  UserRole,
+  ValidationConstraint,
+} from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
@@ -21,6 +27,7 @@ import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { UsersService } from "@app/services/users.service";
 import { GoogleService } from "@app/vendors/google";
 import { DbTransactionService } from "@app/services/db-transaction.service";
+import { GenericValidationError } from "@app/dto/validation-error.dto";
 
 @Injectable()
 export class GoogleAuthenticationService implements OnModuleInit {
@@ -119,8 +126,15 @@ export class GoogleAuthenticationService implements OnModuleInit {
       ["user"],
     );
 
-    if (!account?.user)
-      throw new UnauthorizedException("No user found with this Google account");
+    if (!account?.user) {
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "token",
+          message: "Account does not exist",
+          constraint: ValidationConstraint.Exists,
+        }),
+      );
+    }
     restrictUserAccessToRoles(account.user, restrictToRoles);
 
     return this.authService.generateTokens(account.user);

@@ -1,6 +1,7 @@
 import { ConflictException, Logger } from "@nestjs/common";
 import { QueryFailedError } from "typeorm";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
+import { ValidationConstraint } from "@app/enums";
 
 const logger = new Logger("Conflict Boundary");
 
@@ -19,6 +20,7 @@ export function intOutOfRangeBoundary(error: any) {
     throw GenericValidationError.errorFrom({
       property: extractPropertyFromDBError(error),
       message: error.message,
+      constraint: ValidationConstraint.IsAllowed,
     });
   }
 }

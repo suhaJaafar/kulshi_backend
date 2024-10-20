@@ -35,7 +35,6 @@ export class GetShopsDto extends PickType(Shop, [
 
   /**
    * Add 'cover' which is an image from 'images' relation where its id matches 'coverId'
-   * @param query The query builder query
    */
   static queryCover(query: SelectQueryBuilder<any>, alias = "query"): void {
     query

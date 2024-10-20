@@ -23,7 +23,7 @@ export class SupportService {
       const message = "Email or phone number is required";
       const constraint = ValidationConstraint.IsRequired;
       throw new BadRequestException(
-        GenericValidationError.errorFrom([
+        GenericValidationError.errorFrom<SupportRequestDto>([
           { property: "email", message, constraint },
           { property: "phoneNumber", message, constraint },
           { property: "countryCode", message, constraint },

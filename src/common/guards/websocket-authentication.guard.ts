@@ -21,6 +21,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { Repository } from "typeorm";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
+import { ValidationConstraint } from "@app/enums";
 
 @Injectable()
 export class WebsocketAuthenticationGuard {
@@ -50,6 +51,7 @@ export class WebsocketAuthenticationGuard {
             GenericValidationError.errorFrom({
               property: "conversationId",
               message: "Missing or invalid conversationId",
+              constraint: ValidationConstraint.IsValid,
             }),
           );
           next(exception);

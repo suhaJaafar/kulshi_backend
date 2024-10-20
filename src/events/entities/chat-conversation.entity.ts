@@ -33,15 +33,15 @@ export class ChatConversation {
     nullable: true,
     onDelete: "SET NULL",
   })
-  @ApiProperty({ type: () => User, nullable: true })
-  user?: User;
+  @ApiProperty({ type: () => User })
+  user: User;
 
   @ManyToOne(() => Shop, (shop) => shop.chatConversations, {
     nullable: true,
     onDelete: "SET NULL",
   })
-  @ApiProperty({ type: () => Shop, nullable: true })
-  shop?: Shop;
+  @ApiProperty({ type: () => Shop })
+  shop: Shop;
 
   @OneToMany(() => ChatMessage, (message) => message.conversation, {
     cascade: true,

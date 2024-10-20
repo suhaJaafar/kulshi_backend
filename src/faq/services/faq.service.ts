@@ -16,6 +16,7 @@ import { CategoriesService } from "@app/services/categories.service";
 import { FaqDto } from "@app/dto/faq.dto";
 import { Category } from "@app/entities/category.entity";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
+import { ValidationConstraint } from "@app/enums";
 
 @Injectable()
 export class FaqService {
@@ -33,9 +34,10 @@ export class FaqService {
     const category = await this.categoriesService.findOneById(categoryId);
     if (!category) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<CreateFaqDto>({
           property: "categoryId",
           message: `No category found matching the ID: ${categoryId}`,
+          constraint: ValidationConstraint.Exists,
         }),
       );
     }
@@ -104,9 +106,10 @@ export class FaqService {
 
       if (!category) {
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<UpdateFaqDto>({
             property: "categoryId",
             message: `No category found matching the ID: ${categoryId}`,
+            constraint: ValidationConstraint.Exists,
           }),
         );
       }

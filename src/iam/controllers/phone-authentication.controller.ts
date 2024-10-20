@@ -11,7 +11,6 @@ import {
   Post,
   Req,
   Res,
-  UnauthorizedException,
 } from "@nestjs/common";
 import {
   ApiAcceptedResponse,
@@ -36,6 +35,8 @@ import {
   HeaderAcceptOptions,
   PhoneVerificationPurpose,
   Tag,
+  ValidationConstraint,
+  ValidationPropertyPlace,
 } from "@app/enums";
 import { PhoneDto } from "@app/dto/phone.dto";
 import { VerifyOtpDto } from "@app/dto/verify-otp-dto";
@@ -128,7 +129,14 @@ export class PhoneAuthenticationController {
     const isPhoneExist =
       await this.phoneAuthenticationService.isPhoneNumberRegistered(phoneDto);
     if (!isPhoneExist) {
-      throw new UnauthorizedException("Account not found");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom<PhoneDto>({
+          property: "phoneNumber",
+          message: "Phone number not registered",
+          constraint: ValidationConstraint.IsRegistered,
+          propertyPlace: ValidationPropertyPlace.Body,
+        }),
+      );
     }
 
     // Send OTP
@@ -168,9 +176,7 @@ export class PhoneAuthenticationController {
     description: "Use this header to receive tokens in JSON format",
   })
   @ApiCreatedResponse({ type: AuthTokensDto })
-  @ApiBadRequestGenericResponse({
-    description: "Invalid OTP or session expired",
-  })
+  @ApiBadRequestGenericResponse()
   async verifyAccountWithPhoneNumber(
     @Body() verifyOtpDto: VerifyOtpDto,
     @Headers("accept") accept: HeaderAcceptOptions,
@@ -184,17 +190,19 @@ export class PhoneAuthenticationController {
     } catch (error) {
       this.logger.error(error);
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<VerifyOtpDto>({
           property: "otp",
           message: "Verification expired",
+          constraint: ValidationConstraint.IsNotExpired,
         }),
       );
     }
     if (!result.valid || result.status !== "approved") {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<VerifyOtpDto>({
           property: "otp",
           message: "Invalid OTP",
+          constraint: ValidationConstraint.IsValid,
         }),
       );
     }
@@ -205,9 +213,10 @@ export class PhoneAuthenticationController {
     );
     if (!purpose) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<VerifyOtpDto>({
           property: "otp",
           message: "No purpose defined",
+          constraint: ValidationConstraint.IsNotEmpty,
         }),
       );
     }
@@ -230,9 +239,10 @@ export class PhoneAuthenticationController {
     }
     if (!tokens) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<VerifyOtpDto>({
           property: "otp",
           message: "Session expired, please try again",
+          constraint: ValidationConstraint.IsNotExpired,
         }),
       );
     }

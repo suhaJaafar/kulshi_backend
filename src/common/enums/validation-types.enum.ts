@@ -18,6 +18,8 @@ import {
 } from "class-validator";
 
 export enum ValidationConstraint {
+  Exists = "exists",
+  IsAllowed = "isAllowed",
   IsArray = IS_ARRAY,
   IsBoolean = IS_BOOLEAN,
   IsDate = IS_DATE,
@@ -26,15 +28,17 @@ export enum ValidationConstraint {
   IsFile = "isFile",
   IsIn = IS_IN,
   IsInt = IS_INT,
+  IsValid = "isValid",
+  IsNotExpired = "isNotExpired",
   IsJwt = IS_JWT,
   IsMobilePhone = IS_MOBILE_PHONE,
   IsNotEmpty = IS_NOT_EMPTY,
   IsNumber = IS_NUMBER,
   IsPositive = IS_POSITIVE,
+  IsRegistered = "isRegistered",
+  IsRequired = "isRequired",
   IsString = IS_STRING,
   IsUUID = IS_UUID,
   IsUrl = IS_URL,
   MinLength = MIN_LENGTH,
-  IsInvalid = "isInvalid",
-  IsRequired = "isRequired",
 }

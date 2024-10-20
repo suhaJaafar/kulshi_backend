@@ -15,6 +15,7 @@ import { CreateUserDeviceDto } from "@app/dto/create-user-device.dto";
 import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { conflictBoundary } from "@app/utils";
 import { BroadcastNotificationDto } from "@app/dto/broadcast-notification.dto";
+import { SendTestNotificationDto } from "@app/dto/send-test-notification.dto";
 
 @Injectable()
 export class NotificationsService {
@@ -110,7 +111,7 @@ export class NotificationsService {
 
       const tokens = userDevices.map((device) => device.token);
 
-      const response = await this.firebaseService.sendNotification({
+      const response = await this.firebaseService.broadcastNotification({
         notification: {
           title: `رسالة جديدة من  ${message.user?.givenName}`,
           body: message.content ?? "لديك رسالة جديدة",
@@ -156,7 +157,7 @@ export class NotificationsService {
   }
 
   async sendBroadcastNotification(
-    broadcastNotificationDto: BroadcastNotificationDto,
+    dto: BroadcastNotificationDto,
   ): Promise<void> {
     try {
       const users = await this.findAllUsersWithFcmTokens();
@@ -177,8 +178,8 @@ export class NotificationsService {
         return;
       }
       // Send the notification
-      const response = await this.firebaseService.sendNotification({
-        notification: broadcastNotificationDto,
+      const response = await this.firebaseService.broadcastNotification({
+        notification: dto,
         tokens,
       });
 
@@ -194,6 +195,20 @@ export class NotificationsService {
       }
     } catch (error) {
       this.logger.error("Error sending broadcast notification", error);
+    }
+  }
+
+  async sendTestNotification({ token, ...dto }: SendTestNotificationDto) {
+    try {
+      await this.firebaseService.sendNotification({
+        notification: dto,
+        token,
+      });
+    } catch (e) {
+      this.logger.error(
+        `Failed to send test notification to token: ${token}, error: ${e}`,
+      );
+      throw new InternalServerErrorException(String(e));
     }
   }
 }

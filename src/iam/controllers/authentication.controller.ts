@@ -32,7 +32,7 @@ import { GenericValidationError } from "@app/dto/validation-error.dto";
 @ApiTags(Tag.Authentication)
 @ApiInternalServerErrorGenericResponse()
 export class AuthenticationController {
-  logger = new Logger(AuthenticationController.name);
+  private readonly logger = new Logger(AuthenticationController.name);
 
   constructor(private readonly authService: AuthenticationService) {}
 
@@ -73,7 +73,7 @@ export class AuthenticationController {
     }
     if (!refreshToken) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<RefreshTokenDto>({
           property: "refreshToken",
           message: "Refresh token is required",
           constraint: ValidationConstraint.IsNotEmpty,
@@ -89,9 +89,10 @@ export class AuthenticationController {
         throw e;
       }
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<RefreshTokenDto>({
           property: "refreshToken",
           message: "Invalid refresh token",
+          constraint: ValidationConstraint.IsValid,
         }),
       );
     }

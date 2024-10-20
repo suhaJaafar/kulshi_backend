@@ -18,6 +18,8 @@ import {
   ChatParticipantType,
   ImageOwnerType,
   OrderStatusTypes,
+  ValidationConstraint,
+  ValidationPropertyPlace,
 } from "@app/enums";
 import {
   CreateMediaMessage,
@@ -226,6 +228,8 @@ export class ChatService {
         GenericValidationError.errorFrom({
           property: "id",
           message: "Conversation not found",
+          constraint: ValidationConstraint.Exists,
+          propertyPlace: ValidationPropertyPlace.Params,
         }),
       );
 
@@ -265,7 +269,7 @@ export class ChatService {
     const errors = await validate(dtoToValidate);
     if (errors.length) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom(errors as any),
+        GenericValidationError.errorFrom<CreateTextMessageDto>(errors as any),
       );
     }
 
@@ -276,9 +280,10 @@ export class ChatService {
     const content = dto.content?.trim() ?? "";
     if (!content) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<CreateTextMessageDto>({
           property: "content",
           message: Errors.BadRequest,
+          constraint: ValidationConstraint.IsNotEmpty,
         }),
       );
     }
@@ -369,9 +374,10 @@ export class ChatService {
 
       if (!conversation) {
         throw new BadRequestException(
-          new GenericValidationError({
+          GenericValidationError.errorFrom({
             property: "conversationId",
             message: "You are not allowed to create an order",
+            constraint: ValidationConstraint.IsAllowed,
           }),
         );
       }
@@ -384,14 +390,16 @@ export class ChatService {
           GenericValidationError.errorFrom({
             property: "conversationId",
             message: "Invalid conversation",
+            constraint: ValidationConstraint.IsValid,
           }),
         );
       }
       if (!shop.services?.length) {
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<CreateOrderDto>({
             property: "servicesIds",
             message: "Shop has no services",
+            constraint: ValidationConstraint.IsAllowed,
           }),
         );
       }
@@ -401,17 +409,19 @@ export class ChatService {
 
       if (servicesIds.length !== services.length) {
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<CreateOrderDto>({
             property: "servicesIds",
             message: "Invalid service IDs",
+            constraint: ValidationConstraint.IsValid,
           }),
         );
       }
       if (bundlesIds && bundlesIds.length !== bundles?.length) {
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<CreateOrderDto>({
             property: "bundlesIds",
             message: "Invalid bundle IDs",
+            constraint: ValidationConstraint.IsValid,
           }),
         );
       }
@@ -461,6 +471,7 @@ export class ChatService {
         GenericValidationError.errorFrom({
           property: "conversationId",
           message: Errors.MissingOrInvalidConversationID,
+          constraint: ValidationConstraint.IsValid,
         }),
       );
     const sender = await this.usersService.findOneById(activeUser.sub, {
@@ -479,6 +490,7 @@ export class ChatService {
         GenericValidationError.errorFrom({
           property: "conversationId",
           message: "Conversation not found",
+          constraint: ValidationConstraint.Exists,
         }),
       );
 

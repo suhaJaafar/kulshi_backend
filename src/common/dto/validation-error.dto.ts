@@ -1,25 +1,25 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { ValidationConstraint, ValidationPropertyPlace } from "@app/enums";
 
-interface Options {
-  property: string;
+interface Options<T> {
+  property: keyof T;
   message: string;
   constraint?: ValidationConstraint;
   propertyPlace?: ValidationPropertyPlace;
 }
 
-interface ValidationError {
-  message: GenericValidationError[];
+interface ValidationError<T> {
+  message: GenericValidationError<T>[];
   error: "VALIDATION_ERROR";
   statusCode: 400;
 }
 
-export class GenericValidationError {
+export class GenericValidationError<T> {
   @ApiProperty({
     description: "The name of the invalid property",
     example: "name",
   })
-  property: string;
+  property: keyof T;
 
   @ApiProperty({
     description: "The place of the invalid property",
@@ -47,26 +47,26 @@ export class GenericValidationError {
     property,
     message,
     propertyPlace = ValidationPropertyPlace.Body,
-    constraint = ValidationConstraint.IsInvalid,
-  }: Options) {
+    constraint = ValidationConstraint.IsValid,
+  }: Options<T>) {
     this.property = property;
     this.message = message;
     this.constraint = constraint;
     this.propertyPlace = propertyPlace;
   }
 
-  static errorFrom(instances: Options[]): ValidationError;
-  static errorFrom(instance: Options): ValidationError;
-  static errorFrom(options: Options | Options[]): ValidationError {
+  static errorFrom<K>(instances: Options<K>[]): ValidationError<K>;
+  static errorFrom<K>(instance: Options<K>): ValidationError<K>;
+  static errorFrom<K>(options: Options<K> | Options<K>[]): ValidationError<K> {
     if (Array.isArray(options)) {
       return {
-        message: options.map((o) => new GenericValidationError(o)),
+        message: options.map((o) => new GenericValidationError<K>(o)),
         error: "VALIDATION_ERROR",
         statusCode: 400,
       };
     } else {
       return {
-        message: [new GenericValidationError(options)],
+        message: [new GenericValidationError<K>(options)],
         error: "VALIDATION_ERROR",
         statusCode: 400,
       };
@@ -74,12 +74,12 @@ export class GenericValidationError {
   }
 }
 
-export class ValidationErrorDto implements GenericError {
+export class ValidationErrorDto<T> implements GenericError {
   @ApiProperty({
     type: [GenericValidationError],
     description: "An array of validation errors",
   })
-  message: GenericValidationError[];
+  message: GenericValidationError<T>[];
 
   @ApiProperty({
     description: "The error details",

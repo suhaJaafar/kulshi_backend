@@ -21,6 +21,7 @@ import { ServicesService } from "@app/services/services.service";
 import { FindBundlesQueryDto } from "@app/dto/find-bundles-query.dto";
 import { BundleDto } from "@app/dto/bundle.dto";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
+import { ValidationConstraint } from "@app/enums";
 
 @Injectable()
 export class BundlesService {
@@ -65,9 +66,10 @@ export class BundlesService {
     // Check if the shop has services
     if (!shop.services?.length) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<CreateBundleDto>({
           property: "servicesIds",
           message: "Your shop has no services to bundle",
+          constraint: ValidationConstraint.IsAllowed,
         }),
       );
     }
@@ -78,9 +80,10 @@ export class BundlesService {
     );
     if (servicesToBundle.length !== servicesIds.length) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<CreateBundleDto>({
           property: "servicesIds",
           message: "Could not find all services specified in the request",
+          constraint: ValidationConstraint.IsValid,
         }),
       );
     }
@@ -121,9 +124,10 @@ export class BundlesService {
 
       if (newServices?.length !== servicesIds.length) {
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<UpdateBundleDto>({
             property: "servicesIds",
             message: "Could not find all services specified in the request",
+            constraint: ValidationConstraint.IsValid,
           }),
         );
       }
@@ -160,9 +164,10 @@ export class BundlesService {
 
       if (newServices?.length !== servicesIds.length) {
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<UpdateBundleAsAdminDto>({
             property: "servicesIds",
             message: "Could not find all services specified in the request",
+            constraint: ValidationConstraint.IsValid,
           }),
         );
       }

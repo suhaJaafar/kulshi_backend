@@ -15,7 +15,11 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { OrderStatusTypes } from "@app/enums";
+import {
+  OrderStatusTypes,
+  ValidationConstraint,
+  ValidationPropertyPlace,
+} from "@app/enums";
 import { EventsGateway } from "src/events/events.gateway";
 import { Repository } from "typeorm";
 import { OrderStatusDto } from "../dto/order-status.dto";
@@ -351,6 +355,8 @@ export class OrderStatusService {
         GenericValidationError.errorFrom({
           property: "orderId",
           message: "Invalid order ID",
+          propertyPlace: ValidationPropertyPlace.Params,
+          constraint: ValidationConstraint.IsValid,
         }),
       );
 

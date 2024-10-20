@@ -58,7 +58,7 @@ export class ChatConversationAsUserDto extends ChatConversationDto {
   static fromEntity(entity: ChatConversation): ChatConversationAsUserDto {
     return {
       ...ChatConversationDto.fromEntity(entity),
-      shop: GetShopsDto.fromEntity(entity.shop!),
+      shop: GetShopsDto.fromEntity(entity.shop),
     };
   }
 }
@@ -84,7 +84,7 @@ export class ChatConversationAsShopDto extends ChatConversationDto {
   static fromEntity(entity: ChatConversation): ChatConversationAsShopDto {
     return {
       ...ChatConversationDto.fromEntity(entity),
-      user: UserDto.fromEntity(entity.user!),
+      user: UserDto.fromEntity(entity.user),
     };
   }
 }

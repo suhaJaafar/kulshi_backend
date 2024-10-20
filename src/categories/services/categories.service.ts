@@ -17,6 +17,7 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOneOptions, FindOptionsSelect, In, Repository } from "typeorm";
+import { ValidationConstraint } from "@app/enums";
 
 @Injectable()
 export class CategoriesService {
@@ -93,24 +94,27 @@ export class CategoriesService {
   }
 
   /** Find one category by name */
-  async create(createCategoryDto: CreateCategoryDto): Promise<CategoryDto> {
-    const { imageId, usedFor, ...rest } = createCategoryDto;
-
+  async create({
+    imageId,
+    usedFor,
+    ...dto
+  }: CreateCategoryDto): Promise<CategoryDto> {
     // Get and verify image
     const image = await this.imageRepo.findOne({
       where: { id: imageId },
     });
     if (!image) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<CreateCategoryDto>({
           property: "imageId",
           message: "Image not found",
+          constraint: ValidationConstraint.Exists,
         }),
       );
     }
 
     const newCategory = Category.create({
-      ...rest,
+      ...dto,
       image,
       usedFor,
       viewCount: 0,
@@ -144,9 +148,10 @@ export class CategoriesService {
       });
       if (!image) {
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<UpdateCategoryDto>({
             property: "imageId",
             message: "Image not found",
+            constraint: ValidationConstraint.Exists,
           }),
         );
       }

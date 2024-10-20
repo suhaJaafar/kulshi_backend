@@ -11,7 +11,12 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { FindOneOptions, QueryRunner, Repository } from "typeorm";
 import { UsersService } from "@app/services/users.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
-import { NotificationChannel, ShopRequestStatus, UserRole } from "@app/enums";
+import {
+  NotificationChannel,
+  ShopRequestStatus,
+  UserRole,
+  ValidationConstraint,
+} from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
@@ -62,9 +67,10 @@ export class ShopRequestsService {
 
     if (!cityCoordinatesForSelectedCity) {
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<CreateShopRequestDto>({
           property: "state",
           message: "Invalid city",
+          constraint: ValidationConstraint.IsEnum,
         }),
       );
     }
@@ -99,9 +105,10 @@ export class ShopRequestsService {
       cityCoordinatesForSelectedCity = cityCoordinates.get(dto.state);
       if (!cityCoordinatesForSelectedCity) {
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<UpdateShopRequestDto>({
             property: "state",
             message: "Invalid city",
+            constraint: ValidationConstraint.IsEnum,
           }),
         );
       }
@@ -228,9 +235,10 @@ export class ShopRequestsService {
             return;
           default:
             throw new BadRequestException(
-              GenericValidationError.errorFrom({
+              GenericValidationError.errorFrom<ReviewShopRequestDto>({
                 property: "decision",
                 message: "Invalid decision",
+                constraint: ValidationConstraint.IsEnum,
               }),
             );
         }
@@ -289,9 +297,10 @@ export class ShopRequestsService {
     });
     if (!shopRequest)
       throw new BadRequestException(
-        GenericValidationError.errorFrom({
+        GenericValidationError.errorFrom<ResendShopRequestNotificationDto>({
           property: "shopRequestId",
-          message: "Invalid shop request",
+          message: "Could not find a shop request matching the given ID",
+          constraint: ValidationConstraint.Exists,
         }),
       );
 
@@ -316,9 +325,10 @@ export class ShopRequestsService {
         return;
       default:
         throw new BadRequestException(
-          GenericValidationError.errorFrom({
+          GenericValidationError.errorFrom<ResendShopRequestNotificationDto>({
             property: "channel",
             message: "Invalid channel",
+            constraint: ValidationConstraint.IsEnum,
           }),
         );
     }
