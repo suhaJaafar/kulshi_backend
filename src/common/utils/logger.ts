@@ -44,7 +44,10 @@ export const AppLogger = WinstonModule.createLogger({
         winston.format.timestamp(),
         isDevelopment
           ? utilities.format.nestLike("Kulshi")
-          : winston.format.json(),
+          : winston.format.combine(
+              winston.format.json(),
+              winston.format.printf(JSON.stringify),
+            ),
       ),
     }),
   ],
