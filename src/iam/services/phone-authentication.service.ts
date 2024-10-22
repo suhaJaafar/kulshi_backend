@@ -18,12 +18,6 @@ export class PhoneAuthenticationService {
     private readonly authService: AuthenticationService,
   ) {}
 
-  async isPhoneNumberRegistered(phoneDto: PhoneDto): Promise<boolean> {
-    const account =
-      await this.phoneNumbersService.findOneByPhoneNumber(phoneDto);
-    return !!account;
-  }
-
   async signupWithPhoneNumber(
     phoneDto: PhoneDto,
     restrictToRoles?: UserRole[],

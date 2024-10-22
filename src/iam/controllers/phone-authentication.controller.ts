@@ -47,6 +47,7 @@ import { PhoneAcceptedDto } from "@app/dto/phone-accepted.dto";
 import { RedisService } from "@app/vendors/redis";
 import { MessagingService } from "@app/services/messaging.service";
 import { GenericValidationError } from "@app/dto/validation-error.dto";
+import { PhoneNumbersService } from "@app/services/phone-numbers.service";
 
 @Auth(AuthType.None)
 @Controller("authentication/phone")
@@ -56,6 +57,7 @@ export class PhoneAuthenticationController {
   private readonly logger = new Logger(PhoneAuthenticationController.name);
   constructor(
     private readonly phoneAuthenticationService: PhoneAuthenticationService,
+    private readonly phoneNumbersService: PhoneNumbersService,
     private readonly messagingService: MessagingService,
     private readonly configService: ConfigService,
     private readonly redisService: RedisService,
@@ -79,9 +81,7 @@ export class PhoneAuthenticationController {
   async signupWithPhoneNumber(
     @Body() phoneDto: PhoneDto,
   ): Promise<PhoneAcceptedDto> {
-    // Check if phone is already registered
-    const isPhoneExist =
-      await this.phoneAuthenticationService.isPhoneNumberRegistered(phoneDto);
+    const isPhoneExist = await this.phoneNumbersService.exists(phoneDto);
     if (isPhoneExist) {
       throw new ConflictException("Account already exists");
     }
@@ -126,8 +126,7 @@ export class PhoneAuthenticationController {
     @Body() phoneDto: PhoneDto,
   ): Promise<PhoneAcceptedDto> {
     // Check if phone is already registered
-    const isPhoneExist =
-      await this.phoneAuthenticationService.isPhoneNumberRegistered(phoneDto);
+    const isPhoneExist = await this.phoneNumbersService.exists(phoneDto);
     if (!isPhoneExist) {
       throw new BadRequestException(
         GenericValidationError.errorFrom<PhoneDto>({

@@ -71,6 +71,15 @@ export class PhoneNumbersService {
     });
   }
 
+  exists(phoneDto: PhoneDto): Promise<boolean> {
+    return this.repo.exists({
+      where: {
+        phoneNumber: phoneDto.phoneNumber,
+        countryCode: phoneDto.countryCode,
+      },
+    });
+  }
+
   async updateOwnPhone(
     activeUser: ActiveUserData,
     dto: PhoneDto,

@@ -1,8 +1,6 @@
 import { Injectable, Logger, NestMiddleware } from "@nestjs/common";
 import { NextFunction, Request, Response } from "express";
 
-const isDevelopment = process.env.NODE_ENV === "development";
-
 @Injectable()
 export class AppLoggerMiddleware implements NestMiddleware {
   private readonly logger = new Logger("HTTP");

@@ -33,11 +33,14 @@ import { MessagingModule } from "../messaging/messaging.module";
 import { AppleAccountsModule } from "../accounts/apple-accounts.module";
 import { AppleAuthenticationController } from "./controllers/apple-authentication.controller";
 import { AppleAuthenticationService } from "@app/services/apple-authentication.service";
+import { TypeOrmModule } from "@nestjs/typeorm";
+import { PhoneNumber } from "@app/entities/phone-number.entity";
 
 @Module({
   imports: [
     JwtModule.registerAsync(jwtConfig.asProvider()),
     ConfigModule.forFeature(jwtConfig),
+    TypeOrmModule.forFeature([PhoneNumber]),
     forwardRef(() => UsersModule),
     GoogleAccountsModule,
     PhoneNumbersModule,

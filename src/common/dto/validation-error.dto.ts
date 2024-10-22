@@ -18,6 +18,7 @@ export class GenericValidationError<T> {
   @ApiProperty({
     description: "The name of the invalid property",
     example: "name",
+    type: "string",
   })
   property: keyof T;
 
