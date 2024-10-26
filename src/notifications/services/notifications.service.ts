@@ -47,7 +47,14 @@ export class NotificationsService {
     if (existingDevice?.user) return;
 
     try {
-      await this.userDeviceRepo.save(UserDevice.create({ ...dto, user }));
+      if (existingDevice) {
+        await this.userDeviceRepo.save({
+          ...existingDevice,
+          user,
+        });
+      } else {
+        await this.userDeviceRepo.save(UserDevice.create({ ...dto, user }));
+      }
     } catch (e) {
       conflictBoundary(e);
       throw new InternalServerErrorException();
@@ -125,11 +132,16 @@ export class NotificationsService {
 
       // Handle failures
       if (response.failureCount > 0) {
-        response.responses.forEach((resp) => {
-          if (!resp.success) {
-            this.logger.error(
-              `Failed to send notification to token: ${resp.error}`,
-            );
+        response.responses.forEach((resp, i) => {
+          if (resp.error) {
+            const expiredCode = "messaging/registration-token-not-registered";
+            if (resp.error.code === expiredCode) {
+              this.userDeviceRepo.delete({ token: tokens[i] });
+            } else {
+              this.logger.error(
+                `Failed to send notification to token: ${resp.error}`,
+              );
+            }
           }
         });
       } else {

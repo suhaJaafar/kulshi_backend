@@ -50,6 +50,7 @@ export class NotificationsController {
     summary: "Register guest device",
     operationId: "registerGuestDevice",
   })
+  @Auth(AuthType.None)
   @ApiBody({ type: CreateUserDeviceDto })
   @ApiCreatedResponse()
   @ApiBadRequestGenericResponse()
