@@ -291,7 +291,7 @@ export class ChatService {
     chatMessage.content = dto.content;
 
     const newMessage = await this.messageRepo.save(chatMessage);
-    await this.notificationsService.sendNotification(
+    await this.notificationsService.notifyMessageReceiver(
       newMessage,
       conversationId,
     );

@@ -76,12 +76,13 @@ export class NotificationsService {
     }
   }
 
-  public async sendNotification(
+  public async notifyMessageReceiver(
     message: ChatMessage,
     conversationId: number,
   ): Promise<void> {
     try {
       let receiverId: string | undefined;
+      let senderName: string | undefined;
       const conversation = await this.conversationRepo.findOne({
         where: { id: conversationId },
         relations: {
@@ -90,15 +91,17 @@ export class NotificationsService {
         },
         select: {
           id: true,
-          shop: { id: true, user: { id: true } },
-          user: { id: true },
+          shop: { id: true, name: true, user: { id: true } },
+          user: { id: true, givenName: true },
         },
       });
 
       if (message.participantType === ChatParticipantType.User) {
         receiverId = conversation?.shop?.user?.id;
+        senderName = conversation?.user?.givenName;
       } else if (message.participantType === ChatParticipantType.Shop) {
         receiverId = conversation?.user?.id;
+        senderName = conversation?.shop?.name;
       }
 
       if (!receiverId) {
@@ -118,9 +121,16 @@ export class NotificationsService {
 
       const tokens = userDevices.map((device) => device.token);
 
+      if (!senderName) {
+        this.logger.error(
+          "Could not determine the sender of the message. Message ID: ",
+          message.id,
+        );
+        return;
+      }
       const response = await this.firebaseService.broadcastNotification({
         notification: {
-          title: `رسالة جديدة من  ${message.user?.givenName}`,
+          title: `رسالة جديدة من  ${senderName}`,
           body: message.content ?? "لديك رسالة جديدة",
         },
         data: {
