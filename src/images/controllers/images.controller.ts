@@ -39,10 +39,7 @@ import {
 import { CreateCategoryImageDto } from "@app/dto/create-category-image.dto";
 import { UpdateImageDto } from "@app/dto/update-image.dto";
 import { ParseFileGenericPipe, ParseIntGenericPipe } from "@app/pipes";
-import {
-  FindImagesQueryDto,
-  FindManyImagesDto,
-} from "@app/dto/find-images-query.dto";
+import { FindImagesQueryDto, FindManyImagesDto } from "@app/dto/find-images-query.dto";
 import { ShopImageDto } from "@app/dto/shop-image.dto";
 
 @Controller("images")
@@ -86,10 +83,7 @@ export class ImagesController {
   @ApiOkResponse({ type: KulImage })
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  updateImageById(
-    @Param("id", ParseIntGenericPipe) id: number,
-    @Body() updateImageDto: UpdateImageDto,
-  ) {
+  updateImageById(@Param("id", ParseIntGenericPipe) id: number, @Body() updateImageDto: UpdateImageDto) {
     return this.imagesService.update(id, updateImageDto);
   }
 
@@ -110,9 +104,7 @@ export class ImagesController {
   })
   @ApiOkResponse({ type: ShopImageDto, isArray: true })
   @ApiNotAcceptableResponse()
-  getOwnShopImages(
-    @ActiveUser() user: ActiveUserData,
-  ): Promise<ShopImageDto[]> {
+  getOwnShopImages(@ActiveUser() user: ActiveUserData): Promise<ShopImageDto[]> {
     return this.imagesService.getOwnShopImages(user);
   }
 
@@ -138,9 +130,7 @@ export class ImagesController {
   @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
-  async removeImageById(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<void> {
+  async removeImageById(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
     await this.imagesService.remove(id);
     return;
   }

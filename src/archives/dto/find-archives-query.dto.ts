@@ -4,13 +4,7 @@ import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
 import { findManyDto } from "@app/dto/find-many.dto";
 import { GetArchivesDto } from "@app/dto/get-archives.dto";
 
-const OrderProps: Array<keyof GetArchivesDto> = [
-  "id",
-  "name",
-  "lang",
-  "slug",
-  "updatedAt",
-];
+const OrderProps: Array<keyof GetArchivesDto> = ["id", "name", "lang", "slug", "updatedAt"];
 
 export class FindArchivesQueryDto extends PaginationQueryDto {
   @IsOptional()

@@ -22,18 +22,8 @@ import {
   Patch,
   Query,
 } from "@nestjs/common";
-import {
-  ApiBody,
-  ApiConflictResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-} from "@nestjs/swagger";
-import {
-  FindManyOrdersDto,
-  FindOrdersQueryDto,
-} from "../dto/find-orders-query.dto";
+import { ApiBody, ApiConflictResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
+import { FindManyOrdersDto, FindOrdersQueryDto } from "../dto/find-orders-query.dto";
 import { OrderStatusDto } from "../dto/order-status.dto";
 import { OrderTerminationDto } from "../dto/order-termination.dto";
 import { OrderDto } from "../dto/order.dto";
@@ -91,9 +81,7 @@ export class OrdersController {
   @ApiOkResponse({ type: OrderDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async getOrderById(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<OrderDto> {
+  async getOrderById(@Param("id", ParseUUIDGenericPipe) id: string): Promise<OrderDto> {
     const order = await this.ordersService.findOneById(id);
     if (!order) throw new NotFoundException();
     return order;
@@ -204,9 +192,7 @@ export class OrdersController {
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiConflictResponse()
-  cancelOrderAsAdmin(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<OrderStatusDto> {
+  cancelOrderAsAdmin(@Param("id", ParseUUIDGenericPipe) id: string): Promise<OrderStatusDto> {
     return this.orderStatusService.cancelOrderAsAdmin(id);
   }
 

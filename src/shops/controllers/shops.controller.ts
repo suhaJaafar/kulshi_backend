@@ -11,11 +11,7 @@ import {
 } from "@app/decorators";
 import { AddShopImagesDto } from "@app/dto/add-shop-images.dto";
 import { AddShopPhoneNumberDto } from "@app/dto/add-shop-phone-number.dto";
-import {
-  FindManyShopsDto,
-  FindNearShopsQueryDto,
-  FindShopsQueryDto,
-} from "@app/dto/find-shops-query.dto";
+import { FindManyShopsDto, FindNearShopsQueryDto, FindShopsQueryDto } from "@app/dto/find-shops-query.dto";
 import { GetShopsDto, GetShopsQueryDto } from "@app/dto/get-shops.dto";
 import { RemoveShopPhoneNumberDto } from "@app/dto/remove-shop-phone-number.dto";
 import { ShopDetailedDto } from "@app/dto/shop-detailed.dto";
@@ -91,10 +87,7 @@ export class ShopsController {
   @ApiCreatedResponse({ type: Shop })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
-  addShopPhoneNumber(
-    @Body() dto: AddShopPhoneNumberDto,
-    @ActiveUser() user: ActiveUserData,
-  ): Promise<Shop> {
+  addShopPhoneNumber(@Body() dto: AddShopPhoneNumberDto, @ActiveUser() user: ActiveUserData): Promise<Shop> {
     return this.shopsService.addPhoneNumber(dto, user);
   }
 
@@ -108,9 +101,7 @@ export class ShopsController {
   @ApiOkResponse({ type: ShopInfoDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async getOwnShopInfo(
-    @ActiveUser() user: ActiveUserData,
-  ): Promise<ShopInfoDto> {
+  async getOwnShopInfo(@ActiveUser() user: ActiveUserData): Promise<ShopInfoDto> {
     const shop = await this.shopsService.findOneByUserId(user.sub, {
       select: ShopInfoDto.Select,
       relations: ShopInfoDto.Relations,
@@ -129,9 +120,7 @@ export class ShopsController {
   @ApiOkResponse({ type: ShopDetailedDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async getOwnShop(
-    @ActiveUser() user: ActiveUserData,
-  ): Promise<ShopDetailedDto> {
+  async getOwnShop(@ActiveUser() user: ActiveUserData): Promise<ShopDetailedDto> {
     const shop = await this.shopsService.findOneByUserId(user.sub, {
       select: ShopDetailedDto.Select,
       relations: ShopDetailedDto.Relations,
@@ -147,9 +136,7 @@ export class ShopsController {
     operationId: "getNearbyShops",
   })
   @ApiOkResponse({ type: FindManyShopsDto })
-  async getNearbyShops(
-    @Query() params: FindNearShopsQueryDto,
-  ): Promise<Shop[]> {
+  async getNearbyShops(@Query() params: FindNearShopsQueryDto): Promise<Shop[]> {
     return await this.shopsService.findNearbyShops(params);
   }
 
@@ -157,13 +144,9 @@ export class ShopsController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get all shops", operationId: "getShops" })
   @ApiOkResponse({ type: FindManyShopsDto })
-  async getShops(
-    @Query() params: GetShopsQueryDto = {},
-  ): Promise<FindManyResponse<GetShopsDto>> {
+  async getShops(@Query() params: GetShopsQueryDto = {}): Promise<FindManyResponse<GetShopsDto>> {
     if (params.categoriesIds) {
-      const categories = await this.categoriesService.findAllByIds(
-        params.categoriesIds,
-      );
+      const categories = await this.categoriesService.findAllByIds(params.categoriesIds);
 
       if (categories?.length > 0) {
         await this.viewsService.recordViewOf(categories, "category");
@@ -181,13 +164,9 @@ export class ShopsController {
     operationId: "getShopsAsAdmin",
   })
   @ApiOkResponse({ type: FindManyShopsDto })
-  async getShopsAsAdmin(
-    @Query() params: FindShopsQueryDto = {},
-  ): Promise<FindManyResponse<GetShopsDto>> {
+  async getShopsAsAdmin(@Query() params: FindShopsQueryDto = {}): Promise<FindManyResponse<GetShopsDto>> {
     if (params.categoriesIds) {
-      const categories = await this.categoriesService.findAllByIds(
-        params.categoriesIds,
-      );
+      const categories = await this.categoriesService.findAllByIds(params.categoriesIds);
 
       if (categories?.length > 0) {
         await this.viewsService.recordViewOf(categories, "category");
@@ -206,9 +185,7 @@ export class ShopsController {
   @ApiOkResponse({ type: ShopDetailedDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async getShopById(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<ShopDetailedDto> {
+  async getShopById(@Param("id", ParseUUIDGenericPipe) id: string): Promise<ShopDetailedDto> {
     const shop = await this.shopsService.getShopDetails(id);
     await this.viewsService.recordViewOf([shop], "shop");
     return shop;
@@ -225,9 +202,7 @@ export class ShopsController {
   @ApiOkResponse({ type: ShopDetailedDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async getShopByIdAsAdmin(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<ShopDetailedDto> {
+  async getShopByIdAsAdmin(@Param("id", ParseUUIDGenericPipe) id: string): Promise<ShopDetailedDto> {
     const shop = await this.shopsService.getShopDetails(id, true);
     if (!shop) throw new NotFoundException();
     await this.viewsService.recordViewOf([shop], "shop");
@@ -243,10 +218,7 @@ export class ShopsController {
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async update(
-    @Body() dto: UpdateShopDto,
-    @ActiveUser() user: ActiveUserData,
-  ): Promise<ShopInfoDto> {
+  async update(@Body() dto: UpdateShopDto, @ActiveUser() user: ActiveUserData): Promise<ShopInfoDto> {
     return this.shopsService.updateAsShopOwner(dto, user);
   }
 
@@ -283,10 +255,7 @@ export class ShopsController {
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async deleteShopImageById(
-    @Param("id") id: number,
-    @ActiveUser() user: ActiveUserData,
-  ): Promise<void> {
+  async deleteShopImageById(@Param("id") id: number, @ActiveUser() user: ActiveUserData): Promise<void> {
     await this.shopsService.removeImageById(id, user);
     return;
   }

@@ -9,10 +9,7 @@ import {
 import { Observable } from "rxjs";
 import type { Socket } from "socket.io";
 import { ExtendedError } from "socket.io/dist/namespace";
-import {
-  extractTokenFromSocket,
-  extractTokenFromSocketCookie,
-} from "@app/utils";
+import { extractTokenFromSocket, extractTokenFromSocketCookie } from "@app/utils";
 import { JwtService } from "@nestjs/jwt";
 import { jwtConfig } from "@app/configs";
 import { ConfigType } from "@nestjs/config";
@@ -43,10 +40,7 @@ export class WebsocketAuthenticationGuard {
         const userId = socket.handshake.auth.sub;
 
         // Missing conversationId
-        if (
-          conversationId === undefined ||
-          typeof conversationId !== "string"
-        ) {
+        if (conversationId === undefined || typeof conversationId !== "string") {
           const exception = new BadRequestException(
             GenericValidationError.errorFrom({
               property: "conversationId",
@@ -79,15 +73,11 @@ export class WebsocketAuthenticationGuard {
 
         // A participant is no longer available
         if (!conversation.user || !conversation.shop?.user) {
-          throw new NotAcceptableException(
-            Errors.ChatParticipantNoLongerAvailable,
-          );
+          throw new NotAcceptableException(Errors.ChatParticipantNoLongerAvailable);
         }
 
         // User is not a participant of the conversation
-        if (
-          ![conversation.user.id, conversation.shop.user.id].includes(userId)
-        ) {
+        if (![conversation.user.id, conversation.shop.user.id].includes(userId)) {
           throw new UnauthorizedException();
         }
         next();
@@ -100,9 +90,7 @@ export class WebsocketAuthenticationGuard {
     }
   }
 
-  canActivate(
-    socket: Socket,
-  ): boolean | Promise<boolean> | Observable<boolean> {
+  canActivate(socket: Socket): boolean | Promise<boolean> | Observable<boolean> {
     const authHeader = extractTokenFromSocket(socket);
     const cookieToken = extractTokenFromSocketCookie(socket);
 

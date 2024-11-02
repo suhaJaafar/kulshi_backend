@@ -87,9 +87,7 @@ export class Bundle {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(
-    data: Omit<Bundle, ExcludedEntityFields | Relations> & PartialRelations,
-  ): Bundle {
+  static create(data: Omit<Bundle, ExcludedEntityFields | Relations> & PartialRelations): Bundle {
     const entity = new Bundle();
     Object.assign(entity, data);
     return entity;

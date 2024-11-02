@@ -34,10 +34,7 @@ import {
   Auth,
   Roles,
 } from "@app/decorators";
-import {
-  FindManyPhoneNumbersDto,
-  FindPhoneNumbersQueryDto,
-} from "@app/dto/find-phone-numbers-query.dto";
+import { FindManyPhoneNumbersDto, FindPhoneNumbersQueryDto } from "@app/dto/find-phone-numbers-query.dto";
 import { PhoneDto } from "@app/dto/phone.dto";
 import { User } from "@app/entities/user.entity";
 import { VerifyOtpDto } from "@app/dto/verify-otp-dto";
@@ -62,10 +59,7 @@ export class PhoneNumbersController {
   @ApiBody({ type: PhoneDto })
   @ApiAcceptedResponse({ type: PhoneAcceptedDto })
   @ApiBadRequestGenericResponse()
-  updateOwnPhone(
-    @ActiveUser() activeUser: ActiveUserData,
-    @Body() phoneDto: PhoneDto,
-  ): Promise<PhoneAcceptedDto> {
+  updateOwnPhone(@ActiveUser() activeUser: ActiveUserData, @Body() phoneDto: PhoneDto): Promise<PhoneAcceptedDto> {
     return this.phoneNumbersService.updateOwnPhone(activeUser, phoneDto);
   }
 
@@ -82,10 +76,7 @@ export class PhoneNumbersController {
     @ActiveUser() activeUser: ActiveUserData,
     @Body() verifyOtpDto: VerifyOtpDto,
   ): Promise<User> {
-    return this.phoneNumbersService.verifyAndCreateOwnPhoneNumber(
-      activeUser,
-      verifyOtpDto,
-    );
+    return this.phoneNumbersService.verifyAndCreateOwnPhoneNumber(activeUser, verifyOtpDto);
   }
 
   @Get()
@@ -95,9 +86,7 @@ export class PhoneNumbersController {
     operationId: "getPhoneNumbers",
   })
   @ApiOkResponse({ type: FindManyPhoneNumbersDto })
-  findAllPhoneNumbers(
-    @Query() params?: FindPhoneNumbersQueryDto,
-  ): Promise<FindManyResponse<PhoneNumber>> {
+  findAllPhoneNumbers(@Query() params?: FindPhoneNumbersQueryDto): Promise<FindManyResponse<PhoneNumber>> {
     return this.phoneNumbersService.findAll(params);
   }
 
@@ -110,9 +99,7 @@ export class PhoneNumbersController {
   @ApiOkResponse({ type: PhoneNumber })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async findOneById(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<PhoneNumber> {
+  async findOneById(@Param("id", ParseIntGenericPipe) id: number): Promise<PhoneNumber> {
     const phoneNumber = await this.phoneNumbersService.findOneById(id);
     if (!phoneNumber) {
       throw new NotFoundException("Phone number not found");
@@ -149,9 +136,7 @@ export class PhoneNumbersController {
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async deletePhoneNumber(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<void> {
+  async deletePhoneNumber(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
     await this.phoneNumbersService.delete(id);
     return;
   }
@@ -165,9 +150,7 @@ export class PhoneNumbersController {
   })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
-  async deleteOwnPhoneNumber(
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<void> {
+  async deleteOwnPhoneNumber(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.phoneNumbersService.deleteOwn(activeUser);
     return;
   }

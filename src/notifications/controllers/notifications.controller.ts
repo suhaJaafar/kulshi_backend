@@ -1,11 +1,6 @@
 import { Body, Controller, Post } from "@nestjs/common";
 import { NotificationsService } from "../services/notifications.service";
-import {
-  ApiBody,
-  ApiCreatedResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBody, ApiCreatedResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import {
   ActiveUser,
   ApiBadRequestGenericResponse,

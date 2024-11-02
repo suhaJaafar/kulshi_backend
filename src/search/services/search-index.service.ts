@@ -9,11 +9,7 @@ import { ServicesService } from "@app/services/services.service";
 import { BundlesService } from "@app/services/bundles.service";
 import { FaqService } from "@app/services/faq.service";
 import { Faq } from "@app/entities/faq.entity";
-import {
-  BundleIndex,
-  ServiceIndex,
-  ShopIndex,
-} from "@app/dto/search-index.dto";
+import { BundleIndex, ServiceIndex, ShopIndex } from "@app/dto/search-index.dto";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
 
 @Injectable()
@@ -99,18 +95,12 @@ export class SearchIndexService {
     }
   }
 
-  async insertOrUpdateServiceIndex(
-    service: Service,
-    location?: KulGeolocation,
-  ): Promise<void> {
+  async insertOrUpdateServiceIndex(service: Service, location?: KulGeolocation): Promise<void> {
     const objectToSave = ServiceIndex.fromEntity(service, location);
     await this.servicesIndex.saveObject(objectToSave);
   }
 
-  async insertOrUpdateServices(
-    services: Service[],
-    location?: KulGeolocation,
-  ): Promise<void> {
+  async insertOrUpdateServices(services: Service[], location?: KulGeolocation): Promise<void> {
     const objectsToSave = services.map((service) => {
       return ServiceIndex.fromEntity(service, location);
     });
@@ -124,9 +114,7 @@ export class SearchIndexService {
   }
 
   async removeServiceIndexInBatch(services: Service[]): Promise<void> {
-    await this.servicesIndex.deleteObjects(
-      services.map((service) => service.id.toString()),
-    );
+    await this.servicesIndex.deleteObjects(services.map((service) => service.id.toString()));
   }
 
   async indexAllBundles(): Promise<void> {
@@ -169,17 +157,11 @@ export class SearchIndexService {
     }
   }
 
-  async insertOrUpdateBundleIndex(
-    bundle: Bundle,
-    location?: KulGeolocation,
-  ): Promise<void> {
+  async insertOrUpdateBundleIndex(bundle: Bundle, location?: KulGeolocation): Promise<void> {
     const objectToSave = BundleIndex.fromEntity(bundle, location);
     await this.bundlesIndex.saveObject(objectToSave);
   }
-  async insertOrUpdateBundles(
-    bundles: Bundle[],
-    location?: KulGeolocation,
-  ): Promise<void> {
+  async insertOrUpdateBundles(bundles: Bundle[], location?: KulGeolocation): Promise<void> {
     const objectsToSave = bundles.map((bundle) => {
       return BundleIndex.fromEntity(bundle, location);
     });
@@ -193,9 +175,7 @@ export class SearchIndexService {
   }
 
   async removeBundleIndexInBatch(bundles: Bundle[]): Promise<void> {
-    await this.bundlesIndex.deleteObjects(
-      bundles.map((bundle) => bundle.id.toString()),
-    );
+    await this.bundlesIndex.deleteObjects(bundles.map((bundle) => bundle.id.toString()));
   }
 
   async indexAllFAQs(): Promise<void> {

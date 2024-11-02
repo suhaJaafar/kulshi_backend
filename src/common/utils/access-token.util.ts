@@ -26,12 +26,12 @@ export function extractTokenFromSocket(socket: Socket): string | undefined {
   return token;
 }
 
-export function extractTokenFromSocketCookie(
-  socket: Socket,
-): string | undefined {
+export function extractTokenFromSocketCookie(socket: Socket): string | undefined {
   const cookies = cookie.parse(socket.handshake.headers.cookie ?? "");
-  const { [ACCESS_TOKEN_COOKIE_NAME]: cookieToken } =
-    cookieParser.signedCookies(cookies, process.env.JWT_SECRET ?? "");
+  const { [ACCESS_TOKEN_COOKIE_NAME]: cookieToken } = cookieParser.signedCookies(
+    cookies,
+    process.env.JWT_SECRET ?? "",
+  );
   if (!cookieToken) return;
   return cookieToken;
 }

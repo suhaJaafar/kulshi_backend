@@ -1,19 +1,5 @@
-import {
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Post,
-} from "@nestjs/common";
-import {
-  ApiCreatedResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-} from "@nestjs/swagger";
+import { Controller, Delete, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
+import { ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { ShopsService } from "@app/services/shops.service";
 import {
@@ -61,9 +47,7 @@ export class ShopFavoritesController {
     operationId: "getFavoriteShops",
   })
   @ApiOkResponse({ type: GetShopsDto, isArray: true })
-  async getFavoriteShops(
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<GetShopsDto[]> {
+  async getFavoriteShops(@ActiveUser() activeUser: ActiveUserData): Promise<GetShopsDto[]> {
     return this.shopsService.getFavoriteShops(activeUser);
   }
 
@@ -79,10 +63,7 @@ export class ShopFavoritesController {
     @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseUUIDGenericPipe) id: string,
   ): Promise<ShopFavoriteStatusDto> {
-    const isFavorite = await this.shopsService.checkShopIsFavorite(
-      activeUser,
-      id,
-    );
+    const isFavorite = await this.shopsService.checkShopIsFavorite(activeUser, id);
     return { isFavorite };
   }
 

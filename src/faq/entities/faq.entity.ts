@@ -1,13 +1,6 @@
 import { ApiProperty } from "@nestjs/swagger";
 import { IsNotEmpty, IsString } from "class-validator";
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from "typeorm";
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { Category } from "@app/entities/category.entity";
 
 type Relations = keyof Pick<Faq, "category">;
@@ -46,9 +39,7 @@ export class Faq {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(
-    data: Omit<Faq, ExcludedEntityFields | Relations> & PartialRelations,
-  ): Faq {
+  static create(data: Omit<Faq, ExcludedEntityFields | Relations> & PartialRelations): Faq {
     const entity = new Faq();
     Object.assign(entity, data);
     return entity;

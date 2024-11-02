@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable, InternalServerErrorException, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { AppleAccount } from "@app/entities/apple-account.entity";
@@ -21,9 +16,7 @@ export class AppleAccountsService {
     private readonly appleAccountRepo: Repository<AppleAccount>,
   ) {}
 
-  async findAll(
-    params: FindAppleAccountsQueryDto = {},
-  ): Promise<FindManyResponse<AppleAccount>> {
+  async findAll(params: FindAppleAccountsQueryDto = {}): Promise<FindManyResponse<AppleAccount>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<AppleAccount>({
       repo: this.appleAccountRepo,
@@ -38,10 +31,7 @@ export class AppleAccountsService {
     return this.appleAccountRepo.findOne({ where: { id }, relations });
   }
 
-  findOneByAppleId(
-    appleId: string,
-    relations?: string[],
-  ): Promise<AppleAccount | null> {
+  findOneByAppleId(appleId: string, relations?: string[]): Promise<AppleAccount | null> {
     return this.appleAccountRepo.findOne({
       where: { appleId },
       relations,

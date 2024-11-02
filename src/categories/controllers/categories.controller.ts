@@ -24,10 +24,7 @@ import { CategoriesService } from "@app/services/categories.service";
 import { CreateCategoryDto } from "@app/dto/create-category.dto";
 import { UpdateCategoryDto } from "@app/dto/update-category.dto";
 import { AuthType, Tag, UserRole } from "@app/enums";
-import {
-  FindCategoriesQueryDto,
-  FindManyCategoriesDto,
-} from "@app/dto/find-categories-query.dto";
+import { FindCategoriesQueryDto, FindManyCategoriesDto } from "@app/dto/find-categories-query.dto";
 import {
   ActiveUser,
   ApiBadRequestGenericResponse,
@@ -51,9 +48,7 @@ export class CategoriesController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get all categories", operationId: "getCategories" })
   @ApiOkResponse({ type: FindManyCategoriesDto })
-  getCategories(
-    @Query() params?: FindCategoriesQueryDto,
-  ): Promise<FindManyResponse<CategoryDto>> {
+  getCategories(@Query() params?: FindCategoriesQueryDto): Promise<FindManyResponse<CategoryDto>> {
     return this.categoriesService.findAll(params);
   }
 
@@ -67,9 +62,7 @@ export class CategoriesController {
   @ApiOkResponse({ type: CategoryDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async getCategoryById(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<CategoryDto> {
+  async getCategoryById(@Param("id", ParseIntGenericPipe) id: number): Promise<CategoryDto> {
     const category = await this.categoriesService.findOneById(id);
     if (!category) throw new NotFoundException();
     return category;
@@ -85,9 +78,7 @@ export class CategoriesController {
   @ApiOkResponse({ type: CategoryDto, isArray: true })
   @ApiUnauthorizedGenericResponse()
   @ApiNotAcceptableResponse()
-  getShopCategories(
-    @ActiveUser() user: ActiveUserData,
-  ): Promise<CategoryDto[]> {
+  getShopCategories(@ActiveUser() user: ActiveUserData): Promise<CategoryDto[]> {
     return this.categoriesService.findShopCategories(user);
   }
 
@@ -102,9 +93,7 @@ export class CategoriesController {
   @ApiCreatedResponse({ type: CategoryDto })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
-  createCategory(
-    @Body() createCategoryDto: CreateCategoryDto,
-  ): Promise<CategoryDto> {
+  createCategory(@Body() createCategoryDto: CreateCategoryDto): Promise<CategoryDto> {
     return this.categoriesService.create(createCategoryDto);
   }
 
@@ -141,9 +130,7 @@ export class CategoriesController {
   @ApiUnauthorizedGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async removeCategory(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<void> {
+  async removeCategory(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
     await this.categoriesService.removeById(id);
     return;
   }

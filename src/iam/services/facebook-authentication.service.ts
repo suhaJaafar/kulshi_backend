@@ -9,12 +9,7 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { AuthenticationService } from "@app/services/authentication.service";
-import {
-  ImageOwnerType,
-  UserGender,
-  UserRole,
-  ValidationConstraint,
-} from "@app/enums";
+import { ImageOwnerType, UserGender, UserRole, ValidationConstraint } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
@@ -62,8 +57,7 @@ export class FacebookAuthenticationService implements OnModuleInit {
       picture,
     } = payload;
 
-    const existingAccount =
-      await this.facebookAccountsService.findOneByFacebookId(facebookId);
+    const existingAccount = await this.facebookAccountsService.findOneByFacebookId(facebookId);
     if (existingAccount) throw new ConflictException("Account already exists");
 
     if (email) {
@@ -93,8 +87,7 @@ export class FacebookAuthenticationService implements OnModuleInit {
 
       // Assign gender, if it exists
       if (payload.gender) {
-        userToSave.gender =
-          payload.gender === "male" ? UserGender.Male : UserGender.Female;
+        userToSave.gender = payload.gender === "male" ? UserGender.Male : UserGender.Female;
       }
 
       // Create an image if it exists
@@ -116,16 +109,10 @@ export class FacebookAuthenticationService implements OnModuleInit {
     });
   }
 
-  async signInWithFacebook(
-    token: string,
-    restrictToRoles?: UserRole[],
-  ): Promise<AuthTokensDto> {
+  async signInWithFacebook(token: string, restrictToRoles?: UserRole[]): Promise<AuthTokensDto> {
     const payload = await this.extractPayloadFromTicket(token);
 
-    const account = await this.facebookAccountsService.findOneByFacebookId(
-      payload.id,
-      ["user"],
-    );
+    const account = await this.facebookAccountsService.findOneByFacebookId(payload.id, ["user"]);
 
     if (!account?.user)
       throw new BadRequestException(
@@ -140,10 +127,7 @@ export class FacebookAuthenticationService implements OnModuleInit {
     return this.authService.generateTokens(account.user);
   }
 
-  async linkFacebookToUser(
-    token: string,
-    activeUser: ActiveUserData,
-  ): Promise<User> {
+  async linkFacebookToUser(token: string, activeUser: ActiveUserData): Promise<User> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       relations: {
         facebookAccount: true,
@@ -182,9 +166,7 @@ export class FacebookAuthenticationService implements OnModuleInit {
     if (!user) throw new UnauthorizedException();
 
     if (!user.facebookAccount) {
-      throw new ConflictException(
-        "User does not have a facebook account linked",
-      );
+      throw new ConflictException("User does not have a facebook account linked");
     }
 
     if (!user.googleAccount && !user.phoneNumber) {
@@ -205,15 +187,11 @@ export class FacebookAuthenticationService implements OnModuleInit {
    * @param {string} token Facebook token
    * @returns TokenPayload
    */
-  private async extractPayloadFromTicket(
-    token: string,
-  ): Promise<FBPublicProfileResponse> {
+  private async extractPayloadFromTicket(token: string): Promise<FBPublicProfileResponse> {
     try {
       const response = await this.facebookService.getUserData(token);
       if (!response?.data?.id) {
-        throw new InternalServerErrorException(
-          "Failed to fetch Facebook Account ID",
-        );
+        throw new InternalServerErrorException("Failed to fetch Facebook Account ID");
       }
       return response?.data;
     } catch (error) {

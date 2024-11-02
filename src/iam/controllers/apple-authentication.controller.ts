@@ -1,20 +1,5 @@
-import {
-  Body,
-  Controller,
-  Headers,
-  HttpCode,
-  HttpStatus,
-  Post,
-  Req,
-  Res,
-} from "@nestjs/common";
-import {
-  ApiBody,
-  ApiHeader,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res } from "@nestjs/common";
+import { ApiBody, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Request, Response } from "express";
 import { ConfigService } from "@nestjs/config";
 import { AppleAuthenticationService } from "@app/services/apple-authentication.service";
@@ -29,11 +14,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { AuthType, HeaderAcceptOptions, Tag, UserRole } from "@app/enums";
-import {
-  getRestrictedRoles,
-  restrictUserAccessToRoles,
-  returnTokensInPreferredFormat,
-} from "@app/utils";
+import { getRestrictedRoles, restrictUserAccessToRoles, returnTokensInPreferredFormat } from "@app/utils";
 import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { AuthenticationService } from "@app/services/authentication.service";
 
@@ -134,10 +115,7 @@ export class AppleAuthenticationController {
   @ApiOkResponse()
   @ApiBadRequestGenericResponse()
   @ApiConflictGenericResponse()
-  async linkApple(
-    @Body() tokenDto: TokenDto,
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<void> {
+  async linkApple(@Body() tokenDto: TokenDto, @ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.appleAuthService.linkAppleToUser(tokenDto.token, activeUser);
     return;
   }

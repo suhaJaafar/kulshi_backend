@@ -8,12 +8,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
-import {
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { UsersService } from "@app/services/users.service";
 import { AccountsDto } from "@app/dto/accounts.dto";
 import { ParseUUIDGenericPipe } from "@app/pipes";
@@ -36,9 +31,7 @@ export class AccountsController {
     description: "Accounts of current authenticated user",
     type: AccountsDto,
   })
-  async getCurrentUserAccounts(
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<AccountsDto> {
+  async getCurrentUserAccounts(@ActiveUser() activeUser: ActiveUserData): Promise<AccountsDto> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       relations: {
         facebookAccount: true,
@@ -72,9 +65,7 @@ export class AccountsController {
     type: AccountsDto,
   })
   @ApiBadRequestGenericResponse()
-  async getAccountsForUser(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<AccountsDto> {
+  async getAccountsForUser(@Param("id", ParseUUIDGenericPipe) id: string): Promise<AccountsDto> {
     const user = await this.usersService.findOneById(id, {
       relations: {
         facebookAccount: true,

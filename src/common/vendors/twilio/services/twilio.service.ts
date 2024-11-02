@@ -1,8 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import {
-  TWILIO_MESSAGING_PROVIDER,
-  TWILIO_VERIFY_PROVIDER,
-} from "@app/constants";
+import { TWILIO_MESSAGING_PROVIDER, TWILIO_VERIFY_PROVIDER } from "@app/constants";
 import { ServiceContext as VerifyingService } from "twilio/lib/rest/verify/v2/service";
 import { MessageListInstance } from "twilio/lib/rest/api/v2010/account/message";
 import { VerificationInstance } from "twilio/lib/rest/verify/v2/service/verification";
@@ -29,9 +26,7 @@ export class TwilioService {
     });
   }
 
-  async verifyOtp(
-    verifyOtpDto: VerifyOtpDto,
-  ): Promise<VerificationCheckInstance> {
+  async verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<VerificationCheckInstance> {
     const phone = `+${verifyOtpDto.countryCode}${verifyOtpDto.phoneNumber}`;
     return this.twilioVerify.verificationChecks.create({
       to: phone,
@@ -39,10 +34,7 @@ export class TwilioService {
     });
   }
 
-  async sendMessage(
-    { phoneNumber, countryCode, channel }: PhoneDto,
-    message: string,
-  ) {
+  async sendMessage({ phoneNumber, countryCode, channel }: PhoneDto, message: string) {
     const phone = `+${countryCode}${phoneNumber}`;
     const prefix = channel === PhoneChannel.WhatsApp ? "whatsapp:" : "";
     return this.twilioMessage.create({

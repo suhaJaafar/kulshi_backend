@@ -3,13 +3,7 @@ import { Banner } from "@app/entities/banner.entity";
 import { ImageDto } from "@app/dto/image.dto";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
-export class GetBannersDto extends PickType(Banner, [
-  "id",
-  "title",
-  "summary",
-  "active",
-  "expireAt",
-]) {
+export class GetBannersDto extends PickType(Banner, ["id", "title", "summary", "active", "expireAt"]) {
   @ApiProperty({ type: ImageDto, nullable: true })
   cover?: ImageDto;
 

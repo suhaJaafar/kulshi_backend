@@ -1,10 +1,4 @@
-import {
-  CreateDateColumn,
-  Entity,
-  JoinColumn,
-  OneToOne,
-  PrimaryGeneratedColumn,
-} from "typeorm";
+import { CreateDateColumn, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from "typeorm";
 import { Category } from "@app/entities/category.entity";
 import { User } from "@app/entities/user.entity";
 import { Shop } from "@app/entities/shop.entity";

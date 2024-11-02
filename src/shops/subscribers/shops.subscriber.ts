@@ -61,17 +61,11 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
 
       // Update services and bundles indices
       if (shop.services?.length) {
-        await this.searchIndexService.insertOrUpdateServices(
-          shop.services,
-          shop.location,
-        );
+        await this.searchIndexService.insertOrUpdateServices(shop.services, shop.location);
       }
 
       if (shop.bundles?.length) {
-        await this.searchIndexService.insertOrUpdateBundles(
-          shop.bundles,
-          shop.location,
-        );
+        await this.searchIndexService.insertOrUpdateBundles(shop.bundles, shop.location);
       }
 
       this.logger.log("Related services and bundles indices updated");
@@ -95,9 +89,7 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
       if (shop?.user) {
         if (shop.user.roles.includes(UserRole.Shop)) {
           const updatedUser = shop.user;
-          updatedUser.roles = updatedUser.roles.filter(
-            (role) => role !== UserRole.Shop,
-          );
+          updatedUser.roles = updatedUser.roles.filter((role) => role !== UserRole.Shop);
           await event.manager.save(User, updatedUser);
           this.logger.log(`Shop owner demoted to user: ${updatedUser.id}`);
         }
@@ -117,9 +109,7 @@ export class ShopSubscriber implements EntitySubscriberInterface<Shop> {
         this.logger.log("Shop bundles indexes removed");
       }
     } catch (error) {
-      this.logger.error(
-        `An error occurred while attempting to cleanup shop resources: ${error}`,
-      );
+      this.logger.error(`An error occurred while attempting to cleanup shop resources: ${error}`);
     }
   }
 

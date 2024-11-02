@@ -6,9 +6,7 @@ export class FacebookClient {
   private readonly version = "v18.0";
   private readonly url = new URL("https://graph.facebook.com");
 
-  getUserData(
-    accessToken: string,
-  ): Promise<AxiosResponse<FBPublicProfileResponse>> {
+  getUserData(accessToken: string): Promise<AxiosResponse<FBPublicProfileResponse>> {
     const url = new URL(`/${this.version}/me`, this.url);
     url.search = new URLSearchParams({
       access_token: accessToken,

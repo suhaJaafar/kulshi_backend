@@ -14,19 +14,14 @@ export function setupSwagger(app: INestApplication) {
     .setTitle("Kulshi APIs")
     .setDescription("Kulshi app backend APIs")
     .setVersion("1.0")
-    .setContact(
-      "Kulshi team",
-      "https://kulshiapp.com/support",
-      "info@kulshiapp.com",
-    )
+    .setContact("Kulshi team", "https://kulshiapp.com/support", "info@kulshiapp.com")
     .addServer(backendUrl, environment)
     .addBearerAuth()
     .addCookieAuth();
 
   const tags: Record<Tag, string> = {
     [Tag.Accounts]: "User accounts used to authenticate",
-    [Tag.Archives]:
-      "Archives holding public documents such as terms of service",
+    [Tag.Archives]: "Archives holding public documents such as terms of service",
     [Tag.Authentication]: "Authentication APIs",
     [Tag.Banners]: "Banners displayed on the platform",
     [Tag.Bundles]: "Bundles of services",

@@ -1,12 +1,5 @@
-import {
-  ApiInternalServerErrorGenericResponse,
-  Auth,
-  Roles,
-} from "@app/decorators";
-import {
-  FindBannersQueryForAdminDto,
-  FindManyBannersDto,
-} from "@app/dto/find-banners-query-for-admin.dto";
+import { ApiInternalServerErrorGenericResponse, Auth, Roles } from "@app/decorators";
+import { FindBannersQueryForAdminDto, FindManyBannersDto } from "@app/dto/find-banners-query-for-admin.dto";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { BannersService } from "@app/services/banners.service";
 import { Controller, Get, Query } from "@nestjs/common";
@@ -26,9 +19,7 @@ export class BannersAdminController {
     operationId: "getBannersForAdmin",
   })
   @ApiOkResponse({ type: FindManyBannersDto })
-  async getBannersAdmin(
-    @Query() params: FindBannersQueryForAdminDto,
-  ): Promise<FindManyBannersDto> {
+  async getBannersAdmin(@Query() params: FindBannersQueryForAdminDto): Promise<FindManyBannersDto> {
     return await this.bannersService.findAll(params);
   }
 }

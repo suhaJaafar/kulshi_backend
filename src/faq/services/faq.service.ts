@@ -51,9 +51,7 @@ export class FaqService {
     return FaqDto.fromEntity(saved);
   }
 
-  async findAll(
-    params: FindFaqsQueryDto = {},
-  ): Promise<FindManyResponse<FaqDto>> {
+  async findAll(params: FindFaqsQueryDto = {}): Promise<FindManyResponse<FaqDto>> {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<Faq>({
@@ -76,10 +74,7 @@ export class FaqService {
     return { data: data.map(FaqDto.fromEntity), total, offset, limit };
   }
 
-  findOneById(
-    id: number,
-    options?: FindOneOptions<Faq>,
-  ): Promise<FaqDto | null> {
+  findOneById(id: number, options?: FindOneOptions<Faq>): Promise<FaqDto | null> {
     return this.repo.findOne({
       select: FaqDto.Select,
       relations: FaqDto.Relations,

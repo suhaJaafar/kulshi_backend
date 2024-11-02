@@ -1,12 +1,5 @@
 import { ApiProperty } from "@nestjs/swagger";
-import {
-  IsBoolean,
-  IsEmail,
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from "class-validator";
+import { IsBoolean, IsEmail, IsInt, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import {
   Column,
   CreateDateColumn,
@@ -194,9 +187,7 @@ export class Shop {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(
-    data: Omit<Shop, ExcludedEntityFields | Relations> & PartialRelations,
-  ) {
+  static create(data: Omit<Shop, ExcludedEntityFields | Relations> & PartialRelations) {
     const shop = new Shop();
     Object.assign(shop, data);
     return shop;

@@ -11,9 +11,7 @@ export const FirebaseProvider: Provider = {
       credential: Firebase.credential.cert({
         projectId: configService.getOrThrow("FIREBASE_PROJECT_ID"),
         clientEmail: configService.getOrThrow("FIREBASE_CLIENT_EMAIL"),
-        privateKey: configService
-          .getOrThrow("FIREBASE_PRIVATE_KEY")
-          .replace(/\\n/g, "\n"),
+        privateKey: configService.getOrThrow("FIREBASE_PRIVATE_KEY").replace(/\\n/g, "\n"),
       }),
     });
   },

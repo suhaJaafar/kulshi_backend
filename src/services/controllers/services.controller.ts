@@ -38,10 +38,7 @@ import {
   Auth,
   Roles,
 } from "@app/decorators";
-import {
-  FindManyServicesDto,
-  FindServicesQueryDto,
-} from "@app/dto/find-services-query.dto";
+import { FindManyServicesDto, FindServicesQueryDto } from "@app/dto/find-services-query.dto";
 import { ParseFileGenericPipe, ParseIntGenericPipe } from "@app/pipes";
 import { ViewsService } from "@app/services/views.service";
 import { ServiceDto } from "@app/dto/service.dto";
@@ -65,10 +62,7 @@ export class ServicesController {
   @ApiCreatedResponse({ type: ServiceDto })
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
-  create(
-    @Body() dto: CreateServiceDto,
-    @ActiveUser() user: ActiveUserData,
-  ): Promise<ServiceDto> {
+  create(@Body() dto: CreateServiceDto, @ActiveUser() user: ActiveUserData): Promise<ServiceDto> {
     return this.servicesService.createAsShopOwner(dto, user);
   }
 
@@ -76,9 +70,7 @@ export class ServicesController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get services", operationId: "getServices" })
   @ApiOkResponse({ type: FindManyServicesDto })
-  async getServices(
-    @Query() params: FindServicesQueryDto,
-  ): Promise<FindManyResponse<ServiceDto>> {
+  async getServices(@Query() params: FindServicesQueryDto): Promise<FindManyResponse<ServiceDto>> {
     return await this.servicesService.findAll(params);
   }
 
@@ -91,9 +83,7 @@ export class ServicesController {
   @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: ServiceDto })
   @ApiNotFoundGenericResponse()
-  async getServiceById(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<ServiceDto> {
+  async getServiceById(@Param("id", ParseIntGenericPipe) id: number): Promise<ServiceDto> {
     const service = await this.servicesService.findOneById(id);
     if (!service) throw new NotFoundException();
     await this.viewsService.recordViewOf([service], "service");

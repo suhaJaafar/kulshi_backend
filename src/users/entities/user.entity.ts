@@ -12,13 +12,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import {
-  IsEmail,
-  IsEnum,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from "class-validator";
+import { IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import { UserGender, UserRole } from "@app/enums";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
@@ -47,10 +41,7 @@ type Relations = keyof Pick<
   | "chatMessages"
 >;
 type PartialRelations = Partial<Pick<User, Relations>>;
-type CreateOmittedParams = keyof Pick<
-  User,
-  "roles" | "displayName" | "location"
->;
+type CreateOmittedParams = keyof Pick<User, "roles" | "displayName" | "location">;
 
 @Entity()
 export class User {
@@ -195,8 +186,7 @@ export class User {
   deletedAt: Date | null;
 
   static create(
-    data: Omit<User, ExcludedEntityFields | CreateOmittedParams | Relations> &
-      PartialRelations,
+    data: Omit<User, ExcludedEntityFields | CreateOmittedParams | Relations> & PartialRelations,
   ): User {
     const user = new User();
     Object.assign(user, data);
@@ -205,8 +195,6 @@ export class User {
 
   @AfterLoad()
   prepare() {
-    this.displayName = this.familyName
-      ? `${this.givenName} ${this.familyName}`
-      : this.givenName;
+    this.displayName = this.familyName ? `${this.givenName} ${this.familyName}` : this.givenName;
   }
 }

@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  Inject,
-  Injectable,
-  Logger,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { BadRequestException, Inject, Injectable, Logger, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { ConfigType } from "@nestjs/config";
 import { randomUUID } from "crypto";
@@ -12,10 +6,7 @@ import { User } from "@app/entities/user.entity";
 import { jwtConfig as jwtConfiguration } from "@app/configs";
 import { RefreshTokenDto } from "@app/dto/refresh-token.dto";
 import { UsersService } from "@app/services/users.service";
-import {
-  ACCESS_TOKEN_COOKIE_NAME,
-  REFRESH_TOKEN_COOKIE_NAME,
-} from "@app/constants";
+import { ACCESS_TOKEN_COOKIE_NAME, REFRESH_TOKEN_COOKIE_NAME } from "@app/constants";
 import { extractTokenFromHeader } from "src/common/utils/access-token.util";
 import { CookieOptions, Request, Response } from "express";
 import { RedisService } from "@app/vendors/redis";
@@ -47,40 +38,26 @@ export class AuthenticationService {
     if (!user) throw new UnauthorizedException();
     const refreshTokenId = randomUUID();
     const [accessToken, refreshToken] = await Promise.all([
-      this.signToken<Omit<ActiveUserData, "sub">>(
-        user.id,
-        this.jwtConfig.accessTokenTtl,
-        { roles: user.roles },
-      ),
-      this.signToken<{ refreshToken: string }>(
-        user.id,
-        this.jwtConfig.refreshTokenTtl,
-        {
-          refreshToken: refreshTokenId,
-        },
-      ),
+      this.signToken<Omit<ActiveUserData, "sub">>(user.id, this.jwtConfig.accessTokenTtl, { roles: user.roles }),
+      this.signToken<{ refreshToken: string }>(user.id, this.jwtConfig.refreshTokenTtl, {
+        refreshToken: refreshTokenId,
+      }),
     ]);
     await this.redisService.set(user.id, refreshToken, "RefreshToken");
     return { accessToken, refreshToken };
   }
 
   async refreshToken(refreshTokenDto: RefreshTokenDto) {
-    const { sub } = await this.jwtService.verifyAsync(
-      refreshTokenDto.refreshToken,
-      {
-        secret: this.jwtConfig.secret,
-        audience: this.jwtConfig.audience,
-        issuer: this.jwtConfig.issuer,
-      },
-    );
+    const { sub } = await this.jwtService.verifyAsync(refreshTokenDto.refreshToken, {
+      secret: this.jwtConfig.secret,
+      audience: this.jwtConfig.audience,
+      issuer: this.jwtConfig.issuer,
+    });
 
     const user = await this.usersService.findOneById(sub);
     if (!user) throw new UnauthorizedException();
 
-    const storedRefreshToken = await this.redisService.get(
-      user.id,
-      "RefreshToken",
-    );
+    const storedRefreshToken = await this.redisService.get(user.id, "RefreshToken");
     if (storedRefreshToken !== refreshTokenDto.refreshToken) {
       throw new UnauthorizedException("Invalid refresh token");
     }

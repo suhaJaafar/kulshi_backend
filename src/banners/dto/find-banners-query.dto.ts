@@ -6,13 +6,7 @@ import { findManyDto } from "@app/dto/find-many.dto";
 import { parseStringBoolean } from "@app/utils";
 import { GetBannersDto } from "@app/dto/get-banners.dto";
 
-const OrderProps: Array<keyof GetBannersDto> = [
-  "id",
-  "title",
-  "summary",
-  "active",
-  "expireAt",
-];
+const OrderProps: Array<keyof GetBannersDto> = ["id", "title", "summary", "active", "expireAt"];
 
 export class FindBannersQueryDto extends PaginationQueryDto {
   @IsOptional()
@@ -33,6 +27,4 @@ export class FindBannersQueryDto extends PaginationQueryDto {
   current?: boolean;
 }
 
-export class FindManyBannersDto extends findManyDto<GetBannersDto>(
-  GetBannersDto,
-) {}
+export class FindManyBannersDto extends findManyDto<GetBannersDto>(GetBannersDto) {}

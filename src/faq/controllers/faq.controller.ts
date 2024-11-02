@@ -11,22 +11,12 @@ import {
   Post,
   Query,
 } from "@nestjs/common";
-import {
-  ApiBody,
-  ApiCreatedResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { FaqService } from "@app/services/faq.service";
 import { CreateFaqDto } from "@app/dto/create-faq.dto";
 import { UpdateFaqDto } from "@app/dto/update-faq.dto";
 import { AuthType, Tag, UserRole } from "@app/enums";
-import {
-  FindFaqsQueryDto,
-  FindManyFaqsDto,
-} from "@app/dto/find-faqs-query.dto";
+import { FindFaqsQueryDto, FindManyFaqsDto } from "@app/dto/find-faqs-query.dto";
 import {
   ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
@@ -62,9 +52,7 @@ export class FaqController {
   @ApiOperation({ summary: "Get faqs", operationId: "getFaqs" })
   @ApiOkResponse({ type: FindManyFaqsDto })
   @ApiUnauthorizedGenericResponse()
-  async findAll(
-    @Query() params: FindFaqsQueryDto = {},
-  ): Promise<FindManyResponse<FaqDto>> {
+  async findAll(@Query() params: FindFaqsQueryDto = {}): Promise<FindManyResponse<FaqDto>> {
     return this.faqService.findAll(params);
   }
 
@@ -75,9 +63,7 @@ export class FaqController {
   @ApiOkResponse({ type: FaqDto })
   @ApiNotFoundGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  async findOneById(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<FaqDto> {
+  async findOneById(@Param("id", ParseIntGenericPipe) id: number): Promise<FaqDto> {
     const faq = await this.faqService.findOneById(id);
     if (!faq) throw new NotFoundException();
     return faq;
@@ -96,10 +82,7 @@ export class FaqController {
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiUnauthorizedGenericResponse()
-  update(
-    @Param("id", ParseIntGenericPipe) id: number,
-    @Body() updateFaqDto: UpdateFaqDto,
-  ): Promise<FaqDto> {
+  update(@Param("id", ParseIntGenericPipe) id: number, @Body() updateFaqDto: UpdateFaqDto): Promise<FaqDto> {
     return this.faqService.updateById(id, updateFaqDto);
   }
 

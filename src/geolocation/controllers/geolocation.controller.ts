@@ -1,12 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Patch,
-} from "@nestjs/common";
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Patch } from "@nestjs/common";
 import {
   ApiBody,
   ApiForbiddenResponse,
@@ -45,9 +37,7 @@ export class GeolocationController {
   })
   @ApiOkResponse({ type: GeolocationDto })
   @ApiBadRequestGenericResponse()
-  async getOwnShopLocation(
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<GeolocationDto> {
+  async getOwnShopLocation(@ActiveUser() activeUser: ActiveUserData): Promise<GeolocationDto> {
     return this.geolocationService.getOwnShopLocation(activeUser);
   }
 
@@ -97,9 +87,7 @@ export class GeolocationController {
   @ApiNotAcceptableResponse()
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
-  async deleteShopGeolocation(
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<void> {
+  async deleteShopGeolocation(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.geolocationService.deleteShopGeolocation(activeUser);
     return;
   }
@@ -114,9 +102,7 @@ export class GeolocationController {
   @ApiNoContentGenericResponse()
   @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
-  async deleteUserGeolocation(
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<void> {
+  async deleteUserGeolocation(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.geolocationService.deleteUserGeolocation(activeUser);
     return;
   }

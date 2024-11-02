@@ -9,11 +9,7 @@ import { BannersController } from "./controllers/banners.controller";
 import { ImagesModule } from "../images/images.module";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Banner, KulImage]),
-    CloudinaryModule,
-    ImagesModule,
-  ],
+  imports: [TypeOrmModule.forFeature([Banner, KulImage]), CloudinaryModule, ImagesModule],
   controllers: [BannersController],
   providers: [BannersService, DbTransactionService],
   exports: [BannersService],

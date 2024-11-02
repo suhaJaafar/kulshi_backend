@@ -13,10 +13,7 @@ import { Transform } from "class-transformer";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { parseStringBoolean, parseStringDate } from "@app/utils";
 
-export type BannerRequiredFields = keyof Pick<
-  Banner,
-  "title" | "summary" | "content" | "startAt" | "expireAt"
->;
+export type BannerRequiredFields = keyof Pick<Banner, "title" | "summary" | "content" | "startAt" | "expireAt">;
 
 type Relations = keyof Pick<Banner, "cover">;
 type PartialRelations = Partial<Pick<Banner, Relations>>;
@@ -76,9 +73,7 @@ export class Banner {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(
-    data: Omit<Banner, ExcludedEntityFields | Relations> & PartialRelations,
-  ) {
+  static create(data: Omit<Banner, ExcludedEntityFields | Relations> & PartialRelations) {
     const entity = new Banner();
     Object.assign(entity, data);
     return entity;

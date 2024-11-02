@@ -10,11 +10,7 @@ import { ShopsModule } from "../shops/shops.module";
 import { UsersModule } from "../users/users.module";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([KulGeolocation, Shop, User]),
-    ShopsModule,
-    UsersModule,
-  ],
+  imports: [TypeOrmModule.forFeature([KulGeolocation, Shop, User]), ShopsModule, UsersModule],
   controllers: [GeolocationController],
   providers: [GeolocationService, DbTransactionService],
 })

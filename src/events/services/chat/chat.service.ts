@@ -21,10 +21,7 @@ import {
   ValidationConstraint,
   ValidationPropertyPlace,
 } from "@app/enums";
-import {
-  CreateMediaMessage,
-  CreateTextMessageDto,
-} from "@app/dto/create-media.message";
+import { CreateMediaMessage, CreateTextMessageDto } from "@app/dto/create-media.message";
 import { CloudinaryService } from "@app/vendors/cloudinary";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { validate } from "class-validator";
@@ -71,10 +68,7 @@ export class ChatService {
     private readonly notificationsService: NotificationsService,
   ) {}
 
-  async findConversationById(
-    id: number,
-    activeUser: ActiveUserData,
-  ): Promise<ChatConversationDetailedDto | null> {
+  async findConversationById(id: number, activeUser: ActiveUserData): Promise<ChatConversationDetailedDto | null> {
     const conversation = await this.conversationRepo.findOne({
       select: ChatConversationDetailedDto.Select,
       relations: ChatConversationDetailedDto.Relations,
@@ -93,10 +87,7 @@ export class ChatService {
     const output = ChatConversationDetailedDto.fromEntity(conversation);
 
     if (output.shop && conversation.shop?.coverId) {
-      const image = await this.imagesService.findOneById(
-        conversation.shop.coverId,
-        { select: ImageDto.Select },
-      );
+      const image = await this.imagesService.findOneById(conversation.shop.coverId, { select: ImageDto.Select });
 
       if (image) {
         output.shop.cover = ImageDto.fromEntity(image);
@@ -106,10 +97,7 @@ export class ChatService {
     return output;
   }
 
-  async createConversation(
-    activeUser: ActiveUserData,
-    shopId: string,
-  ): Promise<ChatConversationDto> {
+  async createConversation(activeUser: ActiveUserData, shopId: string): Promise<ChatConversationDto> {
     const [user, shop] = await Promise.all([
       this.usersService.findOneById(activeUser.sub),
       this.shopsService.findOneById(shopId, {
@@ -123,9 +111,7 @@ export class ChatService {
       throw new NotAcceptableException("You cannot chat with yourself");
     }
 
-    const newConversation = await this.conversationRepo.save(
-      ChatConversation.create({ user, shop }),
-    );
+    const newConversation = await this.conversationRepo.save(ChatConversation.create({ user, shop }));
     return {
       id: newConversation.id,
       updatedAt: newConversation.updatedAt,
@@ -176,10 +162,9 @@ export class ChatService {
         shop: shop.id,
       },
       customQuery: (query) => {
-        query.andWhere(
-          `"${query.alias}"."closedBy" IS DISTINCT FROM :closedBy`,
-          { closedBy: ChatParticipantType.Shop },
-        );
+        query.andWhere(`"${query.alias}"."closedBy" IS DISTINCT FROM :closedBy`, {
+          closedBy: ChatParticipantType.Shop,
+        });
       },
     });
 
@@ -191,18 +176,13 @@ export class ChatService {
     };
   }
 
-  async findConversationWithShop(
-    activeUser: ActiveUserData,
-    shopId: string,
-  ): Promise<ChatConversationDto | null> {
+  async findConversationWithShop(activeUser: ActiveUserData, shopId: string): Promise<ChatConversationDto | null> {
     const openConversation = await this.conversationRepo.findOne({
       relations: { shop: true },
       where: {
         shop: { id: shopId },
         user: { id: activeUser.sub },
-        closedBy: Raw(
-          (alias) => `${alias} IS DISTINCT FROM '${ChatParticipantType.User}'`,
-        ),
+        closedBy: Raw((alias) => `${alias} IS DISTINCT FROM '${ChatParticipantType.User}'`),
       },
     });
     if (!openConversation) return null;
@@ -268,15 +248,10 @@ export class ChatService {
     Object.assign(dtoToValidate, dto);
     const errors = await validate(dtoToValidate);
     if (errors.length) {
-      throw new BadRequestException(
-        GenericValidationError.errorFrom<CreateTextMessageDto>(errors as any),
-      );
+      throw new BadRequestException(GenericValidationError.errorFrom<CreateTextMessageDto>(errors as any));
     }
 
-    const chatMessage = await this.verifyAndMakeMessage(
-      conversationId,
-      activeUser,
-    );
+    const chatMessage = await this.verifyAndMakeMessage(conversationId, activeUser);
     const content = dto.content?.trim() ?? "";
     if (!content) {
       throw new BadRequestException(
@@ -291,10 +266,7 @@ export class ChatService {
     chatMessage.content = dto.content;
 
     const newMessage = await this.messageRepo.save(chatMessage);
-    await this.notificationsService.notifyMessageReceiver(
-      newMessage,
-      conversationId,
-    );
+    await this.notificationsService.notifyMessageReceiver(newMessage, conversationId);
     return ChatMessageDto.fromEntity(newMessage);
   }
 
@@ -307,10 +279,7 @@ export class ChatService {
     // const filePipe = new ParseFileGenericPipe();
     // await filePipe.transform(dto.file);
 
-    const chatMessage = await this.verifyAndMakeMessage(
-      conversationId,
-      activeUser,
-    );
+    const chatMessage = await this.verifyAndMakeMessage(conversationId, activeUser);
 
     let uploadedImage: CloudinaryResponse | undefined;
     try {
@@ -341,9 +310,7 @@ export class ChatService {
     Object.assign(dtoToValidate, createOrderDto);
     const errors = await validate(dtoToValidate);
     if (errors.length) {
-      throw new BadRequestException(
-        GenericValidationError.errorFrom(errors as any),
-      );
+      throw new BadRequestException(GenericValidationError.errorFrom(errors as any));
     }
     const { servicesIds, bundlesIds, ...dto } = createOrderDto;
 
@@ -462,10 +429,7 @@ export class ChatService {
     });
   }
 
-  private async verifyAndMakeMessage(
-    conversationId: number,
-    activeUser: ActiveUserData,
-  ): Promise<ChatMessage> {
+  private async verifyAndMakeMessage(conversationId: number, activeUser: ActiveUserData): Promise<ChatMessage> {
     if (typeof conversationId !== "number")
       throw new BadRequestException(
         GenericValidationError.errorFrom({

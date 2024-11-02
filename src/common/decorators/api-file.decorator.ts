@@ -7,11 +7,7 @@ interface ApiFileOptions {
 
 export const ApiFile =
   ({ description, required }: ApiFileOptions): MethodDecorator =>
-  (
-    target: any,
-    propertyKey: string | symbol,
-    descriptor: PropertyDescriptor,
-  ) => {
+  (target: any, propertyKey: string | symbol, descriptor: PropertyDescriptor) => {
     class FileUploadDto {
       @ApiProperty({
         type: "string",
@@ -41,11 +37,7 @@ export const ApiFile =
 
 export const ApiFiles =
   ({ description, required }: ApiFileOptions): MethodDecorator =>
-  (
-    target: any,
-    propertyKey: string | symbol,
-    descriptor: PropertyDescriptor,
-  ) => {
+  (target: any, propertyKey: string | symbol, descriptor: PropertyDescriptor) => {
     class FileUploadDto {
       @ApiProperty({
         type: "array",

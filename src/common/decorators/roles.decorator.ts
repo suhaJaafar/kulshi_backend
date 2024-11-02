@@ -11,17 +11,11 @@ export function Roles(...roles: UserRole[]): MethodDecorator & ClassDecorator {
   const metadata = SetMetadata(ROLES_KEY, roles);
 
   // Create a decorator factory function that takes a context parameter
-  return (
-    target: object,
-    key?: string | symbol,
-    descriptor: TypedPropertyDescriptor<any> = {},
-  ) => {
+  return (target: object, key?: string | symbol, descriptor: TypedPropertyDescriptor<any> = {}) => {
     // Development environment is allowed to generate admin panel APIs
     const isDev = process.env.NODE_ENV === "development";
     // Restricted for admins if there are no roles for users and shops
-    const isRestricted = !(
-      roles.includes(UserRole.User) || roles.includes(UserRole.Shop)
-    );
+    const isRestricted = !(roles.includes(UserRole.User) || roles.includes(UserRole.Shop));
     const isPrivate = !!roles.length;
     // Check if the target is a controller or a method
     if (key) {

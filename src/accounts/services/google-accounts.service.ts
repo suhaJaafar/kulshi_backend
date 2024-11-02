@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable, InternalServerErrorException, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { GoogleAccount } from "@app/entities/google-account.entity";
@@ -20,9 +15,7 @@ export class GoogleAccountsService {
     private readonly googleAccountRepo: Repository<GoogleAccount>,
   ) {}
 
-  async findAll(
-    params: FindGoogleAccountsQueryDto = {},
-  ): Promise<FindManyResponse<GoogleAccount>> {
+  async findAll(params: FindGoogleAccountsQueryDto = {}): Promise<FindManyResponse<GoogleAccount>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<GoogleAccount>({
       repo: this.googleAccountRepo,
@@ -37,19 +30,14 @@ export class GoogleAccountsService {
     return this.googleAccountRepo.findOne({ where: { id }, relations });
   }
 
-  findOneByGoogleId(
-    googleId: string,
-    relations?: string[],
-  ): Promise<GoogleAccount | null> {
+  findOneByGoogleId(googleId: string, relations?: string[]): Promise<GoogleAccount | null> {
     return this.googleAccountRepo.findOne({
       where: { googleId },
       relations,
     });
   }
 
-  create(
-    createGoogleAccountDto: CreateGoogleAccountDto,
-  ): Promise<GoogleAccount> {
+  create(createGoogleAccountDto: CreateGoogleAccountDto): Promise<GoogleAccount> {
     const newAccount = GoogleAccount.create(createGoogleAccountDto);
     try {
       return this.googleAccountRepo.save(newAccount);
@@ -60,17 +48,11 @@ export class GoogleAccountsService {
     }
   }
 
-  async update(
-    id: string,
-    updateGoogleAccountDto: UpdateGoogleAccountDto,
-  ): Promise<GoogleAccount> {
+  async update(id: string, updateGoogleAccountDto: UpdateGoogleAccountDto): Promise<GoogleAccount> {
     const existingAccount = await this.findOneById(id);
     if (!existingAccount) throw new NotFoundException();
 
-    const updatedAccount = this.googleAccountRepo.merge(
-      existingAccount,
-      updateGoogleAccountDto,
-    );
+    const updatedAccount = this.googleAccountRepo.merge(existingAccount, updateGoogleAccountDto);
 
     try {
       return this.googleAccountRepo.save(updatedAccount);

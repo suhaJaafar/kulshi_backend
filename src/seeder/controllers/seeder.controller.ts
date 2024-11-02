@@ -1,19 +1,5 @@
-import {
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Post,
-  Query,
-} from "@nestjs/common";
-import {
-  ApiOkResponse,
-  ApiOperation,
-  ApiQuery,
-  ApiTags,
-} from "@nestjs/swagger";
+import { Controller, Delete, Get, HttpCode, HttpStatus, Param, Post, Query } from "@nestjs/common";
+import { ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from "@nestjs/swagger";
 import { User } from "@app/entities/user.entity";
 import { SeederService } from "@app/services/seeder.service";
 import { Shop } from "@app/entities/shop.entity";
@@ -48,9 +34,7 @@ export class SeederController {
 
   @Post("users/:count")
   @ApiOperation({ summary: "Seed users", operationId: "seedUsers" })
-  async seedUsers(
-    @Param("count", ParseIntGenericPipe) count: number,
-  ): Promise<User[]> {
+  async seedUsers(@Param("count", ParseIntGenericPipe) count: number): Promise<User[]> {
     return this.seederService.seedUsers(count);
   }
 
@@ -67,9 +51,7 @@ export class SeederController {
 
   @Post("shops/:count")
   @ApiOperation({ summary: "Seed shops", operationId: "seedShops" })
-  async seedShops(
-    @Param("count", ParseIntGenericPipe) count: number,
-  ): Promise<Shop[]> {
+  async seedShops(@Param("count", ParseIntGenericPipe) count: number): Promise<Shop[]> {
     return this.seederService.seedShops(count);
   }
 
@@ -103,9 +85,7 @@ export class SeederController {
 
   @Post("categories/:count")
   @ApiOperation({ summary: "Seed categories", operationId: "seedCategories" })
-  async seedCategories(
-    @Param("count", ParseIntGenericPipe) count: number,
-  ): Promise<Category[]> {
+  async seedCategories(@Param("count", ParseIntGenericPipe) count: number): Promise<Category[]> {
     return this.seederService.seedCategories(count);
   }
 

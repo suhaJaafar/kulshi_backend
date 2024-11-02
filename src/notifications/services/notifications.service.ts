@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { Injectable, InternalServerErrorException, Logger, UnauthorizedException } from "@nestjs/common";
 import { FirebaseService } from "@app/vendors/firebase";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { UserDevice } from "@app/entities/user-device.entity";
@@ -31,10 +26,7 @@ export class NotificationsService {
     private readonly firebaseService: FirebaseService,
   ) {}
 
-  async registerDevice(
-    dto: CreateUserDeviceDto,
-    activeUser: ActiveUserData,
-  ): Promise<void> {
+  async registerDevice(dto: CreateUserDeviceDto, activeUser: ActiveUserData): Promise<void> {
     const user = await this.userRepo.findOne({ where: { id: activeUser.sub } });
     if (!user) throw new UnauthorizedException();
 
@@ -76,10 +68,7 @@ export class NotificationsService {
     }
   }
 
-  public async notifyMessageReceiver(
-    message: ChatMessage,
-    conversationId: number,
-  ): Promise<void> {
+  public async notifyMessageReceiver(message: ChatMessage, conversationId: number): Promise<void> {
     try {
       let receiverId: string | undefined;
       let senderName: string | undefined;
@@ -122,10 +111,7 @@ export class NotificationsService {
       const tokens = userDevices.map((device) => device.token);
 
       if (!senderName) {
-        this.logger.error(
-          "Could not determine the sender of the message. Message ID: ",
-          message.id,
-        );
+        this.logger.error("Could not determine the sender of the message. Message ID: ", message.id);
         return;
       }
       const response = await this.firebaseService.broadcastNotification({
@@ -148,9 +134,7 @@ export class NotificationsService {
             if (resp.error.code === expiredCode) {
               this.userDeviceRepo.delete({ token: tokens[i] });
             } else {
-              this.logger.error(
-                `Failed to send notification to token: ${resp.error}`,
-              );
+              this.logger.error(`Failed to send notification to token: ${resp.error}`);
             }
           }
         });
@@ -178,9 +162,7 @@ export class NotificationsService {
     });
   }
 
-  async sendBroadcastNotification(
-    dto: BroadcastNotificationDto,
-  ): Promise<void> {
+  async sendBroadcastNotification(dto: BroadcastNotificationDto): Promise<void> {
     try {
       const users = await this.findAllUsersWithFcmTokens();
 
@@ -190,9 +172,7 @@ export class NotificationsService {
       }
 
       const tokens = users.flatMap((user) =>
-        (user.userDevices ?? [])
-          .map((tokenEntity) => tokenEntity.token)
-          .filter(Boolean),
+        (user.userDevices ?? []).map((tokenEntity) => tokenEntity.token).filter(Boolean),
       );
 
       if (tokens.length === 0) {
@@ -209,9 +189,7 @@ export class NotificationsService {
       if (response.failureCount > 0) {
         response.responses.forEach((resp, idx) => {
           if (!resp.success) {
-            this.logger.error(
-              `Failed to send notification to token: ${tokens[idx]}, error: ${resp.error}`,
-            );
+            this.logger.error(`Failed to send notification to token: ${tokens[idx]}, error: ${resp.error}`);
           }
         });
       }
@@ -227,9 +205,7 @@ export class NotificationsService {
         token,
       });
     } catch (e) {
-      this.logger.error(
-        `Failed to send test notification to token: ${token}, error: ${e}`,
-      );
+      this.logger.error(`Failed to send test notification to token: ${token}, error: ${e}`);
       throw new InternalServerErrorException(String(e));
     }
   }

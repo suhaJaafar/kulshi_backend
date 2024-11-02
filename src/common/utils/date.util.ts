@@ -4,11 +4,7 @@
  * @param hours
  * @param minutes
  */
-export function getTimeZoneTime(
-  timeZone: string,
-  hours: number,
-  minutes: number,
-) {
+export function getTimeZoneTime(timeZone: string, hours: number, minutes: number) {
   const dateString = new Date(2000, 1, 1, 0, 0, 0, 0).toLocaleString("en-UK", {
     timeZone,
     year: "numeric",
@@ -25,9 +21,6 @@ export function getTimeZoneTime(
   });
   const newHours = doubleDigitFormatter.format(hours);
   const newMinutes = doubleDigitFormatter.format(minutes);
-  const modifiedDateString = dateString.replace(
-    /\d+:\d+:\d+/,
-    `${newHours}:${newMinutes}:00`,
-  );
+  const modifiedDateString = dateString.replace(/\d+:\d+:\d+/, `${newHours}:${newMinutes}:00`);
   return new Date(modifiedDateString);
 }

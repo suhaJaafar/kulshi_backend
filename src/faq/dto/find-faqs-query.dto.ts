@@ -6,12 +6,7 @@ import { Transform } from "class-transformer";
 import { parseStringInt } from "@app/utils";
 import { FaqDto } from "@app/dto/faq.dto";
 
-const OrderProps: Array<keyof FaqDto> = [
-  "id",
-  "question",
-  "answer",
-  "category",
-];
+const OrderProps: Array<keyof FaqDto> = ["id", "question", "answer", "category"];
 
 export class FindFaqsQueryDto extends PaginationQueryDto {
   @IsOptional()

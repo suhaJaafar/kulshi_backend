@@ -32,9 +32,7 @@ export class CategoriesService {
   ) {}
 
   /** Find all categories */
-  async findAll(
-    params: FindCategoriesQueryDto = {},
-  ): Promise<FindManyResponse<CategoryDto>> {
+  async findAll(params: FindCategoriesQueryDto = {}): Promise<FindManyResponse<CategoryDto>> {
     const { offset = 0, limit = 10 } = params;
 
     const select: FindOptionsSelect<Category> = CategoryDto.Select;
@@ -71,10 +69,7 @@ export class CategoriesService {
   }
 
   /** Find one category by id */
-  findOneById(
-    id: number,
-    options?: FindOneOptions<Category>,
-  ): Promise<CategoryDto | null> {
+  findOneById(id: number, options?: FindOneOptions<Category>): Promise<CategoryDto | null> {
     return this.repo.findOne({
       select: CategoryDto.Select,
       relations: CategoryDto.Relations,
@@ -94,11 +89,7 @@ export class CategoriesService {
   }
 
   /** Find one category by name */
-  async create({
-    imageId,
-    usedFor,
-    ...dto
-  }: CreateCategoryDto): Promise<CategoryDto> {
+  async create({ imageId, usedFor, ...dto }: CreateCategoryDto): Promise<CategoryDto> {
     // Get and verify image
     const image = await this.imageRepo.findOne({
       where: { id: imageId },
@@ -130,10 +121,7 @@ export class CategoriesService {
   }
 
   /** Update one category by id */
-  async updateById(
-    id: number,
-    { imageId, ...dto }: UpdateCategoryDto,
-  ): Promise<CategoryDto> {
+  async updateById(id: number, { imageId, ...dto }: UpdateCategoryDto): Promise<CategoryDto> {
     const category = await this.findOneById(id, {
       select: { id: true, image: { id: true } },
       relations: { image: true },

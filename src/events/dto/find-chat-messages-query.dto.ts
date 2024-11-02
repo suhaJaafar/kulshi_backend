@@ -14,6 +14,4 @@ export class FindChatMessagesQueryDto extends PaginationQueryDto {
   orderBy?: keyof ChatMessage;
 }
 
-export class FindManyChatMessagesDto extends findManyDto<ChatMessage>(
-  ChatMessage,
-) {}
+export class FindManyChatMessagesDto extends findManyDto<ChatMessage>(ChatMessage) {}

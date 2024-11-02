@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable, InternalServerErrorException, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { FacebookAccount } from "@app/entities/facebook-account.entity";
@@ -21,9 +16,7 @@ export class FacebookAccountsService {
     private readonly facebookAccountRepo: Repository<FacebookAccount>,
   ) {}
 
-  async findAll(
-    params: FindFacebookAccountsQueryDto = {},
-  ): Promise<FindManyResponse<FacebookAccount>> {
+  async findAll(params: FindFacebookAccountsQueryDto = {}): Promise<FindManyResponse<FacebookAccount>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<FacebookAccount>({
       repo: this.facebookAccountRepo,
@@ -34,17 +27,11 @@ export class FacebookAccountsService {
     return { data, total, offset, limit };
   }
 
-  findOneById(
-    id: string,
-    relations?: string[],
-  ): Promise<FacebookAccount | null> {
+  findOneById(id: string, relations?: string[]): Promise<FacebookAccount | null> {
     return this.facebookAccountRepo.findOne({ where: { id }, relations });
   }
 
-  findOneByFacebookId(
-    facebookId: string,
-    relations?: string[],
-  ): Promise<FacebookAccount | null> {
+  findOneByFacebookId(facebookId: string, relations?: string[]): Promise<FacebookAccount | null> {
     return this.facebookAccountRepo.findOne({
       where: { facebookId },
       relations,
@@ -62,10 +49,7 @@ export class FacebookAccountsService {
     }
   }
 
-  async update(
-    id: string,
-    dto: UpdateFacebookAccountDto,
-  ): Promise<FacebookAccount> {
+  async update(id: string, dto: UpdateFacebookAccountDto): Promise<FacebookAccount> {
     const existingAccount = await this.findOneById(id);
     if (!existingAccount) throw new NotFoundException();
 

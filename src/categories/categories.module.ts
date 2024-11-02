@@ -8,10 +8,7 @@ import { ViewsModule } from "src/views/views.module";
 import { CategoriesController } from "./controllers/categories.controller";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Category, KulImage, Shop]),
-    forwardRef(() => ViewsModule),
-  ],
+  imports: [TypeOrmModule.forFeature([Category, KulImage, Shop]), forwardRef(() => ViewsModule)],
   controllers: [CategoriesController],
   providers: [CategoriesService],
   exports: [CategoriesService],

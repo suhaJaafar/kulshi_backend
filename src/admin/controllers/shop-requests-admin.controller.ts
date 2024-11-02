@@ -25,10 +25,7 @@ import {
 import { ReviewShopRequestDto } from "@app/dto/review-shop-request.dto";
 import { ShopRequest } from "@app/entities/shop-request.entity";
 import { ShopRequestsService } from "@app/services/shop-requests.service";
-import {
-  FindManyShopRequestsDto,
-  FindShopRequestsQueryDto,
-} from "@app/dto/find-shop-requests-query.dto";
+import { FindManyShopRequestsDto, FindShopRequestsQueryDto } from "@app/dto/find-shop-requests-query.dto";
 import { UpdateShopRequestDto } from "@app/dto/update-shop-request.dto";
 import {
   ApiBadRequestGenericResponse,
@@ -101,9 +98,7 @@ export class ShopRequestsAdminController {
     operationId: "getAllShopRequests",
   })
   @ApiOkResponse({ type: FindManyShopRequestsDto })
-  async getAllShopRequests(
-    @Query() params: FindShopRequestsQueryDto = {},
-  ): Promise<FindManyShopRequestsDto> {
+  async getAllShopRequests(@Query() params: FindShopRequestsQueryDto = {}): Promise<FindManyShopRequestsDto> {
     return this.shopRequestsService.findAll(params);
   }
 
@@ -137,9 +132,7 @@ export class ShopRequestsAdminController {
   @ApiNoContentGenericResponse()
   @ApiParam({ name: "id", type: "integer" })
   @ApiBadRequestGenericResponse()
-  async deleteShopRequestById(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<void> {
+  async deleteShopRequestById(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
     await this.shopRequestsService.delete(id);
     return;
   }

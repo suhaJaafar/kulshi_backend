@@ -18,38 +18,27 @@ export class PhoneAuthenticationService {
     private readonly authService: AuthenticationService,
   ) {}
 
-  async signupWithPhoneNumber(
-    phoneDto: PhoneDto,
-    restrictToRoles?: UserRole[],
-  ): Promise<AuthTokensDto> {
-    const newUser = await this.dbTransactionService.runInTransaction(
-      async (runner): Promise<User> => {
-        const user = User.create({
-          givenName: "",
-          gender: UserGender.None,
-          phoneNumber: PhoneNumber.create({
-            countryCode: +phoneDto.countryCode,
-            phoneNumber: phoneDto.phoneNumber,
-            phoneVerified: new Date(),
-          }),
-        });
+  async signupWithPhoneNumber(phoneDto: PhoneDto, restrictToRoles?: UserRole[]): Promise<AuthTokensDto> {
+    const newUser = await this.dbTransactionService.runInTransaction(async (runner): Promise<User> => {
+      const user = User.create({
+        givenName: "",
+        gender: UserGender.None,
+        phoneNumber: PhoneNumber.create({
+          countryCode: +phoneDto.countryCode,
+          phoneNumber: phoneDto.phoneNumber,
+          phoneVerified: new Date(),
+        }),
+      });
 
-        return await runner.manager.save(user);
-      },
-    );
+      return await runner.manager.save(user);
+    });
 
     restrictUserAccessToRoles(newUser, restrictToRoles);
     return this.authService.generateTokens(newUser);
   }
 
-  async loginWithPhoneNumber(
-    phoneDto: PhoneDto,
-    restrictToRoles?: UserRole[],
-  ): Promise<AuthTokensDto> {
-    const phoneNumber = await this.phoneNumbersService.findOneByPhoneNumber(
-      phoneDto,
-      { user: true },
-    );
+  async loginWithPhoneNumber(phoneDto: PhoneDto, restrictToRoles?: UserRole[]): Promise<AuthTokensDto> {
+    const phoneNumber = await this.phoneNumbersService.findOneByPhoneNumber(phoneDto, { user: true });
     if (!phoneNumber?.user) {
       throw new BadRequestException(
         GenericValidationError.errorFrom<PhoneDto>({

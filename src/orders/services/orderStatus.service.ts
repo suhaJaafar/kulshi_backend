@@ -1,7 +1,4 @@
-import {
-  UpdateOrderStatusDetailsDto,
-  UpdateOrderStatusDto,
-} from "@app/dto/update-order-status-details.dto";
+import { UpdateOrderStatusDetailsDto, UpdateOrderStatusDto } from "@app/dto/update-order-status-details.dto";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { conflictBoundary } from "@app/utils";
 import {
@@ -15,11 +12,7 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import {
-  OrderStatusTypes,
-  ValidationConstraint,
-  ValidationPropertyPlace,
-} from "@app/enums";
+import { OrderStatusTypes, ValidationConstraint, ValidationPropertyPlace } from "@app/enums";
 import { EventsGateway } from "src/events/events.gateway";
 import { Repository } from "typeorm";
 import { OrderStatusDto } from "../dto/order-status.dto";
@@ -39,14 +32,8 @@ export class OrderStatusService {
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
-  async acceptOrder(
-    orderId: string,
-    activeUser: ActiveUserData,
-  ): Promise<OrderStatusDto> {
-    const latestOrderStatus = await this.verifyUserAndGetOrderStatus(
-      orderId,
-      activeUser,
-    );
+  async acceptOrder(orderId: string, activeUser: ActiveUserData): Promise<OrderStatusDto> {
+    const latestOrderStatus = await this.verifyUserAndGetOrderStatus(orderId, activeUser);
     const order = latestOrderStatus.order;
     if (latestOrderStatus.status !== OrderStatusTypes.Pending) {
       throw new BadRequestException("Order status is not Pending.");
@@ -72,12 +59,8 @@ export class OrderStatusService {
     }
   }
 
-  async startOrder(
-    orderId: string,
-    activeUser: ActiveUserData,
-  ): Promise<OrderStatusDto> {
-    const { order, ...latestOrderStatus } =
-      await this.verifyShopAndGetOrderStatus(orderId, activeUser);
+  async startOrder(orderId: string, activeUser: ActiveUserData): Promise<OrderStatusDto> {
+    const { order, ...latestOrderStatus } = await this.verifyShopAndGetOrderStatus(orderId, activeUser);
 
     if (latestOrderStatus.status !== OrderStatusTypes.Accepted) {
       throw new BadRequestException("Order status is not Accepted.");
@@ -105,14 +88,8 @@ export class OrderStatusService {
     }
   }
 
-  async completedOrder(
-    orderId: string,
-    activeUser: ActiveUserData,
-  ): Promise<OrderStatusDto> {
-    const latestOrderStatus = await this.verifyShopAndGetOrderStatus(
-      orderId,
-      activeUser,
-    );
+  async completedOrder(orderId: string, activeUser: ActiveUserData): Promise<OrderStatusDto> {
+    const latestOrderStatus = await this.verifyShopAndGetOrderStatus(orderId, activeUser);
 
     const order = latestOrderStatus.order;
     if (latestOrderStatus.status !== OrderStatusTypes.Started) {
@@ -140,22 +117,14 @@ export class OrderStatusService {
     }
   }
 
-  async cancelOrder(
-    activeUser: ActiveUserData,
-    dto: UpdateOrderStatusDetailsDto,
-  ): Promise<OrderStatusDto> {
-    const latestOrderStatus = await this.verifyShopAndGetOrderStatus(
-      dto.orderId,
-      activeUser,
-    );
+  async cancelOrder(activeUser: ActiveUserData, dto: UpdateOrderStatusDetailsDto): Promise<OrderStatusDto> {
+    const latestOrderStatus = await this.verifyShopAndGetOrderStatus(dto.orderId, activeUser);
     if (latestOrderStatus.status === OrderStatusTypes.Canceled) {
       throw new BadRequestException("Your status is already Canceled!");
     }
     const order = latestOrderStatus.order;
     if (latestOrderStatus.status !== OrderStatusTypes.Pending) {
-      throw new BadRequestException(
-        "You can't cancel your order unless it is Pending!",
-      );
+      throw new BadRequestException("You can't cancel your order unless it is Pending!");
     }
 
     try {
@@ -167,10 +136,7 @@ export class OrderStatusService {
         order.terminationReason = dto.terminationReason;
 
         await runner.manager.save(Order, order);
-        const savedOrderStatus = await runner.manager.save(
-          OrderStatus,
-          newOrderStatus,
-        );
+        const savedOrderStatus = await runner.manager.save(OrderStatus, newOrderStatus);
 
         if (order?.conversation?.id) {
           this.eventsGateway.sendOrderStatusUpdate(
@@ -228,19 +194,11 @@ export class OrderStatusService {
     }
   }
 
-  async rejectOrder(
-    activeUser: ActiveUserData,
-    dto: UpdateOrderStatusDetailsDto,
-  ): Promise<OrderStatusDto> {
-    const latestOrderStatus = await this.verifyUserAndGetOrderStatus(
-      dto.orderId,
-      activeUser,
-    );
+  async rejectOrder(activeUser: ActiveUserData, dto: UpdateOrderStatusDetailsDto): Promise<OrderStatusDto> {
+    const latestOrderStatus = await this.verifyUserAndGetOrderStatus(dto.orderId, activeUser);
     const order = latestOrderStatus.order;
     if (latestOrderStatus.status !== OrderStatusTypes.Pending) {
-      throw new BadRequestException(
-        "You Can't Rejected Your Order If Its not Pending!",
-      );
+      throw new BadRequestException("You Can't Rejected Your Order If Its not Pending!");
     }
     try {
       const newOrderStatus = OrderStatus.create({
@@ -262,10 +220,7 @@ export class OrderStatusService {
     }
   }
 
-  async updateStatus(
-    data: UpdateOrderStatusDto,
-    activeUser: ActiveUserData,
-  ): Promise<OrderStatusDto> {
+  async updateStatus(data: UpdateOrderStatusDto, activeUser: ActiveUserData): Promise<OrderStatusDto> {
     switch (data.status) {
       case OrderStatusTypes.Accepted:
         return this.acceptOrder(data.orderId, activeUser);
@@ -282,10 +237,7 @@ export class OrderStatusService {
     }
   }
 
-  private async verifyUserAndGetOrderStatus(
-    orderId: string,
-    activeUser: ActiveUserData,
-  ): Promise<OrderStatus> {
+  private async verifyUserAndGetOrderStatus(orderId: string, activeUser: ActiveUserData): Promise<OrderStatus> {
     const latestOrderStatus = await this.repo.findOne({
       order: { createdAt: "DESC" },
       where: {
@@ -316,10 +268,7 @@ export class OrderStatusService {
     return latestOrderStatus;
   }
 
-  private async verifyShopAndGetOrderStatus(
-    orderId: string,
-    activeUser: ActiveUserData,
-  ): Promise<OrderStatus> {
+  private async verifyShopAndGetOrderStatus(orderId: string, activeUser: ActiveUserData): Promise<OrderStatus> {
     const latestOrderStatus = await this.repo.findOne({
       order: { createdAt: "DESC" },
       where: {

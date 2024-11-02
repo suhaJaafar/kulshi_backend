@@ -16,9 +16,7 @@ export class OrdersService {
     private readonly shopRepo: Repository<Shop>,
   ) {}
 
-  async findAll(
-    params: FindOrdersQueryDto,
-  ): Promise<FindManyResponse<OrderDto>> {
+  async findAll(params: FindOrdersQueryDto): Promise<FindManyResponse<OrderDto>> {
     const { offset = 0, limit = 10 } = params;
 
     const customQuery = (query: SelectQueryBuilder<Order>) => {
@@ -41,10 +39,7 @@ export class OrdersService {
     return { data: data.map(OrderDto.fromEntity), total, offset, limit };
   }
 
-  async findOneById(
-    id: string,
-    options: FindOneOptions<Order> = {},
-  ): Promise<OrderDto | null> {
+  async findOneById(id: string, options: FindOneOptions<Order> = {}): Promise<OrderDto | null> {
     const order = await this.repo.findOne({
       where: { id },
       relations: OrderDto.Relations,

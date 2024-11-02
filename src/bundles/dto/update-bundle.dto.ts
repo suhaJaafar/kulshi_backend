@@ -1,13 +1,5 @@
-import {
-  IntersectionType,
-  OmitType,
-  PartialType,
-  PickType,
-} from "@nestjs/swagger";
-import {
-  CreateBundleAsAdminDto,
-  CreateBundleDto,
-} from "@app/dto/create-bundle.dto";
+import { IntersectionType, OmitType, PartialType, PickType } from "@nestjs/swagger";
+import { CreateBundleAsAdminDto, CreateBundleDto } from "@app/dto/create-bundle.dto";
 
 export class UpdateBundleDto extends PartialType(CreateBundleDto) {}
 

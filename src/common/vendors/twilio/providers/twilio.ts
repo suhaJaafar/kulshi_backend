@@ -4,11 +4,7 @@ import * as twilio from "twilio";
 import { Twilio } from "twilio";
 import { ServiceContext as VerifyingService } from "twilio/lib/rest/verify/v2/service";
 import { MessageListInstance } from "twilio/lib/rest/api/v2010/account/message";
-import {
-  TWILIO_MESSAGING_PROVIDER,
-  TWILIO_NOTIFY_PROVIDER,
-  TWILIO_VERIFY_PROVIDER,
-} from "@app/constants";
+import { TWILIO_MESSAGING_PROVIDER, TWILIO_NOTIFY_PROVIDER, TWILIO_VERIFY_PROVIDER } from "@app/constants";
 
 export const TwilioVerifyProvider: Provider = {
   provide: TWILIO_VERIFY_PROVIDER,

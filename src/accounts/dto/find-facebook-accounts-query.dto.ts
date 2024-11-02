@@ -20,6 +20,4 @@ export class FindFacebookAccountsQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof FacebookAccount;
 }
-export class FindManyFacebookAccountsDto extends findManyDto<FacebookAccount>(
-  FacebookAccount,
-) {}
+export class FindManyFacebookAccountsDto extends findManyDto<FacebookAccount>(FacebookAccount) {}

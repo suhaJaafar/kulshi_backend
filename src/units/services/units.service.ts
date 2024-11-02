@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
 import { Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateUnitDto } from "@app/dto/create-unit.dto";
@@ -31,9 +27,7 @@ export class UnitsService {
     }
   }
 
-  async findAll(
-    params: FindUnitsQueryDto = {},
-  ): Promise<FindManyResponse<KulUnit>> {
+  async findAll(params: FindUnitsQueryDto = {}): Promise<FindManyResponse<KulUnit>> {
     const { offset = 0, limit } = params;
 
     const [data, total] = await getPaginationResult<KulUnit>({

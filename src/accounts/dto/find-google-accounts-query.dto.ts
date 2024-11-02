@@ -20,6 +20,4 @@ export class FindGoogleAccountsQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof GoogleAccount;
 }
-export class FindManyGoogleAccountsDto extends findManyDto<GoogleAccount>(
-  GoogleAccount,
-) {}
+export class FindManyGoogleAccountsDto extends findManyDto<GoogleAccount>(GoogleAccount) {}

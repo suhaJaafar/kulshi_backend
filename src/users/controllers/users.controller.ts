@@ -45,10 +45,7 @@ import {
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { User } from "@app/entities/user.entity";
-import {
-  FindManyUsersDto,
-  FindUsersQueryDto,
-} from "@app/dto/find-users-query.dto";
+import { FindManyUsersDto, FindUsersQueryDto } from "@app/dto/find-users-query.dto";
 import { UploadImageDto } from "@app/dto/upload-image.dto";
 import { ParseFileGenericPipe, ParseUUIDGenericPipe } from "@app/pipes";
 import { UserProfileDto } from "@app/dto/user-profile.dto";
@@ -73,9 +70,7 @@ export class UsersController {
   @Roles(UserRole.Admin)
   @ApiOperation({ summary: "Get all users", operationId: "getUsers" })
   @ApiOkResponse({ type: FindManyUsersDto })
-  getUsers(
-    @Query() params?: FindUsersQueryDto,
-  ): Promise<FindManyResponse<User>> {
+  getUsers(@Query() params?: FindUsersQueryDto): Promise<FindManyResponse<User>> {
     return this.usersService.findAll(params);
   }
 
@@ -86,9 +81,7 @@ export class UsersController {
     operationId: "getProfile",
   })
   @ApiOkResponse({ type: UserProfileDto })
-  async getProfile(
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<UserProfileDto> {
+  async getProfile(@ActiveUser() activeUser: ActiveUserData): Promise<UserProfileDto> {
     const user = await this.usersService.findSelf(activeUser);
     if (!user) throw new NotFoundException();
     return user;
@@ -133,9 +126,7 @@ export class UsersController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
   @ApiNotFoundGenericResponse()
-  async getUserById(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<User> {
+  async getUserById(@Param("id", ParseUUIDGenericPipe) id: string): Promise<User> {
     const user = await this.usersService.findOneById(id);
     if (!user) throw new NotFoundException();
     return user;
@@ -160,10 +151,7 @@ export class UsersController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiOkResponse({ type: User })
   @ApiNotFoundGenericResponse()
-  updateUserById(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-    @Body() updateUserDto: UpdateUserDto,
-  ) {
+  updateUserById(@Param("id", ParseUUIDGenericPipe) id: string, @Body() updateUserDto: UpdateUserDto) {
     if (!updateUserDto.gender) {
       delete updateUserDto.gender;
     }
@@ -180,9 +168,7 @@ export class UsersController {
   @ApiParam({ name: "id", format: "uuid" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
-  async removeUserById(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<void> {
+  async removeUserById(@Param("id", ParseUUIDGenericPipe) id: string): Promise<void> {
     await this.usersService.remove(id);
     return;
   }
@@ -227,9 +213,7 @@ export class UsersController {
   @ApiOkResponse({ type: User })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async getSoftDeletedUser(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<User> {
+  async getSoftDeletedUser(@Param("id", ParseUUIDGenericPipe) id: string): Promise<User> {
     const user = await this.usersService.restoreUser(id);
     if (!user) throw new NotFoundException();
     return user;

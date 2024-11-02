@@ -5,14 +5,9 @@ interface Options {
   description?: string;
 }
 
-export function ApiInternalServerErrorGenericResponse({
-  description,
-}: Options = {}): MethodDecorator & ClassDecorator {
-  return (
-    target: object,
-    key?: string | symbol,
-    descriptor: TypedPropertyDescriptor<any> = {},
-  ) => {
+export function ApiInternalServerErrorGenericResponse({ description }: Options = {}): MethodDecorator &
+  ClassDecorator {
+  return (target: object, key?: string | symbol, descriptor: TypedPropertyDescriptor<any> = {}) => {
     if (key) {
       // Method
       ApiResponse({

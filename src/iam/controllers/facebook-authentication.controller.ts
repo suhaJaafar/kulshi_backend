@@ -1,20 +1,5 @@
-import {
-  Body,
-  Controller,
-  Headers,
-  HttpCode,
-  HttpStatus,
-  Post,
-  Req,
-  Res,
-} from "@nestjs/common";
-import {
-  ApiBody,
-  ApiHeader,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res } from "@nestjs/common";
+import { ApiBody, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Request, Response } from "express";
 import { ConfigService } from "@nestjs/config";
 import { FacebookAuthenticationService } from "@app/services/facebook-authentication.service";
@@ -29,11 +14,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { AuthType, HeaderAcceptOptions, Tag, UserRole } from "@app/enums";
-import {
-  getRestrictedRoles,
-  restrictUserAccessToRoles,
-  returnTokensInPreferredFormat,
-} from "@app/utils";
+import { getRestrictedRoles, restrictUserAccessToRoles, returnTokensInPreferredFormat } from "@app/utils";
 import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { AuthenticationService } from "@app/services/authentication.service";
 
@@ -76,9 +57,7 @@ export class FacebookAuthenticationController {
     const adminPanelURL = this.adminPanelURL;
 
     // Create a new user with Facebook account
-    const user = await this.facebookAuthService.signUpWithFacebook(
-      tokenDto.token,
-    );
+    const user = await this.facebookAuthService.signUpWithFacebook(tokenDto.token);
 
     // Restrict access to the admin panel
     const restrictedRoles = getRestrictedRoles(request, adminPanelURL);
@@ -136,14 +115,8 @@ export class FacebookAuthenticationController {
   @ApiOkResponse()
   @ApiBadRequestGenericResponse()
   @ApiConflictGenericResponse()
-  async linkFacebook(
-    @Body() tokenDto: TokenDto,
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<void> {
-    await this.facebookAuthService.linkFacebookToUser(
-      tokenDto.token,
-      activeUser,
-    );
+  async linkFacebook(@Body() tokenDto: TokenDto, @ActiveUser() activeUser: ActiveUserData): Promise<void> {
+    await this.facebookAuthService.linkFacebookToUser(tokenDto.token, activeUser);
 
     return;
   }
@@ -159,9 +132,7 @@ export class FacebookAuthenticationController {
   @ApiOkResponse()
   @ApiBadRequestGenericResponse()
   @ApiConflictGenericResponse()
-  async unlinkFacebook(
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<void> {
+  async unlinkFacebook(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.facebookAuthService.unlinkFacebookFromUser(activeUser);
 
     return;

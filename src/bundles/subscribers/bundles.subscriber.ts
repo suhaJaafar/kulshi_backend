@@ -29,10 +29,7 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   async afterInsert(event: InsertEvent<Bundle>): Promise<void> {
     try {
       const location = await this.getShopLocation(event);
-      await this.searchIndexService.insertOrUpdateBundleIndex(
-        event.entity,
-        location,
-      );
+      await this.searchIndexService.insertOrUpdateBundleIndex(event.entity, location);
       this.logger.log("Bundle index inserted");
     } catch (error) {
       this.logger.error(`Error inserting bundle into Algolia: ${error}`);
@@ -42,10 +39,7 @@ export class BundleSubscriber implements EntitySubscriberInterface<Bundle> {
   async afterUpdate(event: UpdateEvent<Bundle>): Promise<void> {
     try {
       const location = await this.getShopLocation(event);
-      await this.searchIndexService.insertOrUpdateBundleIndex(
-        event.databaseEntity,
-        location,
-      );
+      await this.searchIndexService.insertOrUpdateBundleIndex(event.databaseEntity, location);
       this.logger.log(`Bundle index updated: ${event.databaseEntity.id}`);
     } catch (error) {
       this.logger.error(`Error updating bundle in Algolia: ${error}`);

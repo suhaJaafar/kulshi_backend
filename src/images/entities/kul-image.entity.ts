@@ -27,10 +27,7 @@ import { parseSimpleArray } from "@app/utils";
 import { ChatMessage } from "@app/entities/chat-message.entity";
 import { Logger } from "@nestjs/common";
 
-type Relations = keyof Pick<
-  KulImage,
-  "user" | "categories" | "shop" | "banner" | "service" | "seed"
->;
+type Relations = keyof Pick<KulImage, "user" | "categories" | "shop" | "banner" | "service" | "seed">;
 type PartialRelations = Partial<Pick<KulImage, Relations>>;
 
 // Keep the same name in the database
@@ -118,10 +115,7 @@ export class KulImage {
   updatedAt: Date;
 
   /** Creates an instance of an Image entity. */
-  static create(
-    newImage: Omit<KulImage, ExcludedEntityFields | Relations> &
-      PartialRelations,
-  ): KulImage {
+  static create(newImage: Omit<KulImage, ExcludedEntityFields | Relations> & PartialRelations): KulImage {
     const image = new KulImage();
     Object.assign(image, newImage);
     return image;

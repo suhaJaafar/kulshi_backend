@@ -4,21 +4,10 @@ import { Shop } from "@app/entities/shop.entity";
 import { parseStringIntArray } from "@app/utils";
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Transform } from "class-transformer";
-import {
-  IsIn,
-  IsLatLong,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from "class-validator";
+import { IsIn, IsLatLong, IsNumber, IsOptional, IsString } from "class-validator";
 import { FindOptionsSelect, SelectQueryBuilder } from "typeorm";
 
-export class GetShopsDto extends PickType(Shop, [
-  "id",
-  "name",
-  "bio",
-  "active",
-]) {
+export class GetShopsDto extends PickType(Shop, ["id", "name", "bio", "active"]) {
   @ApiProperty({ type: ImageDto, nullable: true })
   cover?: ImageDto;
 
@@ -54,12 +43,7 @@ export class GetShopsDto extends PickType(Shop, [
   }
 }
 
-const OrderProps: Array<keyof GetShopsDto | "popularity"> = [
-  "id",
-  "name",
-  "bio",
-  "popularity",
-];
+const OrderProps: Array<keyof GetShopsDto | "popularity"> = ["id", "name", "bio", "popularity"];
 
 export class GetShopsQueryDto extends PaginationQueryDto {
   @IsOptional()

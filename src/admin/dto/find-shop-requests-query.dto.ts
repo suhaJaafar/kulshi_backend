@@ -37,6 +37,4 @@ export class FindShopRequestsQueryDto extends PaginationQueryDto {
   includedResolved?: boolean;
 }
 
-export class FindManyShopRequestsDto extends findManyDto<ShopRequestDto>(
-  ShopRequestDto,
-) {}
+export class FindManyShopRequestsDto extends findManyDto<ShopRequestDto>(ShopRequestDto) {}

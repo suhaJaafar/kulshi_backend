@@ -12,15 +12,7 @@ import {
   RelationId,
   UpdateDateColumn,
 } from "typeorm";
-import {
-  IsBoolean,
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsPositive,
-  IsString,
-  Min,
-} from "class-validator";
+import { IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Min } from "class-validator";
 import { KulUnit } from "@app/entities/unit.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { Shop } from "@app/entities/shop.entity";
@@ -29,10 +21,7 @@ import { Seed } from "@app/entities/seed.entity";
 import { PlatformView } from "@app/entities/view.entity";
 import { IsGreaterThan } from "@app/decorators";
 
-type Relations = keyof Pick<
-  Service,
-  "shop" | "unit" | "category" | "seed" | "cover" | "shopId"
->;
+type Relations = keyof Pick<Service, "shop" | "unit" | "category" | "seed" | "cover" | "shopId">;
 type PartialRelations = Partial<Pick<Service, Relations>>;
 
 @Entity()
@@ -128,9 +117,7 @@ export class Service {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(
-    data: Omit<Service, ExcludedEntityFields | Relations> & PartialRelations,
-  ): Service {
+  static create(data: Omit<Service, ExcludedEntityFields | Relations> & PartialRelations): Service {
     const entity = new Service();
     Object.assign(entity, data);
     return entity;

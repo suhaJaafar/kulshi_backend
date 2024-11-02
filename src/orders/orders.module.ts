@@ -10,10 +10,7 @@ import { EventsModule } from "src/events/events.module";
 import { Shop } from "@app/entities/shop.entity";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Order, OrderStatus, Shop]),
-    forwardRef(() => EventsModule),
-  ],
+  imports: [TypeOrmModule.forFeature([Order, OrderStatus, Shop]), forwardRef(() => EventsModule)],
   controllers: [OrdersController],
   providers: [OrdersService, OrderStatusService, DbTransactionService],
   exports: [OrdersService, OrderStatusService],

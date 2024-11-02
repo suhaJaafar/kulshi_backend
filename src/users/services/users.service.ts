@@ -32,9 +32,7 @@ export class UsersService {
     private readonly dbTransactionService: DbTransactionService,
   ) {}
 
-  async findAll(
-    params: FindUsersQueryDto = {},
-  ): Promise<FindManyResponse<User>> {
+  async findAll(params: FindUsersQueryDto = {}): Promise<FindManyResponse<User>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<User>({
       repo: this.repo,
@@ -55,35 +53,21 @@ export class UsersService {
     return { data, total, offset, limit };
   }
 
-  findOneById(
-    id: string,
-    options?: FindOneOptions<User>,
-  ): Promise<User | null> {
+  findOneById(id: string, options?: FindOneOptions<User>): Promise<User | null> {
     return this.repo.findOne({
       ...options,
       where: { ...options?.where, id },
     });
   }
 
-  async findUserFavoriteShops(
-    activeUser: ActiveUserData,
-  ): Promise<GetShopsDto[]> {
+  async findUserFavoriteShops(activeUser: ActiveUserData): Promise<GetShopsDto[]> {
     const user = await this.repo
       .createQueryBuilder("user")
       .select("user.id")
       .where("user.id = :id", { id: activeUser.sub })
       .leftJoin("user.favoriteShops", "favoriteShops")
-      .addSelect([
-        "favoriteShops.id",
-        "favoriteShops.name",
-        "favoriteShops.bio",
-        "favoriteShops.active",
-      ])
-      .leftJoin(
-        "favoriteShops.images",
-        "cover",
-        "cover.id = favoriteShops.coverId",
-      )
+      .addSelect(["favoriteShops.id", "favoriteShops.name", "favoriteShops.bio", "favoriteShops.active"])
+      .leftJoin("favoriteShops.images", "cover", "cover.id = favoriteShops.coverId")
       .addSelect(["cover.id", "cover.url", "cover.alt"])
       .getOne();
 
@@ -92,20 +76,14 @@ export class UsersService {
     return user.favoriteShops?.map(GetShopsDto.fromEntity) ?? [];
   }
 
-  findOneByEmail(
-    email: string,
-    options?: FindOneOptions<User>,
-  ): Promise<User | null> {
+  findOneByEmail(email: string, options?: FindOneOptions<User>): Promise<User | null> {
     return this.repo.findOne({
       ...options,
       where: { ...options?.where, email },
     });
   }
 
-  findOneByShopId(
-    shopId: string,
-    options?: FindOneOptions<User>,
-  ): Promise<User | null> {
+  findOneByShopId(shopId: string, options?: FindOneOptions<User>): Promise<User | null> {
     return this.repo.findOne({
       where: { shop: { id: shopId } },
       ...options,
@@ -146,10 +124,7 @@ export class UsersService {
     }
   }
 
-  async updateSelf(
-    { sub: id }: ActiveUserData,
-    dto: UpdateUserDto,
-  ): Promise<UserProfileDto> {
+  async updateSelf({ sub: id }: ActiveUserData, dto: UpdateUserDto): Promise<UserProfileDto> {
     try {
       await this.repo.update({ id }, dto);
       const saved = await this.repo.findOneOrFail({
@@ -216,10 +191,7 @@ export class UsersService {
     return user;
   }
 
-  async updateSelfProfileImage(
-    activeUser: ActiveUserData,
-    file: Express.Multer.File,
-  ): Promise<UserProfileDto> {
+  async updateSelfProfileImage(activeUser: ActiveUserData, file: Express.Multer.File): Promise<UserProfileDto> {
     const user = await this.repo.findOne({
       where: {
         id: activeUser.sub,
@@ -287,8 +259,7 @@ export class UsersService {
     const user = await this.findOneById(userId);
     if (!user) throw new NotFoundException();
 
-    if (user.roles.includes(UserRole.Admin))
-      throw new NotAcceptableException("User is already an admin");
+    if (user.roles.includes(UserRole.Admin)) throw new NotAcceptableException("User is already an admin");
 
     user.roles.push(UserRole.Admin);
     return this.repo.save(user);
@@ -298,8 +269,7 @@ export class UsersService {
     const user = await this.findOneById(userId);
     if (!user) throw new NotFoundException();
 
-    if (!user.roles.includes(UserRole.Admin))
-      throw new NotAcceptableException("User is already not an admin");
+    if (!user.roles.includes(UserRole.Admin)) throw new NotAcceptableException("User is already not an admin");
 
     user.roles = user.roles.filter((role) => role !== UserRole.Admin);
     return this.repo.save(user);

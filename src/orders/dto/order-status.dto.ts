@@ -2,12 +2,7 @@ import { PickType } from "@nestjs/swagger";
 import { OrderStatus } from "../entities/orderStatus.entity";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
-export class OrderStatusDto extends PickType(OrderStatus, [
-  "id",
-  "status",
-  "updatedAt",
-  "orderId",
-]) {
+export class OrderStatusDto extends PickType(OrderStatus, ["id", "status", "updatedAt", "orderId"]) {
   static get Select(): FindOptionsSelect<OrderStatus> {
     return {
       id: true,

@@ -2,12 +2,7 @@ import { ApiProperty, PickType } from "@nestjs/swagger";
 import { IsArray, IsInt, IsNotEmpty, IsUUID } from "class-validator";
 import { Bundle } from "@app/entities/bundle.entity";
 
-export class CreateBundleDto extends PickType(Bundle, [
-  "name",
-  "description",
-  "price",
-  "active",
-]) {
+export class CreateBundleDto extends PickType(Bundle, ["name", "description", "price", "active"]) {
   @IsArray()
   @IsInt({ each: true })
   @IsNotEmpty()

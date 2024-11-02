@@ -1,9 +1,4 @@
-import {
-  Connection,
-  EntitySubscriberInterface,
-  EventSubscriber,
-  RemoveEvent,
-} from "typeorm";
+import { Connection, EntitySubscriberInterface, EventSubscriber, RemoveEvent } from "typeorm";
 import { Logger } from "@nestjs/common";
 import { User } from "@app/entities/user.entity";
 import { Shop } from "@app/entities/shop.entity";
@@ -40,9 +35,7 @@ export class UserSubscriber implements EntitySubscriberInterface<User> {
         this.logger.log(`Shop index removed: ${shop.id}`);
 
         if (shop.services) {
-          await this.searchIndexService.removeServiceIndexInBatch(
-            shop.services,
-          );
+          await this.searchIndexService.removeServiceIndexInBatch(shop.services);
           this.logger.log("Shop services indexes removed");
         }
 

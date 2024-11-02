@@ -7,10 +7,7 @@ import { ConfigService } from "@nestjs/config";
 export class GoogleService {
   constructor(private readonly configService: ConfigService) {}
 
-  getTokenByCode(
-    code: string,
-    frontendUrl?: string,
-  ): Promise<GetTokenResponse> {
+  getTokenByCode(code: string, frontendUrl?: string): Promise<GetTokenResponse> {
     const google = this.initGoogle(frontendUrl);
     return google.getToken(code);
   }
@@ -24,10 +21,6 @@ export class GoogleService {
     const clientId = this.configService.getOrThrow("GOOGLE_CLIENT_ID");
     const clientSecret = this.configService.getOrThrow("GOOGLE_CLIENT_SECRET");
     const platformFrontend = this.configService.getOrThrow("PLATFORM_FRONTEND");
-    return new OAuth2Client(
-      clientId,
-      clientSecret,
-      frontendUrl ?? platformFrontend,
-    );
+    return new OAuth2Client(clientId, clientSecret, frontendUrl ?? platformFrontend);
   }
 }

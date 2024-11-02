@@ -9,12 +9,7 @@ import { ServicesModule } from "../services/services.module";
 import { ViewsModule } from "../views/views.module";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Bundle]),
-    ShopsModule,
-    ServicesModule,
-    ViewsModule,
-  ],
+  imports: [TypeOrmModule.forFeature([Bundle]), ShopsModule, ServicesModule, ViewsModule],
   controllers: [BundlesController],
   providers: [BundlesService, DbTransactionService],
   exports: [BundlesService],

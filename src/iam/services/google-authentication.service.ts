@@ -12,12 +12,7 @@ import { ConfigService } from "@nestjs/config";
 import { TokenPayload } from "google-auth-library";
 import { isJWT } from "class-validator";
 import { AuthenticationService } from "@app/services/authentication.service";
-import {
-  ImageOwnerType,
-  UserGender,
-  UserRole,
-  ValidationConstraint,
-} from "@app/enums";
+import { ImageOwnerType, UserGender, UserRole, ValidationConstraint } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
@@ -66,8 +61,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
       picture,
     } = payload;
 
-    const existingAccount =
-      await this.googleAccountsService.findOneByGoogleId(googleId);
+    const existingAccount = await this.googleAccountsService.findOneByGoogleId(googleId);
     if (existingAccount) throw new ConflictException("Account already exists");
 
     if (email) {
@@ -121,10 +115,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
   ): Promise<AuthTokensDto> {
     const payload = await this.extractPayloadFromTicket(token, frontendUrl);
 
-    const account = await this.googleAccountsService.findOneByGoogleId(
-      payload.sub,
-      ["user"],
-    );
+    const account = await this.googleAccountsService.findOneByGoogleId(payload.sub, ["user"]);
 
     if (!account?.user) {
       throw new BadRequestException(
@@ -140,11 +131,7 @@ export class GoogleAuthenticationService implements OnModuleInit {
     return this.authService.generateTokens(account.user);
   }
 
-  async linkGoogleToUser(
-    token: string,
-    activeUser: ActiveUserData,
-    frontendUrl?: string,
-  ): Promise<User> {
+  async linkGoogleToUser(token: string, activeUser: ActiveUserData, frontendUrl?: string): Promise<User> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       relations: {
         googleAccount: true,
@@ -205,23 +192,15 @@ export class GoogleAuthenticationService implements OnModuleInit {
    * @param {string} frontendUrl Frontend URL
    * @returns TokenPayload
    */
-  private async extractPayloadFromTicket(
-    token: string,
-    frontendUrl?: string,
-  ): Promise<TokenPayload> {
+  private async extractPayloadFromTicket(token: string, frontendUrl?: string): Promise<TokenPayload> {
     try {
       let idToken: string = token;
       if (!isJWT(token)) {
-        idToken = await this.googleService
-          .getTokenByCode(token, frontendUrl)
-          .then((r) => r.tokens.id_token ?? "");
+        idToken = await this.googleService.getTokenByCode(token, frontendUrl).then((r) => r.tokens.id_token ?? "");
         if (!idToken) throw new UnauthorizedException("Invalid Google code");
       }
 
-      const loginTicket = await this.googleService.verifyIdToken(
-        idToken,
-        frontendUrl,
-      );
+      const loginTicket = await this.googleService.verifyIdToken(idToken, frontendUrl);
       const payload = loginTicket.getPayload();
       if (!payload) throw new Error();
       return payload;

@@ -19,11 +19,7 @@ import { ShopsService } from "@app/services/shops.service";
 import { Shop } from "@app/entities/shop.entity";
 import { KulUnit } from "@app/entities/unit.entity";
 import { FindServicesQueryDto } from "@app/dto/find-services-query.dto";
-import {
-  conflictBoundary,
-  getPaginationResult,
-  intOutOfRangeBoundary,
-} from "@app/utils";
+import { conflictBoundary, getPaginationResult, intOutOfRangeBoundary } from "@app/utils";
 import { Category } from "@app/entities/category.entity";
 import { ServiceDto } from "@app/dto/service.dto";
 import { ImageOwnerType, ValidationConstraint } from "@app/enums";
@@ -43,46 +39,43 @@ export class ServicesService {
 
   async createService(dto: CreateServiceDto, shop: Shop): Promise<ServiceDto> {
     try {
-      return await this.dbTransactionService.runInTransaction(
-        async (runner) => {
-          const categoryRepo =
-            runner.manager.getRepository<Category>("Category");
-          const unit = await runner.manager.findOneBy(KulUnit, {
-            id: dto.unitId,
-          });
-          if (!unit)
-            throw new BadRequestException(
-              GenericValidationError.errorFrom<CreateServiceDto>({
-                property: "unitId",
-                message: "Unit not found",
-                constraint: ValidationConstraint.Exists,
-              }),
-            );
+      return await this.dbTransactionService.runInTransaction(async (runner) => {
+        const categoryRepo = runner.manager.getRepository<Category>("Category");
+        const unit = await runner.manager.findOneBy(KulUnit, {
+          id: dto.unitId,
+        });
+        if (!unit)
+          throw new BadRequestException(
+            GenericValidationError.errorFrom<CreateServiceDto>({
+              property: "unitId",
+              message: "Unit not found",
+              constraint: ValidationConstraint.Exists,
+            }),
+          );
 
-          const category = await categoryRepo.findOne({
-            where: { id: dto.categoryId },
-          });
-          if (!category)
-            throw new BadRequestException(
-              GenericValidationError.errorFrom<CreateServiceDto>({
-                property: "categoryId",
-                message: "Category not found",
-                constraint: ValidationConstraint.Exists,
-              }),
-            );
+        const category = await categoryRepo.findOne({
+          where: { id: dto.categoryId },
+        });
+        if (!category)
+          throw new BadRequestException(
+            GenericValidationError.errorFrom<CreateServiceDto>({
+              property: "categoryId",
+              message: "Category not found",
+              constraint: ValidationConstraint.Exists,
+            }),
+          );
 
-          const newService = Service.create({
-            ...dto,
-            unit,
-            shop,
-            category,
-          });
+        const newService = Service.create({
+          ...dto,
+          unit,
+          shop,
+          category,
+        });
 
-          // Save everything
-          const savedService = await runner.manager.save(newService);
-          return ServiceDto.fromEntity(savedService);
-        },
-      );
+        // Save everything
+        const savedService = await runner.manager.save(newService);
+        return ServiceDto.fromEntity(savedService);
+      });
     } catch (err) {
       intOutOfRangeBoundary(err);
       conflictBoundary(err);
@@ -90,10 +83,7 @@ export class ServicesService {
     }
   }
 
-  async createAsShopOwner(
-    dto: CreateServiceDto,
-    user: ActiveUserData,
-  ): Promise<ServiceDto> {
+  async createAsShopOwner(dto: CreateServiceDto, user: ActiveUserData): Promise<ServiceDto> {
     const shop = await this.shopsService.findOneByUserId(user.sub);
     if (!shop) throw new UnauthorizedException("Shop not found");
 
@@ -104,9 +94,7 @@ export class ServicesService {
     return this.repo.find(options);
   }
 
-  async findAll(
-    params: FindServicesQueryDto = {},
-  ): Promise<FindManyResponse<ServiceDto>> {
+  async findAll(params: FindServicesQueryDto = {}): Promise<FindManyResponse<ServiceDto>> {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<Service>({
@@ -122,10 +110,7 @@ export class ServicesService {
     return { data: data.map(ServiceDto.fromEntity), total, offset, limit };
   }
 
-  async findOwnShopServices(
-    activeUser: ActiveUserData,
-    withInactive: boolean,
-  ): Promise<ServiceDto[]> {
+  async findOwnShopServices(activeUser: ActiveUserData, withInactive: boolean): Promise<ServiceDto[]> {
     const services = await this.repo.find({
       where: {
         active: withInactive ? undefined : true,
@@ -140,10 +125,7 @@ export class ServicesService {
     return services.map(ServiceDto.fromEntity);
   }
 
-  async findOneById(
-    id: number,
-    options: FindOneOptions<Service> = {},
-  ): Promise<ServiceDto | null> {
+  async findOneById(id: number, options: FindOneOptions<Service> = {}): Promise<ServiceDto | null> {
     const service = await this.repo.findOne({
       ...options,
       where: { ...options?.where, id },
@@ -205,9 +187,7 @@ export class ServicesService {
         }
 
         if (typeof categoryId === "number") {
-          const category = service.shop.categories?.find(
-            (c) => c.id === categoryId,
-          );
+          const category = service.shop.categories?.find((c) => c.id === categoryId);
           if (!category) {
             throw new BadRequestException(
               GenericValidationError.errorFrom<UpdateServiceDto>({
@@ -239,19 +219,11 @@ export class ServicesService {
       });
   }
 
-  async updateAsShopOwner(
-    id: number,
-    dto: UpdateServiceDto,
-    user: ActiveUserData,
-  ): Promise<ServiceDto> {
+  async updateAsShopOwner(id: number, dto: UpdateServiceDto, user: ActiveUserData): Promise<ServiceDto> {
     return this.updateService(id, dto, user.sub);
   }
 
-  async updateServiceImage(
-    id: number,
-    file: Express.Multer.File,
-    user: ActiveUserData,
-  ): Promise<ServiceDto> {
+  async updateServiceImage(id: number, file: Express.Multer.File, user: ActiveUserData): Promise<ServiceDto> {
     const service = await this.repo.findOne({
       where: {
         id,
@@ -320,10 +292,7 @@ export class ServicesService {
     });
   }
 
-  async removeCoverAsShopOwner(
-    id: number,
-    user: ActiveUserData,
-  ): Promise<void> {
+  async removeCoverAsShopOwner(id: number, user: ActiveUserData): Promise<void> {
     const service = await this.repo.findOne({
       where: { id, shop: { user: { id: user.sub } } },
       relations: { cover: true, shop: { user: true } },

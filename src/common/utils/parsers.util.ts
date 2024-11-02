@@ -10,17 +10,14 @@ export function parseStringInt({ value }: TransformParams): any {
   } catch (_) {
     // Do nothing
   }
-  if (typeof value === "string" && value.length !== String(parsedValue).length)
-    return value;
+  if (typeof value === "string" && value.length !== String(parsedValue).length) return value;
   if (parsedValue === null) return null;
   if (parsedValue === undefined) return undefined;
   if (isNaN(parsedValue)) return value;
   return parsedValue;
 }
 
-export function parseStringIntArray({
-  value,
-}: TransformParams): undefined | null | number[] {
+export function parseStringIntArray({ value }: TransformParams): undefined | null | number[] {
   if (value === undefined) return undefined;
   if (value === null) return null;
   if (Array.isArray(value)) return value.map((v) => parseInt(v, 10));

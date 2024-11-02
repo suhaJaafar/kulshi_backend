@@ -11,14 +11,7 @@ import {
   Post,
   Query,
 } from "@nestjs/common";
-import {
-  ApiBody,
-  ApiCreatedResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { UnitsService } from "@app/services/units.service";
 import { CreateUnitDto } from "@app/dto/create-unit.dto";
 import { UpdateUnitDto } from "@app/dto/update-unit.dto";
@@ -32,10 +25,7 @@ import {
   Auth,
   Roles,
 } from "@app/decorators";
-import {
-  FindManyUnitsDto,
-  FindUnitsQueryDto,
-} from "@app/dto/find-units-query.dto";
+import { FindManyUnitsDto, FindUnitsQueryDto } from "@app/dto/find-units-query.dto";
 import { ParseIntGenericPipe } from "@app/pipes";
 import { UnitDto } from "@app/dto/Unit.dto";
 
@@ -61,9 +51,7 @@ export class UnitsController {
   @Roles(UserRole.Admin, UserRole.Shop)
   @ApiOperation({ summary: "Get units", operationId: "getUnits" })
   @ApiOkResponse({ type: FindManyUnitsDto })
-  async findAll(
-    @Query() params?: FindUnitsQueryDto,
-  ): Promise<FindManyResponse<UnitDto>> {
+  async findAll(@Query() params?: FindUnitsQueryDto): Promise<FindManyResponse<UnitDto>> {
     return this.unitsService.findAll(params);
   }
 
@@ -73,9 +61,7 @@ export class UnitsController {
   @ApiParam({ name: "id", type: "integer" })
   @ApiOkResponse({ type: UnitDto })
   @ApiNotFoundGenericResponse()
-  async findOneById(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<UnitDto> {
+  async findOneById(@Param("id", ParseIntGenericPipe) id: number): Promise<UnitDto> {
     const unit = await this.unitsService.findOneById(id);
     if (!unit) throw new NotFoundException();
     return unit;
@@ -108,9 +94,7 @@ export class UnitsController {
   @ApiParam({ name: "id", type: "integer" })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
-  async deleteUnit(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<void> {
+  async deleteUnit(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
     await this.unitsService.deleteUnit(id);
     return;
   }

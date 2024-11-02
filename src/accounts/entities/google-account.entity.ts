@@ -9,13 +9,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { ApiProperty, ApiTags } from "@nestjs/swagger";
-import {
-  IsDate,
-  IsEmail,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from "class-validator";
+import { IsDate, IsEmail, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import { User } from "@app/entities/user.entity";
 import { Tag } from "@app/enums";
 
@@ -69,10 +63,7 @@ export class GoogleAccount {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(
-    data: Omit<GoogleAccount, ExcludedEntityFields | Relations> &
-      PartialRelations,
-  ) {
+  static create(data: Omit<GoogleAccount, ExcludedEntityFields | Relations> & PartialRelations) {
     const entity = new GoogleAccount();
     Object.assign(entity, data);
     return entity;

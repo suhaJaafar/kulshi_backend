@@ -9,14 +9,7 @@ export class SupportService {
   constructor(private readonly mailerService: MailerService) {}
 
   async sendSupportEmail(
-    {
-      name,
-      message,
-      subject,
-      email,
-      countryCode,
-      phoneNumber,
-    }: SupportRequestDto,
+    { name, message, subject, email, countryCode, phoneNumber }: SupportRequestDto,
     lang: SupportedLanguages,
   ) {
     if (!email && !(phoneNumber && countryCode)) {
@@ -32,12 +25,8 @@ export class SupportService {
     }
     const contactInfo: { email?: string; phone?: string } = {};
     if (email) contactInfo.email = email;
-    if (phoneNumber && countryCode)
-      contactInfo.phone = `+${countryCode}${phoneNumber}`;
-    const title =
-      lang === SupportedLanguages.Arabic
-        ? "كلشي - طلب مساعدة"
-        : "Kulshi - Support Request";
+    if (phoneNumber && countryCode) contactInfo.phone = `+${countryCode}${phoneNumber}`;
+    const title = lang === SupportedLanguages.Arabic ? "كلشي - طلب مساعدة" : "Kulshi - Support Request";
     await this.mailerService.sendMail({
       to: "info@kulshiapp.com",
       subject,

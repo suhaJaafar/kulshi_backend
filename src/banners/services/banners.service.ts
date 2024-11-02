@@ -1,9 +1,4 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  Logger,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable, InternalServerErrorException, Logger, NotFoundException } from "@nestjs/common";
 import { Repository } from "typeorm";
 import { CreateBannerDto } from "@app/dto/create-banner.dto";
 import { KulImage } from "@app/entities/kul-image.entity";
@@ -11,10 +6,7 @@ import { Banner } from "@app/entities/banner.entity";
 import { InjectRepository } from "@nestjs/typeorm";
 import { UpdateBannerDto } from "@app/dto/update-banner.dto";
 import { ImageOwnerType } from "@app/enums";
-import {
-  FindBannersQueryDto,
-  FindManyBannersDto,
-} from "@app/dto/find-banners-query.dto";
+import { FindBannersQueryDto, FindManyBannersDto } from "@app/dto/find-banners-query.dto";
 import { getPaginationResult } from "@app/utils";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { CloudinaryService } from "@app/vendors/cloudinary";
@@ -33,10 +25,7 @@ export class BannersService {
   ) {}
 
   /** Create new banner */
-  async create({
-    file,
-    ...createBannerDto
-  }: CreateBannerDto): Promise<BannerDto> {
+  async create({ file, ...createBannerDto }: CreateBannerDto): Promise<BannerDto> {
     const newBanner = Banner.create(createBannerDto);
     let uploadedImage: CloudinaryResponse | undefined;
 
@@ -102,10 +91,7 @@ export class BannersService {
   }
 
   /** Update banner and its cover image */
-  async updateBanner(
-    id: number,
-    { file, ...updateBannerDto }: UpdateBannerDto,
-  ): Promise<BannerDto> {
+  async updateBanner(id: number, { file, ...updateBannerDto }: UpdateBannerDto): Promise<BannerDto> {
     let banner = await this.repo.findOne({
       where: { id },
       relations: BannerDto.Relations,

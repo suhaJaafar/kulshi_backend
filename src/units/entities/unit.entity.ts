@@ -41,9 +41,7 @@ export class KulUnit {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(
-    data: Omit<KulUnit, ExcludedEntityFields | Relations> & PartialRelations,
-  ) {
+  static create(data: Omit<KulUnit, ExcludedEntityFields | Relations> & PartialRelations) {
     const entity = new KulUnit();
     Object.assign(entity, data);
     return entity;

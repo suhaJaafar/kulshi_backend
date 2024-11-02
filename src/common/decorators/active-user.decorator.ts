@@ -37,8 +37,7 @@ const handleWs = (
   field: keyof ActiveUserData | undefined,
 ): ActiveUserData | string | UserRole[] | undefined => {
   const socketServer = ctx.switchToWs().getClient();
-  const user: ActiveUserData | undefined =
-    socketServer.getData()[WS_REQUEST_USER_KEY];
+  const user: ActiveUserData | undefined = socketServer.getData()[WS_REQUEST_USER_KEY];
 
   if (field) return user?.[field] as string | undefined | UserRole[];
   return user as ActiveUserData | undefined;

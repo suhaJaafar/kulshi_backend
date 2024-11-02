@@ -11,12 +11,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { FindOneOptions, QueryRunner, Repository } from "typeorm";
 import { UsersService } from "@app/services/users.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
-import {
-  NotificationChannel,
-  ShopRequestStatus,
-  UserRole,
-  ValidationConstraint,
-} from "@app/enums";
+import { NotificationChannel, ShopRequestStatus, UserRole, ValidationConstraint } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
@@ -45,10 +40,7 @@ export class ShopRequestsService {
     private readonly notificationService: ShopRequestsNotificationService,
   ) {}
 
-  async create(
-    { state, ...dto }: CreateShopRequestDto,
-    activeUser: ActiveUserData,
-  ): Promise<ShopRequestDto> {
+  async create({ state, ...dto }: CreateShopRequestDto, activeUser: ActiveUserData): Promise<ShopRequestDto> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       select: { id: true, roles: true, shopRequest: { id: true } },
       relations: { shopRequest: true },
@@ -82,10 +74,7 @@ export class ShopRequestsService {
       user,
       point: {
         type: "Point",
-        coordinates: [
-          cityCoordinatesForSelectedCity.lng,
-          cityCoordinatesForSelectedCity.lat,
-        ],
+        coordinates: [cityCoordinatesForSelectedCity.lng, cityCoordinatesForSelectedCity.lat],
       },
     });
 
@@ -114,10 +103,7 @@ export class ShopRequestsService {
       }
       dtoToUpdate.point = {
         type: "Point",
-        coordinates: [
-          cityCoordinatesForSelectedCity.lng,
-          cityCoordinatesForSelectedCity.lat,
-        ],
+        coordinates: [cityCoordinatesForSelectedCity.lng, cityCoordinatesForSelectedCity.lat],
       };
     }
 
@@ -143,10 +129,7 @@ export class ShopRequestsService {
     return this.update(shopRequest.id, updateShopRequestDto);
   }
 
-  async reviewShopRequest(
-    id: number,
-    { decision }: ReviewShopRequestDto,
-  ): Promise<void> {
+  async reviewShopRequest(id: number, { decision }: ReviewShopRequestDto): Promise<void> {
     const shopRequest = await this.repo.findOne({
       where: { id },
       relations: { user: true },
@@ -161,94 +144,82 @@ export class ShopRequestsService {
       );
     }
 
-    return await this.dbTransactionService.runInTransaction(
-      async (queryRunner: QueryRunner) => {
-        switch (decision) {
-          case ShopRequestStatus.Approved:
-            // Create a new shop for the user
-            user.shop = Shop.create({
-              name: shopRequest.name,
-              bio: shopRequest.bio,
-              description: shopRequest.description,
-              user,
-              location: KulGeolocation.create({
-                state: shopRequest.state,
-                country: shopRequest.country,
-                point: shopRequest.point,
+    return await this.dbTransactionService.runInTransaction(async (queryRunner: QueryRunner) => {
+      switch (decision) {
+        case ShopRequestStatus.Approved:
+          // Create a new shop for the user
+          user.shop = Shop.create({
+            name: shopRequest.name,
+            bio: shopRequest.bio,
+            description: shopRequest.description,
+            user,
+            location: KulGeolocation.create({
+              state: shopRequest.state,
+              country: shopRequest.country,
+              point: shopRequest.point,
+            }),
+            email: shopRequest.email,
+            active: false,
+            approvedAt: new Date(),
+            requestedAt: shopRequest.createdAt,
+            viewCount: 0,
+          });
+
+          if (shopRequest.phoneNumber && shopRequest.countryCode) {
+            user.shop.phoneNumbers = [
+              PhoneNumber.create({
+                phoneNumber: shopRequest.phoneNumber,
+                countryCode: shopRequest.countryCode,
               }),
-              email: shopRequest.email,
-              active: false,
-              approvedAt: new Date(),
-              requestedAt: shopRequest.createdAt,
-              viewCount: 0,
-            });
+            ];
+          }
+          // Add shop role to the user
+          user.roles.push(UserRole.Shop);
+          await queryRunner.manager.save(User, user);
+          // Update the status to approved
+          shopRequest.status = ShopRequestStatus.Approved;
+          await queryRunner.manager.save(ShopRequest, shopRequest);
+          // Soft delete the request apply for future reference
+          await queryRunner.manager.softRemove(ShopRequest, shopRequest);
 
-            if (shopRequest.phoneNumber && shopRequest.countryCode) {
-              user.shop.phoneNumbers = [
-                PhoneNumber.create({
-                  phoneNumber: shopRequest.phoneNumber,
-                  countryCode: shopRequest.countryCode,
-                }),
-              ];
-            }
-            // Add shop role to the user
-            user.roles.push(UserRole.Shop);
-            await queryRunner.manager.save(User, user);
-            // Update the status to approved
-            shopRequest.status = ShopRequestStatus.Approved;
-            await queryRunner.manager.save(ShopRequest, shopRequest);
-            // Soft delete the request apply for future reference
-            await queryRunner.manager.softRemove(ShopRequest, shopRequest);
+          if (shopRequest.email) {
+            await this.notificationService.sendApprovalEmailNotification(shopRequest);
+          }
 
-            if (shopRequest.email) {
-              await this.notificationService.sendApprovalEmailNotification(
-                shopRequest,
-              );
-            }
+          if (shopRequest.phoneNumber && shopRequest.countryCode) {
+            await this.notificationService.sendApprovalSMSNotification(shopRequest);
+          }
 
-            if (shopRequest.phoneNumber && shopRequest.countryCode) {
-              await this.notificationService.sendApprovalSMSNotification(
-                shopRequest,
-              );
-            }
+          return;
 
-            return;
+        case ShopRequestStatus.Rejected:
+          // Update the status to rejected
+          shopRequest.status = ShopRequestStatus.Rejected;
+          await queryRunner.manager.save(ShopRequest, shopRequest);
+          await queryRunner.manager.softRemove(ShopRequest, shopRequest);
 
-          case ShopRequestStatus.Rejected:
-            // Update the status to rejected
-            shopRequest.status = ShopRequestStatus.Rejected;
-            await queryRunner.manager.save(ShopRequest, shopRequest);
-            await queryRunner.manager.softRemove(ShopRequest, shopRequest);
+          if (shopRequest.email) {
+            await this.notificationService.sendRejectionEmailNotification(shopRequest);
+          }
 
-            if (shopRequest.email) {
-              await this.notificationService.sendRejectionEmailNotification(
-                shopRequest,
-              );
-            }
+          if (shopRequest.phoneNumber && shopRequest.countryCode) {
+            await this.notificationService.sendRejectionSMSNotification(shopRequest);
+          }
 
-            if (shopRequest.phoneNumber && shopRequest.countryCode) {
-              await this.notificationService.sendRejectionSMSNotification(
-                shopRequest,
-              );
-            }
-
-            return;
-          default:
-            throw new BadRequestException(
-              GenericValidationError.errorFrom<ReviewShopRequestDto>({
-                property: "decision",
-                message: "Invalid decision",
-                constraint: ValidationConstraint.IsEnum,
-              }),
-            );
-        }
-      },
-    );
+          return;
+        default:
+          throw new BadRequestException(
+            GenericValidationError.errorFrom<ReviewShopRequestDto>({
+              property: "decision",
+              message: "Invalid decision",
+              constraint: ValidationConstraint.IsEnum,
+            }),
+          );
+      }
+    });
   }
 
-  async findAll(
-    params: FindShopRequestsQueryDto,
-  ): Promise<FindManyResponse<ShopRequestDto>> {
+  async findAll(params: FindShopRequestsQueryDto): Promise<FindManyResponse<ShopRequestDto>> {
     const { offset = 0, limit = 10, includedResolved } = params;
 
     const [data, total] = await getPaginationResult<ShopRequest>({
@@ -265,10 +236,7 @@ export class ShopRequestsService {
     return { data: data.map(ShopRequestDto.fromEntity), total, offset, limit };
   }
 
-  findOneById(
-    id: number,
-    options: FindOneOptions<ShopRequest> = {},
-  ): Promise<ShopRequestDto | null> {
+  findOneById(id: number, options: FindOneOptions<ShopRequest> = {}): Promise<ShopRequestDto | null> {
     return this.repo
       .findOne({
         ...options,
@@ -287,10 +255,7 @@ export class ShopRequestsService {
     });
   }
 
-  async resendNotification({
-    shopRequestId,
-    channel,
-  }: ResendShopRequestNotificationDto): Promise<void> {
+  async resendNotification({ shopRequestId, channel }: ResendShopRequestNotificationDto): Promise<void> {
     const shopRequest = await this.repo.findOne({
       where: { id: shopRequestId },
       withDeleted: true,
@@ -306,22 +271,16 @@ export class ShopRequestsService {
 
     switch (`${shopRequest.status}:${channel}`) {
       case `${ShopRequestStatus.Approved}:${NotificationChannel.Email}`:
-        await this.notificationService.sendApprovalEmailNotification(
-          shopRequest,
-        );
+        await this.notificationService.sendApprovalEmailNotification(shopRequest);
         return;
       case `${ShopRequestStatus.Approved}:${NotificationChannel.SMS}`:
         await this.notificationService.sendApprovalSMSNotification(shopRequest);
         return;
       case `${ShopRequestStatus.Rejected}:${NotificationChannel.Email}`:
-        await this.notificationService.sendRejectionEmailNotification(
-          shopRequest,
-        );
+        await this.notificationService.sendRejectionEmailNotification(shopRequest);
         return;
       case `${ShopRequestStatus.Rejected}:${NotificationChannel.SMS}`:
-        await this.notificationService.sendRejectionSMSNotification(
-          shopRequest,
-        );
+        await this.notificationService.sendRejectionSMSNotification(shopRequest);
         return;
       default:
         throw new BadRequestException(

@@ -5,9 +5,7 @@ import { Connection, QueryRunner } from "typeorm";
 export class DbTransactionService {
   constructor(private readonly connection: Connection) {}
 
-  async runInTransaction<T>(
-    action: (runner: QueryRunner) => Promise<T>,
-  ): Promise<T> {
+  async runInTransaction<T>(action: (runner: QueryRunner) => Promise<T>): Promise<T> {
     const queryRunner = this.connection.createQueryRunner();
 
     await queryRunner.connect();

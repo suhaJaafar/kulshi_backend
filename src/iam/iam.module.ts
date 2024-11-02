@@ -8,12 +8,7 @@ import { HashingService } from "@app/services/hashing.service";
 import { BcryptService } from "@app/services/bcrypt.service";
 import { GoogleAuthenticationService } from "@app/services/google-authentication.service";
 import { IdentityService } from "@app/services/identity.service";
-import {
-  AccessTokenGuard,
-  AuthenticationGuard,
-  CookieAuthGuard,
-  RolesGuard,
-} from "@app/guards";
+import { AccessTokenGuard, AuthenticationGuard, CookieAuthGuard, RolesGuard } from "@app/guards";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { PhoneAuthenticationService } from "@app/services/phone-authentication.service";
 import { FacebookAuthenticationService } from "@app/services/facebook-authentication.service";

@@ -1,8 +1,4 @@
-import {
-  mailConfigFactory,
-  typeORMFactory,
-  validationSchema,
-} from "@app/configs";
+import { mailConfigFactory, typeORMFactory, validationSchema } from "@app/configs";
 import { AppLoggerMiddleware } from "@app/middlewares";
 import { AdminService } from "@app/services/admin.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";

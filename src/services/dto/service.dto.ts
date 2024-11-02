@@ -61,9 +61,7 @@ export class ServiceDto extends PickType(Service, [
       shopId: entity.shop.id,
       unit: entity.unit ? UnitDto.fromEntity(entity.unit) : undefined,
       cover: entity.cover ? ImageDto.fromEntity(entity.cover) : undefined,
-      category: entity.category
-        ? CategoryDto.fromEntity(entity.category)
-        : undefined,
+      category: entity.category ? CategoryDto.fromEntity(entity.category) : undefined,
     };
   }
 }

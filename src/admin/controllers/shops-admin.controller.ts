@@ -64,10 +64,7 @@ export class ShopsAdminController {
   @ApiNotFoundGenericResponse()
   @ApiNotAcceptableResponse()
   @ApiBadRequestGenericResponse()
-  async updateById(
-    @Param("id") id: string,
-    @Body() dto: UpdateShopDto,
-  ): Promise<ShopInfoDto> {
+  async updateById(@Param("id") id: string, @Body() dto: UpdateShopDto): Promise<ShopInfoDto> {
     return this.shopsService.update(id, dto);
   }
 
@@ -81,9 +78,7 @@ export class ShopsAdminController {
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async removeShop(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<void> {
+  async removeShop(@Param("id", ParseUUIDGenericPipe) id: string): Promise<void> {
     await this.shopsService.remove(id);
     return;
   }

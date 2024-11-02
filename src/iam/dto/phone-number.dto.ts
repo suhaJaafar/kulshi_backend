@@ -2,12 +2,7 @@ import { PickType } from "@nestjs/swagger";
 import { PhoneNumber } from "@app/entities/phone-number.entity";
 import { FindOptionsSelect } from "typeorm";
 
-export class PhoneNumberDto extends PickType(PhoneNumber, [
-  "id",
-  "countryCode",
-  "phoneNumber",
-  "phoneVerified",
-]) {
+export class PhoneNumberDto extends PickType(PhoneNumber, ["id", "countryCode", "phoneNumber", "phoneVerified"]) {
   static get Select(): FindOptionsSelect<PhoneNumber> {
     return {
       id: true,

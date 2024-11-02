@@ -17,10 +17,7 @@ import {
 import { OrderSnapshotDto } from "../dto/order-snapshot.dto";
 import { OrderStatus } from "./orderStatus.entity";
 
-type Relations = keyof Pick<
-  Order,
-  "user" | "shop" | "orderStatuses" | "conversation"
->;
+type Relations = keyof Pick<Order, "user" | "shop" | "orderStatuses" | "conversation">;
 type PartialRelations = Partial<Pick<Order, Relations>>;
 
 @Entity()
@@ -88,9 +85,7 @@ export class Order {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(
-    data: Omit<Order, ExcludedEntityFields | Relations> & PartialRelations,
-  ): Order {
+  static create(data: Omit<Order, ExcludedEntityFields | Relations> & PartialRelations): Order {
     const entity = new Order();
     Object.assign(entity, data);
     return entity;

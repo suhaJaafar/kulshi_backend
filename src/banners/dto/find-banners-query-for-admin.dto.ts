@@ -19,6 +19,4 @@ export class FindBannersQueryForAdminDto extends FindBannersQueryDto {
   active?: boolean;
 }
 
-export class FindManyBannersDto extends findManyDto<GetBannersDto>(
-  GetBannersDto,
-) {}
+export class FindManyBannersDto extends findManyDto<GetBannersDto>(GetBannersDto) {}

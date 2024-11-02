@@ -99,11 +99,7 @@ export class KulGeolocation {
   updatedAt: Date;
 
   static create(
-    data: Omit<
-      KulGeolocation,
-      ExcludedEntityFields | Relations | "lat" | "lng"
-    > &
-      PartialRelations,
+    data: Omit<KulGeolocation, ExcludedEntityFields | Relations | "lat" | "lng"> & PartialRelations,
   ): KulGeolocation {
     const entity = new KulGeolocation();
     Object.assign(entity, data);

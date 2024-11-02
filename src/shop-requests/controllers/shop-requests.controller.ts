@@ -9,13 +9,7 @@ import {
   Patch,
   Post,
 } from "@nestjs/common";
-import {
-  ApiBody,
-  ApiCreatedResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import {
   ActiveUser,
   ApiBadRequestGenericResponse,
@@ -70,10 +64,7 @@ export class ShopRequestsController {
     @Body() updateShopRequestDto: UpdateShopRequestDto,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<ShopRequestDto> {
-    return this.requestShopService.updateOwnShopRequest(
-      activeUser,
-      updateShopRequestDto,
-    );
+    return this.requestShopService.updateOwnShopRequest(activeUser, updateShopRequestDto);
   }
 
   @Get()
@@ -83,13 +74,10 @@ export class ShopRequestsController {
   })
   @ApiOkResponse({ type: ShopRequestDto })
   @ApiBadRequestGenericResponse()
-  async getOwnShopRequest(
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<ShopRequestDto> {
-    const shopRequest = await this.requestShopService.findOwnRequest(
-      activeUser,
-      { select: ShopRequestDto.Select },
-    );
+  async getOwnShopRequest(@ActiveUser() activeUser: ActiveUserData): Promise<ShopRequestDto> {
+    const shopRequest = await this.requestShopService.findOwnRequest(activeUser, {
+      select: ShopRequestDto.Select,
+    });
     if (!shopRequest) throw new NotFoundException();
     return ShopRequestDto.fromEntity(shopRequest);
   }
@@ -102,9 +90,7 @@ export class ShopRequestsController {
   })
   @ApiNoContentGenericResponse()
   @ApiNotFoundGenericResponse()
-  async deleteOwnShopRequest(
-    @ActiveUser() activeUser: ActiveUserData,
-  ): Promise<void> {
+  async deleteOwnShopRequest(@ActiveUser() activeUser: ActiveUserData): Promise<void> {
     await this.requestShopService.deleteOwnShopRequest(activeUser);
     return;
   }

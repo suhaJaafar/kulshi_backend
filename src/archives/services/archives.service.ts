@@ -23,9 +23,7 @@ export class ArchivesService {
     return ArchiveDto.fromEntity(savedArchive);
   }
 
-  async findAll(
-    params: FindArchivesQueryDto = {},
-  ): Promise<FindManyResponse<GetArchivesDto>> {
+  async findAll(params: FindArchivesQueryDto = {}): Promise<FindManyResponse<GetArchivesDto>> {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<GetArchivesDto>({
@@ -45,20 +43,14 @@ export class ArchivesService {
     });
   }
 
-  findOneBySlug(
-    slug: string,
-    lang: SupportedLanguages,
-  ): Promise<ArchiveDto | null> {
+  findOneBySlug(slug: string, lang: SupportedLanguages): Promise<ArchiveDto | null> {
     return this.repo.findOne({
       where: { slug, lang },
       select: ArchiveDto.Select,
     });
   }
 
-  async update(
-    id: number,
-    updateArchiveDto: UpdateArchiveDto,
-  ): Promise<ArchiveDto> {
+  async update(id: number, updateArchiveDto: UpdateArchiveDto): Promise<ArchiveDto> {
     const archive = await this.repo.findOneBy({ id });
     if (!archive) throw new NotFoundException();
     const updatedArchive = this.repo.merge(archive, updateArchiveDto);

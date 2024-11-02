@@ -8,10 +8,7 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateBundleDto } from "@app/dto/create-bundle.dto";
-import {
-  UpdateBundleAsAdminDto,
-  UpdateBundleDto,
-} from "@app/dto/update-bundle.dto";
+import { UpdateBundleAsAdminDto, UpdateBundleDto } from "@app/dto/update-bundle.dto";
 import { Bundle } from "@app/entities/bundle.entity";
 import { FindManyOptions, FindOneOptions, Repository } from "typeorm";
 import { getPaginationResult } from "@app/utils";
@@ -41,11 +38,7 @@ export class BundlesService {
    * @param servicesIds List of service IDs to bundle
    * @param asAdmin Whether the request is made by an admin
    */
-  async create(
-    id: string,
-    { servicesIds, ...dto }: CreateBundleDto,
-    asAdmin?: boolean,
-  ): Promise<BundleDto> {
+  async create(id: string, { servicesIds, ...dto }: CreateBundleDto, asAdmin?: boolean): Promise<BundleDto> {
     let shop: Shop | null;
     const options: FindOneOptions<Shop> = {
       relations: { services: true },
@@ -75,9 +68,7 @@ export class BundlesService {
     }
 
     // Check if all services are valid
-    const servicesToBundle = shop.services.filter((service) =>
-      servicesIds.includes(service.id),
-    );
+    const servicesToBundle = shop.services.filter((service) => servicesIds.includes(service.id));
     if (servicesToBundle.length !== servicesIds.length) {
       throw new BadRequestException(
         GenericValidationError.errorFrom<CreateBundleDto>({
@@ -97,16 +88,11 @@ export class BundlesService {
     return BundleDto.fromEntity(bundle);
   }
 
-  async createBundleAsShopOwner(
-    dto: CreateBundleDto,
-    user: ActiveUserData,
-  ): Promise<BundleDto> {
+  async createBundleAsShopOwner(dto: CreateBundleDto, user: ActiveUserData): Promise<BundleDto> {
     return await this.create(user.sub, dto);
   }
 
-  async updateBundleAsShopOwner(
-    dto: UpdateBundleDto & { id: number; userId: string },
-  ): Promise<BundleDto> {
+  async updateBundleAsShopOwner(dto: UpdateBundleDto & { id: number; userId: string }): Promise<BundleDto> {
     const { id, userId, servicesIds, ...changes } = dto;
     const shop = await this.shopsService.findOneByUserId(userId, {
       relations: { bundles: true, services: true },
@@ -118,9 +104,7 @@ export class BundlesService {
     const bundleToUpdate: Partial<Bundle> = { id: bundle.id, ...changes };
 
     if (servicesIds?.length) {
-      const newServices = shop?.services?.filter((i) =>
-        servicesIds.includes(i.id),
-      );
+      const newServices = shop?.services?.filter((i) => servicesIds.includes(i.id));
 
       if (newServices?.length !== servicesIds.length) {
         throw new BadRequestException(
@@ -144,9 +128,7 @@ export class BundlesService {
     return BundleDto.fromEntity(bundleToReturn);
   }
 
-  async updateBundleAsAdmin(
-    dto: UpdateBundleAsAdminDto & { id: number },
-  ): Promise<BundleDto> {
+  async updateBundleAsAdmin(dto: UpdateBundleAsAdminDto & { id: number }): Promise<BundleDto> {
     const { id, servicesIds, shopId, ...changes } = dto;
     const shop = await this.shopsService.findOneById(shopId, {
       relations: { bundles: true, services: true },
@@ -158,9 +140,7 @@ export class BundlesService {
     const bundleToUpdate: Partial<Bundle> = { id: bundle.id, ...changes };
 
     if (servicesIds?.length) {
-      const newServices = shop?.services?.filter((i) =>
-        servicesIds.includes(i.id),
-      );
+      const newServices = shop?.services?.filter((i) => servicesIds.includes(i.id));
 
       if (newServices?.length !== servicesIds.length) {
         throw new BadRequestException(
@@ -188,9 +168,7 @@ export class BundlesService {
     return this.repo.find(options);
   }
 
-  async findAll(
-    params: FindBundlesQueryDto,
-  ): Promise<FindManyResponse<BundleDto>> {
+  async findAll(params: FindBundlesQueryDto): Promise<FindManyResponse<BundleDto>> {
     const { offset = 0, limit = 10 } = params;
 
     const [data, total] = await getPaginationResult<Bundle>({
@@ -221,10 +199,7 @@ export class BundlesService {
     return BundleDto.fromEntity(bundle);
   }
 
-  async findOwnShopBundles(
-    activeUser: ActiveUserData,
-    withInactive: boolean,
-  ): Promise<BundleDto[]> {
+  async findOwnShopBundles(activeUser: ActiveUserData, withInactive: boolean): Promise<BundleDto[]> {
     const bundles = await this.repo.find({
       where: {
         active: withInactive ? undefined : true,
@@ -246,26 +221,19 @@ export class BundlesService {
     return;
   }
 
-  async deleteBundleAsShopOwner(
-    id: number,
-    user: ActiveUserData,
-  ): Promise<void> {
+  async deleteBundleAsShopOwner(id: number, user: ActiveUserData): Promise<void> {
     const shop = await this.shopsService.findOneByUserId(user.sub, {
       relations: { bundles: true },
       select: { id: true, bundles: { id: true } },
     });
 
     if (!shop) {
-      throw new NotAcceptableException(
-        "Could not find a shop linked to the authorized user",
-      );
+      throw new NotAcceptableException("Could not find a shop linked to the authorized user");
     }
 
     const bundle = shop.bundles?.find((i) => i.id === id);
     if (!bundle) {
-      throw new ForbiddenException(
-        `The target shop does not have a bundle with id ${id}`,
-      );
+      throw new ForbiddenException(`The target shop does not have a bundle with id ${id}`);
     }
 
     await this.repo.remove(bundle);

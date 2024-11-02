@@ -1,9 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotAcceptableException,
-  NotFoundException,
-} from "@nestjs/common";
+import { ForbiddenException, Injectable, NotAcceptableException, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Point, Repository } from "typeorm";
 import { KulGeolocation } from "@app/entities/kul-geolocation.entity";
@@ -71,10 +66,7 @@ export class GeolocationService {
     });
   }
 
-  async updateUserLocation(
-    activeUser: ActiveUserData,
-    dto: UpdateGeolocationDto,
-  ): Promise<GeolocationDto> {
+  async updateUserLocation(activeUser: ActiveUserData, dto: UpdateGeolocationDto): Promise<GeolocationDto> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       relations: { location: true },
       select: { id: true, location: { id: true } },

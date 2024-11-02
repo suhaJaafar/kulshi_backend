@@ -1,10 +1,4 @@
-import {
-  IsEnum,
-  IsNumber,
-  IsOptional,
-  IsPositive,
-  IsString,
-} from "class-validator";
+import { IsEnum, IsNumber, IsOptional, IsPositive, IsString } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { SortOrder } from "@app/enums";
 import { Transform } from "class-transformer";

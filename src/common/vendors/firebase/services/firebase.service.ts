@@ -1,10 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { FIREBASE_PROVIDER } from "@app/constants";
 import type { app } from "firebase-admin/lib/firebase-namespace-api";
-import type {
-  Message,
-  MulticastMessage,
-} from "firebase-admin/lib/messaging/messaging-api";
+import type { Message, MulticastMessage } from "firebase-admin/lib/messaging/messaging-api";
 
 @Injectable()
 export class FirebaseService {

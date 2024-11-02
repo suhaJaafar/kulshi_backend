@@ -4,10 +4,7 @@ import { In } from "typeorm";
 import { FindManyBundlesDto } from "@app/dto/find-bundles-query.dto";
 import { FindManyShopsDto } from "@app/dto/find-shops-query.dto";
 import { FindManyServicesDto } from "@app/dto/find-services-query.dto";
-import {
-  SearchQueryDto,
-  SearchQueryLocationDto,
-} from "@app/dto/search-query.dto";
+import { SearchQueryDto, SearchQueryLocationDto } from "@app/dto/search-query.dto";
 import { AlgoliaService } from "@app/vendors/algolia";
 import { ShopsService } from "@app/services/shops.service";
 import { ServicesService } from "@app/services/services.service";
@@ -176,11 +173,7 @@ export class SearchService {
     };
   }
 
-  async searchFAQs({
-    query,
-    offset = 0,
-    limit = 10,
-  }: SearchQueryDto): Promise<FindManyFaqsDto> {
+  async searchFAQs({ query, offset = 0, limit = 10 }: SearchQueryDto): Promise<FindManyFaqsDto> {
     const page = offset < limit ? 0 : Math.floor(offset / limit);
     const result = await this.faqsIndex.search<Faq>(query, {
       page,

@@ -37,9 +37,7 @@ export class FAQsSubscriber implements EntitySubscriberInterface<Faq> {
     // No changes to the entity, probably a relation update
     if (!event.databaseEntity?.id) return;
     try {
-      await this.searchIndexService.insertOrUpdateFAQIndex(
-        event.databaseEntity,
-      );
+      await this.searchIndexService.insertOrUpdateFAQIndex(event.databaseEntity);
       this.logger.log(`FAQ index updated: ${event.databaseEntity.id}`);
     } catch (error) {
       this.logger.error(`Error updating FAQ in Algolia: ${error}`);

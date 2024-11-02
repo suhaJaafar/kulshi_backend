@@ -1,8 +1,5 @@
 import { CookieOptions, Request, Response } from "express";
-import {
-  ACCESS_TOKEN_COOKIE_NAME,
-  REFRESH_TOKEN_COOKIE_NAME,
-} from "@app/constants";
+import { ACCESS_TOKEN_COOKIE_NAME, REFRESH_TOKEN_COOKIE_NAME } from "@app/constants";
 import { User } from "../../users/entities/user.entity";
 import { HeaderAcceptOptions, UserRole } from "@app/enums";
 import { ForbiddenException, Logger } from "@nestjs/common";
@@ -23,21 +20,14 @@ export function returnTokensInPreferredFormat(
     sameSite: "none",
   };
   response.cookie(ACCESS_TOKEN_COOKIE_NAME, tokens.accessToken, cookieOptions);
-  response.cookie(
-    REFRESH_TOKEN_COOKIE_NAME,
-    tokens.refreshToken,
-    cookieOptions,
-  );
+  response.cookie(REFRESH_TOKEN_COOKIE_NAME, tokens.refreshToken, cookieOptions);
   response.header("SameSite", "none");
   return response.end();
 }
 
 const restrictionLogger = new Logger("Restrict user access to roles");
 
-export function restrictUserAccessToRoles(
-  user: User,
-  restrictToRoles?: UserRole[],
-): void {
+export function restrictUserAccessToRoles(user: User, restrictToRoles?: UserRole[]): void {
   if (restrictToRoles && !user.roles.some((r) => restrictToRoles.includes(r))) {
     restrictionLogger.log(user.roles, restrictToRoles);
     throw new ForbiddenException("Access denied! Contact administrator");
@@ -45,10 +35,7 @@ export function restrictUserAccessToRoles(
   return;
 }
 
-export function getRestrictedRoles(
-  request: Request,
-  adminPanelURL: string,
-): UserRole[] | undefined {
+export function getRestrictedRoles(request: Request, adminPanelURL: string): UserRole[] | undefined {
   const isAdminPanel = request.headers["origin"] === adminPanelURL;
 
   if (isAdminPanel) return [UserRole.Admin];

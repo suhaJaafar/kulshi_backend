@@ -72,10 +72,7 @@ export class PhoneNumber {
   updatedAt: Date;
 
   static create(
-    data: Omit<
-      PhoneNumber,
-      ExcludedEntityFields | Relations | "removeLeadingZeroInPhoneNumber"
-    > &
+    data: Omit<PhoneNumber, ExcludedEntityFields | Relations | "removeLeadingZeroInPhoneNumber"> &
       PartialRelations,
   ): PhoneNumber {
     const entity = new PhoneNumber();

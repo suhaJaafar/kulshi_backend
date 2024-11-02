@@ -5,11 +5,7 @@ import { ApiBearerAuth, ApiCookieAuth } from "@nestjs/swagger";
  * Meaning that it requires authentication.
  */
 export function ApiPrivate(): MethodDecorator & ClassDecorator {
-  return (
-    target: object,
-    key?: string | symbol,
-    descriptor: TypedPropertyDescriptor<any> = {},
-  ) => {
+  return (target: object, key?: string | symbol, descriptor: TypedPropertyDescriptor<any> = {}) => {
     if (key) {
       // Method
       ApiBearerAuth()(target, key, descriptor);

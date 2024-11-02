@@ -1,11 +1,4 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  ManyToOne,
-  PrimaryGeneratedColumn,
-  Unique,
-} from "typeorm";
+import { Column, CreateDateColumn, Entity, ManyToOne, PrimaryGeneratedColumn, Unique } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
 import { User } from "@app/entities/user.entity";
 import { DeviceTypes } from "@app/enums";
@@ -46,7 +39,7 @@ export class UserDevice {
   })
   deviceType: DeviceTypes;
 
-  @Column()
+  @Column({ nullable: true })
   @IsOptional()
   @ApiProperty({
     required: false,
@@ -55,7 +48,7 @@ export class UserDevice {
   })
   deviceModel?: string;
 
-  @Column()
+  @Column({ nullable: true })
   @IsOptional()
   @IsString()
   @IsNotEmpty()
@@ -66,9 +59,7 @@ export class UserDevice {
   @ApiProperty()
   createdAt: Date;
 
-  static create(
-    data: Omit<UserDevice, ExcludedEntityFields | Relations> & PartialRelations,
-  ) {
+  static create(data: Omit<UserDevice, ExcludedEntityFields | Relations> & PartialRelations) {
     const entity = new UserDevice();
     Object.assign(entity, data);
     return entity;

@@ -41,19 +41,19 @@ pnpm test
 
 - Create a new migration
     ```shell
-    pnpm migration:generate db/migrations/<migration-name>
+    pnpm migrate:make db/migrations/<migration-name>
     ```
 - Run migrations
     ```shell
-    pnpm migration:run
+    pnpm migrate:up
     ```
 
 - Revert migrations
     ```shell
-    pnpm migration:revert
+    pnpm migrate:down
     ```
 
 - Show migration status
     ```shell
-    pnpm migration:show
+    pnpm migrate:show
     ```

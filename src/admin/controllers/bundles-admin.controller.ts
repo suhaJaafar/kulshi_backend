@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  HttpCode,
-  HttpStatus,
-  Param,
-  Patch,
-  Post,
-} from "@nestjs/common";
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post } from "@nestjs/common";
 import {
   ApiBody,
   ApiCreatedResponse,
@@ -17,10 +8,7 @@ import {
   ApiParam,
   ApiTags,
 } from "@nestjs/swagger";
-import {
-  CreateBundleAsAdminDto,
-  CreateBundleDto,
-} from "@app/dto/create-bundle.dto";
+import { CreateBundleAsAdminDto, CreateBundleDto } from "@app/dto/create-bundle.dto";
 import { Bundle } from "@app/entities/bundle.entity";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { BundlesService } from "@app/services/bundles.service";
@@ -55,9 +43,7 @@ export class BundlesAdminController {
   @ApiBadRequestGenericResponse()
   @ApiNotAcceptableResponse()
   @ApiUnauthorizedGenericResponse()
-  async createBundleAdmin(
-    @Body() { shopId, ...dto }: CreateBundleAsAdminDto,
-  ): Promise<BundleDto> {
+  async createBundleAdmin(@Body() { shopId, ...dto }: CreateBundleAsAdminDto): Promise<BundleDto> {
     return await this.bundlesService.create(shopId, dto, true);
   }
 
@@ -90,9 +76,7 @@ export class BundlesAdminController {
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse({ description: "Invalid ID in request" })
   @ApiUnauthorizedGenericResponse({ description: "Unauthorized" })
-  async deleteBundle(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<void> {
+  async deleteBundle(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
     await this.bundlesService.deleteById(id);
     return;
   }

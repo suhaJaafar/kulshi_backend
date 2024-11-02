@@ -46,15 +46,9 @@ export class AppleAuthenticationService implements OnModuleInit {
   async signUpWithApple(token: string): Promise<User> {
     const payload = await this.verifyAuthorizationToken(token);
 
-    const {
-      sub: appleId,
-      email = "",
-      givenName = "",
-      familyName = "",
-    } = payload;
+    const { sub: appleId, email = "", givenName = "", familyName = "" } = payload;
 
-    const existingAccount =
-      await this.appleAccountsService.findOneByAppleId(appleId);
+    const existingAccount = await this.appleAccountsService.findOneByAppleId(appleId);
     if (existingAccount) throw new ConflictException("Account already exists");
 
     if (email) {
@@ -92,16 +86,10 @@ export class AppleAuthenticationService implements OnModuleInit {
     });
   }
 
-  async signInWithApple(
-    token: string,
-    restrictToRoles?: UserRole[],
-  ): Promise<AuthTokensDto> {
+  async signInWithApple(token: string, restrictToRoles?: UserRole[]): Promise<AuthTokensDto> {
     const payload = await this.verifyAuthorizationToken(token);
 
-    const account = await this.appleAccountsService.findOneByAppleId(
-      payload.sub,
-      ["user"],
-    );
+    const account = await this.appleAccountsService.findOneByAppleId(payload.sub, ["user"]);
 
     if (!account?.user)
       throw new BadRequestException(
@@ -116,10 +104,7 @@ export class AppleAuthenticationService implements OnModuleInit {
     return this.authService.generateTokens(account.user);
   }
 
-  async linkAppleToUser(
-    token: string,
-    activeUser: ActiveUserData,
-  ): Promise<User> {
+  async linkAppleToUser(token: string, activeUser: ActiveUserData): Promise<User> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       relations: {
         appleAccount: true,

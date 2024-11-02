@@ -1,11 +1,4 @@
-import {
-  IsEnum,
-  IsInt,
-  IsNumberString,
-  IsOptional,
-  IsPositive,
-  MinLength,
-} from "class-validator";
+import { IsEnum, IsInt, IsNumberString, IsOptional, IsPositive, MinLength } from "class-validator";
 import { ApiProperty } from "@nestjs/swagger";
 import { PhoneChannel } from "@app/enums";
 

@@ -32,9 +32,7 @@ export class ArabicLorem {
    * Generate a random Arabic word from the sample text.
    */
   public static word(): string {
-    const words = this.sampleText
-      .split(/\s+/)
-      .filter((word) => word.length > 0);
+    const words = this.sampleText.split(/\s+/).filter((word) => word.length > 0);
     return sample(words) || "";
   }
 
@@ -54,9 +52,7 @@ export class ArabicLorem {
    * Generate a random Arabic sentence from the sample text.
    */
   public static sentence(): string {
-    const sentences = this.sampleText
-      .split(/[.|!|?]+/)
-      .filter((sentence) => sentence.length > 0);
+    const sentences = this.sampleText.split(/[.|!|?]+/).filter((sentence) => sentence.length > 0);
     return sample(sentences) || "";
   }
 

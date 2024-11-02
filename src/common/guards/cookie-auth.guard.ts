@@ -1,10 +1,4 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  Inject,
-  Injectable,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { CanActivate, ExecutionContext, Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { ConfigType } from "@nestjs/config";
 import { jwtConfig } from "@app/configs";
@@ -24,10 +18,7 @@ export class CookieAuthGuard implements CanActivate {
     const accessToken = extractTokenFromCookie(request);
     if (!accessToken) throw new UnauthorizedException();
     try {
-      request[REQUEST_USER_KEY] = await this.jwtService.verify(
-        accessToken,
-        this.jwtConfiguration,
-      );
+      request[REQUEST_USER_KEY] = await this.jwtService.verify(accessToken, this.jwtConfiguration);
     } catch (_) {
       throw new UnauthorizedException();
     }

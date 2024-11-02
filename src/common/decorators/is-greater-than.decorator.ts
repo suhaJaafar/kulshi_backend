@@ -1,8 +1,4 @@
-import {
-  registerDecorator,
-  ValidationArguments,
-  ValidationOptions,
-} from "class-validator";
+import { registerDecorator, ValidationArguments, ValidationOptions } from "class-validator";
 
 export const IS_GREATER_THAN = "isGreaterThan";
 
@@ -25,14 +21,8 @@ export function IsGreaterThan(
           const relatedValue = (args.object as any)[relatedPropertyName];
           const skipValue = validationOptions?.skipIfValueIs;
           const comparableTypes = ["number", "string"];
-          if (
-            comparableTypes.includes(typeof value) &&
-            comparableTypes.includes(typeof relatedValue)
-          ) {
-            return (
-              value > relatedValue ||
-              (skipValue !== undefined && skipValue === value)
-            );
+          if (comparableTypes.includes(typeof value) && comparableTypes.includes(typeof relatedValue)) {
+            return value > relatedValue || (skipValue !== undefined && skipValue === value);
           }
           return false;
         },

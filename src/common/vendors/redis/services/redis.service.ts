@@ -1,18 +1,11 @@
-import {
-  Injectable,
-  Logger,
-  OnApplicationBootstrap,
-  OnApplicationShutdown,
-} from "@nestjs/common";
+import { Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from "@nestjs/common";
 import Redis from "ioredis";
 import { ConfigService } from "@nestjs/config";
 
 type Namespace = "RefreshToken" | "PhoneVerification";
 
 @Injectable()
-export class RedisService
-  implements OnApplicationBootstrap, OnApplicationShutdown
-{
+export class RedisService implements OnApplicationBootstrap, OnApplicationShutdown {
   private redisClient: Redis;
   private readonly logger = new Logger(RedisService.name);
 

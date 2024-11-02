@@ -35,10 +35,7 @@ import {
   Auth,
   Roles,
 } from "@app/decorators";
-import {
-  FindBundlesQueryDto,
-  FindManyBundlesDto,
-} from "@app/dto/find-bundles-query.dto";
+import { FindBundlesQueryDto, FindManyBundlesDto } from "@app/dto/find-bundles-query.dto";
 import { ParseIntGenericPipe } from "@app/pipes";
 import { BundleDto } from "@app/dto/bundle.dto";
 
@@ -91,9 +88,7 @@ export class BundlesController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get all bundles", operationId: "getBundles" })
   @ApiOkResponse({ type: FindManyBundlesDto })
-  getBundles(
-    @Query() params: FindBundlesQueryDto = {},
-  ): Promise<FindManyResponse<BundleDto>> {
+  getBundles(@Query() params: FindBundlesQueryDto = {}): Promise<FindManyResponse<BundleDto>> {
     return this.bundlesService.findAll(params);
   }
 
@@ -109,9 +104,7 @@ export class BundlesController {
     type: BundleDto,
   })
   @ApiNotFoundGenericResponse()
-  async getBundleById(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<BundleDto> {
+  async getBundleById(@Param("id", ParseIntGenericPipe) id: number): Promise<BundleDto> {
     return this.bundlesService.findOneById(id);
   }
 

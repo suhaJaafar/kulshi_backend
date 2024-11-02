@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  InternalServerErrorException,
-} from "@nestjs/common";
+import { BadRequestException, Injectable, InternalServerErrorException } from "@nestjs/common";
 import { fakerAR as faker } from "@faker-js/faker";
 import { v2 as cloudinary } from "cloudinary";
 import { FindOptionsWhere, In, IsNull, Not, Repository } from "typeorm";
@@ -10,13 +6,7 @@ import { DbTransactionService } from "@app/services/db-transaction.service";
 import { User } from "@app/entities/user.entity";
 import { GoogleAccount } from "@app/entities/google-account.entity";
 import { KulImage } from "@app/entities/kul-image.entity";
-import {
-  ImageOwnerType,
-  UserGender,
-  UserRole,
-  ValidationConstraint,
-  Weekday,
-} from "@app/enums";
+import { ImageOwnerType, UserGender, UserRole, ValidationConstraint, Weekday } from "@app/enums";
 import { Shop } from "@app/entities/shop.entity";
 import { UnitsService } from "@app/services/units.service";
 import { KulUnit } from "@app/entities/unit.entity";
@@ -56,10 +46,7 @@ export class SeederService {
     return await this.dbTransactionService.runInTransaction(async (runner) => {
       const users: User[] = [];
       for (let i = 0; i < count; i++) {
-        const gender =
-          faker.person.gender() === "male"
-            ? UserGender.Male
-            : UserGender.Female;
+        const gender = faker.person.gender() === "male" ? UserGender.Male : UserGender.Female;
         const picture = faker.image.urlLoremFlickr({ category: "people" });
         const email = faker.internet.email();
         const user = User.create({
@@ -92,10 +79,7 @@ export class SeederService {
             seed: Seed.create(),
             point: {
               type: "Point",
-              coordinates: [
-                faker.location.latitude(),
-                faker.location.longitude(),
-              ],
+              coordinates: [faker.location.latitude(), faker.location.longitude()],
             },
           }),
           favoriteShops: [],
@@ -131,9 +115,7 @@ export class SeederService {
     const users = await this.seedUsers(count, [UserRole.Shop]);
 
     // Get categories or seed if none was found
-    let categories = await this.categoryService
-      .findAll()
-      .then((res) => res.data);
+    let categories = await this.categoryService.findAll().then((res) => res.data);
     if (!categories.length) {
       categories = await this.seedCategories(10);
     }
@@ -158,10 +140,7 @@ export class SeederService {
             max: categories.length - 2,
           });
         }
-        const shopCategories: Category[] = categories.slice(
-          randomIndex,
-          randomIndex + 2,
-        ) as Category[];
+        const shopCategories: Category[] = categories.slice(randomIndex, randomIndex + 2) as Category[];
 
         const shop = Shop.create({
           name: faker.company.name(),
@@ -204,10 +183,7 @@ export class SeederService {
             seed: Seed.create(),
             point: {
               type: "Point",
-              coordinates: [
-                faker.location.latitude(),
-                faker.location.longitude(),
-              ],
+              coordinates: [faker.location.latitude(), faker.location.longitude()],
             },
           }),
           categories: shopCategories,
@@ -319,8 +295,7 @@ export class SeederService {
     const seedImagesInCloud: CloudinarySearchResponse = await cloudinary.search
       .expression("folder:seed")
       .execute();
-    if (!seedImagesInCloud.total_count)
-      throw new InternalServerErrorException("Can't find seed images");
+    if (!seedImagesInCloud.total_count) throw new InternalServerErrorException("Can't find seed images");
     const images = seedImagesInCloud.resources;
     return await this.dbTransactionService.runInTransaction(async (runner) => {
       const imagesRepo = runner.manager.getRepository(KulImage);
@@ -334,9 +309,7 @@ export class SeederService {
       const categoryImagesToAdd: KulImage[] = images.reduce((acc, image) => {
         // If image is already pre-seeded, skip
         if (preSeededImages.find((i) => i.url === image.secure_url)) return acc;
-        const imageName = image.filename
-          .replace(/_[^_]*$/, "")
-          .replace(/_/g, " ");
+        const imageName = image.filename.replace(/_[^_]*$/, "").replace(/_/g, " ");
         return acc.concat(
           KulImage.create({
             url: image.secure_url,
@@ -392,10 +365,7 @@ export class SeederService {
     });
   }
 
-  async pushChat(
-    conversationId: number,
-    type: PushChatMessageType,
-  ): Promise<void> {
+  async pushChat(conversationId: number, type: PushChatMessageType): Promise<void> {
     const where: FindOptionsWhere<ChatMessage> = {
       conversation: { id: conversationId },
     };
@@ -429,8 +399,7 @@ export class SeederService {
       throw new BadRequestException(
         GenericValidationError.errorFrom({
           property: "conversationId",
-          message:
-            "No messages found for this conversation matching the requirements",
+          message: "No messages found for this conversation matching the requirements",
           constraint: ValidationConstraint.IsValid,
         }),
       );
@@ -451,10 +420,7 @@ export class SeederService {
       this.eventsGateway.sendOrderStatusUpdate(lastOrderStatus, conversationId);
     } else {
       // Send message
-      this.eventsGateway.sendChatMessageByConversationId(
-        message,
-        conversationId,
-      );
+      this.eventsGateway.sendChatMessageByConversationId(message, conversationId);
     }
   }
 

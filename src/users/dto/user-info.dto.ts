@@ -3,11 +3,7 @@ import { User } from "@app/entities/user.entity";
 import { ImageDto } from "@app/dto/image.dto";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
-export class UserInfoDto extends PickType(User, [
-  "givenName",
-  "familyName",
-  "displayName",
-]) {
+export class UserInfoDto extends PickType(User, ["givenName", "familyName", "displayName"]) {
   @ApiProperty({ type: ImageDto, nullable: true })
   image?: ImageDto;
 

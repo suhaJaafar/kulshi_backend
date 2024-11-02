@@ -13,9 +13,7 @@ export class MessagingService {
     return this.twilioService.sendOtpVerification(phoneDto);
   }
 
-  async verifyOtp(
-    verifyOtpDto: VerifyOtpDto,
-  ): Promise<VerificationCheckInstance> {
+  async verifyOtp(verifyOtpDto: VerifyOtpDto): Promise<VerificationCheckInstance> {
     return this.twilioService.verifyOtp(verifyOtpDto);
   }
 

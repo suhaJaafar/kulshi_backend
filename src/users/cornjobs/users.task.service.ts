@@ -16,10 +16,7 @@ export class TasksService {
   handleCron() {
     const now = new Date();
 
-    if (
-      now.getTime() - this.lastExecution.getTime() >
-      USER_KEEPALIVE_DURATION
-    ) {
+    if (now.getTime() - this.lastExecution.getTime() > USER_KEEPALIVE_DURATION) {
       this.lastExecution = new Date();
       this.usersService.hardDeleteUsers().catch((error) => {
         this.logger.error(error);

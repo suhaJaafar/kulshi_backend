@@ -4,11 +4,7 @@ import { GetShopsDto } from "@app/dto/get-shops.dto";
 import { UserDto } from "@app/dto/user.dto";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
-export class ChatConversationDto extends PickType(ChatConversation, [
-  "id",
-  "updatedAt",
-  "closedBy",
-]) {
+export class ChatConversationDto extends PickType(ChatConversation, ["id", "updatedAt", "closedBy"]) {
   @ApiProperty()
   totalMessages: number;
 

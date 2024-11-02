@@ -4,12 +4,7 @@ import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 import { ImageDto } from "@app/dto/image.dto";
 import { OrderDto } from "../../orders/dto/order.dto";
 
-export class ChatMessageDto extends PickType(ChatMessage, [
-  "id",
-  "content",
-  "participantType",
-  "createdAt",
-]) {
+export class ChatMessageDto extends PickType(ChatMessage, ["id", "content", "participantType", "createdAt"]) {
   @ApiProperty({ type: ImageDto, nullable: true })
   image?: ImageDto;
 

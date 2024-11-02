@@ -2,14 +2,7 @@ import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Bundle } from "@app/entities/bundle.entity";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
-export class BundleDto extends PickType(Bundle, [
-  "id",
-  "name",
-  "description",
-  "price",
-  "active",
-  "shopId",
-]) {
+export class BundleDto extends PickType(Bundle, ["id", "name", "description", "price", "active", "shopId"]) {
   @ApiProperty({ type: "integer", isArray: true })
   servicesIds: number[];
 

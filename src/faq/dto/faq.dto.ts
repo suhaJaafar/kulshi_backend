@@ -27,9 +27,7 @@ export class FaqDto extends PickType(Faq, ["id", "question", "answer"]) {
       id: entity.id,
       question: entity.question,
       answer: entity.answer,
-      category: entity.category
-        ? CategoryDto.fromEntity(entity.category)
-        : undefined,
+      category: entity.category ? CategoryDto.fromEntity(entity.category) : undefined,
     };
   }
 }

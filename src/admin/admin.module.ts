@@ -14,13 +14,7 @@ import { BannersAdminController } from "./controllers/banners-admin.controller";
 import { BannersModule } from "../banners/banners.module";
 
 @Module({
-  imports: [
-    ShopRequestsModule,
-    BundlesModule,
-    SearchModule,
-    ShopsModule,
-    BannersModule,
-  ],
+  imports: [ShopRequestsModule, BundlesModule, SearchModule, ShopsModule, BannersModule],
   controllers: [
     AdminController,
     ShopRequestsAdminController,

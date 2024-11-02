@@ -4,9 +4,7 @@ import { Column } from "typeorm";
 import { IsNumber, IsOptional, Min } from "class-validator";
 import { IsGreaterThan } from "@app/decorators";
 
-export class UpdateServiceDto extends PartialType(
-  OmitType(CreateServiceDto, ["priceTo"]),
-) {
+export class UpdateServiceDto extends PartialType(OmitType(CreateServiceDto, ["priceTo"])) {
   @Column({ nullable: true })
   @IsNumber()
   @Min(-1)

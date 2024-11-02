@@ -12,10 +12,7 @@ import { ApiProperty } from "@nestjs/swagger";
 import { IsEnum, IsNotEmpty, IsString } from "class-validator";
 import { SupportedLanguages } from "@app/enums";
 
-export type ArchiveRequiredFields = keyof Pick<
-  Archive,
-  "name" | "content" | "lang"
->;
+export type ArchiveRequiredFields = keyof Pick<Archive, "name" | "content" | "lang">;
 
 @Entity()
 @Unique(["slug", "lang"])

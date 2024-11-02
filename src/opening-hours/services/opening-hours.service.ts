@@ -1,18 +1,8 @@
-import {
-  Injectable,
-  InternalServerErrorException,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable, InternalServerErrorException, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { FindOneOptions, Repository } from "typeorm";
-import {
-  CreateOpeningHourDto,
-  CreateOpeningHourV2Dto,
-} from "@app/dto/create-opening-hour.dto";
-import {
-  UpdateOpeningHourDto,
-  UpdateOpeningHourV2Dto,
-} from "@app/dto/update-opening-hour.dto";
+import { CreateOpeningHourDto, CreateOpeningHourV2Dto } from "@app/dto/create-opening-hour.dto";
+import { UpdateOpeningHourDto, UpdateOpeningHourV2Dto } from "@app/dto/update-opening-hour.dto";
 import { OpeningHour } from "@app/entities/opening-hour.entity";
 import { Shop } from "@app/entities/shop.entity";
 import { DbTransactionService } from "@app/services/db-transaction.service";
@@ -44,10 +34,7 @@ export class OpeningHoursService {
     }
   }
 
-  async createV2(
-    dto: CreateOpeningHourV2Dto,
-    shop: Shop,
-  ): Promise<OpeningHourDto> {
+  async createV2(dto: CreateOpeningHourV2Dto, shop: Shop): Promise<OpeningHourDto> {
     const { day, openFrom: openFromTime, openTo: openToTime } = dto;
     const [fromHours, fromMinutes] = openFromTime.split(":").map(Number);
     const openFrom = getTimeZoneTime("Asia/Baghdad", fromHours, fromMinutes);
@@ -70,31 +57,21 @@ export class OpeningHoursService {
     }
   }
 
-  async createAsShopOwner(
-    dto: CreateOpeningHourDto,
-    user: ActiveUserData,
-  ): Promise<OpeningHourDto> {
+  async createAsShopOwner(dto: CreateOpeningHourDto, user: ActiveUserData): Promise<OpeningHourDto> {
     const shop = await this.shopsService.findOneByUserId(user.sub);
     if (!shop) throw new NotFoundException("Shop not found");
 
     return this.create(dto, shop);
   }
 
-  async createAsShopOwnerV2(
-    dto: CreateOpeningHourV2Dto,
-    user: ActiveUserData,
-  ): Promise<OpeningHourDto> {
+  async createAsShopOwnerV2(dto: CreateOpeningHourV2Dto, user: ActiveUserData): Promise<OpeningHourDto> {
     const shop = await this.shopsService.findOneByUserId(user.sub);
     if (!shop) throw new NotFoundException("Shop not found");
 
     return this.createV2(dto, shop);
   }
 
-  async update(
-    id: number,
-    changes: UpdateOpeningHourDto,
-    userId?: string,
-  ): Promise<OpeningHourDto> {
+  async update(id: number, changes: UpdateOpeningHourDto, userId?: string): Promise<OpeningHourDto> {
     let openingHour: OpeningHour | null;
     if (userId) {
       openingHour = await this.repo.findOne({
@@ -175,10 +152,7 @@ export class OpeningHoursService {
     });
   }
 
-  async findOneAsShopOwner(
-    id: number,
-    user: ActiveUserData,
-  ): Promise<OpeningHourDto | null> {
+  async findOneAsShopOwner(id: number, user: ActiveUserData): Promise<OpeningHourDto | null> {
     return this.repo.findOne({
       where: {
         id,
@@ -188,10 +162,7 @@ export class OpeningHoursService {
     });
   }
 
-  async findAllByShopId(
-    shopId: string,
-    options: FindOneOptions<OpeningHourDto> = {},
-  ): Promise<OpeningHourDto[]> {
+  async findAllByShopId(shopId: string, options: FindOneOptions<OpeningHourDto> = {}): Promise<OpeningHourDto[]> {
     const openingHours = await this.repo.find({
       ...options,
       where: { ...options?.where, shop: { id: shopId } },

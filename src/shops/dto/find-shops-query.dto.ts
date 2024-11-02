@@ -33,10 +33,7 @@ export class FindShopsQueryDto extends PaginationQueryDto {
   categoriesIds?: number[];
 }
 
-export class FindNearShopsQueryDto extends IntersectionType(
-  FindShopsQueryDto,
-  GeolocationCoordinatesDto,
-) {
+export class FindNearShopsQueryDto extends IntersectionType(FindShopsQueryDto, GeolocationCoordinatesDto) {
   @IsNumber()
   @Transform(parseStringInt)
   @IsOptional()

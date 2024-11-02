@@ -10,18 +10,9 @@ import { ShopRequestsNotificationService } from "./services/shop-requests-notifi
 import { ConfigModule } from "@nestjs/config";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([ShopRequest]),
-    UsersModule,
-    MessagingModule,
-    ConfigModule,
-  ],
+  imports: [TypeOrmModule.forFeature([ShopRequest]), UsersModule, MessagingModule, ConfigModule],
   controllers: [ShopRequestsController],
-  providers: [
-    ShopRequestsService,
-    DbTransactionService,
-    ShopRequestsNotificationService,
-  ],
+  providers: [ShopRequestsService, DbTransactionService, ShopRequestsNotificationService],
   exports: [ShopRequestsService],
 })
 export class ShopRequestsModule {}

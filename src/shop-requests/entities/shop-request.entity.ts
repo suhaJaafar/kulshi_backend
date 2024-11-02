@@ -21,11 +21,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
-import {
-  IraqiProvinces,
-  ShopRequestStatus,
-  SupportedLanguages,
-} from "@app/enums";
+import { IraqiProvinces, ShopRequestStatus, SupportedLanguages } from "@app/enums";
 import { User } from "@app/entities/user.entity";
 import { GeographyDto } from "@app/dto/geography.dto";
 
@@ -153,11 +149,7 @@ export class ShopRequest {
   deletedAt: Date | null;
 
   static create(
-    data: Omit<
-      ShopRequest,
-      ExcludedEntityFields | Relations | "status" | "lat" | "lng"
-    > &
-      PartialRelations,
+    data: Omit<ShopRequest, ExcludedEntityFields | Relations | "status" | "lat" | "lng"> & PartialRelations,
   ) {
     const requestShop = new ShopRequest();
     Object.assign(requestShop, data);

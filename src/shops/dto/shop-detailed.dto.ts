@@ -8,13 +8,7 @@ import { Shop } from "@app/entities/shop.entity";
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
-export class ShopDetailedDto extends PickType(Shop, [
-  "id",
-  "name",
-  "bio",
-  "description",
-  "active",
-]) {
+export class ShopDetailedDto extends PickType(Shop, ["id", "name", "bio", "description", "active"]) {
   @ApiProperty({ type: ImageDto, nullable: true })
   cover?: ImageDto;
 
@@ -73,16 +67,11 @@ export class ShopDetailedDto extends PickType(Shop, [
       description: entity.description,
       active: entity.active,
       cover: coverImage ? ImageDto.fromEntity(coverImage) : undefined,
-      images:
-        entity.images
-          ?.filter((i) => i.id !== entity.coverId)
-          .map(ImageDto.fromEntity) ?? [],
+      images: entity.images?.filter((i) => i.id !== entity.coverId).map(ImageDto.fromEntity) ?? [],
       services: entity.services?.map(ServiceDto.fromEntity) ?? [],
       bundles: entity.bundles?.map(BundleDto.fromEntity) ?? [],
       openingHours: entity.openingHours?.map(OpeningHourDto.fromEntity) ?? [],
-      location: entity.location
-        ? GeolocationDto.fromEntity(entity.location)
-        : undefined,
+      location: entity.location ? GeolocationDto.fromEntity(entity.location) : undefined,
       categories: entity.categories?.map(CategoryDto.fromEntity) ?? [],
     };
   }

@@ -8,12 +8,7 @@ import { UsersModule } from "../users/users.module";
 import { MessagingModule } from "../messaging/messaging.module";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([PhoneNumber]),
-    forwardRef(() => UsersModule),
-    ConfigModule,
-    MessagingModule,
-  ],
+  imports: [TypeOrmModule.forFeature([PhoneNumber]), forwardRef(() => UsersModule), ConfigModule, MessagingModule],
   controllers: [PhoneNumbersController],
   providers: [PhoneNumbersService],
   exports: [PhoneNumbersService],

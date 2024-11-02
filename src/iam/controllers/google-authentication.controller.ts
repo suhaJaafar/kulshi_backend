@@ -1,13 +1,4 @@
-import {
-  Body,
-  Controller,
-  Headers,
-  HttpCode,
-  HttpStatus,
-  Post,
-  Req,
-  Res,
-} from "@nestjs/common";
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, Req, Res } from "@nestjs/common";
 import { GoogleAuthenticationService } from "@app/services/google-authentication.service";
 import { TokenDto } from "../dto/token.dto";
 import {
@@ -33,11 +24,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { AuthType, HeaderAcceptOptions, Tag, UserRole } from "@app/enums";
-import {
-  getRestrictedRoles,
-  restrictUserAccessToRoles,
-  returnTokensInPreferredFormat,
-} from "@app/utils";
+import { getRestrictedRoles, restrictUserAccessToRoles, returnTokensInPreferredFormat } from "@app/utils";
 import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
 import { AuthenticationService } from "@app/services/authentication.service";
 
@@ -79,10 +66,7 @@ export class GoogleAuthenticationController {
   ): Promise<Response> {
     const adminPanelURL = this.adminPanelURL;
     // Create a new user with Google account
-    const user = await this.googleAuthService.signUpWithGoogle(
-      tokenDto.token,
-      request.headers.origin,
-    );
+    const user = await this.googleAuthService.signUpWithGoogle(tokenDto.token, request.headers.origin);
 
     // Restrict access to the admin panel
     const restrictedRoles = getRestrictedRoles(request, adminPanelURL);
@@ -145,11 +129,7 @@ export class GoogleAuthenticationController {
     @ActiveUser() activeUser: ActiveUserData,
     @Req() request: Request,
   ): Promise<void> {
-    await this.googleAuthService.linkGoogleToUser(
-      tokenDto.token,
-      activeUser,
-      request.headers.origin,
-    );
+    await this.googleAuthService.linkGoogleToUser(tokenDto.token, activeUser, request.headers.origin);
 
     return;
   }

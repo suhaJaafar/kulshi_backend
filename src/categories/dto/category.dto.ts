@@ -3,12 +3,7 @@ import { Category } from "@app/entities/category.entity";
 import { ApiProperty, PickType } from "@nestjs/swagger";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 
-export class CategoryDto extends PickType(Category, [
-  "id",
-  "name",
-  "description",
-  "keywords",
-]) {
+export class CategoryDto extends PickType(Category, ["id", "name", "description", "keywords"]) {
   @ApiProperty({ type: ImageDto, nullable: true })
   image?: ImageDto;
 

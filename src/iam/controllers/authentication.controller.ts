@@ -19,10 +19,7 @@ import {
   Auth,
 } from "@app/decorators";
 import { AuthType, Tag, ValidationConstraint } from "@app/enums";
-import {
-  ACCESS_TOKEN_COOKIE_NAME,
-  REFRESH_TOKEN_COOKIE_NAME,
-} from "@app/constants";
+import { ACCESS_TOKEN_COOKIE_NAME, REFRESH_TOKEN_COOKIE_NAME } from "@app/constants";
 import { AuthenticationService } from "@app/services/authentication.service";
 import { RefreshTokenDto } from "@app/dto/refresh-token.dto";
 import { AuthTokensDto } from "@app/dto/auth-tokens.dto";
@@ -42,10 +39,7 @@ export class AuthenticationController {
   @ApiOperation({ summary: "Logout", operationId: "logout" })
   @ApiOkResponse({ description: "Logout successful" })
   @ApiUnauthorizedGenericResponse()
-  async logout(
-    @Req() request: Request,
-    @Res() response: Response,
-  ): Promise<void> {
+  async logout(@Req() request: Request, @Res() response: Response): Promise<void> {
     await this.authService.logout(request, response);
   }
 
@@ -60,11 +54,7 @@ export class AuthenticationController {
   @ApiOperation({ summary: "Renew access tokens", operationId: "renewTokens" })
   @ApiBadRequestGenericResponse()
   @ApiOkResponse({ description: "Access tokens renewed", type: AuthTokensDto })
-  async renewTokens(
-    @Req() request: Request,
-    @Res() response: Response,
-    @Body() dto?: RefreshTokenDto,
-  ) {
+  async renewTokens(@Req() request: Request, @Res() response: Response, @Body() dto?: RefreshTokenDto) {
     let refreshToken: string | undefined;
     if (dto?.refreshToken) {
       refreshToken = dto.refreshToken;
@@ -104,16 +94,8 @@ export class AuthenticationController {
       sameSite: false,
     };
 
-    response.cookie(
-      ACCESS_TOKEN_COOKIE_NAME,
-      tokens.accessToken,
-      cookieOptions,
-    );
-    response.cookie(
-      REFRESH_TOKEN_COOKIE_NAME,
-      tokens.refreshToken,
-      cookieOptions,
-    );
+    response.cookie(ACCESS_TOKEN_COOKIE_NAME, tokens.accessToken, cookieOptions);
+    response.cookie(REFRESH_TOKEN_COOKIE_NAME, tokens.refreshToken, cookieOptions);
     return response.json(tokens);
   }
 }

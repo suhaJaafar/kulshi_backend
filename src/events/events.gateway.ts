@@ -21,12 +21,7 @@ import {
 } from "@nestjs/common";
 import { WebsocketAuthenticationGuard } from "../common/guards/websocket-authentication.guard";
 import { ChatService } from "@app/services/chat/chat.service";
-import {
-  ChatEmitEvents,
-  ChatListenEvents,
-  EmitEvents,
-  ListenEvents,
-} from "@app/dto/chat-events.dto";
+import { ChatEmitEvents, ChatListenEvents, EmitEvents, ListenEvents } from "@app/dto/chat-events.dto";
 import { CreateTextMessageDto } from "@app/dto/create-media.message";
 import { ChatMessageDto, ChatMessageStatus } from "@app/dto/chat-message.dto";
 import { Errors } from "@app/constants";
@@ -45,13 +40,7 @@ import { UpdateOrderStatusDto } from "@app/dto/update-order-status-details.dto";
   },
   maxHttpBufferSize: 1e7, // 10 MB
 })
-export class EventsGateway
-  implements
-    NestGateway,
-    OnGatewayInit,
-    OnGatewayConnection,
-    OnGatewayDisconnect
-{
+export class EventsGateway implements NestGateway, OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server: Server<ChatListenEvents, ChatEmitEvents>;
   private readonly logger = new Logger(EventsGateway.name);
 
@@ -88,11 +77,7 @@ export class EventsGateway
         );
         this.sendChatMessage(newMessage, this.getRoomId(client));
       } else {
-        const newMessage = await this.chatService.createTextMessage(
-          +conversationId,
-          payload,
-          activeUser,
-        );
+        const newMessage = await this.chatService.createTextMessage(+conversationId, payload, activeUser);
         this.sendChatMessage(newMessage, this.getRoomId(client));
       }
     } catch (e) {
@@ -118,13 +103,8 @@ export class EventsGateway
     return this.server.to(roomId).emit(EmitEvents.ChatMessage, newMessage);
   }
 
-  sendChatMessageByConversationId(
-    newMessage: ChatMessageDto,
-    conversationId: number,
-  ) {
-    return this.server
-      .to(`conversation-${conversationId}`)
-      .emit(EmitEvents.ChatMessage, newMessage);
+  sendChatMessageByConversationId(newMessage: ChatMessageDto, conversationId: number) {
+    return this.server.to(`conversation-${conversationId}`).emit(EmitEvents.ChatMessage, newMessage);
   }
 
   getChatError(error: Error): ChatMessageStatus {
@@ -151,9 +131,7 @@ export class EventsGateway
 
   sendOrderStatusUpdate(orderStatus: OrderStatusDto, conversationId: number) {
     const roomId = `conversation-${conversationId}`;
-    return this.server
-      .to(roomId)
-      .emit(EmitEvents.UpdateOrderStatus, orderStatus);
+    return this.server.to(roomId).emit(EmitEvents.UpdateOrderStatus, orderStatus);
   }
 
   @SubscribeMessage(ListenEvents.CreateOrder)
@@ -165,11 +143,7 @@ export class EventsGateway
       const activeUser = client.handshake.auth as ActiveUserData;
       const conversationIdStr = client.handshake.query.conversationId as string;
       const conversationId = parseInt(conversationIdStr, 10);
-      const chatMessage = await this.chatService.createOrderMessage(
-        activeUser,
-        createOrderDto,
-        conversationId,
-      );
+      const chatMessage = await this.chatService.createOrderMessage(activeUser, createOrderDto, conversationId);
       this.sendChatMessage(chatMessage, this.getRoomId(client));
     } catch (error) {
       const status = error.status ?? error.response?.statusCode ?? 500;
@@ -190,18 +164,11 @@ export class EventsGateway
   ): Promise<void> {
     try {
       const activeUser = client.handshake.auth as ActiveUserData;
-      const orderStatus = await this.orderStatusService.updateStatus(
-        data,
-        activeUser,
-      );
-      this.server
-        .to(this.getRoomId(client))
-        .emit(EmitEvents.UpdateOrderStatus, orderStatus);
+      const orderStatus = await this.orderStatusService.updateStatus(data, activeUser);
+      this.server.to(this.getRoomId(client)).emit(EmitEvents.UpdateOrderStatus, orderStatus);
     } catch (error) {
       this.logger.error(error);
-      this.server
-        .to(client.id)
-        .emit(EmitEvents.ChatError, this.makeChatErrorFromError(error));
+      this.server.to(client.id).emit(EmitEvents.ChatError, this.makeChatErrorFromError(error));
     }
   }
 

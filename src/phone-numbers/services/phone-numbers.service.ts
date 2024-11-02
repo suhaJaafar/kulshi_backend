@@ -28,9 +28,7 @@ export class PhoneNumbersService {
     private readonly messagingService: MessagingService,
   ) {}
 
-  async create(
-    creatPhoneNumberDto: CreatePhoneNumberDto,
-  ): Promise<PhoneNumber> {
+  async create(creatPhoneNumberDto: CreatePhoneNumberDto): Promise<PhoneNumber> {
     const phoneNumber = new PhoneNumber();
     phoneNumber.countryCode = creatPhoneNumberDto.countryCode;
     phoneNumber.phoneNumber = creatPhoneNumberDto.phoneNumber;
@@ -38,9 +36,7 @@ export class PhoneNumbersService {
     return this.repo.save(phoneNumber);
   }
 
-  async findAll(
-    params: FindPhoneNumbersQueryDto = {},
-  ): Promise<FindManyResponse<PhoneNumber>> {
+  async findAll(params: FindPhoneNumbersQueryDto = {}): Promise<FindManyResponse<PhoneNumber>> {
     const { offset = 0, limit = 10 } = params;
     const [data, total] = await getPaginationResult<PhoneNumber>({
       repo: this.repo,
@@ -80,10 +76,7 @@ export class PhoneNumbersService {
     });
   }
 
-  async updateOwnPhone(
-    activeUser: ActiveUserData,
-    dto: PhoneDto,
-  ): Promise<PhoneAcceptedDto> {
+  async updateOwnPhone(activeUser: ActiveUserData, dto: PhoneDto): Promise<PhoneAcceptedDto> {
     const user = await this.usersService.findOneById(activeUser.sub);
     if (!user) throw new NotFoundException();
 
@@ -102,10 +95,7 @@ export class PhoneNumbersService {
     }
   }
 
-  async verifyAndCreateOwnPhoneNumber(
-    activeUser: ActiveUserData,
-    dto: VerifyOtpDto,
-  ) {
+  async verifyAndCreateOwnPhoneNumber(activeUser: ActiveUserData, dto: VerifyOtpDto) {
     try {
       const res = await this.messagingService.verifyOtp(dto);
       if (res?.status !== "approved") throw new Error();
@@ -123,17 +113,11 @@ export class PhoneNumbersService {
     }
   }
 
-  async updateById(
-    id: number,
-    updatePhoneNumberDto: UpdatePhoneNumberDto,
-  ): Promise<PhoneNumber> {
+  async updateById(id: number, updatePhoneNumberDto: UpdatePhoneNumberDto): Promise<PhoneNumber> {
     const phoneNumber = await this.findOneById(id);
     if (!phoneNumber) throw new NotFoundException();
 
-    const updatePhoneNumber = this.repo.merge(
-      phoneNumber,
-      updatePhoneNumberDto,
-    );
+    const updatePhoneNumber = this.repo.merge(phoneNumber, updatePhoneNumberDto);
     return this.repo.save(updatePhoneNumber);
   }
 

@@ -16,10 +16,7 @@ import { Shop } from "@app/entities/shop.entity";
 import { ChatParticipantType } from "@app/enums";
 import { Order } from "@app/entities/order.entity";
 
-type Relations = keyof Pick<
-  ChatMessage,
-  "image" | "conversation" | "user" | "order"
->;
+type Relations = keyof Pick<ChatMessage, "image" | "conversation" | "user" | "order">;
 type PartialRelations = Partial<Pick<ChatMessage, Relations>>;
 
 @Entity()
@@ -76,10 +73,7 @@ export class ChatMessage {
   @ApiProperty()
   createdAt: Date;
 
-  static create(
-    data: Omit<ChatMessage, ExcludedEntityFields | Relations> &
-      PartialRelations,
-  ) {
+  static create(data: Omit<ChatMessage, ExcludedEntityFields | Relations> & PartialRelations) {
     const entity = new ChatMessage();
     Object.assign(entity, data);
     return entity;

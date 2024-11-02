@@ -20,6 +20,4 @@ export class FindPhoneNumbersQueryDto extends PaginationQueryDto {
   @ApiProperty({ required: false, enum: OrderProps })
   orderBy?: keyof PhoneNumber;
 }
-export class FindManyPhoneNumbersDto extends findManyDto<PhoneNumber>(
-  PhoneNumber,
-) {}
+export class FindManyPhoneNumbersDto extends findManyDto<PhoneNumber>(PhoneNumber) {}

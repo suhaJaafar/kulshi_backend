@@ -33,13 +33,9 @@ export class ShopRequestsNotificationService {
           arabic: shopRequest.language !== SupportedLanguages.English,
         },
       });
-      this.logger.log(
-        `Acceptance email sent successfully to: ${shopRequest.email}`,
-      );
+      this.logger.log(`Acceptance email sent successfully to: ${shopRequest.email}`);
     } catch (error) {
-      this.logger.error(
-        `Failed to send email acceptance notification to ${shopRequest.email} - Error: ${error}`,
-      );
+      this.logger.error(`Failed to send email acceptance notification to ${shopRequest.email} - Error: ${error}`);
       throw error;
     }
   }
@@ -70,9 +66,7 @@ export class ShopRequestsNotificationService {
     }
   }
 
-  async sendRejectionEmailNotification(
-    shopRequest: ShopRequest,
-  ): Promise<void> {
+  async sendRejectionEmailNotification(shopRequest: ShopRequest): Promise<void> {
     const nodeEnv = this.config.getOrThrow("NODE_ENV");
     const isDev = nodeEnv === "development";
     if (isDev) return;
@@ -90,13 +84,9 @@ export class ShopRequestsNotificationService {
           arabic: shopRequest.language !== SupportedLanguages.English,
         },
       });
-      this.logger.log(
-        `Rejection email sent successfully to: ${shopRequest.email}`,
-      );
+      this.logger.log(`Rejection email sent successfully to: ${shopRequest.email}`);
     } catch (error) {
-      this.logger.error(
-        `Failed to send email rejection notification to ${shopRequest.email} - Error: ${error}`,
-      );
+      this.logger.error(`Failed to send email rejection notification to ${shopRequest.email} - Error: ${error}`);
       throw error;
     }
   }

@@ -1,11 +1,5 @@
 import { PaginationQueryDto } from "@app/dto/pagination-query.dto";
-import {
-  Brackets,
-  FindOptionsSelect,
-  ObjectLiteral,
-  Repository,
-  SelectQueryBuilder,
-} from "typeorm";
+import { Brackets, FindOptionsSelect, ObjectLiteral, Repository, SelectQueryBuilder } from "typeorm";
 import { InternalServerErrorException } from "@nestjs/common";
 
 interface Options<T extends ObjectLiteral> {
@@ -49,12 +43,9 @@ export function getPaginationResult<T extends ObjectLiteral = any>({
     query.andWhere(
       new Brackets((qb) => {
         queryFields.forEach((field) => {
-          qb.orWhere(
-            `(SELECT CAST(query.${String(field)} as VarChar)) ILIKE :keywords`,
-            {
-              keywords: `%${params.query}%`,
-            },
-          );
+          qb.orWhere(`(SELECT CAST(query.${String(field)} as VarChar)) ILIKE :keywords`, {
+            keywords: `%${params.query}%`,
+          });
         });
       }),
     );

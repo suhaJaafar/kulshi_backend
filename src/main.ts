@@ -1,10 +1,5 @@
 import { NestFactory } from "@nestjs/core";
-import {
-  BadRequestException,
-  ValidationPipe,
-  VERSION_NEUTRAL,
-  VersioningType,
-} from "@nestjs/common";
+import { BadRequestException, ValidationPipe, VERSION_NEUTRAL, VersioningType } from "@nestjs/common";
 import { AppModule } from "./app.module";
 import { setupSwagger } from "@app/configs";
 import * as cookieParser from "cookie-parser";
@@ -61,12 +56,9 @@ async function bootstrap() {
     }),
   );
 
-  const layoutPartial = fs.readFileSync(
-    `${__dirname}/../templates/layout.hbs`,
-    {
-      encoding: "utf-8",
-    },
-  );
+  const layoutPartial = fs.readFileSync(`${__dirname}/../templates/layout.hbs`, {
+    encoding: "utf-8",
+  });
   hbs.registerPartial("layout", layoutPartial);
 
   app.useGlobalPipes(
@@ -74,18 +66,14 @@ async function bootstrap() {
       whitelist: true,
       transform: true,
       exceptionFactory: (errors) => {
-        const enhancedErrors: GenericValidationError<any>[] = errors.map(
-          (err) => {
-            return {
-              property: err.property,
-              propertyPlace: ValidationPropertyPlace.Body,
-              message: Object.values(err.constraints ?? {})[0],
-              constraint: Object.keys(
-                err.constraints ?? {},
-              )[0] as ValidationConstraint,
-            };
-          },
-        );
+        const enhancedErrors: GenericValidationError<any>[] = errors.map((err) => {
+          return {
+            property: err.property,
+            propertyPlace: ValidationPropertyPlace.Body,
+            message: Object.values(err.constraints ?? {})[0],
+            constraint: Object.keys(err.constraints ?? {})[0] as ValidationConstraint,
+          };
+        });
         return new BadRequestException(enhancedErrors, "VALIDATION_ERROR");
       },
     }),

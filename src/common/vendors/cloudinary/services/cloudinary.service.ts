@@ -37,9 +37,7 @@ export class CloudinaryService {
         },
       );
 
-      createReadStream(file instanceof Buffer ? file : file.buffer).pipe(
-        uploadStream,
-      );
+      createReadStream(file instanceof Buffer ? file : file.buffer).pipe(uploadStream);
     });
   }
 
@@ -52,14 +50,10 @@ export class CloudinaryService {
   }
 
   async deleteFiles(publicIds: string[]): Promise<CloudinaryResponse> {
-    return await cloudinary.api.delete_resources(
-      publicIds,
-      { resource_type: "image" },
-      (error, result) => {
-        if (error) throw error;
-        if (!result) throw new Error("Unable to delete images");
-        return result;
-      },
-    );
+    return await cloudinary.api.delete_resources(publicIds, { resource_type: "image" }, (error, result) => {
+      if (error) throw error;
+      if (!result) throw new Error("Unable to delete images");
+      return result;
+    });
   }
 }

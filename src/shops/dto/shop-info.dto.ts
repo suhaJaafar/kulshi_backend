@@ -4,13 +4,7 @@ import { CategoryDto } from "@app/dto/category.dto";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 import { ImageDto } from "@app/dto/image.dto";
 
-export class ShopInfoDto extends PickType(Shop, [
-  "id",
-  "active",
-  "name",
-  "bio",
-  "description",
-]) {
+export class ShopInfoDto extends PickType(Shop, ["id", "active", "name", "bio", "description"]) {
   @ApiProperty({ type: CategoryDto, isArray: true })
   categories: CategoryDto[];
 
@@ -38,9 +32,7 @@ export class ShopInfoDto extends PickType(Shop, [
   }
 
   static fromEntity(entity: Shop): ShopInfoDto {
-    const coverImage = entity.images?.find(
-      (image) => image.id === entity.coverId,
-    );
+    const coverImage = entity.images?.find((image) => image.id === entity.coverId);
     return {
       id: entity.id,
       active: entity.active,

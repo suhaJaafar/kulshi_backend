@@ -19,10 +19,10 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "orm": "pnpm build && typeorm-ts-node-commonjs -d db/data-source.ts",
     "swagger:validate": "export JAVA_OPTS=\"-Dio.swagger.parser.util.RemoteUrl.trustAll=true -Dio.swagger.v3.parser.util.RemoteUrl.trustAll=true\" && openapi-generator-cli validate -i https://localhost:3001/swagger/api-docs.json",
-    "migration:generate": "pnpm run orm migration:generate",
-    "migration:run": "pnpm run orm migration:run",
-    "migration:revert": "pnpm run orm migration:revert",
-    "migration:show": "pnpm run orm migration:show"
+    "migrate:make": "pnpm build && pnpm run orm migration:generate",
+    "migrate:up": "pnpm build && pnpm run orm migration:run",
+    "migrate:down": "pnpm build && pnpm run orm migration:revert",
+    "migrate:show": "pnpm build && pnpm run orm migration:show"
   },
   "dependencies": {
     "@faker-js/faker": "^8.4.1",

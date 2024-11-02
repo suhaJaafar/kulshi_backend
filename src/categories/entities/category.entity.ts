@@ -86,9 +86,7 @@ export class Category {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(
-    data: Omit<Category, ExcludedEntityFields | Relations> & PartialRelations,
-  ) {
+  static create(data: Omit<Category, ExcludedEntityFields | Relations> & PartialRelations) {
     const category = new Category();
     Object.assign(category, data);
     return category;

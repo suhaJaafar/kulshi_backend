@@ -3,11 +3,7 @@ import { OpeningHour } from "@app/entities/opening-hour.entity";
 import { IsNotEmpty, IsString, Matches } from "class-validator";
 import { TimeRegex } from "@app/constants";
 
-export class CreateOpeningHourDto extends PickType(OpeningHour, [
-  "openFrom",
-  "openTo",
-  "day",
-]) {}
+export class CreateOpeningHourDto extends PickType(OpeningHour, ["openFrom", "openTo", "day"]) {}
 
 export class CreateOpeningHourV2Dto extends PickType(OpeningHour, ["day"]) {
   @ApiProperty({ example: "08:00" })

@@ -24,8 +24,7 @@ describe("AdminController", () => {
     }).compile();
 
     controller = module.get<AdminController>(AdminController);
-    dbTransactionService =
-      module.get<DbTransactionService>(DbTransactionService);
+    dbTransactionService = module.get<DbTransactionService>(DbTransactionService);
   });
 
   it("should be defined", () => {

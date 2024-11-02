@@ -1,20 +1,6 @@
-import {
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  NotFoundException,
-  Param,
-  Query,
-} from "@nestjs/common";
+import { Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Query } from "@nestjs/common";
 import { GoogleAccountsService } from "@app/services/google-accounts.service";
-import {
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import {
   ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
@@ -26,10 +12,7 @@ import {
 } from "@app/decorators";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import { GoogleAccount } from "@app/entities/google-account.entity";
-import {
-  FindGoogleAccountsQueryDto,
-  FindManyGoogleAccountsDto,
-} from "@app/dto/find-google-accounts-query.dto";
+import { FindGoogleAccountsQueryDto, FindManyGoogleAccountsDto } from "@app/dto/find-google-accounts-query.dto";
 import { ParseUUIDGenericPipe } from "@app/pipes";
 
 @Controller("accounts/google")
@@ -48,9 +31,7 @@ export class GoogleAccountsController {
   })
   @ApiOkResponse({ type: FindManyGoogleAccountsDto })
   @ApiBadRequestGenericResponse()
-  getGoogleAccounts(
-    @Query() params?: FindGoogleAccountsQueryDto,
-  ): Promise<FindManyResponse<GoogleAccount>> {
+  getGoogleAccounts(@Query() params?: FindGoogleAccountsQueryDto): Promise<FindManyResponse<GoogleAccount>> {
     return this.googleAccountsService.findAll(params);
   }
 
@@ -63,9 +44,7 @@ export class GoogleAccountsController {
   @ApiOkResponse({ type: GoogleAccount })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
-  async getGoogleAccountById(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<GoogleAccount> {
+  async getGoogleAccountById(@Param("id", ParseUUIDGenericPipe) id: string): Promise<GoogleAccount> {
     const account = await this.googleAccountsService.findOneById(id);
     if (!account) throw new NotFoundException();
     return account;
@@ -81,9 +60,7 @@ export class GoogleAccountsController {
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
-  async removeGoogleAccount(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<void> {
+  async removeGoogleAccount(@Param("id", ParseUUIDGenericPipe) id: string): Promise<void> {
     await this.googleAccountsService.remove(id);
     return;
   }

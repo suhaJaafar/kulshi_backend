@@ -5,11 +5,7 @@ import { UserDto } from "@app/dto/user.dto";
 import { FindOptionsRelations, FindOptionsSelect } from "typeorm";
 import { ChatMessageDto } from "@app/dto/chat-message.dto";
 
-export class ChatConversationDetailedDto extends PickType(ChatConversation, [
-  "id",
-  "updatedAt",
-  "closedBy",
-]) {
+export class ChatConversationDetailedDto extends PickType(ChatConversation, ["id", "updatedAt", "closedBy"]) {
   @ApiProperty({ type: ChatMessageDto, isArray: true })
   messages: ChatMessageDto[];
 

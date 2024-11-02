@@ -10,10 +10,7 @@ import { UpdateImageDto } from "@app/dto/update-image.dto";
 import { KulImage } from "@app/entities/kul-image.entity";
 import { CloudinaryService } from "@app/vendors/cloudinary";
 import { CreateImageDto, CreateImagesDto } from "@app/dto/create-image.dto";
-import {
-  FindImagesQueryDto,
-  FindManyImagesDto,
-} from "@app/dto/find-images-query.dto";
+import { FindImagesQueryDto, FindManyImagesDto } from "@app/dto/find-images-query.dto";
 import { getPaginationResult } from "@app/utils";
 import { ShopImageDto } from "@app/dto/shop-image.dto";
 import { DbTransactionService } from "@app/services/db-transaction.service";
@@ -55,17 +52,12 @@ export class ImagesService {
         },
       });
       if (!shop) throw new NotAcceptableException("User shop not found");
-      const images = (shop.images ?? []).map((i) =>
-        ShopImageDto.fromEntity(i, shop),
-      );
+      const images = (shop.images ?? []).map((i) => ShopImageDto.fromEntity(i, shop));
       return images;
     });
   }
 
-  findOneById(
-    id: number,
-    options?: FindOneOptions<KulImage>,
-  ): Promise<KulImage | null> {
+  findOneById(id: number, options?: FindOneOptions<KulImage>): Promise<KulImage | null> {
     return this.repo.findOne({
       ...options,
       where: { id, ...options?.where },
@@ -80,8 +72,7 @@ export class ImagesService {
 
   async create(createImageDto: CreateImageDto): Promise<KulImage> {
     const { file, ...rest } = createImageDto;
-    const { public_id, secure_url } =
-      await this.cloudinaryService.uploadFile(file);
+    const { public_id, secure_url } = await this.cloudinaryService.uploadFile(file);
     const image = this.repo.create({
       url: secure_url,
       publicId: public_id,

@@ -16,10 +16,7 @@ import { Shop } from "@app/entities/shop.entity";
 import { ChatParticipantType } from "@app/enums";
 import { Order } from "@app/entities/order.entity";
 
-type Relations = keyof Pick<
-  ChatConversation,
-  "user" | "shop" | "messages" | "orders"
->;
+type Relations = keyof Pick<ChatConversation, "user" | "shop" | "messages" | "orders">;
 type PartialRelations = Partial<Pick<ChatConversation, Relations>>;
 
 @Entity()
@@ -73,13 +70,7 @@ export class ChatConversation {
   @UpdateDateColumn()
   updatedAt: Date;
 
-  static create(
-    data: Omit<
-      ChatConversation,
-      ExcludedEntityFields | Relations | "closedBy"
-    > &
-      PartialRelations,
-  ) {
+  static create(data: Omit<ChatConversation, ExcludedEntityFields | Relations | "closedBy"> & PartialRelations) {
     const entity = new ChatConversation();
     Object.assign(entity, data);
     return entity;

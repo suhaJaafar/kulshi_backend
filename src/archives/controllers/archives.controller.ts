@@ -12,21 +12,12 @@ import {
   Post,
   Query,
 } from "@nestjs/common";
-import {
-  ApiBody,
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBody, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { ArchivesService } from "@app/services/archives.service";
 import { CreateArchiveDto } from "@app/dto/create-archive.dto";
 import { UpdateArchiveDto } from "@app/dto/update-archive.dto";
 import { AuthType, SupportedLanguages, Tag, UserRole } from "@app/enums";
-import {
-  FindArchivesQueryDto,
-  FindManyArchivesDto,
-} from "@app/dto/find-archives-query.dto";
+import { FindArchivesQueryDto, FindManyArchivesDto } from "@app/dto/find-archives-query.dto";
 import {
   ApiAcceptLanguageHeader,
   ApiBadRequestGenericResponse,
@@ -85,9 +76,7 @@ export class ArchivesController {
   @ApiOkResponse({ type: ArchiveDto, description: "Archive found" })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
-  async findOne(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<ArchiveDto> {
+  async findOne(@Param("id", ParseIntGenericPipe) id: number): Promise<ArchiveDto> {
     const archive = await this.archivesService.findOneById(+id);
     if (!archive) throw new NotFoundException();
     return archive;

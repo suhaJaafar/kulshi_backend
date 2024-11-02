@@ -1,10 +1,4 @@
-import {
-  Controller,
-  Get,
-  NotFoundException,
-  Query,
-  Render,
-} from "@nestjs/common";
+import { Controller, Get, NotFoundException, Query, Render } from "@nestjs/common";
 import { marked } from "marked";
 import { gfmHeadingId } from "marked-gfm-heading-id";
 import { mangle } from "marked-mangle";
@@ -24,13 +18,8 @@ export class AppController {
 
   @Get("terms-of-service")
   @Render("template")
-  async getStaticTermsOfServiceHTML(
-    @Query("lang") lang: SupportedLanguages = SupportedLanguages.Arabic,
-  ) {
-    const archive = await this.archivesService.findOneBySlug(
-      "terms-of-service",
-      lang,
-    );
+  async getStaticTermsOfServiceHTML(@Query("lang") lang: SupportedLanguages = SupportedLanguages.Arabic) {
+    const archive = await this.archivesService.findOneBySlug("terms-of-service", lang);
     if (!archive) throw new NotFoundException();
     return {
       title: archive.name,
@@ -41,13 +30,8 @@ export class AppController {
 
   @Get("privacy-policy")
   @Render("template")
-  async getStaticPrivacyPolicyHTML(
-    @Query("lang") lang: SupportedLanguages = SupportedLanguages.Arabic,
-  ) {
-    const archive = await this.archivesService.findOneBySlug(
-      "privacy-policy",
-      lang,
-    );
+  async getStaticPrivacyPolicyHTML(@Query("lang") lang: SupportedLanguages = SupportedLanguages.Arabic) {
+    const archive = await this.archivesService.findOneBySlug("privacy-policy", lang);
     if (!archive) throw new NotFoundException();
     return {
       title: archive.name,

@@ -39,10 +39,7 @@ import {
   FindManyChatConversationsAsUserDto,
 } from "@app/dto/find-chat-conversations-query.dto";
 import { ChatEventsDto } from "@app/dto/chat-events.dto";
-import {
-  CreateMediaMessage,
-  CreateTextMessageDto,
-} from "@app/dto/create-media.message";
+import { CreateMediaMessage, CreateTextMessageDto } from "@app/dto/create-media.message";
 import { ChatMessageDto, ChatMessageStatus } from "@app/dto/chat-message.dto";
 import {
   ChatConversationAsShopDto,
@@ -90,8 +87,7 @@ export class ChatController {
     @Body() dto: JoinConversationDto,
     @ActiveUser() activeUser: ActiveUserData,
   ): Promise<ChatConversationDto> {
-    const existingConversation =
-      await this.chatService.findConversationWithShop(activeUser, dto.shopId);
+    const existingConversation = await this.chatService.findConversationWithShop(activeUser, dto.shopId);
     if (existingConversation) return existingConversation;
 
     return this.chatService.createConversation(activeUser, dto.shopId);
@@ -112,10 +108,7 @@ export class ChatController {
     @ActiveUser() activeUser: ActiveUserData,
     @Param("id", ParseIntGenericPipe) id: number,
   ): Promise<ChatConversationDetailedDto> {
-    const conversation = await this.chatService.findConversationById(
-      id,
-      activeUser,
-    );
+    const conversation = await this.chatService.findConversationById(id, activeUser);
     if (!conversation) throw new NotFoundException();
     return conversation;
   }

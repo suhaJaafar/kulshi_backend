@@ -12,8 +12,7 @@ export const AppLogger = WinstonModule.createLogger({
       format: winston.format.combine(
         winston.format((info) => {
           const hasNoStack = !info.stack;
-          const hasEmptyStack =
-            Array.isArray(info.stack) && !info.stack.filter(Boolean).length;
+          const hasEmptyStack = Array.isArray(info.stack) && !info.stack.filter(Boolean).length;
           if (hasNoStack || hasEmptyStack) {
             delete info.stack;
           }
@@ -42,9 +41,7 @@ export const AppLogger = WinstonModule.createLogger({
           return { ...rest, level, context, message };
         })(),
         winston.format.timestamp(),
-        isDevelopment
-          ? utilities.format.nestLike("Kulshi")
-          : winston.format.json(),
+        isDevelopment ? utilities.format.nestLike("Kulshi") : winston.format.json(),
       ),
     }),
   ],

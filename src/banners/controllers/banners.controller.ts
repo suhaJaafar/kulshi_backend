@@ -14,14 +14,7 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-import {
-  ApiBody,
-  ApiCreatedResponse,
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBody, ApiCreatedResponse, ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import { BannersService } from "@app/services/banners.service";
 import { AuthType, Tag, UserRole } from "@app/enums";
 import {
@@ -35,10 +28,7 @@ import {
   Roles,
 } from "@app/decorators";
 import { UpdateBannerDto } from "@app/dto/update-banner.dto";
-import {
-  FindBannersQueryDto,
-  FindManyBannersDto,
-} from "@app/dto/find-banners-query.dto";
+import { FindBannersQueryDto, FindManyBannersDto } from "@app/dto/find-banners-query.dto";
 import { CreateBannerDto } from "@app/dto/create-banner.dto";
 import { ParseFileGenericPipe, ParseIntGenericPipe } from "@app/pipes";
 import { BannerDto } from "@app/dto/banner.dto";
@@ -70,9 +60,7 @@ export class BannersController {
   @Auth(AuthType.None)
   @ApiOperation({ summary: "Get banners", operationId: "getBanners" })
   @ApiOkResponse({ type: FindManyBannersDto })
-  async getBanners(
-    @Query() params: FindBannersQueryDto,
-  ): Promise<FindManyBannersDto> {
+  async getBanners(@Query() params: FindBannersQueryDto): Promise<FindManyBannersDto> {
     return await this.bannersService.findAll(params);
   }
 
@@ -83,9 +71,7 @@ export class BannersController {
   @ApiOkResponse({ type: BannerDto })
   @ApiNotFoundGenericResponse()
   @ApiBadRequestGenericResponse()
-  async getBannerById(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<BannerDto> {
+  async getBannerById(@Param("id", ParseIntGenericPipe) id: number): Promise<BannerDto> {
     const banner = await this.bannersService.findOneById(id);
     if (!banner) throw new NotFoundException();
     return banner;
@@ -126,9 +112,7 @@ export class BannersController {
   @ApiNotFoundGenericResponse()
   @ApiUnauthorizedGenericResponse()
   @ApiBadRequestGenericResponse()
-  async deleteBannerById(
-    @Param("id", ParseIntGenericPipe) id: number,
-  ): Promise<void> {
+  async deleteBannerById(@Param("id", ParseIntGenericPipe) id: number): Promise<void> {
     await this.bannersService.deleteBanner(id);
     return;
   }

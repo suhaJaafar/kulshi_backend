@@ -8,13 +8,7 @@ import {
   UpdateDateColumn,
 } from "typeorm";
 import { ApiProperty } from "@nestjs/swagger";
-import {
-  IsDate,
-  IsEmail,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from "class-validator";
+import { IsDate, IsEmail, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import { User } from "@app/entities/user.entity";
 
 type Relations = keyof Pick<FacebookAccount, "user">;
@@ -65,10 +59,7 @@ export class FacebookAccount {
   @ApiProperty()
   updatedAt: Date;
 
-  static create(
-    data: Omit<FacebookAccount, ExcludedEntityFields | Relations> &
-      PartialRelations,
-  ) {
+  static create(data: Omit<FacebookAccount, ExcludedEntityFields | Relations> & PartialRelations) {
     const entity = new FacebookAccount();
     Object.assign(entity, data);
     return entity;

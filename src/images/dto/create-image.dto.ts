@@ -2,11 +2,7 @@ import { ApiProperty, PickType } from "@nestjs/swagger";
 import { Express } from "express";
 import { KulImage } from "@app/entities/kul-image.entity";
 
-export class CreateImageDto extends PickType(KulImage, [
-  "alt",
-  "keywords",
-  "ownerType",
-]) {
+export class CreateImageDto extends PickType(KulImage, ["alt", "keywords", "ownerType"]) {
   @ApiProperty({
     type: "string",
     format: "binary",
@@ -15,11 +11,7 @@ export class CreateImageDto extends PickType(KulImage, [
   file: Express.Multer.File;
 }
 
-export class CreateImagesDto extends PickType(KulImage, [
-  "alt",
-  "keywords",
-  "ownerType",
-]) {
+export class CreateImagesDto extends PickType(KulImage, ["alt", "keywords", "ownerType"]) {
   @ApiProperty({
     type: "array",
     items: { type: "string", format: "binary" },

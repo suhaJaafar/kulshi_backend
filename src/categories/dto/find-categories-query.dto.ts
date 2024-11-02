@@ -6,12 +6,7 @@ import { ApiProperty } from "@nestjs/swagger";
 import { IsEnum, IsIn, IsOptional, IsString } from "class-validator";
 import { CategoryUses } from "../category.enum";
 
-const OrderProps: Array<keyof Category | "popularity"> = [
-  "id",
-  "name",
-  "description",
-  "popularity",
-];
+const OrderProps: Array<keyof Category | "popularity"> = ["id", "name", "description", "popularity"];
 
 export class FindCategoriesQueryDto extends PaginationQueryDto {
   @IsOptional()
@@ -30,6 +25,4 @@ export class FindCategoriesQueryDto extends PaginationQueryDto {
   usedFor?: CategoryUses;
 }
 
-export class FindManyCategoriesDto extends findManyDto<CategoryDto>(
-  CategoryDto,
-) {}
+export class FindManyCategoriesDto extends findManyDto<CategoryDto>(CategoryDto) {}

@@ -9,21 +9,11 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from "@nestjs/common";
-import {
-  FindManyOptions,
-  FindOneOptions,
-  FindOptionsSelect,
-  Repository,
-} from "typeorm";
+import { FindManyOptions, FindOneOptions, FindOptionsSelect, Repository } from "typeorm";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CreateShopDto } from "@app/dto/create-shop.dto";
 import { Shop } from "@app/entities/shop.entity";
-import {
-  ImageOwnerType,
-  UserRole,
-  ValidationConstraint,
-  ValidationPropertyPlace,
-} from "@app/enums";
+import { ImageOwnerType, UserRole, ValidationConstraint, ValidationPropertyPlace } from "@app/enums";
 import { UsersService } from "@app/services/users.service";
 import { DbTransactionService } from "@app/services/db-transaction.service";
 import { CloudinaryService } from "@app/vendors/cloudinary";
@@ -96,19 +86,17 @@ export class ShopsService {
     }
 
     try {
-      return await this.dbTransactionService.runInTransaction(
-        async (queryRunner) => {
-          user.roles.push(UserRole.Shop);
-          await queryRunner.manager.save(user);
+      return await this.dbTransactionService.runInTransaction(async (queryRunner) => {
+        user.roles.push(UserRole.Shop);
+        await queryRunner.manager.save(user);
 
-          const newShop = this.repo.create({
-            ...shopData,
-            categories,
-          });
-          newShop.user = user;
-          return await queryRunner.manager.save(newShop);
-        },
-      );
+        const newShop = this.repo.create({
+          ...shopData,
+          categories,
+        });
+        newShop.user = user;
+        return await queryRunner.manager.save(newShop);
+      });
     } catch (err) {
       this.logger.error(err);
       throw new InternalServerErrorException("Failed to create shop");
@@ -121,13 +109,10 @@ export class ShopsService {
     return await this.repo
       .createQueryBuilder("shop")
       .innerJoin("shop.location", "geolocation")
-      .where(
-        `ST_DWithin(geolocation.point, ST_GeogFromText(:point), :distance)`,
-        {
-          point: `POINT(${lat} ${lng})`,
-          distance: maxDistance,
-        },
-      )
+      .where(`ST_DWithin(geolocation.point, ST_GeogFromText(:point), :distance)`, {
+        point: `POINT(${lat} ${lng})`,
+        distance: maxDistance,
+      })
       .getMany();
   }
 
@@ -135,10 +120,7 @@ export class ShopsService {
     return this.repo.find(options);
   }
 
-  async findAll(
-    params: GetShopsQueryDto = {},
-    withInactive?: boolean,
-  ): Promise<FindManyResponse<GetShopsDto>> {
+  async findAll(params: GetShopsQueryDto = {}, withInactive?: boolean): Promise<FindManyResponse<GetShopsDto>> {
     const { offset = 0, limit = 10 } = params;
 
     const select: FindOptionsSelect<Shop> = GetShopsDto.Select;
@@ -175,11 +157,7 @@ export class ShopsService {
     };
   }
 
-  async findOneById(
-    id: string,
-    options: FindOneOptions<Shop> = {},
-    withInactive?: boolean,
-  ): Promise<Shop | null> {
+  async findOneById(id: string, options: FindOneOptions<Shop> = {}, withInactive?: boolean): Promise<Shop | null> {
     const shop = await this.repo.findOne({
       ...options,
       where: { ...options?.where, id, active: withInactive ? undefined : true },
@@ -193,10 +171,7 @@ export class ShopsService {
     return shop;
   }
 
-  async findOneByUserId(
-    userId: string,
-    options: FindOneOptions<Shop> = {},
-  ): Promise<Shop | null> {
+  async findOneByUserId(userId: string, options: FindOneOptions<Shop> = {}): Promise<Shop | null> {
     return this.repo.findOne({
       ...options,
       where: { ...options?.where, user: { id: userId } },
@@ -235,8 +210,7 @@ export class ShopsService {
     }
 
     if (categoriesIds) {
-      const categories =
-        await this.categoriesService.findAllByIds(categoriesIds);
+      const categories = await this.categoriesService.findAllByIds(categoriesIds);
       if (categories.length !== categoriesIds.length) {
         throw new BadRequestException(
           GenericValidationError.errorFrom<UpdateShopDto>({
@@ -254,8 +228,7 @@ export class ShopsService {
           throw new BadRequestException(
             GenericValidationError.errorFrom<UpdateShopDto>({
               property: "categoriesIds",
-              message:
-                "Shop has services, therefore, it must have at least one category",
+              message: "Shop has services, therefore, it must have at least one category",
               constraint: ValidationConstraint.IsNotEmpty,
             }),
           );
@@ -286,10 +259,7 @@ export class ShopsService {
     return ShopInfoDto.fromEntity(savedShop);
   }
 
-  async updateAsShopOwner(
-    dto: UpdateShopDto,
-    user: ActiveUserData,
-  ): Promise<ShopInfoDto> {
+  async updateAsShopOwner(dto: UpdateShopDto, user: ActiveUserData): Promise<ShopInfoDto> {
     return this.update(user.sub, dto, true);
   }
 
@@ -345,10 +315,7 @@ export class ShopsService {
     return;
   }
 
-  async addImagesAsShopOwner(
-    { images }: AddShopImagesDto,
-    user: ActiveUserData,
-  ): Promise<Shop> {
+  async addImagesAsShopOwner({ images }: AddShopImagesDto, user: ActiveUserData): Promise<Shop> {
     const shop = await this.findOneByUserId(user.sub, {
       relations: { images: true },
       select: { id: true, images: { id: true } },
@@ -387,10 +354,7 @@ export class ShopsService {
     }
   }
 
-  async addPhoneNumber(
-    dto: AddShopPhoneNumberDto,
-    user: ActiveUserData,
-  ): Promise<Shop> {
+  async addPhoneNumber(dto: AddShopPhoneNumberDto, user: ActiveUserData): Promise<Shop> {
     const shop = await this.findOneByUserId(user.sub);
     if (!shop) throw new ForbiddenException();
 
@@ -410,10 +374,7 @@ export class ShopsService {
     }
   }
 
-  async removePhoneNumber(
-    dto: RemoveShopPhoneNumberDto,
-    user: ActiveUserData,
-  ): Promise<void> {
+  async removePhoneNumber(dto: RemoveShopPhoneNumberDto, user: ActiveUserData): Promise<void> {
     const shop = await this.findOneByUserId(user.sub, {
       relations: { phoneNumbers: true },
       select: { phoneNumbers: true, id: true },
@@ -428,19 +389,13 @@ export class ShopsService {
     };
 
     if (!shop.phoneNumbers?.length) {
-      throw new BadRequestException(
-        GenericValidationError.errorFrom(noPhoneError),
-      );
+      throw new BadRequestException(GenericValidationError.errorFrom(noPhoneError));
     }
 
-    const phoneNumberToRemove = shop.phoneNumbers?.find(
-      (phoneNumber) => phoneNumber.id === dto.id,
-    );
+    const phoneNumberToRemove = shop.phoneNumbers?.find((phoneNumber) => phoneNumber.id === dto.id);
 
     if (!phoneNumberToRemove) {
-      throw new BadRequestException(
-        GenericValidationError.errorFrom(noPhoneError),
-      );
+      throw new BadRequestException(GenericValidationError.errorFrom(noPhoneError));
     }
 
     await this.phoneNumbersService.delete(phoneNumberToRemove.id);
@@ -471,10 +426,7 @@ export class ShopsService {
     });
   }
 
-  async addFavoriteShop(
-    activeUser: ActiveUserData,
-    shopId: string,
-  ): Promise<void> {
+  async addFavoriteShop(activeUser: ActiveUserData, shopId: string): Promise<void> {
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const shop = await this.repo.findOne({
         where: { id: shopId, active: true },
@@ -499,9 +451,7 @@ export class ShopsService {
       if (!user) throw new UnauthorizedException();
       if (!user.favoriteShops) user.favoriteShops = [];
 
-      const isShopAlreadyAdded = user.favoriteShops.some(
-        (s) => s.id === shop.id,
-      );
+      const isShopAlreadyAdded = user.favoriteShops.some((s) => s.id === shop.id);
 
       if (isShopAlreadyAdded) throw new ConflictException();
 
@@ -515,10 +465,7 @@ export class ShopsService {
     return this.usersService.findUserFavoriteShops(activeUser);
   }
 
-  async checkShopIsFavorite(
-    activeUser: ActiveUserData,
-    id: string,
-  ): Promise<boolean> {
+  async checkShopIsFavorite(activeUser: ActiveUserData, id: string): Promise<boolean> {
     const user = await this.usersService.findOneById(activeUser.sub, {
       relations: { favoriteShops: true },
       select: { favoriteShops: true },
@@ -530,10 +477,7 @@ export class ShopsService {
     return !!user?.favoriteShops?.some((s) => s.id === id);
   }
 
-  async removeFavoriteShop(
-    activeUser: ActiveUserData,
-    shopId: string,
-  ): Promise<void> {
+  async removeFavoriteShop(activeUser: ActiveUserData, shopId: string): Promise<void> {
     await this.dbTransactionService.runInTransaction(async (runner) => {
       const user = await this.usersService.findOneById(activeUser.sub, {
         relations: { favoriteShops: true },
@@ -545,26 +489,17 @@ export class ShopsService {
       if (!user) throw new NotFoundException();
 
       // Find the index of the shop in favoriteShops array
-      const favoriteShop = user.favoriteShops?.find(
-        (shop) => shop.id === shopId,
-      );
+      const favoriteShop = user.favoriteShops?.find((shop) => shop.id === shopId);
 
       if (!favoriteShop) {
         throw new NotFoundException("Shop not found in favorites");
       }
 
-      await runner.manager
-        .createQueryBuilder()
-        .relation(User, "favoriteShops")
-        .of(user)
-        .remove(favoriteShop);
+      await runner.manager.createQueryBuilder().relation(User, "favoriteShops").of(user).remove(favoriteShop);
     });
   }
 
-  async getShopDetails(
-    id: string,
-    withInactive?: boolean,
-  ): Promise<ShopDetailedDto> {
+  async getShopDetails(id: string, withInactive?: boolean): Promise<ShopDetailedDto> {
     const shop = await this.repo.findOne({
       where: { id, active: withInactive ? undefined : true },
       select: ShopDetailedDto.Select,

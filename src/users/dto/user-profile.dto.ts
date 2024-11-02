@@ -59,8 +59,7 @@ export class UserProfileDto extends PickType(User, [
       email: entity.email,
       shopId: entity.shop?.id,
       location: entity.location && GeolocationDto.fromEntity(entity.location),
-      phoneNumber:
-        entity.phoneNumber && PhoneNumberDto.fromEntity(entity.phoneNumber),
+      phoneNumber: entity.phoneNumber && PhoneNumberDto.fromEntity(entity.phoneNumber),
       image: entity.image && ImageDto.fromEntity(entity.image),
     };
   }

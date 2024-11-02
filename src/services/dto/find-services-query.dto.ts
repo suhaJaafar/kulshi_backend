@@ -6,13 +6,7 @@ import { findManyDto } from "@app/dto/find-many.dto";
 import { parseStringBoolean } from "@app/utils";
 import { ServiceDto } from "@app/dto/service.dto";
 
-const OrderProps: Array<keyof ServiceDto> = [
-  "id",
-  "name",
-  "summary",
-  "active",
-  "price",
-];
+const OrderProps: Array<keyof ServiceDto> = ["id", "name", "summary", "active", "price"];
 
 export class FindServicesQueryDto extends PaginationQueryDto {
   @IsOptional()

@@ -1,20 +1,6 @@
-import {
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  HttpStatus,
-  NotFoundException,
-  Param,
-  Query,
-} from "@nestjs/common";
+import { Controller, Delete, Get, HttpCode, HttpStatus, NotFoundException, Param, Query } from "@nestjs/common";
 import { FacebookAccountsService } from "@app/services/facebook-accounts.service";
-import {
-  ApiOkResponse,
-  ApiOperation,
-  ApiParam,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiOkResponse, ApiOperation, ApiParam, ApiTags } from "@nestjs/swagger";
 import {
   ApiBadRequestGenericResponse,
   ApiInternalServerErrorGenericResponse,
@@ -39,9 +25,7 @@ import { ParseUUIDGenericPipe } from "@app/pipes";
 @ApiUnauthorizedGenericResponse()
 @ApiInternalServerErrorGenericResponse()
 export class FacebookAccountsController {
-  constructor(
-    private readonly facebookAccountsService: FacebookAccountsService,
-  ) {}
+  constructor(private readonly facebookAccountsService: FacebookAccountsService) {}
 
   @Get()
   @ApiOperation({
@@ -50,9 +34,7 @@ export class FacebookAccountsController {
   })
   @ApiOkResponse({ type: FindManyFacebookAccountsDto })
   @ApiBadRequestGenericResponse()
-  getFacebookAccounts(
-    @Query() params?: FindFacebookAccountsQueryDto,
-  ): Promise<FindManyResponse<FacebookAccount>> {
+  getFacebookAccounts(@Query() params?: FindFacebookAccountsQueryDto): Promise<FindManyResponse<FacebookAccount>> {
     return this.facebookAccountsService.findAll(params);
   }
 
@@ -65,9 +47,7 @@ export class FacebookAccountsController {
   @ApiOkResponse({ type: FacebookAccount })
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
-  async getFacebookAccountById(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<FacebookAccount> {
+  async getFacebookAccountById(@Param("id", ParseUUIDGenericPipe) id: string): Promise<FacebookAccount> {
     const account = await this.facebookAccountsService.findOneById(id);
     if (!account) throw new NotFoundException();
     return account;
@@ -83,9 +63,7 @@ export class FacebookAccountsController {
   @ApiNoContentGenericResponse()
   @ApiBadRequestGenericResponse()
   @ApiNotFoundGenericResponse()
-  async removeFacebookAccount(
-    @Param("id", ParseUUIDGenericPipe) id: string,
-  ): Promise<void> {
+  async removeFacebookAccount(@Param("id", ParseUUIDGenericPipe) id: string): Promise<void> {
     await this.facebookAccountsService.remove(id);
     return;
   }

@@ -9,11 +9,7 @@ import { ChatConversation } from "@app/entities/chat-conversation.entity";
 import { FirebaseModule } from "@app/vendors/firebase";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([UserDevice, User, ChatConversation]),
-    UsersModule,
-    FirebaseModule,
-  ],
+  imports: [TypeOrmModule.forFeature([UserDevice, User, ChatConversation]), UsersModule, FirebaseModule],
   controllers: [NotificationsController],
   providers: [NotificationsService],
   exports: [NotificationsService],

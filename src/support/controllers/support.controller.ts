@@ -1,26 +1,9 @@
-import {
-  Body,
-  Controller,
-  Headers,
-  HttpCode,
-  HttpStatus,
-  Post,
-} from "@nestjs/common";
-import {
-  ApiBadRequestGenericResponse,
-  ApiInternalServerErrorGenericResponse,
-  Auth,
-} from "@app/decorators";
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post } from "@nestjs/common";
+import { ApiBadRequestGenericResponse, ApiInternalServerErrorGenericResponse, Auth } from "@app/decorators";
 import { AuthType, SupportedLanguages, Tag } from "@app/enums";
 import { SupportRequestDto } from "../dto/support-request.dto";
 import { SupportService } from "@app/services/support.service";
-import {
-  ApiBody,
-  ApiHeader,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from "@nestjs/swagger";
+import { ApiBody, ApiHeader, ApiOkResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
 import { ParseEnumGenericPipe } from "@app/pipes";
 
 @ApiTags(Tag.Support)

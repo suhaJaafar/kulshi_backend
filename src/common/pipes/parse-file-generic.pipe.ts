@@ -1,8 +1,4 @@
-import {
-  ParseFileOptions,
-  ParseFilePipe,
-  ParseFilePipeBuilder,
-} from "@nestjs/common";
+import { ParseFileOptions, ParseFilePipe, ParseFilePipeBuilder } from "@nestjs/common";
 import { supportedImageTypesRegex } from "@app/constants";
 import { ValidationConstraint } from "@app/enums";
 import { GenericValidationError } from "@app/dto/validation-error.dto";

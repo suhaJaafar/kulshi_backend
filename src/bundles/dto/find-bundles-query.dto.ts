@@ -6,13 +6,7 @@ import { findManyDto } from "@app/dto/find-many.dto";
 import { parseStringBoolean } from "@app/utils";
 import { BundleDto } from "@app/dto/bundle.dto";
 
-const OrderProps: Array<keyof BundleDto> = [
-  "id",
-  "name",
-  "description",
-  "price",
-  "active",
-];
+const OrderProps: Array<keyof BundleDto> = ["id", "name", "description", "price", "active"];
 
 export class FindBundlesQueryDto extends PaginationQueryDto {
   @IsOptional()

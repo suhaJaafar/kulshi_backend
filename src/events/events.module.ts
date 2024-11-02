@@ -22,13 +22,7 @@ import { NotificationsModule } from "../notifications/notifications.module";
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([
-      ChatConversation,
-      ChatMessage,
-      OrderStatus,
-      Order,
-      UserDevice,
-    ]),
+    TypeOrmModule.forFeature([ChatConversation, ChatMessage, OrderStatus, Order, UserDevice]),
     JwtModule.registerAsync(jwtConfig.asProvider()),
     ConfigModule.forFeature(jwtConfig),
     CloudinaryModule,
@@ -38,12 +32,7 @@ import { NotificationsModule } from "../notifications/notifications.module";
     ImagesModule,
     forwardRef(() => NotificationsModule),
   ],
-  providers: [
-    EventsGateway,
-    ChatService,
-    WebsocketAuthenticationGuard,
-    DbTransactionService,
-  ],
+  providers: [EventsGateway, ChatService, WebsocketAuthenticationGuard, DbTransactionService],
   controllers: [ChatController],
   exports: [ChatService, EventsGateway],
 })

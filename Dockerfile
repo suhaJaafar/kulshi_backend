@@ -40,4 +40,4 @@ COPY --from=builder /app/.env /app/.env
 
 EXPOSE 8080
 
-CMD npx typeorm -d dist/db/data-source.js migration:run;node dist/src/main.js
+CMD npx typeorm -d dist/db/data-source.js migrate:up;node dist/src/main.js
