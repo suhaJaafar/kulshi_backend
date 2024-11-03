@@ -506,6 +506,12 @@ export class ShopsService {
       relations: ShopDetailedDto.Relations,
     });
     if (!shop) throw new NotFoundException();
+    if (shop.services) {
+      shop.services = shop.services.filter((s) => s.active);
+    }
+    if (shop.bundles) {
+      shop.bundles = shop.bundles.filter((b) => b.active);
+    }
 
     return ShopDetailedDto.fromEntity(shop);
   }
