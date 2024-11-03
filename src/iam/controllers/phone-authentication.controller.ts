@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Body,
-  ConflictException,
   Controller,
   Headers,
   HttpCode,
@@ -24,12 +23,7 @@ import { VerificationInstance } from "twilio/lib/rest/verify/v2/service/verifica
 import { VerificationCheckInstance } from "twilio/lib/rest/verify/v2/service/verificationCheck";
 import { Request, Response } from "express";
 import { ConfigService } from "@nestjs/config";
-import {
-  ApiBadRequestGenericResponse,
-  ApiConflictGenericResponse,
-  ApiInternalServerErrorGenericResponse,
-  Auth,
-} from "@app/decorators";
+import { ApiBadRequestGenericResponse, ApiInternalServerErrorGenericResponse, Auth } from "@app/decorators";
 import {
   AuthType,
   HeaderAcceptOptions,
@@ -75,13 +69,17 @@ export class PhoneAuthenticationController {
     type: PhoneAcceptedDto,
   })
   @ApiBadRequestGenericResponse({ description: "Invalid phone number" })
-  @ApiConflictGenericResponse({
-    description: "An account already exists with this phone number",
-  })
   async signupWithPhoneNumber(@Body() phoneDto: PhoneDto): Promise<PhoneAcceptedDto> {
     const isPhoneExist = await this.phoneNumbersService.exists(phoneDto);
     if (isPhoneExist) {
-      throw new ConflictException("Account already exists");
+      throw new BadRequestException(
+        GenericValidationError.errorFrom({
+          property: "phoneNumber",
+          constraint: ValidationConstraint.IsRegistered,
+          propertyPlace: ValidationPropertyPlace.Body,
+          message: "Phone number already registered",
+        }),
+      );
     }
     // Send OTP
     let result: VerificationInstance | undefined;
@@ -120,7 +118,7 @@ export class PhoneAuthenticationController {
         GenericValidationError.errorFrom<PhoneDto>({
           property: "phoneNumber",
           message: "Phone number not registered",
-          constraint: ValidationConstraint.IsRegistered,
+          constraint: ValidationConstraint.IsNotRegistered,
           propertyPlace: ValidationPropertyPlace.Body,
         }),
       );

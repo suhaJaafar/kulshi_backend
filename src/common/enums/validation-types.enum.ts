@@ -36,6 +36,7 @@ export enum ValidationConstraint {
   IsNumber = IS_NUMBER,
   IsPositive = IS_POSITIVE,
   IsRegistered = "isRegistered",
+  IsNotRegistered = "isNotRegistered",
   IsRequired = "isRequired",
   IsString = IS_STRING,
   IsUUID = IS_UUID,
