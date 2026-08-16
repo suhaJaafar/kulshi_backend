@@ -37,3 +37,5 @@ lerna-debug.log*
 
 *.env
 certificates
+
+src/config/serviceAccount.json
